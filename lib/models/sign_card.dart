@@ -76,6 +76,7 @@ class SignCard {
       );
 }
 
-/// Returns [map]'s value for [lang], falling back to English (NFR-L10N-02).
+/// Returns [map]'s value for [lang] (or its base language, so `zh-Hans`
+/// finds `zh`), falling back to English (NFR-L10N-02).
 String localized(Map<String, String> map, String lang) =>
-    map[lang] ?? map['en'] ?? (map.isEmpty ? '' : map.values.first);
+    map[lang] ?? map[lang.split('-').first] ?? map['en'] ?? (map.isEmpty ? '' : map.values.first);
