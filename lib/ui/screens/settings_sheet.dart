@@ -76,6 +76,13 @@ class _SettingsSheet extends ConsumerWidget {
               value: s.haptics,
               onChanged: (v) => notifier.update((x) => x.copyWith(haptics: v)),
             ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Swipe sound'),
+              subtitle: const Text('Page-turn sound as each card leaves. Muted in silent mode.'),
+              value: s.swipeSound,
+              onChanged: (v) => notifier.update((x) => x.copyWith(swipeSound: v)),
+            ),
             const Divider(height: 32),
             TextButton.icon(
               style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),

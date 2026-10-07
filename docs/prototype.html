@@ -655,7 +655,7 @@ const DAY=864e5, MIN=6e4;
 const INTERVALS=[0,10*MIN,DAY,3*DAY,7*DAY,14*DAY,30*DAY];
 const DEFAULTS=()=>({
  onboarded:false, lang:'en', level:null,
- settings:{sessionSize:20,dailyNew:20,romanHint:false,autoAudio:false,slow:false,haptics:true,theme:'system',
+ settings:{sessionSize:20,dailyNew:20,romanHint:false,autoAudio:false,slow:false,haptics:true,swipeSound:true,theme:'system',
            reminder:true,reminderTime:'20:00',streakReminder:true},
  progress:{}, days:{}, my:[], downloads:{}, account:null,
  clock:0, offline:false, cam:'unknown', notifAsked:false, firstSessionDone:false, translations:{}, reports:0
@@ -1297,6 +1297,8 @@ const TR={
  'Light':['ライト','浅色','Sáng','라이트'],
  'Dark':['ダーク','深色','Tối','다크'],
  'Haptic feedback':['触覚フィードバック','触感反馈','Phản hồi rung','진동 피드백'],
+ 'Swipe sound':['スワイプ音','滑动音效','Âm thanh khi vuốt','스와이프 소리'],
+ 'Page-turn sound as each card leaves':['カードをめくるたびに音が鳴ります','每次翻过卡片时播放翻页声','Phát tiếng lật trang mỗi khi thẻ được vuốt đi','카드를 넘길 때마다 넘어가는 소리가 나요'],
  'Off':['オフ','关闭','Tắt','끔'],
  'Reset learning progress':['学習記録をリセット','重置学习进度','Đặt lại tiến độ học','학습 기록 초기화'],
  'Privacy policy':['プライバシーポリシー','隐私政策','Chính sách quyền riêng tư','개인정보처리방침'],
@@ -1556,6 +1558,24 @@ const ic=(n,cls='')=>`<span class="ms ${cls}" aria-hidden="true">${n}</span>`;
 const dots=box=>box===0?'○○○':box<=2?'●○○':box<=5?'●●○':'●●●';
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function haptic(){if(S.settings.haptics){try{navigator.vibrate?.(12);}catch(e){}}}
+/* Page-turn "whoosh" as a card leaves: band-passed noise sweeping upward
+   (same recipe as tool/generate_swipe_sounds.mjs for the app). Known = brighter. */
+let actx=null,noiseBuf=null;
+function swipeSound(known){
+ if(!S.settings.swipeSound)return;
+ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();
+  const sr=actx.sampleRate,dur=.21;
+  if(!noiseBuf){noiseBuf=actx.createBuffer(1,Math.ceil(sr*dur),sr);const d=noiseBuf.getChannelData(0);let x=7;
+   for(let i=0;i<d.length;i++){x=(x*1664525+1013904223)>>>0;d[i]=x/4294967296*2-1;}}
+  const t=actx.currentTime,src=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain();
+  src.buffer=noiseBuf;bp.type='bandpass';bp.Q.value=1.4;
+  bp.frequency.setValueAtTime(known?900:700,t);bp.frequency.exponentialRampToValueAtTime(known?3200:1900,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.012);g.gain.exponentialRampToValueAtTime(.008,t+dur);
+  src.connect(bp).connect(g).connect(actx.destination);src.start(t);src.stop(t+dur);
+ }catch(e){}
+}
 /* Pronunciation: Typecast voice files (voice 은경, tool/generate_tts.mjs) published
    next to this page as audio/<hash>.mp3; device speech is the fallback. */
 let AUDIO=null,PLAYING=null;
@@ -1656,7 +1676,7 @@ function mountDeck(el,o){
  async function fly(known){
   if(busy) return;
   if(o.allow&&!o.allow(known?'right':'left')){o.onReject?.();await snap();return;}
-  busy=true;dx=(known?1:-1)*W()*1.6;dy-=40;await anim(320,'out');haptic();o.onAnswer(known,flipped);
+  busy=true;swipeSound(known);haptic();dx=(known?1:-1)*W()*1.6;dy-=40;await anim(320,'out');o.onAnswer(known,flipped);
  }
  function flip(){if(busy)return;flipped=!flipped;top.classList.toggle('flipped',flipped);o.onFlip?.(flipped);}
  top.addEventListener('pointerdown',e=>{if(busy||e.button>0)return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,s:[[e.clientX,performance.now()]]};top.style.transition='none';});
@@ -2344,7 +2364,7 @@ def('settings',{id:'SCR-10',title:'Settings',tabs:true,req:'FR-SET-01~05 · FR-A
   <div class="sec-label">App</div><div class="rows">
    <button class="row" data-act="go" data-to="language"><span class="grow">Language</span><span class="val">${LANGS.find(l=>l[0]===S.lang)[1]}</span>${ic('chevron_right')}</button>
    <div class="row" style="flex-wrap:wrap"><span class="grow">Theme</span><div class="seg" style="width:200px">${[['system','System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button aria-pressed="${S.settings.theme===v}" data-act="setTheme" data-v="${v}">${l}</button>`).join('')}</div></div>
-   ${sw('haptics','Haptic feedback')}
+   ${sw('haptics','Haptic feedback')}${sw('swipeSound','Swipe sound','Page-turn sound as each card leaves')}
    <button class="row" data-act="go" data-to="notifications"><span class="grow">Reminders</span><span class="val">${S.settings.reminder?fmtTime(S.settings.reminderTime):'Off'}</span>${ic('chevron_right')}</button></div>
   <div class="sec-label">Data</div><button class="btn danger" data-act="resetProgress">${ic('delete')}Reset learning progress</button>
   <div class="sec-label">About</div><div class="rows">
@@ -2477,7 +2497,7 @@ const A={
  studyMy:()=>{if(startSession('my'))go('study');else snack('Your signs are scheduled for later.');},
  statRange:e=>{UI.statsRange=+e.dataset.n;UI.statsSel=null;render();},
  statSel:e=>{UI.statsSel=UI.statsSel===e.dataset.k?null:e.dataset.k;render();},
- toggle:e=>{const k=e.dataset.k;S.settings[k]=!S.settings[k];save();render();if(k==='haptics'&&S.settings.haptics)haptic();},
+ toggle:e=>{const k=e.dataset.k;S.settings[k]=!S.settings[k];save();render();if(k==='haptics'&&S.settings.haptics)haptic();if(k==='swipeSound'&&S.settings.swipeSound)swipeSound(true);},
  setVal:e=>{S.settings[e.dataset.k]=+e.dataset.v;save();render();},
  setTheme:e=>{S.settings.theme=e.dataset.v;save();render();},
  resetProgress:()=>dialog({title:'Reset progress?',body:'All review history and your streak will be deleted. This can\'t be undone.',actions:[{label:'Cancel'},{label:'Reset',kind:'danger',fn:()=>{S.progress={};S.days={};save();render();snack('Progress reset');}}]}),

@@ -6,6 +6,7 @@ class AppSettings {
     this.showRomanHint = false,
     this.autoPlayAudio = false,
     this.haptics = true,
+    this.swipeSound = true,
     this.speechRate = 1.0,
     this.uiLanguage = 'en',
     this.onboarded = false,
@@ -18,6 +19,9 @@ class AppSettings {
   final bool showRomanHint;
   final bool autoPlayAudio;
   final bool haptics;
+
+  /// Page-turn sound when a card is swiped away.
+  final bool swipeSound;
 
   /// 1.0 = normal, 0.75 = slow (FR-SET-03).
   final double speechRate;
@@ -32,6 +36,7 @@ class AppSettings {
     bool? showRomanHint,
     bool? autoPlayAudio,
     bool? haptics,
+    bool? swipeSound,
     double? speechRate,
     String? uiLanguage,
     bool? onboarded,
@@ -42,6 +47,7 @@ class AppSettings {
         showRomanHint: showRomanHint ?? this.showRomanHint,
         autoPlayAudio: autoPlayAudio ?? this.autoPlayAudio,
         haptics: haptics ?? this.haptics,
+        swipeSound: swipeSound ?? this.swipeSound,
         speechRate: speechRate ?? this.speechRate,
         uiLanguage: uiLanguage ?? this.uiLanguage,
         onboarded: onboarded ?? this.onboarded,
@@ -53,6 +59,7 @@ class AppSettings {
         'showRomanHint': showRomanHint,
         'autoPlayAudio': autoPlayAudio,
         'haptics': haptics,
+        'swipeSound': swipeSound,
         'speechRate': speechRate,
         'uiLanguage': uiLanguage,
         'onboarded': onboarded,
@@ -66,6 +73,7 @@ class AppSettings {
       showRomanHint: json['showRomanHint'] as bool? ?? d.showRomanHint,
       autoPlayAudio: json['autoPlayAudio'] as bool? ?? d.autoPlayAudio,
       haptics: json['haptics'] as bool? ?? d.haptics,
+      swipeSound: json['swipeSound'] as bool? ?? d.swipeSound,
       speechRate: (json['speechRate'] as num?)?.toDouble() ?? d.speechRate,
       uiLanguage: json['uiLanguage'] as String? ?? d.uiLanguage,
       onboarded: json['onboarded'] as bool? ?? d.onboarded,

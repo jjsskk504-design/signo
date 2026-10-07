@@ -29,6 +29,7 @@ class SwipeDeck extends StatefulWidget {
     required this.itemCount,
     required this.cardBuilder,
     required this.onSwiped,
+    this.onCommit,
     this.onFlip,
     this.topKey,
   });
@@ -40,6 +41,10 @@ class SwipeDeck extends StatefulWidget {
   /// Called after the fly-out animation. [flipped] tells whether the user
   /// looked at the back before answering (FR-SWP-08).
   final void Function(bool known, bool flipped) onSwiped;
+
+  /// Called the moment a swipe is accepted, as the card starts to fly out —
+  /// the place for feedback such as the page-turn sound and haptics.
+  final ValueChanged<bool>? onCommit;
   final ValueChanged<bool>? onFlip;
 
   /// Changes whenever a different card becomes the top card, so the deck can
@@ -119,6 +124,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     if (_busy || widget.itemCount == 0) return;
     _busy = true;
     final flipped = _flipped;
+    widget.onCommit?.call(known);
     await _animateTo(Offset((known ? 1 : -1) * _width * 1.6, dy), const Duration(milliseconds: 320), Curves.easeOut);
     if (!mounted) return;
     setState(() {

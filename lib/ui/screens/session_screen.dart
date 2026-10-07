@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/providers.dart';
 import '../../state/session_controller.dart';
+import '../../state/swipe_sound.dart';
 import '../../state/tts.dart';
 import '../widgets/card_faces.dart';
 import '../widgets/flip_card.dart';
@@ -31,8 +32,12 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     super.dispose();
   }
 
-  void _onSwiped(bool known, bool flipped) {
+  void _onCommit(bool known) {
+    ref.read(swipeSoundProvider).play(known: known);
     if (ref.read(settingsProvider).haptics) HapticFeedback.lightImpact();
+  }
+
+  void _onSwiped(bool known, bool flipped) {
     ref.read(sessionProvider.notifier).answer(known: known, flipped: flipped);
   }
 
@@ -115,6 +120,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                         itemCount: session.queue.length,
                         topKey: answered,
                         onSwiped: _onSwiped,
+                        onCommit: _onCommit,
                         onFlip: _onFlip,
                         cardBuilder: (context, i, showBack) {
                           final card = session.queue[i];
