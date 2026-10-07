@@ -2,7 +2,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=IBM+Plex+Mono:wght@500&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;900&family=Noto+Sans+JP:wght@400;500;700;800&family=Noto+Sans+SC:wght@400;500;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,bar_chart,battery_full,check,chevron_right,close,cloud_off,crop,delete,download,download_done,downloading,edit,error,fiber_new,flag,flash_auto,flash_off,flash_on,flip,home,language,lightbulb,local_fire_department,more_horiz,notifications,person,photo_camera,play_arrow,refresh,replay,schedule,settings,signal_cellular_alt,signpost,sort,style,touch_app,undo,volume_up,wifi,wifi_off&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,bar_chart,battery_full,check,chevron_right,close,cloud_off,crop,delete,download,download_done,downloading,edit,error,fiber_new,flag,flash_auto,flash_off,flash_on,flip,home,language,lightbulb,local_fire_department,more_horiz,notifications,person,photo_camera,play_arrow,refresh,replay,schedule,settings,signal_cellular_alt,signpost,sort,style,touch_app,undo,volume_up,wifi,wifi_off,zoom_in&display=block">
 <style>
 /* Layout: phone-frame prototype centred, with a review panel beside it (stacks below on narrow screens). */
 :root{
@@ -138,8 +138,8 @@ button{font:inherit;color:inherit}
 .badge{height:20px;padding:0 8px;border-radius:99px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:3px;background:var(--a-pc);color:var(--a-onpc);white-space:nowrap}
 .badge.pending{background:var(--a-sv);color:var(--a-text2)}
 .badge .ms{font-size:13px}
-.thumb{border-radius:12px;overflow:hidden;background:var(--a-sv);flex:none}
-.thumb img,.ph-img img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb{border-radius:12px;background:var(--a-sv);flex:none;padding:3px}
+.thumb img,.ph-img img{width:100%;height:100%;object-fit:contain;display:block}
 .skel{background:linear-gradient(90deg,var(--a-sv) 0%,var(--a-surface) 50%,var(--a-sv) 100%);background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:8px}
 @keyframes sh{to{background-position:-200% 0}}
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:32px 12px}
@@ -193,13 +193,18 @@ button{font:inherit;color:inherit}
 .sc.flipped .flip{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;background:var(--a-surface);box-shadow:0 10px 20px var(--a-shadow);overflow:hidden;display:flex;flex-direction:column}
 .face.back{transform:rotateY(180deg);overflow-y:auto;padding:16px 18px 20px;gap:10px;touch-action:pan-y}
-.face .ph-img{flex:1;min-height:0;background:var(--a-sv);position:relative}
+.face .ph-img{flex:1;min-height:0;background:var(--a-sv);position:relative;padding:10px}
+.face .ph-zoom{flex:none;height:30%;min-height:96px;display:flex;flex-direction:column;gap:4px;padding:8px 12px 0;background:var(--a-surface)}
+.zl{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--a-text2)}
+.zl .ms{font-size:16px}
+.zbox{flex:1;min-height:0;background:var(--a-sv);border-radius:12px;padding:6px}
+.zbox img{width:100%;height:100%;object-fit:contain;display:block}
 .face .ph-img img{pointer-events:none;-webkit-user-drag:none}
 .face .hint{padding:12px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--a-text2);font-size:14px;text-align:center}
 .face .hint .h{display:flex;align-items:center;gap:6px}
 .face .hint .ms{font-size:18px}
-.back-thumb{height:100px;border-radius:14px;overflow:hidden;flex:none;background:var(--a-sv)}
-.back-thumb img{width:100%;height:100%;object-fit:cover}
+.back-thumb{height:150px;border-radius:14px;flex:none;background:var(--a-sv);padding:6px}
+.back-thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .back-ko{display:flex;align-items:center;justify-content:center;gap:8px}
 .speak{width:44px;height:44px;border-radius:50%;border:0;background:var(--a-pc);color:var(--a-onpc);display:grid;place-items:center;cursor:pointer;flex:none}
 .speak.playing{animation:pulse .8s ease-in-out infinite}
@@ -268,8 +273,8 @@ button{font:inherit;color:inherit}
 .steps{display:flex;gap:6px;align-items:center}
 .steps i{width:8px;height:8px;border-radius:4px;background:var(--a-outline);transition:width .2s}
 .steps i.on{width:22px;background:var(--a-primary)}
-.quiz-sign{height:170px;border-radius:16px;overflow:hidden;background:var(--a-sv)}
-.quiz-sign img{width:100%;height:100%;object-fit:cover}
+.quiz-sign{height:170px;border-radius:16px;background:var(--a-sv);padding:6px}
+.quiz-sign img{width:100%;height:100%;object-fit:contain;display:block}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{height:64px;border-radius:14px;border:2px solid var(--a-outline);background:var(--a-surface);font-size:16px;font-weight:600;cursor:pointer;color:var(--a-text);display:flex;align-items:center;justify-content:center;gap:6px}
 .opt.right{border-color:var(--a-known);color:var(--a-known)}
@@ -291,7 +296,8 @@ button{font:inherit;color:inherit}
 /* camera */
 .cam{position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column}
 .cam .vf{position:absolute;inset:0}
-.cam .vf img{width:100%;height:100%;object-fit:cover;animation:drift 8s ease-in-out infinite alternate}
+.cam .vf{background:#000}
+.cam .vf img{width:100%;height:100%;object-fit:contain;display:block}
 @keyframes drift{from{transform:scale(1.08) translate(-1%,-1%)}to{transform:scale(1.12) translate(1%,1%)}}
 .cam .top{position:relative;display:flex;justify-content:space-between;padding:10px 12px}
 .cam .cbtn{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);border:0;color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -305,8 +311,8 @@ button{font:inherit;color:inherit}
 .cam .bottom{position:absolute;left:0;right:0;bottom:0;padding:16px 28px 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 .shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box;cursor:pointer}
 .shutter:active{transform:scale(.94)}
-.gal{width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid #fff;cursor:pointer;padding:0;background:#333}
-.gal img{width:100%;height:100%;object-fit:cover}
+.gal{width:48px;height:48px;border-radius:10px;border:2px solid #fff;cursor:pointer;padding:0;background:#333;padding:2px}
+.gal img{width:100%;height:100%;object-fit:contain;display:block}
 .nextscene{justify-self:end;background:rgba(0,0,0,.45);border:0;color:#fff;border-radius:99px;padding:8px 12px;font-size:12px;display:flex;gap:4px;align-items:center;cursor:pointer}
 .nextscene .ms{font-size:16px}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
@@ -314,17 +320,19 @@ button{font:inherit;color:inherit}
 @keyframes fl{0%{opacity:.9}100%{opacity:0}}
 .reading{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:600;color:#fff}
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.gallery button{aspect-ratio:3/4;border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--a-sv)}
-.gallery img{width:100%;height:100%;object-fit:cover}
+.gallery button{aspect-ratio:3/4;border:0;padding:0;border-radius:10px;cursor:pointer;background:var(--a-sv);padding:4px}
+.gallery img{width:100%;height:100%;object-fit:contain;display:block}
 
 /* OCR */
-.ocr-photo{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;flex:none;background:#000}
-.ocr-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ocr-stage{background:#111;border-radius:16px;padding:8px;display:flex;justify-content:center;flex:none}
+.ocr-photo{position:relative;flex:none;background:#000}
+.ocr-photo img{width:100%;height:100%;object-fit:contain;display:block}
 .obox{position:absolute;border:2px dashed rgba(255,255,255,.9);border-radius:6px;background:rgba(255,255,255,.06);cursor:pointer;padding:0}
 .obox.sel{border:3px solid var(--a-primary);background:color-mix(in srgb,var(--a-primary) 28%,transparent);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
 .obox.latin{opacity:.55}
-.crop-prev{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:600/420;background:var(--a-sv);flex:none}
-.crop-prev img{width:100%;height:100%;object-fit:cover}
+.photo-box{background:var(--a-sv);border-radius:16px;padding:8px;height:260px;flex:none}
+.photo-box.sm{height:140px}
+.photo-box img{width:100%;height:100%;object-fit:contain;display:block}
 .crop-prev .cropbtn{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:99px;padding:6px 12px;display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer}
 .crop-prev .cropbtn .ms{font-size:16px}
 .check{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px}
@@ -336,12 +344,12 @@ button{font:inherit;color:inherit}
 
 /* my signs */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.mcard{border-radius:16px;overflow:hidden;background:var(--a-surface);box-shadow:0 2px 8px var(--a-shadow);cursor:pointer;border:0;padding:0;text-align:left;color:var(--a-text);position:relative;user-select:none}
+.mcard{border-radius:16px;background:var(--a-surface);box-shadow:0 2px 8px var(--a-shadow);cursor:pointer;border:0;padding:0;text-align:left;color:var(--a-text);position:relative;user-select:none}
 .app-dark .mcard{box-shadow:none}
-.mcard .im{aspect-ratio:1/1;background:var(--a-sv)}
-.mcard .im img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.mcard .im{aspect-ratio:1/1;background:var(--a-sv);padding:6px;border-radius:20px 20px 0 0}
+.mcard .im img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .mcard .tx{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
-.mcard .ko{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard .ko{font-weight:700;font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
 .mcard .meta{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:2px}
 .mcard .selmark{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);display:grid;place-items:center;color:#fff}
 .mcard.sel{outline:3px solid var(--a-primary)}
@@ -466,7 +474,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 .pill-o.bump{animation:bump .5s}
 .home-body{padding-top:0;gap:22px}
 .hero{position:relative;margin:0 -16px;height:330px;flex:none;background:var(--a-brand);overflow:hidden}
-.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:luminosity;opacity:.5}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:luminosity;opacity:.5}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,40,0,.55) 100%)}
 .notice-card{position:absolute;left:16px;right:16px;top:14px;z-index:2;background:var(--a-surface);color:var(--a-text);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
 .notice-card b{display:block;font-size:15px;font-weight:800}
@@ -772,11 +780,11 @@ function sceneShop(ctx,w,h,r,c,o={}){
  wallTex(ctx,-60,h*.08,w+120,h,dusk?shade(wc,-.4):wc,r);
  for(let i=0;i<4;i++)glass(ctx,i*w/4+18,-10,w/4-36,h*.12,r,dusk&&r()<.5);
  const y0=h*(o.y0||.17),y1=h*(o.y1||.46);
- ctx.fillStyle=shade(col,-.5);ctx.fillRect(-60,y0-12,w+120,y1-y0+24);
- const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,shade(col,.14));g.addColorStop(1,shade(col,-.14));ctx.fillStyle=g;ctx.fillRect(8,y0,w-16,y1-y0);
- ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=4;ctx.strokeRect(22,y0+12,w-44,y1-y0-24);
+ ctx.fillStyle=shade(col,-.5);ctx.fillRect(14,y0-12,w-28,y1-y0+24);
+ const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,shade(col,.14));g.addColorStop(1,shade(col,-.14));ctx.fillStyle=g;ctx.fillRect(24,y0,w-48,y1-y0);
+ ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=4;ctx.strokeRect(36,y0+12,w-72,y1-y0-24);
  const box=signText(ctx,c.ko,(o.textCx||w/2),(y0+y1)/2-4,(o.textW||w*.78),(y1-y0)*.6,{glow:dusk?22:4,glowColor:'rgba(255,255,255,.7)'});
- smallText(ctx,`TEL 02-${3000+Math.floor(r()*6000)}-${1000+Math.floor(r()*8000)}`,w-40,y1-22,Math.max(13,w*.025),'rgba(255,255,255,.85)','right');
+ smallText(ctx,`TEL 02-${3000+Math.floor(r()*6000)}-${1000+Math.floor(r()*8000)}`,w-50,y1-22,Math.max(13,w*.025),'rgba(255,255,255,.85)','right');
  const ay=y1+12;
  if(r()<.55){for(let i=0;i<14;i++){ctx.fillStyle=i%2?'#F4F1EC':shade(col,-.05);ctx.beginPath();ctx.moveTo(i*w/12-30,ay);ctx.lineTo((i+1)*w/12-30,ay);ctx.lineTo((i+1)*w/12-18,ay+h*.06);ctx.lineTo(i*w/12-18,ay+h*.06);ctx.fill();}}
  storefront(ctx,-20,ay+h*.07,w+40,h-ay,r,dusk);
@@ -851,7 +859,7 @@ function sceneMedical(ctx,w,h,r,c,o={}){
  wallTex(ctx,-60,h*.1,w+120,h,'#3D4148',r);
  for(let i=0;i<4;i++){ctx.fillStyle=r()<.6?'#F3D38C':'#2A2F36';ctx.fillRect(i*w/4+26,-10,w/4-52,h*.1);}
  const col=c.color||'#2E7D32',y0=h*(o.y0||.19),y1=h*(o.y1||.45);
- ctx.save();ctx.shadowColor=col;ctx.shadowBlur=36;ctx.fillStyle=col;ctx.fillRect(4,y0,w-8,y1-y0);ctx.restore();
+ ctx.save();ctx.shadowColor=col;ctx.shadowBlur=36;ctx.fillStyle=col;ctx.fillRect(22,y0,w-44,y1-y0);ctx.restore();
  ctx.fillStyle='#fff';const cx=74,cy=(y0+y1)/2;rrect(ctx,cx-44,cy-44,88,88,12);ctx.fill();ctx.fillStyle=col==='#2E7D32'?'#2E7D32':'#C62828';ctx.fillRect(cx-11,cy-32,22,64);ctx.fillRect(cx-32,cy-11,64,22);
  const box=signText(ctx,c.ko,w/2+44,cy,w*.62,(y1-y0)*.58,{glow:20,glowColor:'rgba(255,255,255,.6)'});
  const sy=y1+h*.05;const g=ctx.createLinearGradient(0,sy,0,h);g.addColorStop(0,'#E8F1EC');g.addColorStop(1,'#BFD3C8');ctx.fillStyle=g;ctx.fillRect(-60,sy,w+120,h);
@@ -861,14 +869,27 @@ function sceneMedical(ctx,w,h,r,c,o={}){
  return box;
 }
 const PAINT={shop:sceneShop,transit:sceneTransit,notice:sceneNotice,warning:sceneWarning,medical:sceneMedical};
-function camera(ctx,w,h,r,tilt=.035){ctx.translate(w/2,h/2);ctx.rotate((r()-.5)*tilt);ctx.scale(1.07,1.07);ctx.translate(-w/2,-h/2);}
+/* Drawn placeholder signs: a slight hand-held tilt, no zoom, so the whole
+   signboard and every letter stay inside the frame. */
+function camera(ctx,w,h,r,tilt=.02){ctx.translate(w/2,h/2);ctx.rotate((r()-.5)*tilt);ctx.translate(-w/2,-h/2);}
 async function fontsFor(text){try{await Promise.all(['"Black Han Sans"','"Do Hyeon"','"Noto Sans KR"'].map(f=>document.fonts.load(`900 40px ${f}`,text+'0123456789TEL-%')));}catch(e){}}
+/* Full card image: the whole original photo at its own aspect ratio (never cropped). */
 function cardImage(c){
  if(c.deck==='my') return Promise.resolve(c.img);
  const cp=CARD_PHOTO[c.id];
- if(cp&&!IMG.has(c.id)) IMG.set(c.id,photo(cp.p).then(img=>{const cv=mk(600,660);fitDraw(cv.getContext('2d'),600,660,img,cp.r);return cv.toDataURL('image/jpeg',.88);}).catch(()=>paintedImage(c)));
+ if(cp&&!IMG.has(c.id)) IMG.set(c.id,photo(cp.p).then(img=>fullImage(img)).catch(()=>paintedImage(c)));
  if(!IMG.has(c.id)) IMG.set(c.id,paintedImage(c));
  return IMG.get(c.id);
+}
+/* Close-up of the sign for cards whose text is small in the full photo.
+   The region always holds the whole sign plus a margin, so no letter is cut. */
+const CLOSE=new Map();
+const hasCloseup=id=>{const c=cardById(id);return !!(c&&(c.deck==='my'?c.focus:CARD_PHOTO[id]?.focus));};
+function cardCloseup(c){
+ if(c.deck==='my') return Promise.resolve(c.focus||null);
+ const cp=CARD_PHOTO[c.id]; if(!cp?.focus) return Promise.resolve(null);
+ if(!CLOSE.has(c.id)) CLOSE.set(c.id,photo(cp.p).then(img=>regionImage(img,cp.focus)).catch(()=>null));
+ return CLOSE.get(c.id);
 }
 function paintedImage(c){
  return fontsFor(c.ko).then(()=>{
@@ -876,6 +897,24 @@ function paintedImage(c){
   ctx.save();camera(ctx,w,h,r);PAINT[c.style](ctx,w,h,r,c);ctx.restore();finish(ctx,w,h);
   return cv.toDataURL('image/jpeg',.86);
  });
+}
+/* Whole source (image or canvas) scaled down to at most maxSide, same aspect. */
+function fullImage(src,maxSide=1100){
+ const sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height,s=Math.min(1,maxSide/Math.max(sw,sh));
+ const cv=mk(Math.round(sw*s),Math.round(sh*s));cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
+ return cv.toDataURL('image/jpeg',.88);
+}
+function regionImage(src,[x,y,w,h],maxSide=900){
+ const s=Math.min(2,maxSide/Math.max(w,h)),cv=mk(Math.round(w*s),Math.round(h*s));
+ cv.getContext('2d').drawImage(src,x,y,w,h,0,0,cv.width,cv.height);
+ return cv.toDataURL('image/jpeg',.9);
+}
+/* Union of text boxes grown by a generous margin and clamped to the image. */
+function signRegion(boxes,W,H){
+ const x0=Math.min(...boxes.map(b=>b.x)),y0=Math.min(...boxes.map(b=>b.y)),x1=Math.max(...boxes.map(b=>b.x+b.w)),y1=Math.max(...boxes.map(b=>b.y+b.h));
+ const mx=Math.max(24,(x1-x0)*.25),my=Math.max(24,(y1-y0)*.6);
+ const x=Math.max(0,x0-mx),y=Math.max(0,y0-my);
+ return[x,y,Math.min(W,x1+mx)-x,Math.min(H,y1+my)-y];
 }
 
 /* Real sign photos (Wikimedia Commons, free licences) published next to this
@@ -887,57 +926,50 @@ function photo(key){
  if(!PIMG.has(key)) PIMG.set(key,new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('photo '+key));i.src='photos/'+PHOTOS[key].file;}));
  return PIMG.get(key);
 }
-/* Draws region r=[x,y,w,h] of img into W×H: contained, over a blurred, darkened
-   cover fill when the aspect ratios differ (how phone apps show odd-shaped photos). */
-function fitDraw(ctx,W,H,img,r){
- const [x,y,w,h]=r,s=Math.min(W/w,H/h),dw=w*s,dh=h*s,ox=(W-dw)/2,oy=(H-dh)/2;
- if(dw<W-1||dh<H-1){const c=Math.max(W/w,H/h);ctx.save();ctx.filter='blur(22px) brightness(.62) saturate(1.1)';ctx.drawImage(img,x,y,w,h,(W-w*c)/2-30,(H-h*c)/2-30,w*c+60,h*c+60);ctx.restore();}
- ctx.drawImage(img,x,y,w,h,ox,oy,dw,dh);
- return b=>({x:(b[0]-x)*s+ox,y:(b[1]-y)*s+oy,w:b[2]*s,h:b[3]*s});
-}
-function photoCredits(){return '<p style="margin:0">Real sign photos from Wikimedia Commons, used under the licences below. Some photos are cropped.</p><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+Object.values(PHOTOS).map(p=>'<li><a href="'+esc(p.page)+'" target="_blank" rel="noopener" style="color:var(--a-primary)">'+esc(p.title)+'</a> — '+esc(p.artist)+', '+(p.licenseUrl?'<a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" style="color:var(--a-primary)">'+esc(p.license)+'</a>':esc(p.license))+'</li>').join('')+'</ul>';}
-/* Official cards that have a real photo: photo key + crop region. */
+function photoCredits(){return '<p style="margin:0">Real sign photos from Wikimedia Commons, used under the licences below. Photos are shown in full; a close-up is added where the sign text is small.</p><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+Object.values(PHOTOS).map(p=>'<li><a href="'+esc(p.page)+'" target="_blank" rel="noopener" style="color:var(--a-primary)">'+esc(p.title)+'</a> — '+esc(p.artist)+', '+(p.licenseUrl?'<a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" style="color:var(--a-primary)">'+esc(p.license)+'</a>':esc(p.license))+'</li>').join('')+'</ul>';}
+/* Official cards with a real photo. `focus` (optional) is the whole sign with
+   margin, used only for the extra close-up; the full photo is always shown. */
 const CARD_PHOTO={
- 'food-gimbap':{p:'gimbap7',r:[690,330,360,400]},
- 'food-gukbap':{p:'gukbap',r:[70,430,580,530]},
- 'food-samgyeopsal':{p:'samgyeop',r:[140,140,480,200]},
- 'food-keopi':{p:'keopi',r:[150,80,1030,520]},
- 'transit-chulgu':{p:'ex5',r:[900,1180,300,340]},
- 'transit-taneun':{p:'taneun0',r:[420,40,600,660]},
- 'notice-hwajangsil':{p:'hwajang4',r:[0,0,1280,450]},
- 'notice-churipgeumji':{p:'churip0',r:[150,120,890,440]},
- 'notice-juchajang':{p:'jucha2',r:[600,250,500,480]},
- 'notice-danggiseyo':{p:'yak9',r:[940,1900,340,376]},
- 'svc-pyeonuijeom':{p:'pyeonsign',r:[430,130,850,500]},
- 'med-yakguk':{p:'yak9',r:[263,1420,600,560]},
- 'med-byeongwon':{p:'byeong5',r:[490,1010,520,260]},
- 'med-chigwa':{p:'byeong5',r:[95,490,230,200]},
+ 'food-gimbap':{p:'gimbap7'},
+ 'food-gukbap':{p:'gukbap'},
+ 'food-samgyeopsal':{p:'samgyeop'},
+ 'food-keopi':{p:'keopi'},
+ 'transit-chulgu':{p:'ex5',focus:[930,1240,230,290]},
+ 'transit-taneun':{p:'taneun0'},
+ 'notice-hwajangsil':{p:'hwajang4'},
+ 'notice-churipgeumji':{p:'churip0'},
+ 'notice-juchajang':{p:'jucha2'},
+ 'notice-danggiseyo':{p:'yak9',focus:[1090,2000,190,276]},
+ 'svc-pyeonuijeom':{p:'pyeonsign'},
+ 'med-yakguk':{p:'yak9'},
+ 'med-byeongwon':{p:'byeong5'},
+ 'med-chigwa':{p:'byeong5',focus:[95,540,335,95]},
 };
 
-/* Camera scenes (SCR-06/07): real photos with OCR text regions. */
+/* Camera scenes (SCR-06/07): whole real photos with OCR text regions. */
 const SCENES=[
- {id:'g1',name:'Snack shop at night',p:'gimbapcheonguk',r:[20,0,720,960],boxes:[
+ {id:'g1',name:'Snack shop at night',p:'gimbapcheonguk',boxes:[
   {t:'김밥천국',b:[135,385,425,140]},{t:'즉석김밥',b:[585,362,108,140]},{t:'24시간 영업합니다',b:[62,563,178,42]},{t:'541-1959',b:[232,543,236,50]}]},
- {id:'g2',name:'Subway exit sign',p:'ex5',r:[0,0,1280,1707],def:'코엑스 출구 5번',boxes:[
+ {id:'g2',name:'Subway exit sign',p:'ex5',def:'코엑스 출구 5번',boxes:[
   {t:'나가는 곳',b:[992,822,190,58]},{t:'삼성동 방면',b:[1048,928,135,36]},{t:'강남소방서',b:[1050,985,128,33]},{t:'코엑스 출구 5번',b:[985,1362,113,32]},{t:'COEX EXIT 5',b:[985,1394,113,24]}]},
- {id:'g3',name:'Station corridor',p:'chulgu3',r:[0,0,1280,1707],boxes:[
+ {id:'g3',name:'Station corridor',p:'chulgu3',boxes:[
   {t:'코엑스·무역센터',b:[288,950,116,28]},{t:'나가는 곳',b:[570,958,84,34]},{t:'코엑스',b:[904,1032,50,28]},{t:'무역센터',b:[904,1070,68,26]},{t:'봉은사',b:[904,1130,56,26]}],
   faces:[[312,1036,46,54],[414,1044,44,50],[492,1028,50,58],[630,1068,44,50]]},
- {id:'g4',name:'Pharmacy door',p:'yak9',r:[0,540,1280,1707],def:'공적 마스크',boxes:[
+ {id:'g4',name:'Pharmacy door',p:'yak9',def:'공적 마스크',boxes:[
   {t:'마스크판매 요일별 5부제 시행안내',b:[176,706,370,36]},{t:'공적 마스크',b:[715,772,392,78]},{t:'품절',b:[778,1193,255,67]},{t:'누리약국',b:[34,1512,692,198]},{t:'당기세요',b:[1136,2040,118,188]}]},
- {id:'g5',name:'Post office',p:'uche12',r:[0,0,1280,960],boxes:[
+ {id:'g5',name:'Post office',p:'uche12',boxes:[
   {t:'인천공항 우편취급국',b:[758,168,170,130]},{t:'국내소포 사전접수',b:[163,512,138,36]},{t:'국제우편 스마트접수',b:[312,497,112,34]},{t:'3~15% 할인',b:[182,600,106,72]},{t:'5% 할인',b:[335,590,70,58]},{t:'EMS',b:[345,525,50,30]}]},
- {id:'g6',name:'Blurry bus stop',p:'busstop2',r:[160,0,720,960],blur:9,boxes:[]}
+ {id:'g6',name:'Blurry bus stop',p:'busstop2',blur:9,boxes:[]}
 ];
 const SCENE_IMG=new Map();
 function sceneData(id){
  if(!SCENE_IMG.has(id)){
   const s=SCENES.find(x=>x.id===id);
   SCENE_IMG.set(id,photo(s.p).then(img=>{
-   const w=720,h=960,cv=mk(w,h),ctx=cv.getContext('2d');
+   const w=img.naturalWidth,h=img.naturalHeight,cv=mk(w,h),ctx=cv.getContext('2d');
    if(s.blur)ctx.filter=`blur(${s.blur}px)`;
-   const map=fitDraw(ctx,w,h,img,s.r);ctx.filter='none';
-   const pad=6,tb=b=>{const m=map(b);return{x:m.x-pad,y:m.y-pad,w:m.w+pad*2,h:m.h+pad*2};};
+   ctx.drawImage(img,0,0);ctx.filter='none';
+   const pad=6,tb=b=>({x:b[0]-pad,y:b[1]-pad,w:b[2]+pad*2,h:b[3]+pad*2});
    const boxes=s.boxes.map(b=>({t:b.t,...tb(b.b),latin:!/[가-힣]/.test(b.t)}));
    const faces=(s.faces||[]).map(f=>tb(f));
    let blurred=null;
@@ -949,16 +981,12 @@ function sceneData(id){
  }
  return SCENE_IMG.get(id);
 }
-function cropFrom(data,boxes,zoom=1,blur=true){
+/* Images for a user-made card: the whole photo (faces pixelated if asked) plus
+   a close-up of the selected text with a generous margin. */
+function cardImagesFrom(data,boxes,blur=true){
  const src=blur&&data.blurred?data.blurred:data.canvas;
- const x0=Math.min(...boxes.map(b=>b.x)),y0=Math.min(...boxes.map(b=>b.y)),x1=Math.max(...boxes.map(b=>b.x+b.w)),y1=Math.max(...boxes.map(b=>b.y+b.h));
- const cx=(x0+x1)/2,cy=(y0+y1)/2;let cw=(x1-x0)*1.6*zoom,ch=(y1-y0)*2.4*zoom;const ar=600/660;
- if(cw/ch>ar)ch=cw/ar;else cw=ch*ar;
- cw=Math.min(cw,data.w);ch=Math.min(ch,data.h);
- const sx=Math.max(0,Math.min(data.w-cw,cx-cw/2)),sy=Math.max(0,Math.min(data.h-ch,cy-ch/2));
- const out=mk(600,660);out.getContext('2d').drawImage(src,sx,sy,cw,ch,0,0,600,660);
- const faceIn=(data.faces||[]).some(f=>!(f.x>sx+cw||f.x+f.w<sx||f.y>sy+ch||f.y+f.h<sy));
- return{url:out.toDataURL('image/jpeg',.86),faceIn};
+ const r=signRegion(boxes,data.w,data.h);
+ return{url:fullImage(src,1000),focus:regionImage(src,r,700),faceIn:(data.faces||[]).length>0};
 }
 
 /* Simulated analyzeSign (FR-OCR-06) */
@@ -1264,7 +1292,9 @@ const TR={
  'Your content':['あなたのコンテンツ','你的内容','Nội dung của bạn','사용자 콘텐츠'],
  'You keep the rights to photos you take. Only signs you submit for review can become public.':['撮影した写真の権利はあなたにあります。審査に提出した看板だけが公開されることがあります。','你拍摄的照片权利归你所有。只有你提交审核的招牌才可能公开。','Bạn giữ quyền với ảnh mình chụp. Chỉ những biển bạn gửi duyệt mới có thể được công khai.','찍은 사진의 권리는 사용자에게 있어요. 검토를 요청한 간판만 공개될 수 있어요.'],
  'Sign photos':['看板の写真','招牌照片','Ảnh biển hiệu','간판 사진'],
- 'Real sign photos from Wikimedia Commons, used under the licences below. Some photos are cropped.':['Wikimedia Commonsの実際の看板写真を、以下のライセンスに基づいて使用しています。一部の写真は切り抜いています。','招牌照片来自 Wikimedia Commons，依照以下许可使用。部分照片经过裁剪。','Ảnh biển hiệu thật từ Wikimedia Commons, dùng theo các giấy phép bên dưới. Một số ảnh đã được cắt.','Wikimedia Commons의 실제 간판 사진을 아래 라이선스에 따라 썼어요. 일부 사진은 잘라서 썼어요.'],
+ 'Real sign photos from Wikimedia Commons, used under the licences below. Photos are shown in full; a close-up is added where the sign text is small.':['Wikimedia Commonsの実際の看板写真を、以下のライセンスに基づいて使用しています。写真は全体を表示し、文字が小さい場合は拡大も表示します。','招牌照片来自 Wikimedia Commons，依照以下许可使用。照片完整显示，文字较小时另附特写。','Ảnh biển hiệu thật từ Wikimedia Commons, dùng theo các giấy phép bên dưới. Ảnh được hiển thị đầy đủ; nếu chữ nhỏ sẽ có thêm ảnh phóng to.','Wikimedia Commons의 실제 간판 사진을 아래 라이선스에 따라 썼어요. 사진은 전체를 보여 주고, 글자가 작으면 확대 사진을 함께 보여 줘요.'],
+ 'Close-up':['拡大','特写','Phóng to','확대'],
+ 'Close-up of the sign':['看板の拡大','招牌特写','Ảnh phóng to biển hiệu','간판 확대'],
  'Fonts':['フォント','字体','Phông chữ','글꼴'],
  'Libraries':['ライブラリ','库','Thư viện','라이브러리'],
  'Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.':['Pretendard、Noto Sans KR、Black Han Sans、Do Hyeon — SIL Open Font License 1.1。','Pretendard、Noto Sans KR、Black Han Sans、Do Hyeon — SIL Open Font License 1.1。','Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.','Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.'],
@@ -1498,6 +1528,7 @@ const fmtDate=t=>new Date(t).toLocaleDateString(loc(),{weekday:'short',month:'sh
 const shortDate=t=>new Date(t).toLocaleDateString(loc(),{month:'short',day:'numeric'});
 function hydrate(root=document){
  $$('img[data-card]',root).forEach(img=>{if(img.dataset.done)return;img.dataset.done=1;const c=cardById(img.dataset.card);if(c)cardImage(c).then(u=>{img.src=u;});});
+ $$('img[data-closeup]',root).forEach(img=>{if(img.dataset.done)return;img.dataset.done=1;const c=cardById(img.dataset.closeup);if(c)cardCloseup(c).then(u=>{if(u)img.src=u;});});
  $$('img[data-scene]',root).forEach(img=>{if(img.dataset.done)return;img.dataset.done=1;sceneData(img.dataset.scene).then(d=>{img.src=d.url;});});
 }
 const cimg=(id,alt='')=>`<img data-card="${esc(id)}" alt="${esc(alt)}">`;
@@ -1585,7 +1616,8 @@ function mountDeck(el,o){
 }
 function frontFace(id){
  const c=cardById(id);
- return `<div class="ph-img">${cimg(id,'Korean sign')}</div><div class="hint">${S.settings.romanHint?`<span class="roman">${esc(c.roman)}</span>`:''}<span class="h">${ic('touch_app')}Can you read it? Tap to check</span></div>`;
+ const zoom=hasCloseup(id)?`<div class="ph-zoom"><span class="zl">${ic('zoom_in')}Close-up</span><div class="zbox"><img data-closeup="${esc(id)}" alt="Close-up of the sign"></div></div>`:'';
+ return `<div class="ph-img">${cimg(id,'Korean sign')}</div>${zoom}<div class="hint">${S.settings.romanHint?`<span class="roman">${esc(c.roman)}</span>`:''}<span class="h">${ic('touch_app')}Can you read it? Tap to check</span></div>`;
 }
 function backFace(id){
  const c=cardById(id),my=c.deck==='my';
@@ -1780,13 +1812,14 @@ def('ocr',{id:'SCR-07-1',title:'Select the text',req:'FR-OCR-02 · FR-OCR-03',ti
  render({scene}){
   const sel=UI.select.sel;
   return appbar('Select the text',{actions:`<button class="ibtn" data-act="retake" aria-label="Retake">${ic('refresh')}</button>`})+
-  `<div class="body"><div class="ocr-photo" id="ocr-photo"><img data-scene="${scene}" alt="Captured photo"></div>
+  `<div class="body"><div class="ocr-stage" id="ocr-stage"><div class="ocr-photo" id="ocr-photo"><img data-scene="${scene}" alt="Captured photo"></div></div>
   <p class="t-small muted" style="margin:0">Tap the words you want to learn</p><div class="chips" id="ocr-chips"></div>
   <button class="btn" data-act="ocrNext" ${sel.size?'':'disabled'}>Next</button></div>`;
  },
  mount({scene}){
   sceneData(scene).then(d=>{
-   const sel=UI.select.sel,ph=$('#ocr-photo'); if(!ph) return;
+   const sel=UI.select.sel,ph=$('#ocr-photo'),st=$('#ocr-stage'); if(!ph) return;
+   const W=st.clientWidth-16,H=Math.min(560,$('#app').clientHeight*.55),s=Math.min(1,W/d.w,H/d.h);ph.style.width=Math.round(d.w*s)+'px';ph.style.height=Math.round(d.h*s)+'px';
    ph.insertAdjacentHTML('beforeend',d.boxes.map((b,i)=>`<button class="obox ${sel.has(i)?'sel':''} ${b.latin?'latin':''}" style="left:${b.x/d.w*100}%;top:${b.y/d.h*100}%;width:${b.w/d.w*100}%;height:${b.h/d.h*100}%" data-act="ocrToggle" data-i="${i}" aria-pressed="${sel.has(i)}" aria-label="${esc(b.t)}"></button>`).join(''));
    $('#ocr-chips').innerHTML=d.boxes.map((b,i)=>`<button class="chip ${sel.has(i)?'sel':''}" data-act="ocrToggle" data-i="${i}" aria-pressed="${sel.has(i)}">${sel.has(i)?ic('check'):''}${esc(b.t)}</button>`).join('');
   });
@@ -1802,7 +1835,8 @@ def('create',{id:'SCR-07-2',title:'New sign',req:'FR-OCR-04~10',tips:['Edit the 
    :d.status==='limit'?`<div class="status-box">${ic('error')}<span>You've used today's auto-translations. Type the meaning yourself or try again tomorrow.</span></div>`:'';
   return appbar(edit?'Edit sign':'New sign',{backAct:'createBack'})+
   `<div class="body">
-  <div class="crop-prev"><img id="crop-img" src="${d.img}" alt="Cropped sign">${d.scene?`<button class="cropbtn" data-act="crop">${ic('crop')}Crop</button>`:''}</div>
+  <div class="photo-box"><img id="crop-img" src="${d.img}" alt="Sign photo"></div>
+  ${d.focus?`<div class="field"><span class="lab">${ic('zoom_in')}Close-up</span><div class="photo-box sm"><img id="focus-img" src="${d.focus}" alt="Close-up of the sign"></div></div>`:''}
   ${d.faceIn?`<label class="check"><input type="checkbox" id="blur" ${d.blur?'checked':''}> Blur faces</label>`:''}
   <div class="field"><label for="ko">Korean text</label><input class="input" id="ko" value="${esc(d.ko)}" autocomplete="off" lang="ko"><span class="err" id="ko-err">${d.koErr?'Enter Korean text':''}</span></div>
   <div class="field"><span class="lab">Romanization</span><div style="display:flex;align-items:center;gap:8px"><span class="roman" id="roman" style="flex:1">${esc(romanize(d.ko))||'—'}</span><button class="speak" data-act="speakDraft" aria-label="Play pronunciation">${ic('volume_up')}</button></div></div>
@@ -1816,7 +1850,7 @@ def('create',{id:'SCR-07-2',title:'New sign',req:'FR-OCR-04~10',tips:['Edit the 
   $('#meaning').addEventListener('input',e=>{d.meaning=e.target.value;d.auto=false;d.dirty=true;const b=$('label[for=meaning] .badge');b?.remove();});
   $('#blur')?.addEventListener('change',e=>{d.blur=e.target.checked;recrop();});
  }});
-async function recrop(){const d=UI.draft;const data=await sceneData(d.scene);const r=cropFrom(data,d.boxes,d.zoom,d.blur);d.img=r.url;d.faceIn=r.faceIn;const im=$('#crop-img');if(im)im.src=d.img;}
+async function recrop(){const d=UI.draft;const data=await sceneData(d.scene);const r=cardImagesFrom(data,d.boxes,d.blur);d.img=r.url;d.focus=r.focus;const im=$('#crop-img');if(im)im.src=d.img;const fi=$('#focus-img');if(fi)fi.src=d.focus;}
 async function translateDraft(){
  const d=UI.draft;if(!d)return;const text=d.ko.trim();
  if(!/[가-힣]/.test(text)){d.status='';d.parts=[];if(cur().name==='create')render();return;}
@@ -1828,8 +1862,8 @@ async function translateDraft(){
 }
 async function startDraft(sceneId,idxs){
  const data=await sceneData(sceneId);const boxes=idxs.map(i=>data.boxes[i]).sort((a,b)=>a.y-b.y||a.x-b.x);
- const ko=boxes.map(b=>b.t).join(' ');const r=cropFrom(data,boxes,1,true);
- UI.draft={mode:'new',scene:sceneId,boxes,zoom:1,blur:true,faceIn:r.faceIn,img:r.url,ko,meaning:'',auto:true,parts:[],status:'loading',dirty:false};
+ const ko=boxes.map(b=>b.t).join(' ');const r=cardImagesFrom(data,boxes,true);
+ UI.draft={mode:'new',scene:sceneId,boxes,blur:true,faceIn:r.faceIn,img:r.url,focus:r.focus,ko,meaning:'',auto:true,parts:[],status:'loading',dirty:false};
  go('create');translateDraft();
 }
 
@@ -1856,7 +1890,8 @@ def('myCard',{id:'SCR-08-1',title:'My sign',req:'FR-DECK-05 · FR-OCR-07',tips:[
   const c=S.my.find(x=>x.id===id); if(!c) return appbar('')+`<div class="body"><p>Deleted.</p></div>`;
   const p=prog(id);
   return appbar('',{actions:`<button class="ibtn" data-act="editCard" data-id="${id}" aria-label="Edit">${ic('edit')}</button><button class="ibtn" data-act="myMenu" data-id="${id}" aria-label="More options">${ic('more_horiz')}</button>`})+
-  `<div class="body"><div class="crop-prev" style="aspect-ratio:600/520">${cimg(id,'Sign photo')}</div>
+  `<div class="body"><div class="photo-box" style="height:300px">${cimg(id,'Sign photo')}</div>
+  ${c.focus?`<div class="field"><span class="lab">${ic('zoom_in')}Close-up</span><div class="photo-box sm"><img src="${c.focus}" alt="Close-up of the sign"></div></div>`:''}
   <div class="back-ko" style="justify-content:flex-start"><span class="t-h1">${esc(c.ko)}</span><button class="speak" data-act="speak" data-text="${esc(c.ko)}" aria-label="Play pronunciation">${ic('volume_up')}</button></div>
   <div class="roman">${esc(c.roman)}</div>
   ${c.pending?`<div><span class="badge pending">${ic('schedule')}Pending</span></div><p class="t-small muted" style="margin:0">Meaning will be added when you're online.</p>`:`<p class="t-h2" style="margin:0">${esc(c.meaning)} ${c.auto?`<span class="badge" style="vertical-align:middle">${ic('language')}Auto</span>`:''}</p>`}
@@ -2006,17 +2041,16 @@ const A={
  gallery:()=>sheet(`<h2 class="t-h3">Recent photos</h2><div class="gallery">${SCENES.map(s=>`<button data-act="pickPhoto" data-id="${s.id}" aria-label="${s.name}"><img data-scene="${s.id}" alt=""></button>`).join('')}</div>`),
  pickPhoto:e=>{closeLayer();const id=e.dataset.id;if(cur().name!=='camera'||S.cam==='denied'){UI.sceneIdx=SCENES.findIndex(s=>s.id===id);}capture(id);},
  openSettingsCam:()=>{S.cam='granted';save();snack('In the app this opens system settings. Access granted for the demo.');render();},
- typeInstead:async e=>{closeLayer();const data=await sceneData(e.dataset.scene);const box={x:data.w*.2,y:data.h*.3,w:data.w*.6,h:data.h*.25};const r=cropFrom(data,[box]);UI.draft={mode:'new',scene:e.dataset.scene,boxes:[box],zoom:1,blur:true,faceIn:false,img:r.url,ko:'',meaning:'',auto:true,parts:[],status:'',dirty:false};go('create');setTimeout(()=>$('#ko')?.focus(),50);},
+ typeInstead:async e=>{closeLayer();const data=await sceneData(e.dataset.scene);UI.draft={mode:'new',scene:e.dataset.scene,boxes:[],blur:false,faceIn:false,img:fullImage(data.canvas,1000),focus:null,ko:'',meaning:'',auto:true,parts:[],status:'',dirty:false};go('create');setTimeout(()=>$('#ko')?.focus(),50);},
  ocrToggle:e=>{const i=+e.dataset.i,s=UI.select.sel;s.has(i)?s.delete(i):s.add(i);render();},
  retake:()=>back(),
  ocrNext:()=>startDraft(UI.select.scene,[...UI.select.sel]),
  retryTr:()=>translateDraft(),
  speakDraft:e=>speak(UI.draft.ko,e),
- crop:()=>{const d=UI.draft;sheet(`<h2 class="t-h3">Crop</h2><div class="crop-prev"><img id="crop-sheet-img" src="${d.img}" alt=""></div><label class="field"><span class="lab">Zoom out</span><input type="range" id="zoom" min="1" max="2" step="0.05" value="${d.zoom}" style="accent-color:var(--a-primary)"></label><button class="btn" data-act="closeLayer">Done</button>`,el=>{$('#zoom').addEventListener('input',async x=>{d.zoom=+x.target.value;await recrop();$('#crop-sheet-img').src=d.img;});});},
  createBack:()=>{if(UI.draft?.dirty||UI.draft?.mode==='new')dialog({title:'Discard this sign?',body:"Your photo and edits won't be saved.",actions:[{label:'Keep editing'},{label:'Discard',kind:'primary',fn:()=>{UI.draft=null;back();}}]});else{UI.draft=null;back();}},
  saveCard:()=>{
   const d=UI.draft;if(!/[가-힣]/.test(d.ko)){d.koErr=true;render();return;}
-  const base={ko:d.ko.trim(),roman:romanize(d.ko.trim()),meaning:d.meaning.trim(),auto:d.auto&&!!d.meaning,parts:d.parts||[],pending:d.status==='pending'&&!d.meaning.trim(),img:d.img};
+  const base={ko:d.ko.trim(),roman:romanize(d.ko.trim()),meaning:d.meaning.trim(),auto:d.auto&&!!d.meaning,parts:d.parts||[],pending:d.status==='pending'&&!d.meaning.trim(),img:d.img,focus:d.focus||null};
   if(d.mode==='edit'){const c=S.my.find(x=>x.id===d.id);Object.assign(c,base);save();UI.draft=null;back();snack('Changes saved');return;}
   const c={id:'my-'+Date.now(),deck:'my',level:1,style:'shop',created:now(),...base};S.my.unshift(c);save();UI.draft=null;UI.select=null;
   root('my');snack('Added to My Signs','Study now',()=>{if(startSession('my'))go('study');});
@@ -2030,7 +2064,7 @@ const A={
  selDelete:()=>{const ids=[...UI.mySel];dialog({title:`Delete ${ids.length} sign${ids.length>1?'s':''}?`,body:'Their photos and progress will be removed.',actions:[{label:'Cancel'},{label:'Delete',kind:'danger',fn:()=>deleteMy(ids)}]});},
  myMenu:e=>sheet(`<button class="row" data-act="delOne" data-id="${e.dataset.id}" style="color:var(--a-error)">${ic('delete')}<span class="grow">Delete</span></button>`),
  delOne:e=>{const id=e.dataset.id;dialog({title:'Delete 1 sign?',body:'Its photo and progress will be removed.',actions:[{label:'Cancel'},{label:'Delete',kind:'danger',fn:()=>{root('my');deleteMy([id]);}}]});},
- editCard:e=>{closeLayer();const c=S.my.find(x=>x.id===e.dataset.id);UI.draft={mode:'edit',id:c.id,scene:null,img:c.img,ko:c.ko,meaning:c.meaning,auto:c.auto,parts:c.parts,status:c.pending?'pending':'',dirty:false};go('create');},
+ editCard:e=>{closeLayer();const c=S.my.find(x=>x.id===e.dataset.id);UI.draft={mode:'edit',id:c.id,scene:null,img:c.img,focus:c.focus||null,ko:c.ko,meaning:c.meaning,auto:c.auto,parts:c.parts,status:c.pending?'pending':'',dirty:false};go('create');},
  studyMy:()=>{if(startSession('my'))go('study');else snack('Your signs are scheduled for later.');},
  statRange:e=>{UI.statsRange=+e.dataset.n;UI.statsSel=null;render();},
  statSel:e=>{UI.statsSel=UI.statsSel===e.dataset.k?null:e.dataset.k;render();},
@@ -2099,7 +2133,7 @@ const P={
   for(let i=13;i>=1;i--){if(i===7||i===8)continue;const k=dayKey(t0-i*DAY);const r=8+Math.floor(Math.random()*26);days[k]={reviews:r,known:Math.round(r*(.6+Math.random()*.3)),newCards:Math.min(10,Math.floor(r/3))};}
   S.days=days;S.progress={};
   const ids=Object.keys(OFFICIAL).filter(k=>!k.startsWith('q-'));shuffle(ids).slice(0,24).forEach((id,i)=>{const box=1+(i%6);S.progress[id]={box,state:box<=2?'learning':box===6?'mastered':'review',due:t0+(i%3===0?-DAY:INTERVALS[box]),reviews:box+1,lapses:i%4===0?1:0,last:t0-DAY};});
-  const mk1=async(sid,idx,ago)=>{const d=await sceneData(sid);const b=idx.map(i=>d.boxes[i]);const r=cropFrom(d,b);const ko=b.map(x=>x.t).join(' ');const l=lookup(ko);return{id:'my-'+sid+idx.join(''),deck:'my',level:1,style:'shop',created:t0-ago*DAY,ko,roman:romanize(ko),meaning:l?.meaning||'',auto:true,parts:l?.parts||[],pending:false,img:r.url};};
+  const mk1=async(sid,idx,ago)=>{const d=await sceneData(sid);const b=idx.map(i=>d.boxes[i]);const r=cardImagesFrom(d,b);const ko=b.map(x=>x.t).join(' ');const l=lookup(ko);return{id:'my-'+sid+idx.join(''),deck:'my',level:1,style:'shop',created:t0-ago*DAY,ko,roman:romanize(ko),meaning:l?.meaning||'',auto:true,parts:l?.parts||[],pending:false,img:r.url,focus:r.focus};};
   S.my=await Promise.all([mk1('g1',[0],1),mk1('g2',[3],3),mk1('g4',[1,2],5)]);
   S.progress[S.my[1].id]={box:2,state:'learning',due:t0-MIN,reviews:2,lapses:0,last:t0-2*DAY};
   S.onboarded=true;S.firstSessionDone=true;S.notifAsked=true;S.downloads={food:'done',transit:'done'};S.cam='granted';
