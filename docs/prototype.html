@@ -489,7 +489,7 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 <div class="page">
   <header class="page-head">
     <h1>SignSwipe</h1>
-    <p>v1.0 interactive prototype · PRD_SRS v1.1 · UI_SPEC v1.0. Everything is clickable; sign photos are generated scenes.</p>
+    <p>v1.0 interactive prototype · PRD_SRS v1.1 · UI_SPEC v1.0. Everything is clickable. 14 cards and all camera scenes use real sign photos from Wikimedia Commons (credits: Settings → Open-source licenses); the rest are drawn placeholders.</p>
   </header>
   <div class="stage">
     <div class="device"><div class="app" id="app">
@@ -563,15 +563,26 @@ const DECK_DATA=[
 /* Words the simulated translation service (Cloud Function analyzeSign) knows. */
 const DICT={
  '김밥천국':{m:'Gimbap Heaven — a budget snack restaurant chain',p:'김밥:seaweed rice roll|천국:heaven',store:true},
- '24시':{m:'Open 24 hours',p:'24:24|시:hour'},
- '3번 출구':{m:'Exit 3',p:'3번:number 3|출구:exit'},
- '처방조제':{m:'Prescriptions filled here',p:'처방:prescription|조제:dispensing medicine'},
- '매주 월요일':{m:'Every Monday',p:'매주:every week|월요일:Monday'},
- '정기휴무':{m:'Regular closing day',p:'정기:regular|휴무:closed (day off)'},
- '매주 월요일 정기휴무':{m:'Closed every Monday',p:'매주:every week|월요일:Monday|정기:regular|휴무:closed (day off)'},
- '전품목':{m:'All items',p:'전:all|품목:items'},
- '50% 할인':{m:'50% off',p:'50%:50 percent|할인:discount'},
- '전품목 50% 할인':{m:'50% off all items',p:'전품목:all items|50%:50 percent|할인:discount'},
+ '즉석김밥':{m:'Gimbap made to order',p:'즉석:on the spot|김밥:seaweed rice roll'},
+ '24시간 영업합니다':{m:'Open 24 hours',p:'24시간:24 hours|영업합니다:we are open'},
+ '나가는 곳':{m:'Way out (exit)',p:'나가는:going out|곳:place'},
+ '삼성동 방면':{m:'Toward Samseong-dong',p:'삼성동:Samseong-dong (neighborhood)|방면:direction'},
+ '강남소방서':{m:'Gangnam Fire Station',p:'강남:Gangnam|소방서:fire station'},
+ '코엑스 출구 5번':{m:'Exit 5 for COEX',p:'코엑스:COEX (convention center)|출구:exit|5번:number 5'},
+ '코엑스·무역센터':{m:'COEX · World Trade Center',p:'코엑스:COEX (convention center)|무역센터:trade center'},
+ '코엑스':{m:'COEX (convention center)',p:'코엑스:COEX'},
+ '무역센터':{m:'World Trade Center',p:'무역:trade|센터:center'},
+ '봉은사':{m:'Bongeunsa Temple',p:'봉은사:Bongeunsa (Buddhist temple)'},
+ '마스크판매 요일별 5부제 시행안내':{m:'Notice: mask sales by day of the week',p:'마스크:mask|판매:sales|요일별:by weekday|5부제:five-group rotation|시행안내:notice'},
+ '공적 마스크':{m:'Public (government-supplied) masks',p:'공적:public|마스크:mask'},
+ '품절':{m:'Sold out',p:'품절:sold out'},
+ '공적 마스크 품절':{m:'Public masks: sold out',p:'공적:public|마스크:mask|품절:sold out'},
+ '누리약국':{m:'Nuri Pharmacy',p:'누리:Nuri (name)|약국:pharmacy',store:true},
+ '인천공항 우편취급국':{m:'Incheon Airport postal agency (a small post office)',p:'인천공항:Incheon Airport|우편:mail|취급국:handling office'},
+ '국내소포 사전접수':{m:'Domestic parcels: book in advance',p:'국내:domestic|소포:parcel|사전:in advance|접수:registration'},
+ '국제우편 스마트접수':{m:'International mail: online booking',p:'국제:international|우편:mail|스마트:smart (online)|접수:registration'},
+ '3~15% 할인':{m:'3–15% off',p:'3~15%:3 to 15 percent|할인:discount'},
+ '5% 할인':{m:'5% off',p:'5%:5 percent|할인:discount'},
  '할인':{m:'Discount, sale',p:'할인:discount'}
 };
 
@@ -851,76 +862,88 @@ function camera(ctx,w,h,r,tilt=.035){ctx.translate(w/2,h/2);ctx.rotate((r()-.5)*
 async function fontsFor(text){try{await Promise.all(['"Black Han Sans"','"Do Hyeon"','"Noto Sans KR"'].map(f=>document.fonts.load(`900 40px ${f}`,text+'0123456789TEL-%')));}catch(e){}}
 function cardImage(c){
  if(c.deck==='my') return Promise.resolve(c.img);
- if(!IMG.has(c.id)) IMG.set(c.id,fontsFor(c.ko).then(()=>{
+ const cp=CARD_PHOTO[c.id];
+ if(cp&&!IMG.has(c.id)) IMG.set(c.id,photo(cp.p).then(img=>{const cv=mk(600,660);fitDraw(cv.getContext('2d'),600,660,img,cp.r);return cv.toDataURL('image/jpeg',.88);}).catch(()=>paintedImage(c)));
+ if(!IMG.has(c.id)) IMG.set(c.id,paintedImage(c));
+ return IMG.get(c.id);
+}
+function paintedImage(c){
+ return fontsFor(c.ko).then(()=>{
   const w=600,h=660,cv=mk(w,h),ctx=cv.getContext('2d'),r=seeded(c.id);
   ctx.save();camera(ctx,w,h,r);PAINT[c.style](ctx,w,h,r,c);ctx.restore();finish(ctx,w,h);
   return cv.toDataURL('image/jpeg',.86);
- }));
- return IMG.get(c.id);
+ });
 }
 
-/* Camera scenes: photos with OCR text regions (SCR-06/07). */
+/* Real sign photos (Wikimedia Commons, free licences) published next to this
+   page under photos/. Credits are listed in Settings → Open-source licenses
+   and docs/PHOTO_CREDITS.md. Coordinates are in each file's natural pixels. */
+const PHOTOS={"gimbapcheonguk":{"file":"gimbapcheonguk.jpg","title":"Kimbap heaven.jpg","artist":"Ryuch","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:Kimbap_heaven.jpg"},"ex5":{"file":"ex5.jpg","title":"20260609 삼성역 8번 출구.jpg","artist":"Striker9498","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:20260609_%EC%82%BC%EC%84%B1%EC%97%AD_8%EB%B2%88_%EC%B6%9C%EA%B5%AC.jpg"},"chulgu3":{"file":"chulgu3.jpg","title":"20251215 삼성역 임시 출구.jpg","artist":"Striker9498","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:20251215_%EC%82%BC%EC%84%B1%EC%97%AD_%EC%9E%84%EC%8B%9C_%EC%B6%9C%EA%B5%AC.jpg"},"yak9":{"file":"yak9.jpg","title":"Pharmacy Jongno 1.jpg","artist":"Bonnielou2013","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Pharmacy_Jongno_1.jpg"},"uche12":{"file":"uche12.jpg","title":"인천공항T1 우체국 우편취급국(EMS).jpg","artist":"Narubaru7","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","page":"https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%ADT1_%EC%9A%B0%EC%B2%B4%EA%B5%AD_%EC%9A%B0%ED%8E%B8%EC%B7%A8%EA%B8%89%EA%B5%AD(EMS).jpg"},"busstop2":{"file":"busstop2.jpg","title":"수산동 정류장.jpg","artist":"메이","license":"CC BY-SA 1.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/1.0","page":"https://commons.wikimedia.org/wiki/File:%EC%88%98%EC%82%B0%EB%8F%99_%EC%A0%95%EB%A5%98%EC%9E%A5.jpg"},"gimbap7":{"file":"gimbap7.jpg","title":"2020-07-05 원주 찐이네 김밥 IMG 2537.jpg","artist":"Choi Kwang-mo","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:2020-07-05_%EC%9B%90%EC%A3%BC_%EC%B0%90%EC%9D%B4%EB%84%A4_%EA%B9%80%EB%B0%A5_IMG_2537.jpg"},"gukbap":{"file":"gukbap.jpg","title":"Oribori somorigukbap (39908018523).jpg","artist":"lazy fri13th from Tokyo, Japan","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Oribori_somorigukbap_(39908018523).jpg"},"samgyeop":{"file":"samgyeop.jpg","title":"청주 삼겹살 거리.png","artist":"Byhisword","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:%EC%B2%AD%EC%A3%BC_%EC%82%BC%EA%B2%B9%EC%82%B4_%EA%B1%B0%EB%A6%AC.png"},"keopi":{"file":"keopi.jpg","title":"커피숍.jpg","artist":"Hippietrail","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:%EC%BB%A4%ED%94%BC%EC%88%8D.jpg"},"taneun0":{"file":"taneun0.jpg","title":"20260729 상봉역 경의중앙선 용문방면 타는곳 계단.jpg","artist":"Striker9498","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:20260729_%EC%83%81%EB%B4%89%EC%97%AD_%EA%B2%BD%EC%9D%98%EC%A4%91%EC%95%99%EC%84%A0_%EC%9A%A9%EB%AC%B8%EB%B0%A9%EB%A9%B4_%ED%83%80%EB%8A%94%EA%B3%B3_%EA%B3%84%EB%8B%A8.jpg"},"hwajang4":{"file":"hwajang4.jpg","title":"화장실.jpg","artist":"sarang 사탕","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:%ED%99%94%EC%9E%A5%EC%8B%A4.jpg"},"churip0":{"file":"churip0.jpg","title":"DMZ 2582.jpg","artist":"박종우","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","page":"https://commons.wikimedia.org/wiki/File:DMZ_2582.jpg"},"jucha2":{"file":"jucha2.jpg","title":"Parkinglot in Front of the ROKA 102nd Replacement Battalion Entrance sign.jpg","artist":"Lesmilitaribulsse","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Parkinglot_in_Front_of_the_ROKA_102nd_Replacement_Battalion_Entrance_sign.jpg"},"pyeonsign":{"file":"pyeonsign.jpg","title":"편의점 sign.jpg","artist":"Hippietrail","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:%ED%8E%B8%EC%9D%98%EC%A0%90_sign.jpg"},"byeong5":{"file":"byeong5.jpg","title":"Seoul National University Hospital Main Gate 20200128.jpg","artist":"Thddbfk","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Seoul_National_University_Hospital_Main_Gate_20200128.jpg"}};
+const PIMG=new Map();
+function photo(key){
+ if(!PIMG.has(key)) PIMG.set(key,new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('photo '+key));i.src='photos/'+PHOTOS[key].file;}));
+ return PIMG.get(key);
+}
+/* Draws region r=[x,y,w,h] of img into W×H: contained, over a blurred, darkened
+   cover fill when the aspect ratios differ (how phone apps show odd-shaped photos). */
+function fitDraw(ctx,W,H,img,r){
+ const [x,y,w,h]=r,s=Math.min(W/w,H/h),dw=w*s,dh=h*s,ox=(W-dw)/2,oy=(H-dh)/2;
+ if(dw<W-1||dh<H-1){const c=Math.max(W/w,H/h);ctx.save();ctx.filter='blur(22px) brightness(.62) saturate(1.1)';ctx.drawImage(img,x,y,w,h,(W-w*c)/2-30,(H-h*c)/2-30,w*c+60,h*c+60);ctx.restore();}
+ ctx.drawImage(img,x,y,w,h,ox,oy,dw,dh);
+ return b=>({x:(b[0]-x)*s+ox,y:(b[1]-y)*s+oy,w:b[2]*s,h:b[3]*s});
+}
+function photoCredits(){return '<p style="margin:0">Real sign photos from Wikimedia Commons, used under the licences below. Some photos are cropped.</p><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+Object.values(PHOTOS).map(p=>'<li><a href="'+esc(p.page)+'" target="_blank" rel="noopener" style="color:var(--a-primary)">'+esc(p.title)+'</a> — '+esc(p.artist)+', '+(p.licenseUrl?'<a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" style="color:var(--a-primary)">'+esc(p.license)+'</a>':esc(p.license))+'</li>').join('')+'</ul>';}
+/* Official cards that have a real photo: photo key + crop region. */
+const CARD_PHOTO={
+ 'food-gimbap':{p:'gimbap7',r:[690,330,360,400]},
+ 'food-gukbap':{p:'gukbap',r:[70,430,580,530]},
+ 'food-samgyeopsal':{p:'samgyeop',r:[140,140,480,200]},
+ 'food-keopi':{p:'keopi',r:[150,80,1030,520]},
+ 'transit-chulgu':{p:'ex5',r:[900,1180,300,340]},
+ 'transit-taneun':{p:'taneun0',r:[420,40,600,660]},
+ 'notice-hwajangsil':{p:'hwajang4',r:[0,0,1280,450]},
+ 'notice-churipgeumji':{p:'churip0',r:[150,120,890,440]},
+ 'notice-juchajang':{p:'jucha2',r:[600,250,500,480]},
+ 'notice-danggiseyo':{p:'yak9',r:[940,1900,340,376]},
+ 'svc-pyeonuijeom':{p:'pyeonsign',r:[430,130,850,500]},
+ 'med-yakguk':{p:'yak9',r:[0,1400,780,560]},
+ 'med-byeongwon':{p:'byeong5',r:[490,1010,520,260]},
+ 'med-chigwa':{p:'byeong5',r:[95,490,230,200]},
+};
+
+/* Camera scenes (SCR-06/07): real photos with OCR text regions. */
 const SCENES=[
- {id:'g1',name:'Snack shop',paint(ctx,w,h,r){
-   const box=sceneShop(ctx,w,h,r,{ko:'김밥천국',color:'#F57C00'},{dusk:true,y0:.12,y1:.32,textW:w*.62,textCx:w*.44});
-   ctx.save();ctx.shadowColor='#E53935';ctx.shadowBlur=30;ctx.fillStyle='#E53935';ctx.beginPath();ctx.arc(w*.84,h*.22,62,0,7);ctx.fill();ctx.restore();
-   const b2=signText(ctx,'24시',w*.84,h*.22,96,56,{});
-   ctx.fillStyle='#FFE082';ctx.save();ctx.translate(w*.16,h*.58);ctx.rotate(-.04);ctx.fillRect(0,0,170,96);const b3=signText(ctx,'분식',85,48,140,64,{color:'#C62828'});ctx.restore();
-   return{boxes:[{t:'김밥천국',...box},{t:'24시',...b2},{t:'분식',x:w*.16+85-b3.w/2,y:h*.58+48-b3.h/2,w:b3.w,h:b3.h}]};
- }},
- {id:'g2',name:'Subway exit',paint(ctx,w,h,r){
-   const box=sceneTransit(ctx,w,h,r,{ko:'3번 출구',color:null},{y0:.22,y1:.4,lineNo:'3'});
-   const b2=signText(ctx,'Exit 3',w*.62,h*.445,180,40,{color:'#263238',family:'"Noto Sans KR"',weight:700});
-   return{boxes:[{t:'3번 출구',...box},{t:'Exit 3',latin:true,...b2}]};
- }},
- {id:'g3',name:'Pharmacy',paint(ctx,w,h,r){
-   const box=sceneMedical(ctx,w,h,r,{ko:'약국'},{y0:.14,y1:.32});
-   ctx.fillStyle='#FFFFFF';ctx.fillRect(w*.08,h*.42,200,70);const b2=signText(ctx,'처방조제',w*.08+100,h*.42+35,180,46,{color:'#2E7D32',family:'"Noto Sans KR"',weight:900});
-   const fx=w*.7,fy=h*.42;
-   ctx.fillStyle='#1E2228';ctx.beginPath();ctx.moveTo(fx-120,h+20);ctx.quadraticCurveTo(fx-110,fy+120,fx,fy+110);ctx.quadraticCurveTo(fx+110,fy+120,fx+120,h+20);ctx.fill();
-   ctx.fillStyle='#E0B48F';ctx.beginPath();ctx.ellipse(fx,fy+30,52,64,0,0,7);ctx.fill();
-   ctx.fillStyle='#2B1D16';ctx.beginPath();ctx.ellipse(fx,fy-6,56,40,0,Math.PI,0);ctx.fill();
-   ctx.fillStyle='#3B2A22';ctx.fillRect(fx-22,fy+24,10,6);ctx.fillRect(fx+12,fy+24,10,6);ctx.fillStyle='#B57A62';ctx.fillRect(fx-14,fy+60,28,6);
-   return{boxes:[{t:'약국',...box},{t:'처방조제',...b2}],face:{x:fx-62,y:fy-48,w:124,h:146}};
- }},
- {id:'g4',name:'Door notice',paint(ctx,w,h,r){
-   glassDoor(ctx,w,h,r);
-   ctx.save();ctx.translate(w/2,h*.46);ctx.rotate(.02);ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=12;ctx.fillStyle='#FCFCF8';ctx.fillRect(-170,-220,340,440);ctx.restore();
-   ctx.fillStyle='#D32F2F';ctx.fillRect(w/2-120,h*.46-180,240,8);
-   const a=signText(ctx,'매주 월요일',w/2,h*.46-100,270,64,{color:'#212121',family:'"Noto Sans KR"',weight:900});
-   const b=signText(ctx,'정기휴무',w/2,h*.46+10,280,96,{color:'#D32F2F',family:'"Noto Sans KR"',weight:900});
-   smallText(ctx,'영업시간 11:00 - 21:00',w/2,h*.46+130,24,'#555','center',500);
-   ctx.fillStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.moveTo(w*.5,0);ctx.lineTo(w*.7,0);ctx.lineTo(w*.4,h);ctx.lineTo(w*.2,h);ctx.fill();
-   return{boxes:[{t:'매주 월요일',...a},{t:'정기휴무',...b},{t:'영업시간 11:00 - 21:00',x:w/2-150,y:h*.46+114,w:300,h:32,small:true}]};
- }},
- {id:'g5',name:'Sale poster',paint(ctx,w,h,r){
-   sceneShop(ctx,w,h,r,{ko:'신발',color:'#37474F'},{y0:.06,y1:.2});
-   ctx.save();ctx.translate(w/2,h*.6);ctx.rotate(-.03);ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=14;ctx.fillStyle='#D50000';ctx.fillRect(-220,-170,440,340);ctx.restore();
-   const a=signText(ctx,'전품목',w/2,h*.6-80,300,90,{family:'"Black Han Sans"'});
-   const b=signText(ctx,'50% 할인',w/2,h*.6+50,380,120,{color:'#FFEB3B',family:'"Black Han Sans"'});
-   return{boxes:[{t:'신발',x:w/2-60,y:h*.09,w:120,h:h*.08},{t:'전품목',...a},{t:'50% 할인',...b}]};
- }},
- {id:'g6',name:'Night alley',paint(ctx,w,h,r){
-   const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0E1320');g.addColorStop(1,'#2A2230');ctx.fillStyle=g;ctx.fillRect(-60,-60,w+120,h+120);
-   bokeh(ctx,w,h,r,40,['rgba(255,80,120,A)','rgba(80,200,255,A)','rgba(255,210,120,A)']);
-   ctx.globalAlpha=.25;for(let i=0;i<14;i++){ctx.fillStyle=pick(r,['#FF5C8A','#4FC3F7','#FFD54F']);ctx.fillRect(r()*w,r()*h,120+r()*200,6);}ctx.globalAlpha=1;
-   return{boxes:[]};
- }}
+ {id:'g1',name:'Snack shop at night',p:'gimbapcheonguk',r:[20,0,720,960],boxes:[
+  {t:'김밥천국',b:[135,385,425,140]},{t:'즉석김밥',b:[585,362,108,140]},{t:'24시간 영업합니다',b:[62,563,178,42]},{t:'541-1959',b:[232,543,236,50]}]},
+ {id:'g2',name:'Subway exit sign',p:'ex5',r:[0,0,1280,1707],def:'코엑스 출구 5번',boxes:[
+  {t:'나가는 곳',b:[992,822,190,58]},{t:'삼성동 방면',b:[1048,928,135,36]},{t:'강남소방서',b:[1050,985,128,33]},{t:'코엑스 출구 5번',b:[985,1362,113,32]},{t:'COEX EXIT 5',b:[985,1394,113,24]}]},
+ {id:'g3',name:'Station corridor',p:'chulgu3',r:[0,0,1280,1707],boxes:[
+  {t:'코엑스·무역센터',b:[288,950,116,28]},{t:'나가는 곳',b:[570,958,84,34]},{t:'코엑스',b:[904,1032,50,28]},{t:'무역센터',b:[904,1070,68,26]},{t:'봉은사',b:[904,1130,56,26]}],
+  faces:[[312,1036,46,54],[414,1044,44,50],[492,1028,50,58],[630,1068,44,50]]},
+ {id:'g4',name:'Pharmacy door',p:'yak9',r:[0,540,1280,1707],def:'공적 마스크',boxes:[
+  {t:'마스크판매 요일별 5부제 시행안내',b:[176,706,370,36]},{t:'공적 마스크',b:[715,772,392,78]},{t:'품절',b:[778,1193,255,67]},{t:'누리약국',b:[34,1512,692,198]},{t:'당기세요',b:[1136,2040,118,188]}]},
+ {id:'g5',name:'Post office',p:'uche12',r:[0,0,1280,960],boxes:[
+  {t:'인천공항 우편취급국',b:[758,168,170,130]},{t:'국내소포 사전접수',b:[163,512,138,36]},{t:'국제우편 스마트접수',b:[312,497,112,34]},{t:'3~15% 할인',b:[182,600,106,72]},{t:'5% 할인',b:[335,590,70,58]},{t:'EMS',b:[345,525,50,30]}]},
+ {id:'g6',name:'Blurry bus stop',p:'busstop2',r:[160,0,720,960],blur:9,boxes:[]}
 ];
 const SCENE_IMG=new Map();
 function sceneData(id){
- if(!SCENE_IMG.has(id)) SCENE_IMG.set(id,fontsFor('김밥천국24시분식3번출구약국처방조제매주월요일정기휴무영업시간전품목50%할인신발Exit').then(()=>{
-  const s=SCENES.find(x=>x.id===id),w=720,h=960,cv=mk(w,h),ctx=cv.getContext('2d'),r=seeded(id);
-  ctx.save();camera(ctx,w,h,r,.02);const info=s.paint(ctx,w,h,r);ctx.restore();finish(ctx,w,h);
-  // map boxes through the same camera transform so overlays line up
-  const m=(()=>{const c=mk(1,1).getContext('2d');const rr=seeded(id);camera(c,w,h,rr,.02);return c.getTransform();})();
-  const tb=b=>{const pts=[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]].map(([x,y])=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]);const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const pad=8;return{x:Math.min(...xs)-pad,y:Math.min(...ys)-pad,w:Math.max(...xs)-Math.min(...xs)+pad*2,h:Math.max(...ys)-Math.min(...ys)+pad*2};};
-  const boxes=info.boxes.map(b=>({...b,...tb(b),latin:b.latin||!/[가-힣]/.test(b.t)}));
-  const face=info.face?tb(info.face):null;
-  let blurred=null;
-  if(face){const bc=mk(w,h),bx=bc.getContext('2d');bx.drawImage(cv,0,0);const s2=mk(Math.ceil(face.w/14),Math.ceil(face.h/14));s2.getContext('2d').drawImage(cv,face.x,face.y,face.w,face.h,0,0,s2.width,s2.height);bx.imageSmoothingEnabled=false;bx.drawImage(s2,0,0,s2.width,s2.height,face.x,face.y,face.w,face.h);blurred=bc;}
-  return{w,h,canvas:cv,blurred,url:cv.toDataURL('image/jpeg',.86),boxes,face};
- }));
+ if(!SCENE_IMG.has(id)){
+  const s=SCENES.find(x=>x.id===id);
+  SCENE_IMG.set(id,photo(s.p).then(img=>{
+   const w=720,h=960,cv=mk(w,h),ctx=cv.getContext('2d');
+   if(s.blur)ctx.filter=`blur(${s.blur}px)`;
+   const map=fitDraw(ctx,w,h,img,s.r);ctx.filter='none';
+   const pad=6,tb=b=>{const m=map(b);return{x:m.x-pad,y:m.y-pad,w:m.w+pad*2,h:m.h+pad*2};};
+   const boxes=s.boxes.map(b=>({t:b.t,...tb(b.b),latin:!/[가-힣]/.test(b.t)}));
+   const faces=(s.faces||[]).map(f=>tb(f));
+   let blurred=null;
+   if(faces.length){const bc=mk(w,h),bx=bc.getContext('2d');bx.drawImage(cv,0,0);bx.imageSmoothingEnabled=false;
+    for(const f of faces){const t=mk(Math.max(2,Math.ceil(f.w/9)),Math.max(2,Math.ceil(f.h/9)));t.getContext('2d').drawImage(cv,f.x,f.y,f.w,f.h,0,0,t.width,t.height);bx.drawImage(t,0,0,t.width,t.height,f.x,f.y,f.w,f.h);}
+    blurred=bc;}
+   return{w,h,canvas:cv,blurred,url:cv.toDataURL('image/jpeg',.88),boxes,faces,def:s.def};
+  }).catch(()=>({w:720,h:960,canvas:mk(720,960),blurred:null,url:'',boxes:[],faces:[]})));
+ }
  return SCENE_IMG.get(id);
 }
 function cropFrom(data,boxes,zoom=1,blur=true){
@@ -931,7 +954,7 @@ function cropFrom(data,boxes,zoom=1,blur=true){
  cw=Math.min(cw,data.w);ch=Math.min(ch,data.h);
  const sx=Math.max(0,Math.min(data.w-cw,cx-cw/2)),sy=Math.max(0,Math.min(data.h-ch,cy-ch/2));
  const out=mk(600,660);out.getContext('2d').drawImage(src,sx,sy,cw,ch,0,0,600,660);
- const faceIn=data.face&&!(data.face.x>sx+cw||data.face.x+data.face.w<sx||data.face.y>sy+ch||data.face.y+data.face.h<sy);
+ const faceIn=(data.faces||[]).some(f=>!(f.x>sx+cw||f.x+f.w<sx||f.y>sy+ch||f.y+f.h<sy));
  return{url:out.toDataURL('image/jpeg',.86),faceIn};
 }
 
@@ -1232,7 +1255,7 @@ def('result',{id:'SCR-05',title:'Session result',req:'FR-SWP-11 · FR-ONB-05',ti
  }});
 
 /* SCR-06 Camera */
-def('camera',{id:'SCR-06',title:'Camera',dark:true,req:'FR-OCR-01 · FR-OCR-11',tips:['First visit asks for camera access (D-04). “Not now” shows the denied state.','“Next scene” points the camera at another street sign.','Night alley has no text: it shows the recognition-failed sheet.'],
+def('camera',{id:'SCR-06',title:'Camera',dark:true,req:'FR-OCR-01 · FR-OCR-11',tips:['First visit asks for camera access (D-04). “Not now” shows the denied state.','“Next scene” points the camera at another real street photo.','The blurry bus stop has no readable text: it shows the recognition-failed sheet.','Station corridor has people in it: “Blur faces” appears on the next screen.'],
  render(){
   if(S.cam==='denied') return `<div class="cam" style="background:var(--a-bg);color:var(--a-text)">${appbar('',{icon:'close'})}<div class="empty" style="flex:1;justify-content:center"><div class="emo" aria-hidden="true">📷</div><h1 class="t-h3">Camera access is off</h1><p class="t-small muted" style="margin:0">Allow camera access in Settings to scan signs.</p><div style="height:8px"></div><button class="btn" data-act="openSettingsCam">Open Settings</button><button class="btn text" data-act="gallery">Choose from gallery</button></div></div>`;
   const sc=SCENES[UI.sceneIdx%SCENES.length];
@@ -1257,7 +1280,7 @@ async function capture(sceneId){
   sheet(`<h2 class="t-h3">We couldn't find Korean text</h2><ul class="t-body" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px"><li>Move closer</li><li>Face the sign straight on</li><li>Make sure it's well lit</li></ul><button class="btn" data-act="closeLayer">Try again</button><button class="btn text" data-act="typeInstead" data-scene="${sceneId}">Type it instead</button>`);
   return;
  }
- const ko=data.boxes.filter(b=>!b.latin);const big=[...ko].sort((a,b)=>b.w*b.h-a.w*a.h)[0];
+ const ko=data.boxes.filter(b=>!b.latin);const big=ko.find(b=>b.t===data.def)||[...ko].sort((a,b)=>b.w*b.h-a.w*a.h)[0];
  UI.select={scene:sceneId,sel:new Set([data.boxes.indexOf(big)])};
  go('ocr',{scene:sceneId});
 }
@@ -1280,7 +1303,7 @@ def('ocr',{id:'SCR-07-1',title:'Select the text',req:'FR-OCR-02 · FR-OCR-03',ti
  }});
 
 /* SCR-07-2 Create / edit card */
-def('create',{id:'SCR-07-2',title:'New sign',req:'FR-OCR-04~10',tips:['Edit the Korean text: romanization updates instantly, meaning re-translates after 0.6 s.','Toggle Offline in the panel before saving to see the Pending state.','Pharmacy photo includes a face: “Blur faces” pixelates it.'],
+def('create',{id:'SCR-07-2',title:'New sign',req:'FR-OCR-04~10',tips:['Edit the Korean text: romanization updates instantly, meaning re-translates after 0.6 s.','Toggle Offline in the panel before saving to see the Pending state.','Station corridor photo has faces: “Blur faces” pixelates them.'],
  render(){
   const d=UI.draft; const edit=d.mode==='edit';
   const status=d.status==='loading'?`<div class="skel" style="height:52px"></div><div class="t-cap muted">Translating…</div>`
@@ -1423,9 +1446,9 @@ def('notifications',{id:'SCR-10-3',title:'Reminders',req:'FR-PRG-03 · FR-PRG-04
 
 const LEGAL={privacy:['Privacy policy',['What we collect','Your learning progress, the signs you scan, and your account email if you sign in. Photos stay private to your account unless you choose to share them.'],['What we don’t do','We don’t send scanned text or photos to analytics, and we remove photo location data before upload.'],['Your choices','You can delete your account and all data at any time in Settings → Account.']],
  terms:['Terms of service',['Using SignSwipe','SignSwipe is a learning aid. Translations, especially automatic ones, may be imperfect.'],['Your content','You keep the rights to photos you take. Only signs you submit for review can become public.']],
- licenses:['Open-source licenses',['Fonts','Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.'],['Libraries','Flutter, Riverpod, Google ML Kit and others — see the full list in the app build.']]};
+ licenses:['Open-source licenses',['Sign photos','__CREDITS__'],['Fonts','Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.'],['Libraries','Flutter, Riverpod, Google ML Kit and others — see the full list in the app build.']]};
 def('legal',{id:'SCR-10-4',title:'About',req:'FR-SET-05',tips:['Shown in a web view in the app; bundled copy is used offline.'],
- render({k}){const [t,...secs]=LEGAL[k];return appbar(t)+`<div class="body legal">${secs.map(([h,p])=>`<h3>${h}</h3><p style="margin:0">${p}</p>`).join('')}<p class="t-cap muted">Prototype copy — final text from legal review.</p></div>`;}});
+ render({k}){const [t,...secs]=LEGAL[k];return appbar(t)+`<div class="body legal">${secs.map(([h,p])=>`<h3>${h}</h3>${p==='__CREDITS__'?photoCredits():`<p style="margin:0">${p}</p>`}`).join('')}<p class="t-cap muted">Prototype copy — final text from legal review.</p></div>`;}});
 
 /* =========================================================================
    Render
@@ -1586,7 +1609,7 @@ const P={
   S.days=days;S.progress={};
   const ids=Object.keys(OFFICIAL).filter(k=>!k.startsWith('q-'));shuffle(ids).slice(0,24).forEach((id,i)=>{const box=1+(i%6);S.progress[id]={box,state:box<=2?'learning':box===6?'mastered':'review',due:t0+(i%3===0?-DAY:INTERVALS[box]),reviews:box+1,lapses:i%4===0?1:0,last:t0-DAY};});
   const mk1=async(sid,idx,ago)=>{const d=await sceneData(sid);const b=idx.map(i=>d.boxes[i]);const r=cropFrom(d,b);const ko=b.map(x=>x.t).join(' ');const l=lookup(ko);return{id:'my-'+sid+idx.join(''),deck:'my',level:1,style:'shop',created:t0-ago*DAY,ko,roman:romanize(ko),meaning:l?.meaning||'',auto:true,parts:l?.parts||[],pending:false,img:r.url};};
-  S.my=await Promise.all([mk1('g1',[0],1),mk1('g2',[0],3),mk1('g4',[0,1],5)]);
+  S.my=await Promise.all([mk1('g1',[0],1),mk1('g2',[3],3),mk1('g4',[1,2],5)]);
   S.progress[S.my[1].id]={box:2,state:'learning',due:t0-MIN,reviews:2,lapses:0,last:t0-2*DAY};
   S.onboarded=true;S.firstSessionDone=true;S.notifAsked=true;S.downloads={food:'done',transit:'done'};S.cam='granted';
   save();UI.session=null;root('home');snack('Demo data loaded: 2 weeks of history and 3 scanned signs');
