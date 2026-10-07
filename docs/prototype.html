@@ -1638,14 +1638,25 @@ function mountDeck(el,o){
  let busy=false,flipped=false,dx=0,dy=0,ptr=null;
  const W=()=>el.clientWidth||300;
  const setBack=p=>{for(let i=1;i<n;i++){const depth=i-p;nodes[i].style.transform=`translateY(${14*depth}px) scale(${1-.05*depth})`;}};
- const apply=()=>{const w=W(),rot=Math.max(-1,Math.min(1,dx/w))*15;top.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg)`;const p=Math.min(1,Math.abs(dx)/(w*.35));top.querySelector('.stamp.k').style.opacity=dx>0?p:0;top.querySelector('.stamp.u').style.opacity=dx<0?p:0;setBack(p);};
+ let ax=0,ay=0;
+ // The leading edge fades first, like a gradient, then the whole card (fully gone at one card width).
+ const fadeFor=(x,w)=>Math.max(0,Math.min(1,(Math.abs(x)-.15*w)/(.85*w)));
+ const apply=()=>{const w=W(),rot=Math.max(-1,Math.min(1,dx/w))*15;ax=dx;ay=dy;top.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg)`;
+  const fade=fadeFor(dx,w);top.style.opacity=String(1-fade);
+  const mask=fade>0?`linear-gradient(to ${dx>0?'right':'left'}, #000 ${(100-80*fade).toFixed(1)}%, rgba(0,0,0,${(1-fade).toFixed(3)}) 100%)`:'';top.style.webkitMaskImage=mask;top.style.maskImage=mask;const p=Math.min(1,Math.abs(dx)/(w*.35));top.querySelector('.stamp.k').style.opacity=dx>0?p:0;top.querySelector('.stamp.u').style.opacity=dx<0?p:0;setBack(p);};
  setBack(0);
- const anim=(ms,ease)=>{const t=reduced()?'none':`transform ${ms}ms ${ease}`;top.style.transition=t;nodes.forEach((x,i)=>{if(i)x.style.transition=t;});apply();return new Promise(r=>setTimeout(r,reduced()?0:ms+20));};
- async function snap(){dx=0;dy=0;await anim(220,'cubic-bezier(.34,1.56,.64,1)');top.style.transition='';}
+ const EASE={out:t=>1-Math.pow(1-t,3),back:t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);}};
+ // Frame-by-frame tween so the fade and its gradient move with the card.
+ const anim=(ms,ease)=>new Promise(res=>{const tx=dx,ty=dy,sx=ax,sy=ay;top.style.transition='none';nodes.forEach((x,i)=>{if(i)x.style.transition='none';});
+  let done=false;const finish=()=>{if(done)return;done=true;dx=tx;dy=ty;apply();res();};
+  if(reduced()){finish();return;}
+  const t0=performance.now();const step=now=>{if(done)return;const k=Math.min(1,(now-t0)/ms),e=EASE[ease](k);dx=sx+(tx-sx)*e;dy=sy+(ty-sy)*e;apply();if(k<1)requestAnimationFrame(step);else finish();};
+  requestAnimationFrame(step);setTimeout(finish,ms+80);});
+ async function snap(){dx=0;dy=0;await anim(220,'back');}
  async function fly(known){
   if(busy) return;
   if(o.allow&&!o.allow(known?'right':'left')){o.onReject?.();await snap();return;}
-  busy=true;dx=(known?1:-1)*W()*1.6;dy-=40;await anim(250,'ease-out');haptic();o.onAnswer(known,flipped);
+  busy=true;dx=(known?1:-1)*W()*1.6;dy-=40;await anim(320,'out');haptic();o.onAnswer(known,flipped);
  }
  function flip(){if(busy)return;flipped=!flipped;top.classList.toggle('flipped',flipped);o.onFlip?.(flipped);}
  top.addEventListener('pointerdown',e=>{if(busy||e.button>0)return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,s:[[e.clientX,performance.now()]]};top.style.transition='none';});
@@ -1663,7 +1674,7 @@ function mountDeck(el,o){
  };
  top.addEventListener('pointerup',end);top.addEventListener('pointercancel',end);
  return{swipe:k=>fly(k),flip,get flipped(){return flipped;},
-  async animateIn(fromKnown){busy=true;top.style.transition='none';dx=(fromKnown?1:-1)*W()*1.6;dy=-40;apply();void top.offsetWidth;dx=0;dy=0;await anim(300,'cubic-bezier(.34,1.56,.64,1)');busy=false;}};
+  async animateIn(fromKnown){busy=true;top.style.transition='none';dx=(fromKnown?1:-1)*W()*1.6;dy=-40;apply();dx=0;dy=0;await anim(300,'back');busy=false;}};
 }
 function frontFace(id){
  const c=cardById(id);

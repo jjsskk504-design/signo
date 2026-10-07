@@ -56,6 +56,11 @@ class SwipeDeck extends StatefulWidget {
 
   static const topCardKey = ValueKey('swipe-deck-top');
 
+  /// How far the top card has faded (0–1): starts after 15 % of the width
+  /// and is fully transparent at the card's own width.
+  static double fadeFor(double dx, double width) =>
+      width <= 0 ? 0 : ((dx.abs() - .15 * width) / (.85 * width)).clamp(0.0, 1.0);
+
   @override
   State<SwipeDeck> createState() => _SwipeDeckState();
 }
@@ -114,7 +119,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     if (_busy || widget.itemCount == 0) return;
     _busy = true;
     final flipped = _flipped;
-    await _animateTo(Offset((known ? 1 : -1) * _width * 1.6, dy), const Duration(milliseconds: 250), Curves.easeOut);
+    await _animateTo(Offset((known ? 1 : -1) * _width * 1.6, dy), const Duration(milliseconds: 320), Curves.easeOut);
     if (!mounted) return;
     setState(() {
       _drag = Offset.zero;
@@ -176,6 +181,32 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
 
   Widget _buildTop(BuildContext context, double progress) {
     final angle = (_drag.dx / _width).clamp(-1.0, 1.0) * SwipeDeck.maxRotation;
+    final fade = SwipeDeck.fadeFor(_drag.dx, _width);
+    Widget card = Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.cardBuilder(context, 0, _flipped),
+        if (_drag.dx > 0) _Stamp(known: true, opacity: progress),
+        if (_drag.dx < 0) _Stamp(known: false, opacity: progress),
+      ],
+    );
+    if (fade > 0) {
+      // The leading edge fades first, like a gradient, then the whole card.
+      final toRight = _drag.dx > 0;
+      card = Opacity(
+        opacity: 1 - fade,
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => LinearGradient(
+            begin: toRight ? Alignment.centerLeft : Alignment.centerRight,
+            end: toRight ? Alignment.centerRight : Alignment.centerLeft,
+            colors: [Colors.white, Colors.white.withValues(alpha: 1 - fade)],
+            stops: [1 - .8 * fade, 1],
+          ).createShader(rect),
+          child: card,
+        ),
+      );
+    }
     return Positioned.fill(
       child: GestureDetector(
         key: SwipeDeck.topCardKey,
@@ -188,14 +219,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
           child: Transform.rotate(
             angle: angle,
             alignment: Alignment.bottomCenter,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                widget.cardBuilder(context, 0, _flipped),
-                if (_drag.dx > 0) _Stamp(known: true, opacity: progress),
-                if (_drag.dx < 0) _Stamp(known: false, opacity: progress),
-              ],
-            ),
+            child: card,
           ),
         ),
       ),
