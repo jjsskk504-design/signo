@@ -1558,22 +1558,66 @@ const ic=(n,cls='')=>`<span class="ms ${cls}" aria-hidden="true">${n}</span>`;
 const dots=box=>box===0?'○○○':box<=2?'●○○':box<=5?'●●○':'●●●';
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function haptic(){if(S.settings.haptics){try{navigator.vibrate?.(12);}catch(e){}}}
-/* Page-turn "whoosh" as a card leaves: band-passed noise sweeping upward
-   (same recipe as tool/generate_swipe_sounds.mjs for the app). Known = brighter. */
-let actx=null,noiseBuf=null;
+/* Soft book-page-turn sound as a card leaves. The synth below is copied verbatim
+   from tool/generate_swipe_sounds.mjs, which makes the app's WAV files. */
+// <synth>
+/**
+ * A book page turning: paper rustle (low-passed noise with a slow crinkle)
+ * that swells and fades, brightest mid-turn, then a soft low "flap" as the
+ * page settles. No sharp attack, so it stays gentle when repeated.
+ * known = right swipe (a touch brighter), otherwise left swipe.
+ */
+function pageTurnSamples(rate, known) {
+  const ms = 400, n = Math.round(rate * ms / 1000), out = new Float32Array(n);
+  let s = (known ? 7 : 11) >>> 0;
+  const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 * 2 - 1; };
+  const biquad = () => {
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    return (x, type, f, q) => {
+      const w = 2 * Math.PI * f / rate, c = Math.cos(w), a = Math.sin(w) / (2 * q);
+      const b0 = type === 'lp' ? (1 - c) / 2 : (1 + c) / 2;
+      const b1 = type === 'lp' ? 1 - c : -(1 + c);
+      const y = (b0 * x + b1 * x1 + b0 * x2 + 2 * c * y1 - (1 - a) * y2) / (1 + a);
+      x2 = x1; x1 = x; y2 = y1; y1 = y;
+      return y;
+    };
+  };
+  const lp = biquad(), hp = biquad(), flapLp = biquad();
+  const lo = known ? 900 : 750, hi = known ? 2600 : 2100;
+  let crinkle = .5;
+  for (let i = 0; i < n; i++) {
+    const t = i / n;
+    // paper texture: a slowly wandering loudness, like fibres catching
+    crinkle += ((rand() + 1) / 2 - crinkle) * .006;
+    const rustle = rand() * (.35 + crinkle * 1.3);
+    const cutoff = lo + (hi - lo) * Math.sin(Math.PI * Math.min(1, t * 1.15));
+    let y = hp(lp(rustle, 'lp', cutoff, .6), 'hp', 220, .6);
+    const env = t < .42 ? .5 - .5 * Math.cos(Math.PI * t / .42) : Math.exp(-(t - .42) * 5.2);
+    y *= env;
+    // the page settling: a short, very soft low thump
+    const ft = (t - .7) / .16;
+    if (ft > 0 && ft < 1) y += flapLp(rand() * Math.sin(Math.PI * ft), 'lp', 380, .7) * 1.4;
+    out[i] = y;
+  }
+  let peak = 0;
+  for (const v of out) peak = Math.max(peak, Math.abs(v));
+  const fade = Math.round(rate * .03);
+  for (let i = 0; i < n; i++) {
+    out[i] *= .42 / peak;
+    if (i >= n - fade) out[i] *= (n - 1 - i) / fade;
+  }
+  return out;
+}
+// </synth>
+let actx=null;const pageBufs={};
 function swipeSound(known){
  if(!S.settings.swipeSound)return;
  try{
   actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state==='suspended')actx.resume();
-  const sr=actx.sampleRate,dur=.21;
-  if(!noiseBuf){noiseBuf=actx.createBuffer(1,Math.ceil(sr*dur),sr);const d=noiseBuf.getChannelData(0);let x=7;
-   for(let i=0;i<d.length;i++){x=(x*1664525+1013904223)>>>0;d[i]=x/4294967296*2-1;}}
-  const t=actx.currentTime,src=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain();
-  src.buffer=noiseBuf;bp.type='bandpass';bp.Q.value=1.4;
-  bp.frequency.setValueAtTime(known?900:700,t);bp.frequency.exponentialRampToValueAtTime(known?3200:1900,t+dur);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.012);g.gain.exponentialRampToValueAtTime(.008,t+dur);
-  src.connect(bp).connect(g).connect(actx.destination);src.start(t);src.stop(t+dur);
+  let buf=pageBufs[known];
+  if(!buf){const d=pageTurnSamples(actx.sampleRate,known);buf=pageBufs[known]=actx.createBuffer(1,d.length,actx.sampleRate);buf.getChannelData(0).set(d);}
+  const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.start();
  }catch(e){}
 }
 /* Pronunciation: Typecast voice files (voice 은경, tool/generate_tts.mjs) published
