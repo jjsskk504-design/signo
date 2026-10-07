@@ -352,6 +352,12 @@ button{font:inherit;color:inherit}
 .obox{position:absolute;border:2px dashed rgba(255,255,255,.9);border-radius:6px;background:rgba(255,255,255,.06);cursor:pointer;padding:0}
 .obox.sel{border:3px solid var(--a-primary);background:color-mix(in srgb,var(--a-primary) 28%,transparent);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
 .obox.latin{opacity:.55}
+.tr-list{display:flex;flex-direction:column;gap:10px}
+.trc{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.trc .orig{font-size:20px;line-height:26px;font-weight:800;overflow-wrap:anywhere}
+.trc .lang{font-size:12px;color:var(--a-text2);display:flex;align-items:center;gap:4px}
+.trc .lang .ms{font-size:16px}
+.trc .out{font-size:17px;line-height:24px;font-weight:600;border-top:1px solid var(--a-outline);padding-top:8px;overflow-wrap:anywhere}
 .photo-box{background:var(--a-sv);border-radius:16px;padding:8px;height:260px;flex:none}
 .photo-box.sm{height:140px}
 .photo-box img{width:100%;height:100%;object-fit:contain;display:block}
@@ -943,6 +949,7 @@ function signRegion(boxes,W,H){
    page under photos/. Credits are listed in Settings → Open-source licenses
    and docs/PHOTO_CREDITS.md. Coordinates are in each file's natural pixels. */
 const PHOTOS={"gimbapcheonguk":{"file":"gimbapcheonguk.jpg","title":"Kimbap heaven.jpg","artist":"Ryuch","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0","page":"https://commons.wikimedia.org/wiki/File:Kimbap_heaven.jpg"},"ex5":{"file":"ex5.jpg","title":"20260609 삼성역 8번 출구.jpg","artist":"Striker9498","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:20260609_%EC%82%BC%EC%84%B1%EC%97%AD_8%EB%B2%88_%EC%B6%9C%EA%B5%AC.jpg"},"chulgu3":{"file":"chulgu3.jpg","title":"20251215 삼성역 임시 출구.jpg","artist":"Striker9498","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:20251215_%EC%82%BC%EC%84%B1%EC%97%AD_%EC%9E%84%EC%8B%9C_%EC%B6%9C%EA%B5%AC.jpg"},"yak9":{"file":"yak9.jpg","title":"Pharmacy Jongno 1.jpg","artist":"Bonnielou2013","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Pharmacy_Jongno_1.jpg"},"uche12":{"file":"uche12.jpg","title":"인천공항T1 우체국 우편취급국(EMS).jpg","artist":"Narubaru7","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","page":"https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EC%B2%9C%EA%B3%B5%ED%95%ADT1_%EC%9A%B0%EC%B2%B4%EA%B5%AD_%EC%9A%B0%ED%8E%B8%EC%B7%A8%EA%B8%89%EA%B5%AD(EMS).jpg"},"busstop2":{"file":"busstop2.jpg","title":"수산동 정류장.jpg","artist":"메이","license":"CC BY-SA 1.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/1.0","page":"https://commons.wikimedia.org/wiki/File:%EC%88%98%EC%82%B0%EB%8F%99_%EC%A0%95%EB%A5%98%EC%9E%A5.jpg"},"gimbap7":{"file":"gimbap7.jpg","title":"2020-07-05 원주 찐이네 김밥 IMG 2537.jpg","artist":"Choi Kwang-mo","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:2020-07-05_%EC%9B%90%EC%A3%BC_%EC%B0%90%EC%9D%B4%EB%84%A4_%EA%B9%80%EB%B0%A5_IMG_2537.jpg"},"gukbap":{"file":"gukbap.jpg","title":"Oribori somorigukbap (39908018523).jpg","artist":"lazy fri13th from Tokyo, Japan","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:Oribori_somorigukbap_(39908018523).jpg"},"samgyeop":{"file":"samgyeop.jpg","title":"청주 삼겹살 거리.png","artist":"Byhisword","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:%EC%B2%AD%EC%A3%BC_%EC%82%BC%EA%B2%B9%EC%82%B4_%EA%B1%B0%EB%A6%AC.png"},"keopi":{"file":"keopi.jpg","title":"커피숍.jpg","artist":"Hippietrail","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:%EC%BB%A4%ED%94%BC%EC%88%8D.jpg"},"taneun0":{"file":"taneun0.jpg","title":"20260729 상봉역 경의중앙선 용문방면 타는곳 계단.jpg","artist":"Striker9498","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:20260729_%EC%83%81%EB%B4%89%EC%97%AD_%EA%B2%BD%EC%9D%98%EC%A4%91%EC%95%99%EC%84%A0_%EC%9A%A9%EB%AC%B8%EB%B0%A9%EB%A9%B4_%ED%83%80%EB%8A%94%EA%B3%B3_%EA%B3%84%EB%8B%A8.jpg"},"hwajang4":{"file":"hwajang4.jpg","title":"화장실.jpg","artist":"sarang 사탕","license":"Public domain","licenseUrl":"","page":"https://commons.wikimedia.org/wiki/File:%ED%99%94%EC%9E%A5%EC%8B%A4.jpg"},"churip0":{"file":"churip0.jpg","title":"DMZ 2582.jpg","artist":"박종우","license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0","page":"https://commons.wikimedia.org/wiki/File:DMZ_2582.jpg"},"jucha2":{"file":"jucha2.jpg","title":"Parkinglot in Front of the ROKA 102nd Replacement Battalion Entrance sign.jpg","artist":"Lesmilitaribulsse","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Parkinglot_in_Front_of_the_ROKA_102nd_Replacement_Battalion_Entrance_sign.jpg"},"pyeonsign":{"file":"pyeonsign.jpg","title":"편의점 sign.jpg","artist":"Hippietrail","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:%ED%8E%B8%EC%9D%98%EC%A0%90_sign.jpg"},"byeong5":{"file":"byeong5.jpg","title":"Seoul National University Hospital Main Gate 20200128.jpg","artist":"Thddbfk","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Seoul_National_University_Hospital_Main_Gate_20200128.jpg"}};
+Object.assign(PHOTOS,{"chinatown":{"file":"chinatown.jpg","title":"Chinatown, incheon 20230430 002.jpg","artist":"Mobius6","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0","page":"https://commons.wikimedia.org/wiki/File:Chinatown,_incheon_20230430_002.jpg"},"chukasoba":{"file":"chukasoba.jpg","title":"中華そば (4424383753).jpg","artist":"David McKelvey","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0","page":"https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E8%8F%AF%E3%81%9D%E3%81%B0_(4424383753).jpg"},"chieutim":{"file":"chieutim.jpg","title":"Restaurant Chiều Tím, 11 April 2010.jpg","artist":"WhisperToMe","license":"CC0","licenseUrl":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","page":"https://commons.wikimedia.org/wiki/File:Restaurant_Chi%E1%BB%81u_T%C3%ADm,_11_April_2010.jpg"}});
 const PIMG=new Map();
 function photo(key){
  if(!PIMG.has(key)) PIMG.set(key,new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('photo '+key));i.src='photos/'+PHOTOS[key].file;}));
@@ -981,6 +988,13 @@ const SCENES=[
   {t:'마스크판매 요일별 5부제 시행안내',b:[176,706,370,36]},{t:'공적 마스크',b:[715,772,392,78]},{t:'품절',b:[778,1193,255,67]},{t:'누리약국',b:[34,1512,692,198]},{t:'당기세요',b:[1136,2040,118,188]}]},
  {id:'g5',name:'Post office',p:'uche12',boxes:[
   {t:'인천공항 우편취급국',b:[758,168,170,130]},{t:'국내소포 사전접수',b:[163,512,138,36]},{t:'국제우편 스마트접수',b:[312,497,112,34]},{t:'3~15% 할인',b:[182,600,106,72]},{t:'5% 할인',b:[335,590,70,58]},{t:'EMS',b:[345,525,50,30]}]},
+ {id:'g7',name:'Chinatown gate (Chinese)',p:'chinatown',boxes:[
+  {t:'中華街',b:[559,261,118,53]},{t:'COFFEE',b:[96,578,76,20]},{t:'TAKE-OUT',b:[27,707,42,20]}]},
+ {id:'g8',name:'Ramen shop (Japanese)',p:'chukasoba',boxes:[
+  {t:'中華そば',b:[493,246,227,69]},{t:'準備中',b:[420,286,20,84]},{t:'ありがとうございました',b:[691,400,38,84]}]},
+ {id:'g9',name:'Vietnamese restaurant',p:'chieutim',boxes:[
+  {t:'Quán Chiều Tím',b:[84,180,248,104]},{t:'ĐẶC-BIỆT',b:[430,124,86,30]},{t:'HƯƠNG-VỊ THUẦN TUÝ VIỆT-NAM',b:[332,140,280,52]},
+  {t:'01 44 23 83 99',b:[394,174,170,38]},{t:'Restaurant Chiều Tím',b:[672,100,412,160]},{t:'PHỞ',b:[532,412,60,56]},{t:'Plats du Jour',b:[784,404,102,38]}]},
  {id:'g6',name:'Blurry bus stop',p:'busstop2',blur:9,boxes:[]}
 ];
 const SCENE_IMG=new Map();
@@ -992,7 +1006,8 @@ function sceneData(id){
    if(s.blur)ctx.filter=`blur(${s.blur}px)`;
    ctx.drawImage(img,0,0);ctx.filter='none';
    const pad=6,tb=b=>({x:b[0]-pad,y:b[1]-pad,w:b[2]+pad*2,h:b[3]+pad*2});
-   const boxes=s.boxes.map(b=>({t:b.t,...tb(b.b),latin:!/[가-힣]/.test(b.t)}));
+   const kana=s.boxes.some(b=>/[\u3040-\u30ff]/.test(b.t));
+   const boxes=s.boxes.map(b=>({t:b.t,...tb(b.b),lang:signLang(b.t,kana)}));
    const faces=(s.faces||[]).map(f=>tb(f));
    let blurred=null;
    if(faces.length){const bc=mk(w,h),bx=bc.getContext('2d');bx.drawImage(cv,0,0);bx.imageSmoothingEnabled=false;
@@ -1027,6 +1042,94 @@ function analyze(text){
   if(S.translations[k]>100) return res({status:'limit'});
   const hit=lookup(text); res(hit?{status:'ok',...hit}:{status:'error'});
  },850));
+}
+
+/* Sign translation into the app language (FR-OCR-12). The phone app reads
+   the text with ML Kit (Korean, Japanese, Chinese and Latin scripts), finds
+   the language from the script or ML Kit language ID, and translates on the
+   device. Here the demo photos' text and its translations are prepared in
+   advance: SIGN_TR[text] = [source language, {target: translation}]. */
+const SIGN_TR={
+ '김밥천국':['ko',{en:'Gimbap Heaven (a budget snack restaurant chain)',ja:'キンパ天国(格安軽食チェーン)',zh:'紫菜包饭天国(平价小吃连锁店)',vi:'Gimbap Heaven (chuỗi quán ăn nhẹ giá rẻ)'}],
+ '즉석김밥':['ko',{en:'Gimbap made to order',ja:'作りたてキンパ',zh:'现做紫菜包饭',vi:'Gimbap cuộn tại chỗ'}],
+ '24시간 영업합니다':['ko',{en:'Open 24 hours',ja:'24時間営業',zh:'24小时营业',vi:'Mở cửa 24 giờ'}],
+ '나가는 곳':['ko',{en:'Way out',ja:'出口',zh:'出口',vi:'Lối ra'}],
+ '삼성동 방면':['ko',{en:'Toward Samseong-dong',ja:'三成洞方面',zh:'三成洞方向',vi:'Hướng Samseong-dong'}],
+ '강남소방서':['ko',{en:'Gangnam Fire Station',ja:'江南消防署',zh:'江南消防署',vi:'Trạm cứu hỏa Gangnam'}],
+ '코엑스 출구 5번':['ko',{en:'COEX, Exit 5',ja:'COEX 5番出口',zh:'COEX 5号出口',vi:'COEX, lối ra số 5'}],
+ 'COEX EXIT 5':['en',{ko:'코엑스 5번 출구',ja:'COEX 5番出口',zh:'COEX 5号出口',vi:'COEX, lối ra số 5'}],
+ '코엑스 출구 5번 COEX EXIT 5':['ko',{en:'COEX, Exit 5',ja:'COEX 5番出口',zh:'COEX 5号出口',vi:'COEX, lối ra số 5'}],
+ '코엑스·무역센터':['ko',{en:'COEX · Trade Center',ja:'COEX・貿易センター',zh:'COEX·贸易中心',vi:'COEX · Trung tâm Thương mại'}],
+ '코엑스':['ko',{en:'COEX',ja:'COEX',zh:'COEX',vi:'COEX'}],
+ '무역센터':['ko',{en:'Trade Center',ja:'貿易センター',zh:'贸易中心',vi:'Trung tâm Thương mại'}],
+ '봉은사':['ko',{en:'Bongeunsa Temple',ja:'奉恩寺',zh:'奉恩寺',vi:'Chùa Bongeunsa'}],
+ '마스크판매 요일별 5부제 시행안내':['ko',{en:'Notice: face masks are sold by weekday (5-day rotation)',ja:'マスク販売の曜日別5部制実施のお知らせ',zh:'口罩按星期分五组限购实施通知',vi:'Thông báo: bán khẩu trang theo ngày trong tuần (luân phiên 5 ngày)'}],
+ '공적 마스크':['ko',{en:'Public face masks (government supply)',ja:'公的マスク(政府供給)',zh:'公共口罩(政府供应)',vi:'Khẩu trang công (do nhà nước cung cấp)'}],
+ '품절':['ko',{en:'Sold out',ja:'品切れ',zh:'售罄',vi:'Hết hàng'}],
+ '누리약국':['ko',{en:'Nuri Pharmacy',ja:'ヌリ薬局',zh:'Nuri药店',vi:'Nhà thuốc Nuri'}],
+ '당기세요':['ko',{en:'Pull',ja:'引いてください',zh:'请拉',vi:'Kéo'}],
+ '인천공항 우편취급국':['ko',{en:'Incheon Airport Postal Service Office',ja:'仁川空港郵便取扱局',zh:'仁川机场邮政代办所',vi:'Bưu cục sân bay Incheon'}],
+ '국내소포 사전접수':['ko',{en:'Domestic parcels: advance booking',ja:'国内小包 事前受付',zh:'国内包裹 预先受理',vi:'Bưu kiện trong nước: đăng ký trước'}],
+ '국제우편 스마트접수':['ko',{en:'International mail: smart booking',ja:'国際郵便 スマート受付',zh:'国际邮件 智能受理',vi:'Thư quốc tế: đăng ký thông minh'}],
+ '3~15% 할인':['ko',{en:'3–15% off',ja:'3~15%割引',zh:'优惠3~15%',vi:'Giảm 3–15%'}],
+ '5% 할인':['ko',{en:'5% off',ja:'5%割引',zh:'优惠5%',vi:'Giảm 5%'}],
+ 'EMS':['en',{ko:'EMS (국제 특급 우편)',ja:'EMS(国際スピード郵便)',zh:'EMS(国际特快专递)',vi:'EMS (chuyển phát nhanh quốc tế)'}],
+ '中華街':['zh',{en:'Chinatown',ja:'中華街(チャイナタウン)',ko:'차이나타운 (중화가)',vi:'Phố người Hoa (Chinatown)'}],
+ 'TAKE-OUT':['en',{ko:'포장 (테이크아웃)',ja:'テイクアウト',zh:'外带',vi:'Mang đi'}],
+ 'COFFEE':['en',{ko:'커피',ja:'コーヒー',zh:'咖啡',vi:'Cà phê'}],
+ '中華そば':['ja',{en:'Chinese-style ramen',ko:'중화소바 (일본식 라멘)',zh:'中华拉面(日式拉面)',vi:'Mì ramen kiểu Trung Hoa'}],
+ '準備中':['ja',{en:'Getting ready (not open yet)',ko:'준비 중 (아직 영업 전)',zh:'准备中(尚未营业)',vi:'Đang chuẩn bị (chưa mở cửa)'}],
+ 'ありがとうございました':['ja',{en:'Thank you very much',ko:'감사합니다',zh:'谢谢光临',vi:'Xin cảm ơn quý khách'}],
+ 'Quán Chiều Tím':['vi',{en:'Chiều Tím Restaurant ("Purple Afternoon")',ko:'찌에우 띰 식당 (\'보랏빛 오후\')',ja:'チウ・ティム食堂(「紫の午後」)',zh:'Chiều Tím 餐馆(“紫色午后”)'}],
+ 'ĐẶC-BIỆT':['vi',{en:'Special',ko:'특별',ja:'特別',zh:'特色'}],
+ 'HƯƠNG-VỊ THUẦN TUÝ VIỆT-NAM':['vi',{en:'Authentic Vietnamese flavors',ko:'정통 베트남의 맛',ja:'本場ベトナムの味',zh:'纯正越南风味'}],
+ 'ĐẶC-BIỆT HƯƠNG-VỊ THUẦN TUÝ VIỆT-NAM':['vi',{en:'Specialty: authentic Vietnamese flavors',ko:'특선: 정통 베트남의 맛',ja:'名物:本場ベトナムの味',zh:'特色:纯正越南风味'}],
+ 'Restaurant Chiều Tím':['vi',{en:'Chiều Tím Restaurant',ko:'찌에우 띰 레스토랑',ja:'レストラン チウ・ティム',zh:'Chiều Tím 餐厅'}],
+ 'PHỞ':['vi',{en:'Pho (Vietnamese rice noodle soup)',ko:'퍼 (베트남 쌀국수)',ja:'フォー(ベトナムの米麺スープ)',zh:'河粉(越南米粉汤)'}],
+ 'Plats du Jour':['fr',{en:'Dishes of the day',ko:'오늘의 요리',ja:'本日の料理',zh:'今日菜品',vi:'Món trong ngày'}],
+};
+/* Language names, in the app language order [en, ja, zh-Hans, vi, ko]. */
+const LANG_NAMES={
+ ko:['Korean','韓国語','韩语','Tiếng Hàn','한국어'],
+ en:['English','英語','英语','Tiếng Anh','영어'],
+ ja:['Japanese','日本語','日语','Tiếng Nhật','일본어'],
+ zh:['Chinese','中国語','中文','Tiếng Trung','중국어'],
+ vi:['Vietnamese','ベトナム語','越南语','Tiếng Việt','베트남어'],
+ fr:['French','フランス語','法语','Tiếng Pháp','프랑스어'],
+};
+const trTarget=()=>S.lang==='zh-Hans'?'zh':S.lang;
+const langName=c=>(LANG_NAMES[c]||[c])[{en:0,ja:1,'zh-Hans':2,vi:3,ko:4}[S.lang]]||c;
+/* Language from the letters (as the app does), else the prepared entry;
+   Chinese characters count as Japanese when the photo has kana. */
+function signLang(t,kana){
+ if(/[가-힣]/.test(t)) return 'ko';
+ if(/[\u3040-\u30ff]/.test(t)) return 'ja';
+ if(/[\u4e00-\u9fff]/.test(t)) return kana?'ja':'zh';
+ if(SIGN_TR[t]) return SIGN_TR[t][0];
+ return /\p{L}/u.test(t)?'en':null;
+}
+function signTranslate(texts,from){
+ if(!from) return{s:'numbers'};
+ const to=trTarget(); if(from===to) return{s:'same'};
+ const whole=SIGN_TR[texts.join(' ')]?.[1][to]; if(whole) return{s:'ok',t:whole};
+ const parts=texts.map(t=>SIGN_TR[t]?.[1][to]);
+ return parts.every(Boolean)?{s:'ok',t:parts.join(' / ')}:{s:'none'};
+}
+/* Translation cards for the selected text on SCR-07-1, one per language. */
+function ocrTranslations(d){
+ const el=$('#ocr-tr'); if(!el) return;
+ const sel=[...UI.select.sel].map(i=>d.boxes[i]).sort((a,b)=>a.y-b.y||a.x-b.x);
+ const groups=[];
+ for(const b of sel){let g=groups.find(g=>g.lang===b.lang);if(!g)groups.push(g={lang:b.lang,texts:[]});g.texts.push(b.t);}
+ el.innerHTML=groups.map(g=>{
+  const text=g.texts.join(' '),r=signTranslate(g.texts,g.lang),ko=g.lang==='ko';
+  const out=r.s==='ok'?esc(r.t):`<span class="t-small muted">${{same:'Already in your language',numbers:'Numbers only, nothing to translate',none:"Couldn't translate this text."}[r.s]}</span>`;
+  return `<div class="card trc"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><div class="orig" lang="${g.lang||''}">${esc(text)}</div>${ko?`<div class="roman">${esc(romanize(text))}</div>`:''}</div>${ko?`<button class="speak" data-act="speak" data-text="${esc(text)}" aria-label="Play pronunciation">${ic('volume_up')}</button>`:''}</div>
+   ${g.lang?`<div class="lang">${ic('language')}${esc(langName(g.lang))} → ${esc(langName(trTarget()))}</div>`:''}<div class="out">${out}</div></div>`;
+ }).join('');
+ const hasKo=sel.some(b=>b.lang==='ko'),btn=$('#ocr-next'),hint=$('#ocr-hint');
+ if(btn) btn.disabled=!hasKo; if(hint) hint.hidden=hasKo||!sel.length;
+ localize(el);
 }
 
 /* =========================================================================
@@ -1226,6 +1329,13 @@ const TR={
  'Station corridor':['駅の通路','车站通道','Hành lang nhà ga','역 통로'],
  'Pharmacy door':['薬局のドア','药店门口','Cửa nhà thuốc','약국 문'],
  'Blurry bus stop':['ぼやけたバス停','模糊的公交站','Trạm xe buýt bị mờ','흐린 버스 정류장'],
+ 'Make a card':['カードを作る','制作卡片','Tạo thẻ','카드 만들기'],
+ 'Cards are for learning Korean. Text in other languages is translated only.':['カードは韓国語の学習用です。他の言語は翻訳のみ表示します。','卡片用于学习韩语。其他语言只显示翻译。','Thẻ dùng để học tiếng Hàn. Chữ ở ngôn ngữ khác chỉ được dịch.','카드는 한국어 학습용이에요. 다른 언어는 번역만 보여줘요.'],
+ 'Already in your language':['すでにあなたの言語です','已是您的语言','Đã là ngôn ngữ của bạn','이미 사용 중인 언어예요'],
+ 'Numbers only, nothing to translate':['数字のみのため翻訳はありません','只有数字,无需翻译','Chỉ có số, không cần dịch','숫자만 있어 번역할 내용이 없어요'],
+ "Couldn't translate this text.":['この文字は翻訳できませんでした。','无法翻译此文字。','Không dịch được chữ này.','이 글자는 번역하지 못했어요.'],
+ "We couldn't find any text":['文字が見つかりませんでした','未找到文字','Không tìm thấy chữ nào','글자를 찾지 못했어요'],
+ 'Tap the text you want to read':['読みたい文字をタップ','点选想看的文字','Chạm vào chữ bạn muốn đọc','읽고 싶은 글자를 누르세요'],
  'Select the text':['文字を選択','选择文字','Chọn chữ','글자 선택'],
  'Retake':['撮り直す','重拍','Chụp lại','다시 찍기'],
  'Captured photo':['撮影した写真','拍摄的照片','Ảnh đã chụp','찍은 사진'],
@@ -2218,7 +2328,8 @@ function camCapture(){
   const map=fxDraw(cv.getContext('2d'),iw,ih,d.img,{...CAM.fx,shake:false},0);
   const tb=b=>{const p=[map(b[0],b[1]),map(b[0]+b[2],b[1]),map(b[0],b[1]+b[3]),map(b[0]+b[2],b[1]+b[3])];const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),pad=6;return{x:Math.min(...xs)-pad,y:Math.min(...ys)-pad,w:Math.max(...xs)-Math.min(...xs)+pad*2,h:Math.max(...ys)-Math.min(...ys)+pad*2};};
   const inside=b=>b.x>=0&&b.y>=0&&b.x+b.w<=iw&&b.y+b.h<=ih;
-  const boxes=d.scene.boxes.map(b=>({t:b.t,...tb(b.b),latin:!/[가-힣]/.test(b.t)})).filter(inside);
+  const kana=d.scene.boxes.some(b=>/[぀-ヿ]/.test(b.t));
+  const boxes=d.scene.boxes.map(b=>({t:b.t,...tb(b.b),lang:signLang(b.t,kana)})).filter(inside);
   const faces=(d.scene.faces||[]).map(tb);let blurred=null;
   if(faces.length){const bc=mk(iw,ih),bx=bc.getContext('2d');bx.drawImage(cv,0,0);bx.imageSmoothingEnabled=false;for(const fc of faces){const t=mk(Math.max(2,Math.ceil(fc.w/9)),Math.max(2,Math.ceil(fc.h/9)));t.getContext('2d').drawImage(cv,fc.x,fc.y,fc.w,fc.h,0,0,t.width,t.height);bx.drawImage(t,0,0,t.width,t.height,fc.x,fc.y,fc.w,fc.h);}blurred=bc;}
   // text recognition needs a readable photo: blurred, dark or washed-out shots fail like on a phone
@@ -2243,10 +2354,11 @@ async function capture(sceneId){
  const [data]=await Promise.all([sceneData(sceneId),new Promise(res=>setTimeout(res,1200))]);
  if(r) r.innerHTML='';CAM.busy=false;
  if(!data.boxes.length){
-  sheet(`<h2 class="t-h3">We couldn't find Korean text</h2><ul class="t-body" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px"><li>Move closer</li><li>Face the sign straight on</li><li>Make sure it's well lit</li></ul><button class="btn" data-act="closeLayer">Try again</button><button class="btn text" data-act="typeInstead" data-scene="${sceneId}">Type it instead</button>`);
+  sheet(`<h2 class="t-h3">We couldn't find any text</h2><ul class="t-body" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px"><li>Move closer</li><li>Face the sign straight on</li><li>Make sure it's well lit</li></ul><button class="btn" data-act="closeLayer">Try again</button><button class="btn text" data-act="typeInstead" data-scene="${sceneId}">Type it instead</button>`);
   return;
  }
- const ko=data.boxes.filter(b=>!b.latin);const big=ko.find(b=>b.t===data.def)||[...ko].sort((a,b)=>b.w*b.h-a.w*a.h)[0];
+ const ko=data.boxes.filter(b=>b.lang==='ko'),lettered=data.boxes.filter(b=>b.lang),pool=ko.length?ko:lettered.length?lettered:data.boxes;
+ const big=data.boxes.find(b=>b.t===data.def)||[...pool].sort((a,b)=>b.w*b.h-a.w*a.h)[0];
  UI.select={scene:sceneId,sel:new Set([data.boxes.indexOf(big)])};
  go('ocr',{scene:sceneId});
 }
@@ -2275,20 +2387,23 @@ function camPermission(){
 function askMotion(){try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')DeviceMotionEvent.requestPermission().then(()=>camChrome()).catch(()=>{});}catch(e){}}
 
 /* SCR-07-1 OCR select */
-def('ocr',{id:'SCR-07-1',title:'Select the text',req:'FR-OCR-02 · FR-OCR-03',tips:['Tap boxes or chips to choose what to learn. Latin-only text is dimmed.','Selecting several joins them in reading order.'],
+def('ocr',{id:'SCR-07-1',title:'Select the text',req:'FR-OCR-02 · FR-OCR-03 · FR-OCR-12',tips:['Signs in any language are translated into the app language (Settings → Language). Try the Chinatown gate, ramen shop and Vietnamese restaurant photos from the gallery.','Selecting several joins them in reading order, one card per language. Only Korean text can become a study card.','Here the demo photos\' translations are prepared in advance; the phone app recognizes and translates on the device with ML Kit.'],
  render({scene}){
   const sel=UI.select.sel;
   return appbar('Select the text',{actions:`<button class="ibtn" data-act="retake" aria-label="Retake">${ic('refresh')}</button>`})+
   `<div class="body"><div class="ocr-stage" id="ocr-stage"><div class="ocr-photo" id="ocr-photo"><img data-scene="${scene}" alt="Captured photo"></div></div>
-  <p class="t-small muted" style="margin:0">Tap the words you want to learn</p><div class="chips" id="ocr-chips"></div>
-  <button class="btn" data-act="ocrNext" ${sel.size?'':'disabled'}>Next</button></div>`;
+  <p class="t-small muted" style="margin:0">Tap the text you want to read</p><div class="chips" id="ocr-chips"></div>
+  <div class="tr-list" id="ocr-tr" aria-live="polite"></div>
+  <p class="t-small muted" id="ocr-hint" style="margin:0" hidden>Cards are for learning Korean. Text in other languages is translated only.</p>
+  <button class="btn" id="ocr-next" data-act="ocrNext" disabled>${ic('add')}Make a card</button></div>`;
  },
  mount({scene}){
   sceneData(scene).then(d=>{
    const sel=UI.select.sel,ph=$('#ocr-photo'),st=$('#ocr-stage'); if(!ph) return;
    const W=st.clientWidth-16,H=Math.min(560,$('#app').clientHeight*.55),s=Math.min(1,W/d.w,H/d.h);ph.style.width=Math.round(d.w*s)+'px';ph.style.height=Math.round(d.h*s)+'px';
-   ph.insertAdjacentHTML('beforeend',d.boxes.map((b,i)=>`<button class="obox ${sel.has(i)?'sel':''} ${b.latin?'latin':''}" style="left:${b.x/d.w*100}%;top:${b.y/d.h*100}%;width:${b.w/d.w*100}%;height:${b.h/d.h*100}%" data-act="ocrToggle" data-i="${i}" aria-pressed="${sel.has(i)}" aria-label="${esc(b.t)}"></button>`).join(''));
-   $('#ocr-chips').innerHTML=d.boxes.map((b,i)=>`<button class="chip ${sel.has(i)?'sel':''}" data-act="ocrToggle" data-i="${i}" aria-pressed="${sel.has(i)}">${sel.has(i)?ic('check'):''}${esc(b.t)}</button>`).join('');
+   ph.insertAdjacentHTML('beforeend',d.boxes.map((b,i)=>`<button class="obox ${sel.has(i)?'sel':''}" style="left:${b.x/d.w*100}%;top:${b.y/d.h*100}%;width:${b.w/d.w*100}%;height:${b.h/d.h*100}%" data-act="ocrToggle" data-i="${i}" aria-pressed="${sel.has(i)}" aria-label="${esc(b.t)}"></button>`).join(''));
+   $('#ocr-chips').innerHTML=d.boxes.map((b,i)=>`<button class="chip ${sel.has(i)?'sel':''}" data-act="ocrToggle" data-i="${i}" aria-pressed="${sel.has(i)}" lang="${b.lang||''}">${sel.has(i)?ic('check'):''}${esc(b.t)}</button>`).join('');
+   ocrTranslations(d);
   });
  }});
 
@@ -2329,7 +2444,8 @@ async function translateDraft(){
  if(cur().name==='create')render();
 }
 async function startDraft(sceneId,idxs){
- const data=await sceneData(sceneId);const boxes=idxs.map(i=>data.boxes[i]).sort((a,b)=>a.y-b.y||a.x-b.x);
+ const data=await sceneData(sceneId);const boxes=idxs.map(i=>data.boxes[i]).filter(b=>b.lang==='ko').sort((a,b)=>a.y-b.y||a.x-b.x);
+ if(!boxes.length) return;
  const ko=boxes.map(b=>b.t).join(' ');const r=cardImagesFrom(data,boxes,true);
  UI.draft={mode:'new',scene:sceneId,boxes,blur:true,faceIn:r.faceIn,img:r.url,focus:r.focus,ko,meaning:'',auto:true,parts:[],status:'loading',dirty:false};
  go('create');translateDraft();

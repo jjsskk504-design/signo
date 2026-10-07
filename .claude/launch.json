@@ -4,8 +4,21 @@
     {
       "name": "web-build",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["tool/serve_web.mjs", "8080"],
+      "runtimeArgs": [
+        "tool/serve_web.mjs",
+        "8080"
+      ],
       "port": 8080
+    },
+    {
+      "name": "prototype",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tool/serve_web.mjs",
+        "8090",
+        "docs"
+      ],
+      "port": 8090
     }
   ]
 }

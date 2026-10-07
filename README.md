@@ -15,9 +15,9 @@
 | 콘텐츠 | 5개 덱, 42장 (음식·교통·안내/경고·편의시설·의료) | FR-DECK-01~03 (출시 목표: 8덱 400장) |
 | 로마자 변환기 | 국립국어원 표기법: 연음, 구개음화, 비음화, 유음화, ㅎ 축약 | FR-OCR-05 |
 | 기타 | 온보딩 튜토리얼, 설정(세션 크기, 하루 새 카드, 로마자 힌트, 자동 발음, 느린 발음, 햅틱, 스와이프 소리, 초기화), 다크 모드 | FR-ONB-03, FR-SET |
-| 카메라 (Android·iOS) | 홈 오른쪽 위 📷. 실시간 촬영 품질 안내(흔들림·밝기·초점·간판 위치·잘림·거리·기울기·글자 크기 중 가장 중요한 하나), 수평선 가이드, 탭 초점, 손전등, 셔터 순간 흔들림 재확인, ML Kit 한국어 OCR, 전체 사진 위 글자 선택 + 로마자·발음 | FR-CAM-01~12, FR-OCR-01~03·05 |
+| 카메라 (Android·iOS) | 홈 오른쪽 위 📷. 실시간 촬영 품질 안내(흔들림·밝기·초점·간판 위치·잘림·거리·기울기·글자 크기 중 가장 중요한 하나), 수평선 가이드, 탭 초점, 손전등, 셔터 순간 흔들림 재확인, ML Kit OCR(한국어·일본어·중국어·라틴 문자), 전체 사진 위 글자 선택 + 로마자·발음, **어느 나라 간판이든 앱 언어로 온디바이스 번역**(언어 팩은 처음 한 번 받음) | FR-CAM-01~12, FR-OCR-01~03·05·12 |
 
-아직 구현하지 않은 것 (PRD §10 순서): Firebase 연동·계정·동기화(M3), Drift DB 전환(M3), 찍은 간판을 "내 간판" 카드로 저장·번역(M4), 앨범에서 사진 고르기, 다국어 UI(M5), 알림(M5).
+아직 구현하지 않은 것 (PRD §10 순서): Firebase 연동·계정·동기화(M3), Drift DB 전환(M3), 찍은 간판을 "내 간판" 카드로 저장·번역(M4), 앨범에서 사진 고르기, 화면 문구 다국어화(M5, 지금은 카드 뜻과 간판 번역만 앱 언어를 따름), 알림(M5).
 
 ### 카메라 구조 (`lib/scan/`)
 
@@ -27,6 +27,8 @@
 | `quality/frame_analyzer.dart` | 밝기·하이라이트, 초점(라플라시안 분산), 프레임 차이 흔들림, 직선 기울기(소벨 4θ) |
 | `quality/text_layout.dart` | ML Kit 글자 줄 상자 → 간판 영역, 잘림, 가이드 대비 크기, 글자 높이(px) |
 | `quality/capture_quality.dart` | 기준값, 우선순위 판단, 깜빡임 방지·✓ 확인·자동 촬영 준비 필터 |
+| `sign_language.dart` | 문자 체계 판별, 세 인식기 결과 합치기, 줄별 언어 결정 |
+| `sign_translator.dart` / `translation_card.dart` | ML Kit 온디바이스 번역(언어 팩 확인·받기) / 결과 화면의 번역 카드 |
 | `motion_monitor.dart` | 자이로(흔들림 °/s)·중력(기울기) 센서 |
 | `scan_controller.dart` | 카메라·이미지 스트림(분석 200ms, OCR 700ms 간격)·탭 초점·손전등·촬영 |
 | `scan_page_io.dart` / `scan_page_stub.dart` | 카메라·결과 화면 / 웹 빌드용 안내 화면 |
@@ -35,13 +37,17 @@
 
 **기기에서 실행하기**
 
-- Android: 휴대폰을 USB 디버깅으로 연결하고 `flutter run`. 한국어 OCR 모델(`com.google.mlkit:text-recognition-korean`)은 `android/app/build.gradle.kts`에 들어 있습니다.
-- iOS: `ios/Podfile`이 처음 생성된 뒤(첫 `flutter build ios`) 아래 두 줄을 넣고 `pod install`. 카메라 권한 문구는 `Info.plist`에 있습니다.
+- Android: 휴대폰을 USB 디버깅으로 연결하고 `flutter run`. 한국어·일본어·중국어 OCR 모델은 `android/app/build.gradle.kts`에 들어 있습니다.
+- iOS: `ios/Podfile`이 처음 생성된 뒤(첫 `flutter build ios`) 아래 줄들을 넣고 `pod install`. 카메라 권한 문구는 `Info.plist`에 있습니다.
 
 ```ruby
 platform :ios, '15.5'
 pod 'GoogleMLKit/TextRecognitionKorean', '~> 9.0.0'
+pod 'GoogleMLKit/TextRecognitionJapanese', '~> 9.0.0'
+pod 'GoogleMLKit/TextRecognitionChinese', '~> 9.0.0'
 ```
+
+번역 언어 팩은 앱 안에서 처음 번역할 때 사용자가 "Download"를 눌러 받습니다(언어당 약 30 MB, 영어는 내장).
 간판 사진이 아직 없어서 카드 앞면은 간판 스타일로 그린 그림을 씁니다. 카드에 `imageAsset`을 넣으면 실제 사진으로 바뀝니다.
 
 ## 실행
@@ -70,6 +76,8 @@ flutter build web
 node tool/serve_web.mjs 8080
 ```
 
+HTML 프로토타입(사진 포함)은 `node tool/serve_web.mjs 8090 docs` 후 http://localhost:8090/prototype.html.
+
 키보드: ← 몰라요, → 알아요, Space 뒤집기, Z 되돌리기.
 
 ### 한글 경로 주의
@@ -94,7 +102,7 @@ lib/
   ui/          screens/ (onboarding, home, session, result, settings), widgets/ (swipe deck, flip card, signboard)
 assets/content/decks.json   공식 덱 콘텐츠
 assets/sounds/              스와이프 넘김 소리 (`node tool/generate_swipe_sounds.mjs`로 생성)
-test/          도메인·상태·콘텐츠 검증·위젯 테스트 (73개)
+test/          도메인·상태·콘텐츠 검증·위젯 테스트 (86개)
 ```
 
 `test/content_test.dart`는 모든 공식 카드의 로마자 표기를 변환기 결과와 대조하고, 단어 분해가 원문과 일치하는지 검사합니다. 콘텐츠를 추가할 때 오타를 잡아 줍니다.

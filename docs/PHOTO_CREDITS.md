@@ -19,6 +19,9 @@
 | churip0.jpg | 출입금지 카드 | [DMZ 2582.jpg](https://commons.wikimedia.org/wiki/File:DMZ_2582.jpg) | 박종우 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
 | jucha2.jpg | 주차장 카드 | [Parkinglot in Front of the ROKA 102nd Replacement Battalion Entrance sign.jpg](https://commons.wikimedia.org/wiki/File:Parkinglot_in_Front_of_the_ROKA_102nd_Replacement_Battalion_Entrance_sign.jpg) | Lesmilitaribulsse | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | pyeonsign.jpg | 편의점 카드 | [편의점 sign.jpg](https://commons.wikimedia.org/wiki/File:%ED%8E%B8%EC%9D%98%EC%A0%90_sign.jpg) | Hippietrail | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| chinatown.jpg | 카메라 예시 사진 (중국어 간판: 인천 차이나타운 패루 中華街) | [Chinatown, incheon 20230430 002.jpg](https://commons.wikimedia.org/wiki/File:Chinatown,_incheon_20230430_002.jpg) | Mobius6 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| chukasoba.jpg | 카메라 예시 사진 (일본어 간판: 라멘집 노렌 中華そば) | [中華そば (4424383753).jpg](https://commons.wikimedia.org/wiki/File:%E4%B8%AD%E8%8F%AF%E3%81%9D%E3%81%B0_(4424383753).jpg) | David McKelvey | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| chieutim.jpg | 카메라 예시 사진 (베트남어·프랑스어 간판: 베트남 식당) | [Restaurant Chiều Tím, 11 April 2010.jpg](https://commons.wikimedia.org/wiki/File:Restaurant_Chi%E1%BB%81u_T%C3%ADm,_11_April_2010.jpg) | WhisperToMe | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | byeong5.jpg | 병원·치과 카드 | [Seoul National University Hospital Main Gate 20200128.jpg](https://commons.wikimedia.org/wiki/File:Seoul_National_University_Hospital_Main_Gate_20200128.jpg) | Thddbfk | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
 CC BY-SA 사진을 잘라 만든 이미지는 같은 라이선스(CC BY-SA)를 따릅니다. 출시용 공식 콘텐츠는 직접 촬영한 사진으로 바꾸는 것을 권장합니다(PRD §11).

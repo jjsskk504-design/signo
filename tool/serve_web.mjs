@@ -1,11 +1,12 @@
-// Serves build/web for a quick browser preview: `node tool/serve_web.mjs [port]`
-// Run `flutter build web` first.
+// Serves build/web for a quick browser preview: `node tool/serve_web.mjs [port] [dir]`
+// Run `flutter build web` first. Pass `docs` as dir to serve the HTML prototype.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'build', 'web');
+const project = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const root = process.argv[3] ? join(project, process.argv[3]) : join(project, 'build', 'web');
 const port = Number(process.argv[2] ?? 8080);
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -14,6 +15,7 @@ const types = {
   '.json': 'application/json',
   '.wasm': 'application/wasm',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.otf': 'font/otf',
   '.ttf': 'font/ttf',
