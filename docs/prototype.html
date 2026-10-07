@@ -2,7 +2,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=IBM+Plex+Mono:wght@500&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;900&family=Noto+Sans+JP:wght@400;500;700;800&family=Noto+Sans+SC:wght@400;500;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,bar_chart,battery_full,check,chevron_right,close,cloud_off,crop,delete,download,download_done,downloading,edit,error,fiber_new,flag,flash_auto,flash_off,flash_on,flashlight_off,flashlight_on,flip,home,info,language,lightbulb,local_fire_department,more_horiz,notifications,person,photo_camera,photo_library,play_arrow,refresh,replay,schedule,settings,signal_cellular_alt,signpost,sort,style,touch_app,undo,vibration,volume_up,wifi,wifi_off,zoom_in&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,bar_chart,battery_full,check,chevron_left,chevron_right,close,cloud_off,crop,delete,download,download_done,downloading,edit,error,fiber_new,fit_screen,flag,flash_auto,flash_off,flash_on,flashlight_off,flashlight_on,flip,home,info,language,lightbulb,local_fire_department,more_horiz,notifications,person,photo_camera,photo_library,play_arrow,refresh,remove,replay,schedule,settings,signal_cellular_alt,signpost,sort,style,touch_app,undo,vibration,visibility,volume_up,wifi,wifi_off,zoom_in&display=block">
 <style>
 /* Layout: phone-frame prototype centred, with a review panel beside it (stacks below on narrow screens). */
 :root{
@@ -194,7 +194,7 @@ button{font:inherit;color:inherit}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;background:var(--a-surface);box-shadow:0 10px 20px var(--a-shadow);overflow:hidden;display:flex;flex-direction:column}
 .face.back{transform:rotateY(180deg);overflow-y:auto;padding:16px 18px 20px;gap:10px;touch-action:pan-y}
 .face .ph-img{flex:1;min-height:0;background:var(--a-sv);position:relative;padding:10px}
-.face .ph-zoom{flex:none;height:30%;min-height:96px;display:flex;flex-direction:column;gap:4px;padding:8px 12px 0;background:var(--a-surface)}
+.face .ph-zoom-old{flex:none;height:30%;min-height:96px;display:flex;flex-direction:column;gap:4px;padding:8px 12px 0;background:var(--a-surface)}
 .zl{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--a-text2)}
 .zl .ms{font-size:16px}
 .zbox{flex:1;min-height:0;background:var(--a-sv);border-radius:12px;padding:6px}
@@ -358,6 +358,57 @@ button{font:inherit;color:inherit}
 .trc .lang{font-size:12px;color:var(--a-text2);display:flex;align-items:center;gap:4px}
 .trc .lang .ms{font-size:16px}
 .trc .out{font-size:17px;line-height:24px;font-weight:600;border-top:1px solid var(--a-outline);padding-top:8px;overflow-wrap:anywhere}
+/* ---------- photo analysis (SCR-07-3) ---------- */
+.xp{position:absolute;inset:0;pointer-events:auto;background:#0B0B0B;color:#fff;display:flex;flex-direction:column;z-index:2;animation:up2 .2s ease-out}
+.xp-top{display:flex;align-items:center;gap:8px;padding:6px 8px;flex:none}
+.xp-top .ibtn{color:#fff}
+.xp-title{display:flex;flex-direction:column;line-height:1.2}
+.xp-title b{font-size:16px}
+.xs-count{font-size:12px;color:rgba(255,255,255,.7);min-height:15px}
+.xs-stage{position:relative;overflow:hidden;background:#0B0B0B;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;flex:1;min-height:0}
+.xs-stage:active{cursor:grabbing}
+.xs-view{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.xs-view img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.xs-boxes{position:absolute;inset:0;pointer-events:none}
+.xs-box{position:absolute;pointer-events:auto;border:2px solid #fff;background:rgba(255,255,255,.06);border-radius:6px;padding:0;cursor:pointer;box-shadow:0 0 0 1.5px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.25);animation:boxIn .25s ease-out both}
+.xs-box.sym{border-style:dashed}
+.xs-box.on{border:2.5px solid #3CD43C;background:rgba(60,212,60,.16)}
+.xs-box.dim{opacity:.55}
+.xs-badge{position:absolute;left:-9px;top:-9px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#111;color:#fff;border:1.5px solid #fff;font:700 12px/17px var(--f-app);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.xs-box.on .xs-badge{background:#3CD43C;color:#04210A;border-color:#04210A}
+@keyframes boxIn{from{opacity:0;transform:scale(.92)}}
+.xs-scan{position:absolute;inset:0;pointer-events:none;display:none}
+.xs-stage.scanning .xs-scan{display:block}
+.xs-scan i{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#3CD43C,transparent);box-shadow:0 0 16px #3CD43C;animation:scanY .9s ease-in-out}
+.xs-scan span{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+@keyframes scanY{from{top:0}to{top:100%}}
+.xs-tools{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.xs-tool{width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.xs-tool .ms{font-size:20px}
+.xs-panel{flex:none;background:var(--a-surface);color:var(--a-text);border-radius:20px 20px 0 0;padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px;max-height:46%;overflow-y:auto}
+.xs-head{display:flex;align-items:center;gap:8px}
+.xs-head .ibtn{width:36px;height:36px}
+.xs-num{min-width:26px;height:26px;border-radius:13px;background:var(--a-primary);color:var(--a-onp);display:grid;place-items:center;font-weight:800;font-size:14px;padding:0 6px}
+.btn.sm{height:36px;width:auto;padding:0 12px;font-size:14px;gap:4px}
+.btn.sm .ms{font-size:18px}
+.xs-result{display:flex;flex-direction:column;gap:6px}
+.xs-text{font-size:22px;line-height:28px;font-weight:800;overflow-wrap:anywhere}
+.xs-lang,.xs-kind{font-size:12px;color:var(--a-text2);display:flex;align-items:center;gap:4px}
+.xs-lang .ms,.xs-kind .ms{font-size:16px}
+.xs-out{font-size:17px;line-height:24px;font-weight:600;border-top:1px solid var(--a-outline);padding-top:8px;overflow-wrap:anywhere}
+.xs-reading{display:flex;align-items:center;gap:8px;color:var(--a-text2);font-size:14px;min-height:56px}
+.xs-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.xs-chips .chip{flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.xs-cn{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--a-sv);font-size:11px}
+.chip.sel .xs-cn{background:rgba(255,255,255,.3)}
+/* embedded on SCR-07-1 */
+.xs-page{padding:0;gap:0}
+.xs-page .xs-stage{flex:1;min-height:300px}
+.xs-page .xs-panel{max-height:none;border-radius:0;flex:none}
+/* study card: open the analysis */
+.xs-open{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--a-outline);background:var(--a-surface);color:var(--a-text);font:600 13px var(--f-app);cursor:pointer}
+.xs-open .ms{font-size:18px;color:var(--a-primary)}
+.xs-open .xs-cn{background:var(--a-pc);color:var(--a-onpc)}
 .photo-box{background:var(--a-sv);border-radius:16px;padding:8px;height:260px;flex:none}
 .photo-box.sm{height:140px}
 .photo-box img{width:100%;height:100%;object-fit:contain;display:block}
@@ -909,16 +960,6 @@ function cardImage(c){
  if(!IMG.has(c.id)) IMG.set(c.id,paintedImage(c));
  return IMG.get(c.id);
 }
-/* Close-up of the sign for cards whose text is small in the full photo.
-   The region always holds the whole sign plus a margin, so no letter is cut. */
-const CLOSE=new Map();
-const hasCloseup=id=>{const c=cardById(id);return !!(c&&(c.deck==='my'?c.focus:CARD_PHOTO[id]?.focus));};
-function cardCloseup(c){
- if(c.deck==='my') return Promise.resolve(c.focus||null);
- const cp=CARD_PHOTO[c.id]; if(!cp?.focus) return Promise.resolve(null);
- if(!CLOSE.has(c.id)) CLOSE.set(c.id,photo(cp.p).then(img=>regionImage(img,cp.focus)).catch(()=>null));
- return CLOSE.get(c.id);
-}
 function paintedImage(c){
  return fontsFor(c.ko).then(()=>{
   const w=600,h=660,cv=mk(w,h),ctx=cv.getContext('2d'),r=seeded(c.id);
@@ -955,24 +996,24 @@ function photo(key){
  if(!PIMG.has(key)) PIMG.set(key,new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('photo '+key));i.src='photos/'+PHOTOS[key].file;}));
  return PIMG.get(key);
 }
-function photoCredits(){return '<p style="margin:0">Real sign photos from Wikimedia Commons, used under the licences below. Photos are shown in full; a close-up is added where the sign text is small.</p><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+Object.values(PHOTOS).map(p=>'<li><a href="'+esc(p.page)+'" target="_blank" rel="noopener" style="color:var(--a-primary)">'+esc(p.title)+'</a> — '+esc(p.artist)+', '+(p.licenseUrl?'<a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" style="color:var(--a-primary)">'+esc(p.license)+'</a>':esc(p.license))+'</li>').join('')+'</ul>';}
-/* Official cards with a real photo. `focus` (optional) is the whole sign with
-   margin, used only for the extra close-up; the full photo is always shown. */
+function photoCredits(){return '<p style="margin:0">Real sign photos from Wikimedia Commons, used under the licences below. Photos are shown in full; tap Explore photo to zoom into any part.</p><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">'+Object.values(PHOTOS).map(p=>'<li><a href="'+esc(p.page)+'" target="_blank" rel="noopener" style="color:var(--a-primary)">'+esc(p.title)+'</a> — '+esc(p.artist)+', '+(p.licenseUrl?'<a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" style="color:var(--a-primary)">'+esc(p.license)+'</a>':esc(p.license))+'</li>').join('')+'</ul>';}
+/* Official cards with a real photo, always shown whole. Its readable areas
+   (PHOTO_REGIONS / SCENES) open in the photo analysis (SCR-07-3). */
 const CARD_PHOTO={
  'food-gimbap':{p:'gimbap7'},
  'food-gukbap':{p:'gukbap'},
  'food-samgyeopsal':{p:'samgyeop'},
  'food-keopi':{p:'keopi'},
- 'transit-chulgu':{p:'ex5',focus:[930,1240,230,290]},
+ 'transit-chulgu':{p:'ex5'},
  'transit-taneun':{p:'taneun0'},
  'notice-hwajangsil':{p:'hwajang4'},
  'notice-churipgeumji':{p:'churip0'},
  'notice-juchajang':{p:'jucha2'},
- 'notice-danggiseyo':{p:'yak9',focus:[1090,2000,190,276]},
+ 'notice-danggiseyo':{p:'yak9'},
  'svc-pyeonuijeom':{p:'pyeonsign'},
  'med-yakguk':{p:'yak9'},
  'med-byeongwon':{p:'byeong5'},
- 'med-chigwa':{p:'byeong5',focus:[95,540,335,95]},
+ 'med-chigwa':{p:'byeong5'},
 };
 
 /* Camera scenes (SCR-06/07): whole real photos with OCR text regions. */
@@ -980,7 +1021,7 @@ const SCENES=[
  {id:'g1',name:'Snack shop at night',p:'gimbapcheonguk',boxes:[
   {t:'김밥천국',b:[135,385,425,140]},{t:'즉석김밥',b:[585,362,108,140]},{t:'24시간 영업합니다',b:[62,563,178,42]},{t:'541-1959',b:[232,543,236,50]}]},
  {id:'g2',name:'Subway exit sign',p:'ex5',def:'코엑스 출구 5번',boxes:[
-  {t:'나가는 곳',b:[992,822,190,58]},{t:'삼성동 방면',b:[1048,928,135,36]},{t:'강남소방서',b:[1050,985,128,33]},{t:'코엑스 출구 5번',b:[985,1362,113,32]},{t:'COEX EXIT 5',b:[985,1394,113,24]}]},
+  {t:'나가는 곳',b:[992,822,190,58]},{t:'삼성동 방면',b:[1048,928,135,36]},{t:'강남소방서',b:[1050,985,128,33]},{t:'코엑스 출구 5번',b:[985,1362,113,32]},{t:'COEX EXIT 5',b:[985,1394,113,24]},{t:'COEX 出口 5 (コエックス)',b:[985,1420,113,46]}]},
  {id:'g3',name:'Station corridor',p:'chulgu3',boxes:[
   {t:'코엑스·무역센터',b:[288,950,116,28]},{t:'나가는 곳',b:[570,958,84,34]},{t:'코엑스',b:[904,1032,50,28]},{t:'무역센터',b:[904,1070,68,26]},{t:'봉은사',b:[904,1130,56,26]}],
   faces:[[312,1036,46,54],[414,1044,44,50],[492,1028,50,58],[630,1068,44,50]]},
@@ -1018,12 +1059,12 @@ function sceneData(id){
  }
  return SCENE_IMG.get(id);
 }
-/* Images for a user-made card: the whole photo (faces pixelated if asked) plus
-   a close-up of the selected text with a generous margin. */
+/* Areas of a scene photo scaled to the saved card image (fullImage, 1000 px). */
+function photoRegions(data){const k=Math.min(1,1000/Math.max(data.w,data.h));return data.boxes.map(b=>({t:b.t,lang:b.lang,sym:null,x:b.x*k,y:b.y*k,w:b.w*k,h:b.h*k})).sort((a,b)=>a.y-b.y||a.x-b.x);}
+/* Images for a user-made card: the whole photo (faces pixelated if asked). */
 function cardImagesFrom(data,boxes,blur=true){
  const src=blur&&data.blurred?data.blurred:data.canvas;
- const r=signRegion(boxes,data.w,data.h);
- return{url:fullImage(src,1000),focus:regionImage(src,r,700),faceIn:(data.faces||[]).length>0};
+ return{url:fullImage(src,1000),faceIn:(data.faces||[]).length>0};
 }
 
 /* Simulated analyzeSign (FR-OCR-06) */
@@ -1057,6 +1098,7 @@ const SIGN_TR={
  '삼성동 방면':['ko',{en:'Toward Samseong-dong',ja:'三成洞方面',zh:'三成洞方向',vi:'Hướng Samseong-dong'}],
  '강남소방서':['ko',{en:'Gangnam Fire Station',ja:'江南消防署',zh:'江南消防署',vi:'Trạm cứu hỏa Gangnam'}],
  '코엑스 출구 5번':['ko',{en:'COEX, Exit 5',ja:'COEX 5番出口',zh:'COEX 5号出口',vi:'COEX, lối ra số 5'}],
+ 'COEX 出口 5 (コエックス)':['ja',{en:'COEX, Exit 5 (Japanese sign)',ko:'코엑스 5번 출구 (일본어 안내)',zh:'COEX 5号出口(日文标识)',vi:'COEX, lối ra số 5 (biển tiếng Nhật)'}],
  'COEX EXIT 5':['en',{ko:'코엑스 5번 출구',ja:'COEX 5番出口',zh:'COEX 5号出口',vi:'COEX, lối ra số 5'}],
  '코엑스 출구 5번 COEX EXIT 5':['ko',{en:'COEX, Exit 5',ja:'COEX 5番出口',zh:'COEX 5号出口',vi:'COEX, lối ra số 5'}],
  '코엑스·무역센터':['ko',{en:'COEX · Trade Center',ja:'COEX・貿易センター',zh:'COEX·贸易中心',vi:'COEX · Trung tâm Thương mại'}],
@@ -1114,22 +1156,6 @@ function signTranslate(texts,from){
  const whole=SIGN_TR[texts.join(' ')]?.[1][to]; if(whole) return{s:'ok',t:whole};
  const parts=texts.map(t=>SIGN_TR[t]?.[1][to]);
  return parts.every(Boolean)?{s:'ok',t:parts.join(' / ')}:{s:'none'};
-}
-/* Translation cards for the selected text on SCR-07-1, one per language. */
-function ocrTranslations(d){
- const el=$('#ocr-tr'); if(!el) return;
- const sel=[...UI.select.sel].map(i=>d.boxes[i]).sort((a,b)=>a.y-b.y||a.x-b.x);
- const groups=[];
- for(const b of sel){let g=groups.find(g=>g.lang===b.lang);if(!g)groups.push(g={lang:b.lang,texts:[]});g.texts.push(b.t);}
- el.innerHTML=groups.map(g=>{
-  const text=g.texts.join(' '),r=signTranslate(g.texts,g.lang),ko=g.lang==='ko';
-  const out=r.s==='ok'?esc(r.t):`<span class="t-small muted">${{same:'Already in your language',numbers:'Numbers only, nothing to translate',none:"Couldn't translate this text."}[r.s]}</span>`;
-  return `<div class="card trc"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><div class="orig" lang="${g.lang||''}">${esc(text)}</div>${ko?`<div class="roman">${esc(romanize(text))}</div>`:''}</div>${ko?`<button class="speak" data-act="speak" data-text="${esc(text)}" aria-label="Play pronunciation">${ic('volume_up')}</button>`:''}</div>
-   ${g.lang?`<div class="lang">${ic('language')}${esc(langName(g.lang))} → ${esc(langName(trTarget()))}</div>`:''}<div class="out">${out}</div></div>`;
- }).join('');
- const hasKo=sel.some(b=>b.lang==='ko'),btn=$('#ocr-next'),hint=$('#ocr-hint');
- if(btn) btn.disabled=!hasKo; if(hint) hint.hidden=hasKo||!sel.length;
- localize(el);
 }
 
 /* =========================================================================
@@ -1329,6 +1355,22 @@ const TR={
  'Station corridor':['駅の通路','车站通道','Hành lang nhà ga','역 통로'],
  'Pharmacy door':['薬局のドア','药店门口','Cửa nhà thuốc','약국 문'],
  'Blurry bus stop':['ぼやけたバス停','模糊的公交站','Trạm xe buýt bị mờ','흐린 버스 정류장'],
+ 'Photo analysis':['写真分析','照片分析','Phân tích ảnh','사진 분석'],
+ 'Analyzing the photo…':['写真を分析中…','正在分析照片…','Đang phân tích ảnh…','사진을 분석하는 중…'],
+ 'areas found':['か所を検出','处区域已识别','vùng được tìm thấy','개 영역을 찾았어요'],
+ 'Reading this area…':['この部分を読み取り中…','正在识别此区域…','Đang đọc vùng này…','이 부분을 읽는 중…'],
+ 'Tap a numbered area, or pinch and drag to explore the photo.':['番号の付いた部分をタップするか、ピンチやドラッグで写真を見てください。','点按带编号的区域,或用双指缩放、拖动查看照片。','Chạm vào vùng có số, hoặc chụm và kéo để xem ảnh.','번호가 붙은 부분을 누르거나, 확대·이동하며 사진을 살펴보세요.'],
+ 'No text found in this photo.':['この写真に文字は見つかりませんでした。','此照片中未找到文字。','Không tìm thấy chữ trong ảnh này.','이 사진에서 글자를 찾지 못했어요.'],
+ 'Whole photo':['写真全体','整张照片','Toàn bộ ảnh','사진 전체'],
+ 'Symbol':['記号','符号','Biểu tượng','기호'],
+ 'This is the sign on the card. Try reading it first.':['これがカードの看板です。まず自分で読んでみましょう。','这就是卡片上的招牌。先试着自己读一读。','Đây là biển trên thẻ. Hãy thử tự đọc trước.','카드의 간판이에요. 먼저 직접 읽어 보세요.'],
+ 'Show reading':['読み方を見る','查看读法','Xem cách đọc','읽는 법 보기'],
+ 'Explore photo':['写真を分析','分析照片','Phân tích ảnh','사진 분석'],
+ 'Zoom in':['拡大','放大','Phóng to','확대'],
+ 'Zoom out':['縮小','缩小','Thu nhỏ','축소'],
+ 'Previous area':['前の部分','上一个区域','Vùng trước','이전 부분'],
+ 'Next area':['次の部分','下一个区域','Vùng tiếp theo','다음 부분'],
+ 'Photo':['写真','照片','Ảnh','사진'],
  'Make a card':['カードを作る','制作卡片','Tạo thẻ','카드 만들기'],
  'Cards are for learning Korean. Text in other languages is translated only.':['カードは韓国語の学習用です。他の言語は翻訳のみ表示します。','卡片用于学习韩语。其他语言只显示翻译。','Thẻ dùng để học tiếng Hàn. Chữ ở ngôn ngữ khác chỉ được dịch.','카드는 한국어 학습용이에요. 다른 언어는 번역만 보여줘요.'],
  'Already in your language':['すでにあなたの言語です','已是您的语言','Đã là ngôn ngữ của bạn','이미 사용 중인 언어예요'],
@@ -1455,9 +1497,7 @@ const TR={
  'Your content':['あなたのコンテンツ','你的内容','Nội dung của bạn','사용자 콘텐츠'],
  'You keep the rights to photos you take. Only signs you submit for review can become public.':['撮影した写真の権利はあなたにあります。審査に提出した看板だけが公開されることがあります。','你拍摄的照片权利归你所有。只有你提交审核的招牌才可能公开。','Bạn giữ quyền với ảnh mình chụp. Chỉ những biển bạn gửi duyệt mới có thể được công khai.','찍은 사진의 권리는 사용자에게 있어요. 검토를 요청한 간판만 공개될 수 있어요.'],
  'Sign photos':['看板の写真','招牌照片','Ảnh biển hiệu','간판 사진'],
- 'Real sign photos from Wikimedia Commons, used under the licences below. Photos are shown in full; a close-up is added where the sign text is small.':['Wikimedia Commonsの実際の看板写真を、以下のライセンスに基づいて使用しています。写真は全体を表示し、文字が小さい場合は拡大も表示します。','招牌照片来自 Wikimedia Commons，依照以下许可使用。照片完整显示，文字较小时另附特写。','Ảnh biển hiệu thật từ Wikimedia Commons, dùng theo các giấy phép bên dưới. Ảnh được hiển thị đầy đủ; nếu chữ nhỏ sẽ có thêm ảnh phóng to.','Wikimedia Commons의 실제 간판 사진을 아래 라이선스에 따라 썼어요. 사진은 전체를 보여 주고, 글자가 작으면 확대 사진을 함께 보여 줘요.'],
- 'Close-up':['拡大','特写','Phóng to','확대'],
- 'Close-up of the sign':['看板の拡大','招牌特写','Ảnh phóng to biển hiệu','간판 확대'],
+ 'Real sign photos from Wikimedia Commons, used under the licences below. Photos are shown in full; tap Explore photo to zoom into any part.':['Wikimedia Commonsの実際の看板写真を、以下のライセンスに基づいて使用しています。写真は全体を表示し、文字が小さい場合は拡大も表示します。','招牌照片来自 Wikimedia Commons，依照以下许可使用。照片完整显示，文字较小时另附特写。','Ảnh biển hiệu thật từ Wikimedia Commons, dùng theo các giấy phép bên dưới. Ảnh được hiển thị đầy đủ; nếu chữ nhỏ sẽ có thêm ảnh phóng to.','Wikimedia Commons의 실제 간판 사진을 아래 라이선스에 따라 썼어요. 사진은 전체를 보여 주고, 글자가 작으면 확대 사진을 함께 보여 줘요.'],
  'Fonts':['フォント','字体','Phông chữ','글꼴'],
  'Libraries':['ライブラリ','库','Thư viện','라이브러리'],
  'Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.':['Pretendard、Noto Sans KR、Black Han Sans、Do Hyeon — SIL Open Font License 1.1。','Pretendard、Noto Sans KR、Black Han Sans、Do Hyeon — SIL Open Font License 1.1。','Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.','Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.'],
@@ -1753,7 +1793,6 @@ const fmtDate=t=>new Date(t).toLocaleDateString(loc(),{weekday:'short',month:'sh
 const shortDate=t=>new Date(t).toLocaleDateString(loc(),{month:'short',day:'numeric'});
 function hydrate(root=document){
  $$('img[data-card]',root).forEach(img=>{if(img.dataset.done)return;img.dataset.done=1;const c=cardById(img.dataset.card);if(c)cardImage(c).then(u=>{img.src=u;});});
- $$('img[data-closeup]',root).forEach(img=>{if(img.dataset.done)return;img.dataset.done=1;const c=cardById(img.dataset.closeup);if(c)cardCloseup(c).then(u=>{if(u)img.src=u;});});
  $$('img[data-scene]',root).forEach(img=>{if(img.dataset.done)return;img.dataset.done=1;sceneData(img.dataset.scene).then(d=>{img.src=d.url;});});
 }
 const cimg=(id,alt='')=>`<img data-card="${esc(id)}" alt="${esc(alt)}">`;
@@ -1852,8 +1891,8 @@ function mountDeck(el,o){
 }
 function frontFace(id){
  const c=cardById(id);
- const zoom=hasCloseup(id)?`<div class="ph-zoom"><span class="zl">${ic('zoom_in')}Close-up</span><div class="zbox"><img data-closeup="${esc(id)}" alt="Close-up of the sign"></div></div>`:'';
- return `<div class="ph-img">${cimg(id,'Korean sign')}</div>${zoom}<div class="hint">${S.settings.romanHint?`<span class="roman">${esc(c.roman)}</span>`:''}<span class="h">${ic('touch_app')}Can you read it? Tap to check</span></div>`;
+ const xp=canExplore(id)?`<button class="xs-open" data-act="explore" data-id="${esc(id)}">${ic('zoom_in')}<span>Explore photo</span><b class="xs-cn tnum">${exploreCount(id)}</b></button>`:'';
+ return `<div class="ph-img">${cimg(id,'Korean sign')}</div><div class="hint">${xp}${S.settings.romanHint?`<span class="roman">${esc(c.roman)}</span>`:''}<span class="h">${ic('touch_app')}Can you read it? Tap to check</span></div>`;
 }
 function backFace(id){
  const c=cardById(id),my=c.deck==='my';
@@ -1866,6 +1905,238 @@ function backFace(id){
  <div style="text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center">${meaning}</div>
  ${parts}${c.tip?`<div class="tip">${ic('lightbulb')}<span>${esc(c.tip)}</span></div>`:''}`;
 }
+
+/* =========================================================================
+   Photo analysis (SCR-07-3, FR-OCR-13): explore a whole photo instead of one
+   automatic close-up. Every readable or meaningful area is found and
+   numbered; tapping one zooms the photo to it and reads just that area.
+   The whole photo can be zoomed (pinch, wheel, double-tap, buttons) and
+   dragged. On the phone the areas come from ML Kit text recognition; here
+   the demo photos' areas and their text are prepared in advance.
+   ========================================================================= */
+/* Areas in each card photo, in natural pixels. `sym` marks a symbol area
+   (no text) with its meaning per app language. Scene photos reuse SCENES. */
+const PHOTO_REGIONS={
+ gimbap7:[{t:'찐이네 김밥',b:[350,138,385,105]},{t:'단체주문환영',b:[772,100,188,46]},{t:'동호회·각종모임',b:[772,146,188,42]},{t:'원주 전지역 신속배달',b:[772,186,188,40]},
+  {t:'010.4082.2347 / 010.8790.9777',b:[405,218,550,62]},{t:'찐이네 김밥',b:[832,442,132,110]},{t:'단체주문환영',b:[650,680,162,46]}],
+ gukbap:[{t:'어리버리',b:[755,392,360,72]},{t:'국밥 7,000',b:[115,484,530,90]},{t:'따로국밥 8,000',b:[115,570,530,90]},{t:'따로국밥(특) 10,000',b:[100,662,545,82]},
+  {t:'국밥(포장 - 7,000)',b:[80,746,500,70]},{t:'소주 4,000',b:[694,490,528,100]},{t:'맥주 4,000',b:[694,590,528,105]},{t:'공기밥 1,000',b:[694,694,528,110]},{t:'*국내산 소머리',b:[100,818,256,46]}],
+ samgyeop:[{t:'청주삼겹살거리',b:[155,184,462,66]},{t:'Welcome to Cheongju Samgyeopsal Street',b:[155,250,462,44]},{t:'서문시장',b:[305,306,166,46]},{t:'CHEONGJU',b:[660,240,72,22]}],
+ keopi:[{t:'커피숍',b:[178,92,1025,512]},{t:'COFFEE SHOP',b:[178,638,978,280]}],
+ taneun0:[{t:'경의중앙선',b:[424,188,44,46]},{t:'망우 덕소 양평 용문',b:[481,174,110,70]},{t:'타는 곳',b:[678,180,108,44]},{t:'Tracks 乘车 のりば',b:[660,222,140,22]}],
+ hwajang4:[{t:'화장실',b:[0,20,870,420]},{sym:{en:"Women's and men's restroom symbols",ja:'女性用・男性用トイレのマーク',zh:'女卫生间和男卫生间标志',vi:'Biểu tượng nhà vệ sinh nữ và nam',ko:'여자·남자 화장실 표시'},b:[915,15,365,420]}],
+ churip0:[{t:'북진교 민통초소',b:[185,145,862,132]},{t:'허가자외 출입금지',b:[185,316,872,128]},{t:'출입시간 05:40~19:20',b:[222,486,815,86]},{t:'제5978부대',b:[190,626,855,134]}],
+ jucha2:[{t:'102보충대',b:[333,342,462,134]},{t:'주차장',b:[794,342,272,134]},{sym:{en:'Arrow: go left',ja:'矢印:左へ',zh:'箭头:向左走',vi:'Mũi tên: đi sang trái',ko:'화살표: 왼쪽으로'},b:[510,495,390,72]}],
+ pyeonsign:[{t:'편의점',b:[450,222,736,328]},{t:'24시 OPEN',b:[344,650,638,106]}],
+ byeong5:[{t:'치의학대학원',b:[142,464,158,52]},{t:'간호대학',b:[138,518,122,52]},{t:'치과병원',b:[134,568,126,54]},{t:'어린이병원',b:[130,622,152,54]},{t:'암병원',b:[130,676,96,50]},
+  {t:'서울권역 응급의료센터',b:[122,734,288,66]},{t:'서울대학교병원',b:[150,810,228,72]},{t:'SNUH',b:[340,900,224,160]},{t:'서울대학교 연건캠퍼스',b:[528,1040,348,68]},
+  {t:'서울대학교병원',b:[526,1156,510,156]},{t:'SEOUL NATIONAL UNIVERSITY HOSPITAL',b:[526,1312,510,58]}],
+};
+/* Extra lines on the pharmacy notice that the camera scene doesn't use. */
+const EXTRA_REGIONS={yak9:[{t:'KF 80 마스크',b:[715,877,392,72]},{t:'KF 94 마스크',b:[715,982,392,72]},{t:'일회용 마스크',b:[715,1087,392,72]}]};
+Object.assign(SIGN_TR,{
+ '찐이네 김밥':['ko',{en:"Jjini's Gimbap (shop name)",ja:'チニネ・キンパ(店名)',zh:'Jjini家紫菜包饭(店名)',vi:'Gimbap nhà Jjini (tên quán)'}],
+ '단체주문환영':['ko',{en:'Group orders welcome',ja:'団体注文歓迎',zh:'欢迎团体订购',vi:'Hoan nghênh đặt hàng theo nhóm'}],
+ '동호회·각종모임':['ko',{en:'Clubs and all kinds of gatherings',ja:'同好会・各種集まり',zh:'社团·各类聚会',vi:'Câu lạc bộ và các buổi họp mặt'}],
+ '원주 전지역 신속배달':['ko',{en:'Fast delivery anywhere in Wonju',ja:'原州全域 スピード配達',zh:'原州全区快速配送',vi:'Giao nhanh khắp Wonju'}],
+ '어리버리':['ko',{en:'Eoribeori (restaurant name)',ja:'オリボリ(店名)',zh:'Eoribeori(店名)',vi:'Eoribeori (tên quán)'}],
+ '국밥 7,000':['ko',{en:'Gukbap (rice in soup) ₩7,000',ja:'クッパ 7,000ウォン',zh:'汤饭 7,000韩元',vi:'Gukbap (cơm canh) 7.000 won'}],
+ '따로국밥 8,000':['ko',{en:'Ttaro-gukbap (soup and rice served separately) ₩8,000',ja:'タロクッパ(スープとご飯別) 8,000ウォン',zh:'汤饭分开上 8,000韩元',vi:'Ttaro-gukbap (canh và cơm để riêng) 8.000 won'}],
+ '따로국밥(특) 10,000':['ko',{en:'Ttaro-gukbap, large ₩10,000',ja:'タロクッパ(特) 10,000ウォン',zh:'汤饭分开上(特) 10,000韩元',vi:'Ttaro-gukbap (đặc biệt) 10.000 won'}],
+ '국밥(포장 - 7,000)':['ko',{en:'Gukbap to go ₩7,000',ja:'クッパ(持ち帰り 7,000ウォン)',zh:'汤饭(外带 7,000韩元)',vi:'Gukbap (mang đi 7.000 won)'}],
+ '소주 4,000':['ko',{en:'Soju ₩4,000',ja:'焼酎 4,000ウォン',zh:'烧酒 4,000韩元',vi:'Soju 4.000 won'}],
+ '맥주 4,000':['ko',{en:'Beer ₩4,000',ja:'ビール 4,000ウォン',zh:'啤酒 4,000韩元',vi:'Bia 4.000 won'}],
+ '공기밥 1,000':['ko',{en:'Bowl of rice ₩1,000',ja:'ご飯 1,000ウォン',zh:'米饭 1,000韩元',vi:'Bát cơm 1.000 won'}],
+ '*국내산 소머리':['ko',{en:'*Beef head: Korean origin',ja:'*牛頭肉:国産',zh:'*牛头肉:韩国产',vi:'*Thịt đầu bò: xuất xứ Hàn Quốc'}],
+ '청주삼겹살거리':['ko',{en:'Cheongju Samgyeopsal (pork belly) Street',ja:'清州サムギョプサル通り',zh:'清州五花肉街',vi:'Phố thịt ba chỉ Cheongju'}],
+ 'Welcome to Cheongju Samgyeopsal Street':['en',{ko:'청주 삼겹살 거리에 오신 것을 환영합니다',ja:'清州サムギョプサル通りへようこそ',zh:'欢迎来到清州五花肉街',vi:'Chào mừng đến phố thịt ba chỉ Cheongju'}],
+ '서문시장':['ko',{en:'Seomun Market',ja:'西門市場',zh:'西门市场',vi:'Chợ Seomun'}],
+ 'CHEONGJU':['en',{ko:'청주 (도시 이름)',ja:'清州(都市名)',zh:'清州(城市名)',vi:'Cheongju (tên thành phố)'}],
+ '커피숍':['ko',{en:'Coffee shop',ja:'コーヒーショップ',zh:'咖啡店',vi:'Quán cà phê'}],
+ 'COFFEE SHOP':['en',{ko:'커피숍',ja:'コーヒーショップ',zh:'咖啡店',vi:'Quán cà phê'}],
+ '경의중앙선':['ko',{en:'Gyeongui–Jungang Line',ja:'京義・中央線',zh:'京义中央线',vi:'Tuyến Gyeongui–Jungang'}],
+ '망우 덕소 양평 용문':['ko',{en:'Toward Mangu, Deokso, Yangpyeong, Yongmun (stations)',ja:'忘憂・徳沼・楊平・龍門方面(駅名)',zh:'忘忧、德沼、杨平、龙门方向(站名)',vi:'Hướng Mangu, Deokso, Yangpyeong, Yongmun (tên ga)'}],
+ '타는 곳':['ko',{en:'Boarding area (platforms)',ja:'乗り場',zh:'乘车处',vi:'Nơi lên tàu'}],
+ 'Tracks 乘车 のりば':['en',{ko:'타는 곳 (영어·중국어·일본어 안내)',ja:'乗り場(英語・中国語・日本語の案内)',zh:'乘车处(英、中、日文标识)',vi:'Nơi lên tàu (biển tiếng Anh, Trung, Nhật)'}],
+ '화장실':['ko',{en:'Restroom',ja:'トイレ',zh:'卫生间',vi:'Nhà vệ sinh'}],
+ '북진교 민통초소':['ko',{en:'Bukjingyo Civilian Control Checkpoint',ja:'北進橋 民間人統制哨所',zh:'北进桥 民间人控制哨所',vi:'Trạm kiểm soát dân sự cầu Bukjin'}],
+ '허가자외 출입금지':['ko',{en:'No entry except authorized persons',ja:'許可者以外立入禁止',zh:'非许可人员禁止入内',vi:'Cấm vào, trừ người được phép'}],
+ '출입시간 05:40~19:20':['ko',{en:'Entry hours 05:40–19:20',ja:'出入時間 05:40~19:20',zh:'出入时间 05:40~19:20',vi:'Giờ ra vào 05:40–19:20'}],
+ '제5978부대':['ko',{en:'Military unit 5978',ja:'第5978部隊',zh:'第5978部队',vi:'Đơn vị quân đội 5978'}],
+ '102보충대':['ko',{en:'102nd Replacement Battalion',ja:'第102補充隊',zh:'第102补充队',vi:'Tiểu đoàn bổ sung 102'}],
+ '주차장':['ko',{en:'Parking lot',ja:'駐車場',zh:'停车场',vi:'Bãi đỗ xe'}],
+ '편의점':['ko',{en:'Convenience store',ja:'コンビニ',zh:'便利店',vi:'Cửa hàng tiện lợi'}],
+ '24시 OPEN':['ko',{en:'Open 24 hours',ja:'24時間営業',zh:'24小时营业',vi:'Mở cửa 24 giờ'}],
+ '치의학대학원':['ko',{en:'School of Dentistry',ja:'歯学大学院',zh:'牙医学研究生院',vi:'Trường sau đại học Nha khoa'}],
+ '간호대학':['ko',{en:'College of Nursing',ja:'看護大学',zh:'护理学院',vi:'Trường Điều dưỡng'}],
+ '치과병원':['ko',{en:'Dental hospital',ja:'歯科病院',zh:'牙科医院',vi:'Bệnh viện nha khoa'}],
+ '어린이병원':['ko',{en:"Children's hospital",ja:'子ども病院',zh:'儿童医院',vi:'Bệnh viện nhi'}],
+ '암병원':['ko',{en:'Cancer hospital',ja:'がん病院',zh:'癌症医院',vi:'Bệnh viện ung bướu'}],
+ '서울권역 응급의료센터':['ko',{en:'Seoul Regional Emergency Medical Center',ja:'ソウル圏域救急医療センター',zh:'首尔圈急救医疗中心',vi:'Trung tâm cấp cứu khu vực Seoul'}],
+ '서울대학교병원':['ko',{en:'Seoul National University Hospital',ja:'ソウル大学校病院',zh:'首尔大学医院',vi:'Bệnh viện Đại học Quốc gia Seoul'}],
+ 'SNUH':['en',{ko:'서울대학교병원 (약자)',ja:'ソウル大学校病院(略称)',zh:'首尔大学医院(缩写)',vi:'Bệnh viện ĐH Quốc gia Seoul (viết tắt)'}],
+ '서울대학교 연건캠퍼스':['ko',{en:'Seoul National University, Yeongeon Campus',ja:'ソウル大学校 蓮建キャンパス',zh:'首尔大学 莲建校区',vi:'Đại học Quốc gia Seoul, cơ sở Yeongeon'}],
+ 'SEOUL NATIONAL UNIVERSITY HOSPITAL':['en',{ko:'서울대학교병원',ja:'ソウル大学校病院',zh:'首尔大学医院',vi:'Bệnh viện Đại học Quốc gia Seoul'}],
+ 'KF 80 마스크':['ko',{en:'KF80 face masks',ja:'KF80マスク',zh:'KF80口罩',vi:'Khẩu trang KF80'}],
+ 'KF 94 마스크':['ko',{en:'KF94 face masks',ja:'KF94マスク',zh:'KF94口罩',vi:'Khẩu trang KF94'}],
+ '일회용 마스크':['ko',{en:'Disposable face masks',ja:'使い捨てマスク',zh:'一次性口罩',vi:'Khẩu trang dùng một lần'}],
+});
+/* Areas of a photo as {t, lang, sym, x, y, w, h}, top to bottom. */
+function regionsFor(key){
+ const scene=SCENES.find(s=>s.p===key&&!s.blur);
+ const raw=[...(PHOTO_REGIONS[key]||scene?.boxes||[]),...(EXTRA_REGIONS[key]||[])];
+ const kana=raw.some(r=>r.t&&/[぀-ヿ]/.test(r.t));
+ return raw.map(r=>({t:r.t||'',sym:r.sym||null,lang:r.t?signLang(r.t,kana):null,x:r.b[0],y:r.b[1],w:r.b[2],h:r.b[3]}))
+  .sort((a,b)=>a.y-b.y||a.x-b.x);
+}
+const areaKey=s=>(s||'').replace(/\s/g,'');
+
+function openExplorer(o){
+ $('#layer').innerHTML=`<div class="xp" role="dialog" aria-modal="true" aria-labelledby="xp-t">
+  <div class="xp-top"><button class="ibtn" data-act="closeLayer" aria-label="Close">${ic('close')}</button><div class="xp-title"><b id="xp-t">Photo analysis</b><span class="xs-count" id="xp-count"></span></div></div>
+  <div class="xs-stage" id="xp-stage"></div><div class="xs-panel" id="xp-panel"></div></div>`;
+ localize($('#layer'));
+ mountExplorer($('#xp-stage'),$('#xp-panel'),{...o,countEl:$('#xp-count')});
+}
+
+function mountExplorer(stage,panel,o){
+ const {src,w,h,regions,answer=null,actions=null,initial=null,countEl=null}=o;
+ stage.innerHTML=`<div class="xs-view" style="width:${w}px;height:${h}px"><img src="${esc(src)}" alt="Photo" draggable="false"></div>
+  <div class="xs-boxes"></div><div class="xs-scan" aria-hidden="true"><i></i><span>Analyzing the photo…</span></div>
+  <div class="xs-tools"><button class="xs-tool" data-z="out" aria-label="Zoom out">${ic('remove')}</button><button class="xs-tool" data-z="fit" aria-label="Whole photo">${ic('fit_screen')}</button><button class="xs-tool" data-z="in" aria-label="Zoom in">${ic('add')}</button></div>`;
+ localize(stage);
+ const view=stage.querySelector('.xs-view'),boxes=stage.querySelector('.xs-boxes');
+ let k=1,tx=0,ty=0,active=null,ready=false,tween=0,userMoved=false,animating=false;
+ const read=new Set(),revealed=new Set();
+ const size=()=>{const r=stage.getBoundingClientRect();return[r.width,r.height];};
+ const fit=()=>{const[SW,SH]=size();return Math.min(SW/w,SH/h);};
+ function clamp(){
+  const[SW,SH]=size(),S=fit()*k,dw=w*S,dh=h*S;
+  tx=dw<=SW?(SW-dw)/2:Math.min(0,Math.max(SW-dw,tx));
+  ty=dh<=SH?(SH-dh)/2:Math.min(0,Math.max(SH-dh,ty));
+ }
+ function apply(){
+  // while an area is chosen and the user hasn't moved the photo, keep it framed
+  if(active!=null&&!userMoved&&!animating){const g=focusTarget(active);k=g.k;tx=g.tx;ty=g.ty;}
+  clamp();const S=fit()*k;
+  view.style.transform=`translate(${tx}px,${ty}px) scale(${S})`;
+  boxes.innerHTML=ready?regions.map((r,i)=>`<button class="xs-box ${i===active?'on':''} ${active!=null&&i!==active?'dim':''} ${r.sym?'sym':''}" data-ri="${i}" style="left:${tx+r.x*S}px;top:${ty+r.y*S}px;width:${r.w*S}px;height:${r.h*S}px" aria-label="${i+1}. ${esc(r.t||'Symbol')}" aria-pressed="${i===active}"><span class="xs-badge">${i+1}</span></button>`).join(''):'';
+ }
+ // target() is re-evaluated every frame, so a stage that changes size
+ // mid-animation (the panel below grows) still lands on the right spot
+ function animateTo(target,ms=340){
+  const id=++tween,k0=k,x0=tx,y0=ty,t0=performance.now();animating=true;
+  const land=()=>{animating=false;const g=target();k=g.k;tx=g.tx;ty=g.ty;apply();};
+  if(reduced()){land();return;}
+  const step=now=>{if(id!==tween)return;const p=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-p,3),g=target();
+   k=k0+(g.k-k0)*e;tx=x0+(g.tx-x0)*e;ty=y0+(g.ty-y0)*e;if(p>=1)animating=false;apply();if(p<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+  // rAF pauses in hidden tabs: land on the target anyway
+  setTimeout(()=>{if(id===tween){tween++;land();}},ms+80);
+ }
+ function zoomAt(px,py,k2,anim=false){
+  userMoved=true;
+  k2=Math.max(1,Math.min(8,k2));const S0=fit()*k,S1=fit()*k2;
+  const g={k:k2,tx:px-(px-tx)*S1/S0,ty:py-(py-ty)*S1/S0};
+  if(anim)animateTo(()=>g);else{tween++;animating=false;k=g.k;tx=g.tx;ty=g.ty;apply();}
+ }
+ const wholeTarget=()=>{const[SW,SH]=size(),S=fit();return{k:1,tx:(SW-w*S)/2,ty:(SH-h*S)/2};};
+ function showWhole(){userMoved=true;animateTo(wholeTarget);}
+ function focusTarget(i){
+  const r=regions[i],[SW,SH]=size(),s0=fit();
+  const k2=Math.max(1,Math.min(6,SW*.7/(r.w*s0),SH*.55/(r.h*s0))),S=s0*k2;
+  return{k:k2,tx:SW/2-(r.x+r.w/2)*S,ty:SH/2-(r.y+r.h/2)*S};
+ }
+ function focusArea(i){animateTo(()=>focusTarget(i));}
+ function select(i){
+  active=i;userMoved=false;apply();renderPanel();focusArea(i);o.onSelect?.(i);
+  if(!read.has(i)){setTimeout(()=>{read.add(i);if(active===i)renderPanel();},reduced()?0:420);}
+ }
+ function resultHTML(r,i){
+  if(!read.has(i)) return `<div class="xs-reading"><div class="spinner" style="width:18px;height:18px;border-width:2px"></div><span>Reading this area…</span></div>`;
+  if(r.sym) return `<div class="xs-kind">${ic('info')}<span>Symbol</span></div><div class="xs-out">${esc(r.sym[trTarget()]||r.sym.en)}</div>`;
+  const ko=r.lang==='ko',spoil=answer&&areaKey(r.t).includes(answer)&&!revealed.has(i);
+  const top=`<div class="xs-text" lang="${r.lang||''}">${esc(r.t)}</div>`;
+  if(spoil) return top+`<p class="t-small muted" style="margin:0">This is the sign on the card. Try reading it first.</p><button class="btn o sm" data-x="reveal">${ic('visibility')}Show reading</button>`;
+  const tr=signTranslate([r.t],r.lang);
+  const out=tr.s==='ok'?esc(tr.t):`<span class="t-small muted">${{same:'Already in your language',numbers:'Numbers only, nothing to translate',none:"Couldn't translate this text."}[tr.s]}</span>`;
+  return `<div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0">${top}${ko?`<div class="roman">${esc(romanize(r.t))}</div>`:''}</div>${ko?`<button class="speak" data-act="speak" data-text="${esc(r.t)}" aria-label="Play pronunciation">${ic('volume_up')}</button>`:''}</div>
+   ${r.lang?`<div class="xs-lang">${ic('language')}${esc(langName(r.lang))} → ${esc(langName(trTarget()))}</div>`:''}<div class="xs-out">${out}</div>`;
+ }
+ function renderPanel(){
+  const n=regions.length,chips=`<div class="xs-chips" role="list">${regions.map((r,i)=>`<button class="chip ${i===active?'sel':''}" data-x="go" data-i="${i}" role="listitem"><b class="xs-cn">${i+1}</b>${esc(r.t||'')}${r.sym?ic('info'):''}</button>`).join('')}</div>`;
+  if(active==null){
+   panel.innerHTML=ready?(n?`<p class="t-small muted" style="margin:0">Tap a numbered area, or pinch and drag to explore the photo.</p>${chips}`:`<p class="t-small muted" style="margin:0">No text found in this photo.</p>`):'';
+  } else {
+   const r=regions[active];
+   panel.innerHTML=`<div class="xs-head"><span class="xs-num">${active+1}</span><span class="t-small muted tnum">${active+1} / ${n}</span><span style="flex:1"></span>
+    <button class="ibtn" data-x="prev" aria-label="Previous area" ${active?'':'disabled'}>${ic('chevron_left')}</button><button class="ibtn" data-x="next" aria-label="Next area" ${active<n-1?'':'disabled'}>${ic('chevron_right')}</button>
+    <button class="btn text sm" data-x="whole">${ic('fit_screen')}Whole photo</button></div>
+    <div class="xs-result">${resultHTML(r,active)}</div>${read.has(active)&&actions?actions(r,active):''}${chips}`;
+   const row=panel.querySelector('.xs-chips'),sel=row?.querySelector('.sel');if(sel)row.scrollLeft=sel.offsetLeft-row.offsetLeft-(row.clientWidth-sel.offsetWidth)/2;
+  }
+  localize(panel);
+ }
+ panel.addEventListener('click',e=>{
+  const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+  if(x==='go')select(+b.dataset.i);else if(x==='prev')select(active-1);else if(x==='next')select(active+1);
+  else if(x==='whole'){active=null;apply();showWhole();renderPanel();}
+  else if(x==='reveal'){revealed.add(active);renderPanel();}
+ });
+ stage.querySelector('.xs-tools').addEventListener('click',e=>{
+  const b=e.target.closest('[data-z]');if(!b)return;const[SW,SH]=size();
+  if(b.dataset.z==='fit')showWhole();else zoomAt(SW/2,SH/2,k*(b.dataset.z==='in'?1.6:1/1.6),true);
+ });
+ // gestures: drag to pan, pinch / wheel / double-tap to zoom, tap an area to read it
+ const pts=new Map();let pan=null,pinch=null,moved=false;
+ const local=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+ stage.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.xs-tools'))return;
+  pts.set(e.pointerId,local(e));try{stage.setPointerCapture(e.pointerId);}catch(_){}
+  if(pts.size===1){moved=false;pan={p:local(e),tx,ty};}
+  if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k};pan=null;moved=true;}
+ });
+ stage.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId))return;pts.set(e.pointerId,local(e));
+  if(pinch&&pts.size===2){const[a,b]=[...pts.values()];zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,pinch.k*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d);return;}
+  if(pan){const[x,y]=local(e),dx=x-pan.p[0],dy=y-pan.p[1];if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;userMoved=true;tween++;animating=false;tx=pan.tx+dx;ty=pan.ty+dy;apply();}
+ });
+ const up=e=>{
+  const wasTap=pts.size===1&&!moved;pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+  if(e.type==='pointerup'&&wasTap){const box=document.elementFromPoint(e.clientX,e.clientY)?.closest('.xs-box');if(box&&stage.contains(box))select(+box.dataset.ri);}
+  if(!pts.size)pan=null;
+ };
+ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+ stage.addEventListener('dblclick',e=>{const[x,y]=local(e);if(k>1.3)showWhole();else zoomAt(x,y,k*2.5,true);});
+ stage.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=local(e);zoomAt(x,y,k*Math.exp(-e.deltaY*.0015));},{passive:false});
+ // keyboard: the boxes are buttons
+ boxes.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('.xs-box');if(b)select(+b.dataset.ri);});
+ // the panel below changes height as results arrive: keep the chosen area in view
+ new ResizeObserver(()=>apply()).observe(stage);
+ apply();renderPanel();
+ // the analysis pass: a scan line, then the numbered areas appear
+ const finish=()=>{ready=true;stage.classList.add('done');
+  if(countEl){countEl.innerHTML=`<b class="tnum">${regions.length}</b> <span>areas found</span>`;localize(countEl);}
+  apply();if(initial!=null&&regions[initial])select(initial);else renderPanel();};
+ if(reduced())finish();else{stage.classList.add('scanning');setTimeout(()=>{stage.classList.remove('scanning');finish();},900);}
+ const api={select,showWhole,state:()=>({k,tx,ty,active,userMoved,size:size(),fit:fit()})};stage._xs=api;return api;
+}
+/* Opens the analysis for a study card's photo. Official cards use their
+   Commons photo; my cards use the saved photo and its recognized areas. */
+async function exploreCard(id){
+ const c=cardById(id);if(!c)return;
+ const answer=areaKey(c.ko);
+ if(c.deck==='my'){
+  if(!c.img)return;const img=new Image();img.src=c.img;await img.decode().catch(()=>{});
+  const regions=(c.regions||[]).map(r=>({...r}));
+  openExplorer({src:c.img,w:img.naturalWidth,h:img.naturalHeight,regions,answer});return;
+ }
+ const cp=CARD_PHOTO[id];if(!cp)return;
+ const img=await photo(cp.p).catch(()=>null);if(!img)return;
+ openExplorer({src:img.src,w:img.naturalWidth,h:img.naturalHeight,regions:regionsFor(cp.p),answer});
+}
+const canExplore=id=>{const c=cardById(id);return !!(c&&(c.deck==='my'?c.img&&c.regions?.length:CARD_PHOTO[id]&&regionsFor(CARD_PHOTO[id].p).length));};
+const exploreCount=id=>{const c=cardById(id);return c.deck==='my'?(c.regions||[]).length:regionsFor(CARD_PHOTO[id].p).length;};
 
 /* =========================================================================
    Screens
@@ -2343,7 +2614,7 @@ function camProcess(data){
  if(data.live){
   // On-device text recognition belongs to the phone app (ML Kit); the web prototype asks for the text.
   const r=data.signRegion?regionImage(data.canvas,signRegion([{x:data.signRegion[0],y:data.signRegion[1],w:data.signRegion[2],h:data.signRegion[3]}],data.w,data.h),700):null;
-  UI.draft={mode:'new',scene:data.id,boxes:[],blur:false,faceIn:false,img:fullImage(data.canvas,1000),focus:r,ko:'',meaning:'',auto:true,parts:[],status:'',dirty:true,note:'live'};
+  UI.draft={mode:'new',scene:data.id,boxes:[],blur:false,faceIn:false,img:fullImage(data.canvas,1000),regions:[],ko:'',meaning:'',auto:true,parts:[],status:'',dirty:true,note:'live'};
   go('create');setTimeout(()=>$('#ko')?.focus(),50);return;
  }
  capture(data.id);
@@ -2387,23 +2658,18 @@ function camPermission(){
 function askMotion(){try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')DeviceMotionEvent.requestPermission().then(()=>camChrome()).catch(()=>{});}catch(e){}}
 
 /* SCR-07-1 OCR select */
-def('ocr',{id:'SCR-07-1',title:'Select the text',req:'FR-OCR-02 · FR-OCR-03 · FR-OCR-12',tips:['Signs in any language are translated into the app language (Settings → Language). Try the Chinatown gate, ramen shop and Vietnamese restaurant photos from the gallery.','Selecting several joins them in reading order, one card per language. Only Korean text can become a study card.','Here the demo photos\' translations are prepared in advance; the phone app recognizes and translates on the device with ML Kit.'],
- render({scene}){
-  const sel=UI.select.sel;
-  return appbar('Select the text',{actions:`<button class="ibtn" data-act="retake" aria-label="Retake">${ic('refresh')}</button>`})+
-  `<div class="body"><div class="ocr-stage" id="ocr-stage"><div class="ocr-photo" id="ocr-photo"><img data-scene="${scene}" alt="Captured photo"></div></div>
-  <p class="t-small muted" style="margin:0">Tap the text you want to read</p><div class="chips" id="ocr-chips"></div>
-  <div class="tr-list" id="ocr-tr" aria-live="polite"></div>
-  <p class="t-small muted" id="ocr-hint" style="margin:0" hidden>Cards are for learning Korean. Text in other languages is translated only.</p>
-  <button class="btn" id="ocr-next" data-act="ocrNext" disabled>${ic('add')}Make a card</button></div>`;
+def('ocr',{id:'SCR-07-1',title:'Photo analysis',req:'FR-OCR-02 · FR-OCR-03 · FR-OCR-12 · FR-OCR-13',tips:['The whole photo is analyzed and every readable area gets a number. Tap an area to zoom to it and read just that part; tap another to read that one.','Pinch, scroll or double-tap to zoom, drag to move, ⤢ for the whole photo.','Text in any language is translated into the app language. Only Korean text can become a study card.','Here the demo photos\' areas and translations are prepared in advance; the phone app finds and reads them on the device with ML Kit.'],
+ render(){
+  return appbar('Photo analysis',{actions:`<button class="ibtn" data-act="retake" aria-label="Retake">${ic('refresh')}</button>`})+
+  `<div class="body xs-page"><div class="xs-stage" id="ocr-stage"></div><div class="xs-panel" id="ocr-panel"></div></div>`;
  },
  mount({scene}){
   sceneData(scene).then(d=>{
-   const sel=UI.select.sel,ph=$('#ocr-photo'),st=$('#ocr-stage'); if(!ph) return;
-   const W=st.clientWidth-16,H=Math.min(560,$('#app').clientHeight*.55),s=Math.min(1,W/d.w,H/d.h);ph.style.width=Math.round(d.w*s)+'px';ph.style.height=Math.round(d.h*s)+'px';
-   ph.insertAdjacentHTML('beforeend',d.boxes.map((b,i)=>`<button class="obox ${sel.has(i)?'sel':''}" style="left:${b.x/d.w*100}%;top:${b.y/d.h*100}%;width:${b.w/d.w*100}%;height:${b.h/d.h*100}%" data-act="ocrToggle" data-i="${i}" aria-pressed="${sel.has(i)}" aria-label="${esc(b.t)}"></button>`).join(''));
-   $('#ocr-chips').innerHTML=d.boxes.map((b,i)=>`<button class="chip ${sel.has(i)?'sel':''}" data-act="ocrToggle" data-i="${i}" aria-pressed="${sel.has(i)}" lang="${b.lang||''}">${sel.has(i)?ic('check'):''}${esc(b.t)}</button>`).join('');
-   ocrTranslations(d);
+   const st=$('#ocr-stage');if(!st)return;
+   const regions=d.boxes.map(b=>({t:b.t,lang:b.lang,sym:null,x:b.x,y:b.y,w:b.w,h:b.h})).sort((a,b)=>a.y-b.y||a.x-b.x);
+   const first=d.boxes[[...UI.select.sel][0]],init=first?regions.findIndex(r=>r.t===first.t&&r.x===first.x):-1;
+   mountExplorer(st,$('#ocr-panel'),{src:d.url,w:d.w,h:d.h,regions,initial:init<0?null:init,
+    actions:r=>r.lang==='ko'?`<button class="btn" data-act="ocrMake" data-t="${esc(r.t)}">${ic('add')}Make a card</button>`:`<p class="t-small muted" style="margin:0">Cards are for learning Korean. Text in other languages is translated only.</p>`});
   });
  }});
 
@@ -2418,7 +2684,6 @@ def('create',{id:'SCR-07-2',title:'New sign',req:'FR-OCR-04~10',tips:['Edit the 
   return appbar(edit?'Edit sign':'New sign',{backAct:'createBack'})+
   `<div class="body">
   <div class="photo-box"><img id="crop-img" src="${d.img}" alt="Sign photo"></div>
-  ${d.focus?`<div class="field"><span class="lab">${ic('zoom_in')}Close-up</span><div class="photo-box sm"><img id="focus-img" src="${d.focus}" alt="Close-up of the sign"></div></div>`:''}
   ${d.faceIn?`<label class="check"><input type="checkbox" id="blur" ${d.blur?'checked':''}> Blur faces</label>`:''}
   ${d.note==='live'?`<div class="status-box">${ic('info')}<span>Type the Korean you see. On the phone app, text recognition fills this in.</span></div>`:''}
   <div class="field"><label for="ko">Korean text</label><input class="input" id="ko" value="${esc(d.ko)}" autocomplete="off" lang="ko"><span class="err" id="ko-err">${d.koErr?'Enter Korean text':''}</span></div>
@@ -2433,7 +2698,7 @@ def('create',{id:'SCR-07-2',title:'New sign',req:'FR-OCR-04~10',tips:['Edit the 
   $('#meaning').addEventListener('input',e=>{d.meaning=e.target.value;d.auto=false;d.dirty=true;const b=$('label[for=meaning] .badge');b?.remove();});
   $('#blur')?.addEventListener('change',e=>{d.blur=e.target.checked;recrop();});
  }});
-async function recrop(){const d=UI.draft;const data=await sceneData(d.scene);const r=cardImagesFrom(data,d.boxes,d.blur);d.img=r.url;d.focus=r.focus;const im=$('#crop-img');if(im)im.src=d.img;const fi=$('#focus-img');if(fi)fi.src=d.focus;}
+async function recrop(){const d=UI.draft;const data=await sceneData(d.scene);const r=cardImagesFrom(data,d.boxes,d.blur);d.img=r.url;const im=$('#crop-img');if(im)im.src=d.img;}
 async function translateDraft(){
  const d=UI.draft;if(!d)return;const text=d.ko.trim();
  if(!/[가-힣]/.test(text)){d.status='';d.parts=[];if(cur().name==='create')render();return;}
@@ -2447,7 +2712,7 @@ async function startDraft(sceneId,idxs){
  const data=await sceneData(sceneId);const boxes=idxs.map(i=>data.boxes[i]).filter(b=>b.lang==='ko').sort((a,b)=>a.y-b.y||a.x-b.x);
  if(!boxes.length) return;
  const ko=boxes.map(b=>b.t).join(' ');const r=cardImagesFrom(data,boxes,true);
- UI.draft={mode:'new',scene:sceneId,boxes,blur:true,faceIn:r.faceIn,img:r.url,focus:r.focus,ko,meaning:'',auto:true,parts:[],status:'loading',dirty:false};
+ UI.draft={mode:'new',scene:sceneId,boxes,blur:true,faceIn:r.faceIn,img:r.url,regions:photoRegions(data),ko,meaning:'',auto:true,parts:[],status:'loading',dirty:false};
  go('create');translateDraft();
 }
 
@@ -2475,7 +2740,7 @@ def('myCard',{id:'SCR-08-1',title:'My sign',req:'FR-DECK-05 · FR-OCR-07',tips:[
   const p=prog(id);
   return appbar('',{actions:`<button class="ibtn" data-act="editCard" data-id="${id}" aria-label="Edit">${ic('edit')}</button><button class="ibtn" data-act="myMenu" data-id="${id}" aria-label="More options">${ic('more_horiz')}</button>`})+
   `<div class="body"><div class="photo-box" style="height:300px">${cimg(id,'Sign photo')}</div>
-  ${c.focus?`<div class="field"><span class="lab">${ic('zoom_in')}Close-up</span><div class="photo-box sm"><img src="${c.focus}" alt="Close-up of the sign"></div></div>`:''}
+  ${c.regions?.length?`<button class="xs-open" data-act="explore" data-id="${esc(id)}" style="align-self:flex-start">${ic('zoom_in')}<span>Explore photo</span><b class="xs-cn tnum">${c.regions.length}</b></button>`:''}
   <div class="back-ko" style="justify-content:flex-start"><span class="t-h1">${esc(c.ko)}</span><button class="speak" data-act="speak" data-text="${esc(c.ko)}" aria-label="Play pronunciation">${ic('volume_up')}</button></div>
   <div class="roman">${esc(c.roman)}</div>
   ${c.pending?`<div><span class="badge pending">${ic('schedule')}Pending</span></div><p class="t-small muted" style="margin:0">Meaning will be added when you're online.</p>`:`<p class="t-h2" style="margin:0">${esc(c.meaning)} ${c.auto?`<span class="badge" style="vertical-align:middle">${ic('language')}Auto</span>`:''}</p>`}
@@ -2630,16 +2895,16 @@ const A={
  gallery:()=>sheet(`<h2 class="t-h3">Recent photos</h2><div class="gallery">${SCENES.map(s=>`<button data-act="pickPhoto" data-id="${s.id}" aria-label="${s.name}"><img data-scene="${s.id}" alt=""></button>`).join('')}</div>`),
  pickPhoto:e=>{closeLayer();const id=e.dataset.id;if(cur().name!=='camera'||S.cam==='denied'){UI.sceneIdx=SCENES.findIndex(s=>s.id===id);}capture(id);},
  openSettingsCam:()=>{S.cam='granted';save();snack('In the app this opens system settings. Access granted for the demo.');render();},
- typeInstead:async e=>{closeLayer();const data=await sceneData(e.dataset.scene);UI.draft={mode:'new',scene:e.dataset.scene,boxes:[],blur:false,faceIn:false,img:fullImage(data.canvas,1000),focus:null,ko:'',meaning:'',auto:true,parts:[],status:'',dirty:false};go('create');setTimeout(()=>$('#ko')?.focus(),50);},
- ocrToggle:e=>{const i=+e.dataset.i,s=UI.select.sel;s.has(i)?s.delete(i):s.add(i);render();},
+ typeInstead:async e=>{closeLayer();const data=await sceneData(e.dataset.scene);UI.draft={mode:'new',scene:e.dataset.scene,boxes:[],blur:false,faceIn:false,img:fullImage(data.canvas,1000),regions:photoRegions(data),ko:'',meaning:'',auto:true,parts:[],status:'',dirty:false};go('create');setTimeout(()=>$('#ko')?.focus(),50);},
  retake:()=>back(),
- ocrNext:()=>startDraft(UI.select.scene,[...UI.select.sel]),
+ ocrMake:async e=>{const sc=UI.select.scene,d=await sceneData(sc);startDraft(sc,[d.boxes.findIndex(b=>b.t===e.dataset.t)]);},
+ explore:e=>exploreCard(e.dataset.id),
  retryTr:()=>translateDraft(),
  speakDraft:e=>speak(UI.draft.ko,e),
  createBack:()=>{if(UI.draft?.dirty||UI.draft?.mode==='new')dialog({title:'Discard this sign?',body:"Your photo and edits won't be saved.",actions:[{label:'Keep editing'},{label:'Discard',kind:'primary',fn:()=>{UI.draft=null;back();}}]});else{UI.draft=null;back();}},
  saveCard:()=>{
   const d=UI.draft;if(!/[가-힣]/.test(d.ko)){d.koErr=true;render();return;}
-  const base={ko:d.ko.trim(),roman:romanize(d.ko.trim()),meaning:d.meaning.trim(),auto:d.auto&&!!d.meaning,parts:d.parts||[],pending:d.status==='pending'&&!d.meaning.trim(),img:d.img,focus:d.focus||null};
+  const base={ko:d.ko.trim(),roman:romanize(d.ko.trim()),meaning:d.meaning.trim(),auto:d.auto&&!!d.meaning,parts:d.parts||[],pending:d.status==='pending'&&!d.meaning.trim(),img:d.img,regions:d.regions||[]};
   if(d.mode==='edit'){const c=S.my.find(x=>x.id===d.id);Object.assign(c,base);save();UI.draft=null;back();snack('Changes saved');return;}
   const c={id:'my-'+Date.now(),deck:'my',level:1,style:'shop',created:now(),...base};S.my.unshift(c);save();UI.draft=null;UI.select=null;
   root('my');snack('Added to My Signs','Study now',()=>{if(startSession('my'))go('study');});
@@ -2653,7 +2918,7 @@ const A={
  selDelete:()=>{const ids=[...UI.mySel];dialog({title:`Delete ${ids.length} sign${ids.length>1?'s':''}?`,body:'Their photos and progress will be removed.',actions:[{label:'Cancel'},{label:'Delete',kind:'danger',fn:()=>deleteMy(ids)}]});},
  myMenu:e=>sheet(`<button class="row" data-act="delOne" data-id="${e.dataset.id}" style="color:var(--a-error)">${ic('delete')}<span class="grow">Delete</span></button>`),
  delOne:e=>{const id=e.dataset.id;dialog({title:'Delete 1 sign?',body:'Its photo and progress will be removed.',actions:[{label:'Cancel'},{label:'Delete',kind:'danger',fn:()=>{root('my');deleteMy([id]);}}]});},
- editCard:e=>{closeLayer();const c=S.my.find(x=>x.id===e.dataset.id);UI.draft={mode:'edit',id:c.id,scene:null,img:c.img,focus:c.focus||null,ko:c.ko,meaning:c.meaning,auto:c.auto,parts:c.parts,status:c.pending?'pending':'',dirty:false};go('create');},
+ editCard:e=>{closeLayer();const c=S.my.find(x=>x.id===e.dataset.id);UI.draft={mode:'edit',id:c.id,scene:null,img:c.img,regions:c.regions||[],ko:c.ko,meaning:c.meaning,auto:c.auto,parts:c.parts,status:c.pending?'pending':'',dirty:false};go('create');},
  studyMy:()=>{if(startSession('my'))go('study');else snack('Your signs are scheduled for later.');},
  statRange:e=>{UI.statsRange=+e.dataset.n;UI.statsSel=null;render();},
  statSel:e=>{UI.statsSel=UI.statsSel===e.dataset.k?null:e.dataset.k;render();},
@@ -2729,7 +2994,7 @@ const P={
   for(let i=13;i>=1;i--){if(i===7||i===8)continue;const k=dayKey(t0-i*DAY);const r=8+Math.floor(Math.random()*26);days[k]={reviews:r,known:Math.round(r*(.6+Math.random()*.3)),newCards:Math.min(10,Math.floor(r/3))};}
   S.days=days;S.progress={};
   const ids=Object.keys(OFFICIAL).filter(k=>!k.startsWith('q-'));shuffle(ids).slice(0,24).forEach((id,i)=>{const box=1+(i%6);S.progress[id]={box,state:box<=2?'learning':box===6?'mastered':'review',due:t0+(i%3===0?-DAY:INTERVALS[box]),reviews:box+1,lapses:i%4===0?1:0,last:t0-DAY};});
-  const mk1=async(sid,idx,ago)=>{const d=await sceneData(sid);const b=idx.map(i=>d.boxes[i]);const r=cardImagesFrom(d,b);const ko=b.map(x=>x.t).join(' ');const l=lookup(ko);return{id:'my-'+sid+idx.join(''),deck:'my',level:1,style:'shop',created:t0-ago*DAY,ko,roman:romanize(ko),meaning:l?.meaning||'',auto:true,parts:l?.parts||[],pending:false,img:r.url,focus:r.focus};};
+  const mk1=async(sid,idx,ago)=>{const d=await sceneData(sid);const b=idx.map(i=>d.boxes[i]);const r=cardImagesFrom(d,b);const ko=b.map(x=>x.t).join(' ');const l=lookup(ko);return{id:'my-'+sid+idx.join(''),deck:'my',level:1,style:'shop',created:t0-ago*DAY,ko,roman:romanize(ko),meaning:l?.meaning||'',auto:true,parts:l?.parts||[],pending:false,img:r.url,regions:photoRegions(d)};};
   S.my=await Promise.all([mk1('g1',[0],1),mk1('g2',[3],3),mk1('g4',[1,2],5)]);
   S.progress[S.my[1].id]={box:2,state:'learning',due:t0-MIN,reviews:2,lapses:0,last:t0-2*DAY};
   S.onboarded=true;S.firstSessionDone=true;S.notifAsked=true;S.downloads={food:'done',transit:'done'};S.cam='granted';

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../state/providers.dart';
 import 'quality/capture_quality.dart';
 import 'quality/frame_analyzer.dart';
+import 'photo_explorer.dart';
 import 'scan_controller.dart';
 import 'sign_language.dart';
 import 'translation_card.dart';
@@ -441,9 +442,10 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// SCR-07-1 (phone app): the whole photo with the recognized lines, in any
-/// language, each translated into the app language (FR-OCR-12).
-/// The photo is shown in full (contain), never cropped (UI spec §2.5).
+/// SCR-07-1 (phone app): photo analysis of the captured photo. Every line
+/// ML Kit found is a numbered area; tapping one zooms to it and translates
+/// just that area into the app language (FR-OCR-12, FR-OCR-13). The photo
+/// is shown whole at first and can be zoomed and moved freely (§2.5).
 class ScanResultPage extends ConsumerStatefulWidget {
   const ScanResultPage({super.key, required this.result});
 
@@ -454,142 +456,64 @@ class ScanResultPage extends ConsumerStatefulWidget {
 }
 
 class _ScanResultPageState extends ConsumerState<ScanResultPage> {
-  late final Set<int> _selected = {
-    if (widget.result.lines.isNotEmpty)
-      () {
-        // Largest line first, as the most likely sign name.
-        var best = 0;
-        for (var i = 1; i < widget.result.lines.length; i++) {
-          if (widget.result.lines[i].box.area > widget.result.lines[best].box.area) best = i;
-        }
-        return best;
-      }(),
-  };
-
   /// Languages the user corrected, by line index.
   final _langFix = <int, String>{};
 
-  String? _langOf(int i) => _langFix[i] ?? widget.result.lines[i].lang;
-
-  /// Selected lines in reading order, joined per language.
-  List<_Group> get _groups {
-    final picked = _selected.toList()
-      ..sort((a, b) {
-        final x = widget.result.lines[a].box, y = widget.result.lines[b].box;
-        return x.top != y.top ? x.top.compareTo(y.top) : x.left.compareTo(y.left);
-      });
-    final groups = <_Group>[];
-    for (final i in picked) {
-      final lang = _langOf(i);
-      final l = widget.result.lines[i];
-      final same = groups.where((g) => g.lang == lang).firstOrNull;
-      if (same != null) {
-        same.lines.add(i);
-        same.text = '${same.text} ${l.text}';
-      } else {
-        groups.add(_Group(lang, l.text, [i], guessed: l.langGuessed && !_langFix.containsKey(i)));
-      }
+  /// The largest line, as the most likely sign name.
+  int? get _largest {
+    final lines = widget.result.lines;
+    if (lines.isEmpty) return null;
+    var best = 0;
+    for (var i = 1; i < lines.length; i++) {
+      if (lines[i].box.area > lines[best].box.area) best = i;
     }
-    return groups;
+    return best;
   }
-
-  void _toggle(int i) => setState(() => _selected.contains(i) ? _selected.remove(i) : _selected.add(i));
 
   @override
   Widget build(BuildContext context) {
     final r = widget.result;
     final theme = Theme.of(context);
     final target = targetLanguageFor(ref.watch(settingsProvider.select((s) => s.uiLanguage)));
+    final photo = Image.file(File(r.path), fit: BoxFit.fill);
     return Scaffold(
-      appBar: AppBar(title: const Text('Select the text')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Container(
-              height: 360,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: const Color(0xFF111111), borderRadius: BorderRadius.circular(16)),
-              child: LayoutBuilder(builder: (context, box) {
-                final s = min(box.maxWidth / r.size.width, box.maxHeight / r.size.height);
-                final w = r.size.width * s, h = r.size.height * s;
-                return Center(
-                  child: SizedBox(
-                    width: w,
-                    height: h,
-                    child: Stack(children: [
-                      Positioned.fill(child: Image.file(File(r.path), fit: BoxFit.contain)),
-                      for (var i = 0; i < r.lines.length; i++)
-                        Positioned(
-                          left: r.lines[i].box.left * w - 3,
-                          top: r.lines[i].box.top * h - 3,
-                          width: r.lines[i].box.width * w + 6,
-                          height: r.lines[i].box.height * h + 6,
-                          child: GestureDetector(
-                            onTap: () => _toggle(i),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: _selected.contains(i) ? theme.colorScheme.primary.withValues(alpha: .28) : null,
-                                border: Border.all(
-                                    color: _selected.contains(i) ? theme.colorScheme.primary : Colors.white70,
-                                    width: _selected.contains(i) ? 3 : 1.5),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ]),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 16),
-            if (r.lines.isEmpty) ...[
+      appBar: AppBar(
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Photo analysis'),
+          if (r.lines.isNotEmpty) Text('${r.lines.length} areas found', style: theme.textTheme.bodySmall),
+        ]),
+      ),
+      body: r.lines.isEmpty
+          ? ListView(padding: const EdgeInsets.all(16), children: [
+              AspectRatio(
+                aspectRatio: r.size.width / r.size.height,
+                child: ClipRRect(borderRadius: BorderRadius.circular(16), child: photo),
+              ),
+              const SizedBox(height: 16),
               Text("We couldn't find any text", style: theme.textTheme.titleMedium),
               const SizedBox(height: 6),
               const Text('• Move closer\n• Face the sign straight on\n• Make sure it\'s well lit'),
               const SizedBox(height: 16),
               FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Try again')),
-            ] else ...[
-              Text('Tap the text you want to read', style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (var i = 0; i < r.lines.length; i++)
-                  FilterChip(
-                    label: Text(r.lines[i].text),
-                    selected: _selected.contains(i),
-                    onSelected: (_) => _toggle(i),
-                  ),
-              ]),
-              const SizedBox(height: 20),
-              for (final g in _groups) ...[
-                TranslationCard(
-                  key: ValueKey('${g.lang}|${g.text}|$target'),
-                  text: g.text,
-                  from: g.lang,
+            ])
+          : PhotoExplorer(
+              image: photo,
+              imageSize: r.size,
+              areas: [for (final l in r.lines) PhotoArea(l.text, l.box)],
+              initial: _largest,
+              areaBuilder: (context, i) {
+                final line = r.lines[i];
+                final lang = _langFix[i] ?? line.lang;
+                return TranslationCard(
+                  key: ValueKey('$i|$lang|$target'),
+                  text: line.text,
+                  from: lang,
                   to: target,
-                  guessed: g.guessed,
-                  onLanguage: (code) => setState(() {
-                    for (final i in g.lines) {
-                      _langFix[i] = code;
-                    }
-                  }),
-                ),
-                const SizedBox(height: 12),
-              ],
-            ],
-          ],
-        ),
-      ),
+                  guessed: line.langGuessed && !_langFix.containsKey(i),
+                  onLanguage: (code) => setState(() => _langFix[i] = code),
+                );
+              },
+            ),
     );
   }
-}
-
-class _Group {
-  _Group(this.lang, this.text, this.lines, {this.guessed = false});
-
-  final String? lang;
-  String text;
-  final List<int> lines;
-  final bool guessed;
 }
