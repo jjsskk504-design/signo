@@ -47,3 +47,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Korean script model for google_mlkit_text_recognition (FR-OCR-02).
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+}
