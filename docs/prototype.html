@@ -1,7 +1,7 @@
 <title>SignSwipe Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=IBM+Plex+Mono:wght@500&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=IBM+Plex+Mono:wght@500&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;900&family=Noto+Sans+JP:wght@400;500;700;800&family=Noto+Sans+SC:wght@400;500;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,bar_chart,battery_full,check,chevron_right,close,cloud_off,crop,delete,download,download_done,downloading,edit,error,fiber_new,flag,flash_auto,flash_off,flash_on,flip,home,language,lightbulb,local_fire_department,more_horiz,notifications,person,photo_camera,play_arrow,refresh,replay,schedule,settings,signal_cellular_alt,signpost,sort,style,touch_app,undo,volume_up,wifi,wifi_off&display=block">
 <style>
 /* Layout: phone-frame prototype centred, with a review panel beside it (stacks below on narrow screens). */
@@ -401,6 +401,9 @@ button{font:inherit;color:inherit}
 .keys{font-size:13px;color:var(--muted);line-height:20px}
 kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--fg)}
 .clock{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.app:lang(ja){--f-app:"Outfit","Noto Sans JP","Noto Sans KR",system-ui,sans-serif}
+.app:lang(zh-Hans){--f-app:"Outfit","Noto Sans SC","Noto Sans KR",system-ui,sans-serif}
+.app:lang(vi){--f-app:"Be Vietnam Pro","Noto Sans KR",system-ui,sans-serif}
 /* ===== v2 visual style: bold green brand, paper-grey ground, pill controls ===== */
 .app{background-color:var(--a-bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .45 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");font-family:var(--f-app)}
 .t-display,.t-h1,.t-h2,.t-h3,.appbar .title{letter-spacing:-.01em}
@@ -906,7 +909,7 @@ const CARD_PHOTO={
  'notice-juchajang':{p:'jucha2',r:[600,250,500,480]},
  'notice-danggiseyo':{p:'yak9',r:[940,1900,340,376]},
  'svc-pyeonuijeom':{p:'pyeonsign',r:[430,130,850,500]},
- 'med-yakguk':{p:'yak9',r:[0,1400,780,560]},
+ 'med-yakguk':{p:'yak9',r:[263,1420,600,560]},
  'med-byeongwon':{p:'byeong5',r:[490,1010,520,260]},
  'med-chigwa':{p:'byeong5',r:[95,490,230,200]},
 };
@@ -977,6 +980,492 @@ function analyze(text){
 }
 
 /* =========================================================================
+   Localization (FR-ONB-01, FR-SET-01, NFR-L10N-01/02).
+   English is the source text. After every render the visible text and
+   accessibility labels are swapped for the selected language: exact strings
+   via TR ([ja, zh-Hans, vi, ko]) and strings with numbers via PATTERNS.
+   Korean sign text and romanization are never translated.
+   ========================================================================= */
+const LANG_IDX={ja:0,'zh-Hans':1,vi:2,ko:3};
+const LOCALE={en:'en-US',ja:'ja-JP','zh-Hans':'zh-CN',vi:'vi-VN',ko:'ko-KR'};
+const TR={
+ // navigation & common
+ 'Home':['ホーム','首页','Trang chủ','홈'],
+ 'My Signs':['マイ看板','我的招牌','Biển của tôi','내 간판'],
+ 'Stats':['統計','统计','Thống kê','통계'],
+ 'Settings':['設定','设置','Cài đặt','설정'],
+ 'Main':['メイン','主菜单','Chính','메인'],
+ 'Scan a sign':['看板をスキャン','扫描招牌','Quét biển hiệu','간판 찍기'],
+ 'Back':['戻る','返回','Quay lại','뒤로'],
+ 'Close':['閉じる','关闭','Đóng','닫기'],
+ 'Continue':['続ける','继续','Tiếp tục','계속'],
+ 'Next':['次へ','下一步','Tiếp','다음'],
+ 'Skip':['スキップ','跳过','Bỏ qua','건너뛰기'],
+ 'Cancel':['キャンセル','取消','Hủy','취소'],
+ 'Delete':['削除','删除','Xóa','삭제'],
+ 'Undo':['元に戻す','撤销','Hoàn tác','되돌리기'],
+ 'Done':['完了','完成','Xong','완료'],
+ 'Edit':['編集','编辑','Sửa','편집'],
+ 'Save':['保存','保存','Lưu','저장'],
+ 'Send':['送信','发送','Gửi','보내기'],
+ 'Retry':['再試行','重试','Thử lại','다시 시도'],
+ 'Try again':['もう一度','再试一次','Thử lại','다시 시도'],
+ 'More options':['その他のオプション','更多选项','Thêm tùy chọn','더보기'],
+ 'Remove':['削除','删除','Xóa','지우기'],
+ 'Reset':['リセット','重置','Đặt lại','초기화'],
+ 'Not now':['今はしない','暂不','Để sau','나중에'],
+ 'OK':['OK','好','OK','확인'],
+ 'Email':['メール','邮箱','Email','이메일'],
+ 'Filter':['絞り込み','筛选','Lọc','필터'],
+ 'Reason':['理由','原因','Lý do','사유'],
+ // splash & onboarding
+ 'Read Korea, one sign at a time':['看板ひとつずつ、韓国を読もう','一块招牌一块招牌，读懂韩国','Đọc Hàn Quốc, từng biển hiệu một','간판 하나씩, 한국을 읽어요'],
+ 'Get started':['はじめる','开始使用','Bắt đầu','시작하기'],
+ 'Restore':['復元','恢复','Khôi phục','복원'],
+ 'Choose your language':['言語を選んでください','选择语言','Chọn ngôn ngữ','언어를 선택하세요'],
+ 'You can change it later in Settings.':['あとで設定から変更できます。','之后可以在设置中更改。','Bạn có thể đổi sau trong Cài đặt.','나중에 설정에서 바꿀 수 있어요.'],
+ 'How do you read this?':['これはどう読みますか？','这个怎么读？','Cái này đọc thế nào?','어떻게 읽을까요?'],
+ "I'm not sure":['わからない','不确定','Tôi không chắc','잘 모르겠어요'],
+ "Let's start with the basics.":['基本から始めましょう。','从基础开始吧。','Hãy bắt đầu từ cơ bản.','기초부터 시작해요.'],
+ "We'll start you with everyday signs.":['日常の看板から始めます。','先从日常招牌开始。','Chúng ta bắt đầu với biển hiệu thường ngày.','일상 간판부터 시작할게요.'],
+ "You're ready for trickier signs.":['難しめの看板にも挑戦できます。','你可以挑战更难的招牌了。','Bạn đã sẵn sàng cho biển hiệu khó hơn.','더 어려운 간판에도 도전해 보세요.'],
+ 'Tap the card to see what it means':['カードをタップして意味を見よう','点一下卡片看看意思','Chạm vào thẻ để xem nghĩa','카드를 눌러 뜻을 확인해 보세요'],
+ 'Know it? Swipe right':['わかったら右へスワイプ','认识就向右滑','Biết rồi? Vuốt sang phải','알면 오른쪽으로 밀어요'],
+ "Not sure? Swipe left. We'll show it again later.":['自信がなければ左へ。あとでもう一度出します。','不确定就向左滑，稍后会再出现。','Chưa chắc? Vuốt sang trái. Thẻ sẽ xuất hiện lại sau.','잘 모르면 왼쪽으로 밀어요. 나중에 다시 보여 드려요.'],
+ "You're all set!":['準備完了！','准备好了！','Đã sẵn sàng!','준비 완료!'],
+ 'Starting your first session…':['最初のセッションを始めます…','正在开始第一次学习…','Đang bắt đầu buổi học đầu tiên…','첫 학습을 시작할게요…'],
+ // home
+ 'Reminders':['リマインダー','提醒','Nhắc nhở','알림'],
+ "Today's study":['今日の学習','今日学习','Bài học hôm nay','오늘의 학습'],
+ 'Choose how to study':['学習方法を選ぶ','选择学习方式','Chọn cách học','학습 방법을 고르세요'],
+ 'Want more?':['もっと学ぶ？','还想学吗？','Muốn học thêm?','더 해볼까요?'],
+ 'Start swiping':['スワイプ開始','开始滑卡','Bắt đầu vuốt','스와이프 시작'],
+ 'Learn more':['もっと学ぶ','再学一些','Học thêm','더 배우기'],
+ "You're done for today!":['今日の学習は完了！','今天的学习完成了！','Hôm nay xong rồi!','오늘 학습 완료!'],
+ "You've seen every sign":['すべての看板を学習しました','所有招牌都学过了','Bạn đã xem hết biển hiệu','모든 간판을 봤어요'],
+ 'New decks are coming soon.':['新しいデッキを準備中です。','新卡组即将推出。','Bộ thẻ mới sắp ra mắt.','새 덱이 곧 나와요.'],
+ "You're offline":['オフラインです','当前离线','Bạn đang ngoại tuyến','오프라인 상태예요'],
+ 'Downloaded decks still work.':['ダウンロード済みのデッキは使えます。','已下载的卡组仍可使用。','Bộ thẻ đã tải vẫn dùng được.','저장한 덱은 계속 쓸 수 있어요.'],
+ "You're offline. Downloaded decks still work.":['オフラインです。ダウンロード済みのデッキは使えます。','当前离线。已下载的卡组仍可使用。','Bạn đang ngoại tuyến. Bộ thẻ đã tải vẫn dùng được.','오프라인이에요. 저장한 덱은 계속 쓸 수 있어요.'],
+ 'One short session keeps it going.':['短いセッションひとつで続けられます。','学一小会儿就能保持连续。','Một buổi học ngắn là đủ để giữ chuỗi.','짧게 한 번만 학습하면 이어져요.'],
+ 'Swipe right if you know it':['知っていたら右へスワイプ','认识就向右滑','Biết thì vuốt sang phải','알면 오른쪽으로 밀어요'],
+ 'Swipe left and we’ll show it again later.':['左へスワイプすると、あとでもう一度出ます。','向左滑，稍后会再出现。','Vuốt trái, thẻ sẽ xuất hiện lại sau.','왼쪽으로 밀면 나중에 다시 보여 드려요.'],
+ 'See all':['すべて見る','查看全部','Xem tất cả','모두 보기'],
+ 'Scan your first sign':['最初の看板をスキャン','扫描第一个招牌','Quét biển hiệu đầu tiên','첫 간판을 찍어 보세요'],
+ 'Turn real street signs into cards.':['街の看板をカードにしよう。','把街上的招牌变成卡片。','Biến biển hiệu ngoài phố thành thẻ học.','거리의 간판을 카드로 만들어요.'],
+ 'Decks':['デッキ','卡组','Bộ thẻ','덱'],
+ 'day':['日','天','ngày','일'],
+ 'days':['日','天','ngày','일'],
+ 'Food & Cafés':['食事・カフェ','餐厅与咖啡','Ăn uống & Cà phê','음식점·카페'],
+ 'Getting Around':['移動・交通','交通出行','Đi lại','교통'],
+ 'Notices & Warnings':['案内・警告','告示与警告','Thông báo & Cảnh báo','안내·경고'],
+ 'Shops & Services':['店・サービス','商店与服务','Cửa hàng & Dịch vụ','편의시설·서비스'],
+ 'Health & Medical':['健康・医療','健康与医疗','Sức khỏe & Y tế','의료·약국'],
+ 'Available offline':['オフラインで利用可','可离线使用','Dùng được ngoại tuyến','오프라인 사용 가능'],
+ 'Not downloaded':['未ダウンロード','未下载','Chưa tải','저장 안 됨'],
+ // deck detail
+ 'Mastered':['習得','已掌握','Đã thuộc','숙달'],
+ 'Learning':['学習','学习','Đang học','학습'],
+ 'New':['新規','新','Mới','새 카드'],
+ 'Study this deck':['このデッキを学習','学习这个卡组','Học bộ thẻ này','이 덱 학습하기'],
+ 'Signs in this deck':['このデッキの看板','本卡组的招牌','Biển hiệu trong bộ thẻ','이 덱의 간판'],
+ 'Not studied yet':['まだ学習していません','尚未学习','Chưa học','아직 학습 전'],
+ 'Not studied yet · hold to peek':['未学習 · 長押しで表示','尚未学习 · 长按查看','Chưa học · giữ để xem','학습 전 · 길게 눌러 보기'],
+ 'Press and hold to peek':['長押しで表示','长按查看','Giữ để xem','길게 눌러 보기'],
+ 'Mastery':['習熟度','掌握度','Mức thuộc','숙련도'],
+ 'Reset this deck':['このデッキをリセット','重置此卡组','Đặt lại bộ thẻ này','이 덱 초기화'],
+ 'Deck available offline':['デッキがオフラインで使えるようになりました','卡组已可离线使用','Bộ thẻ đã dùng được ngoại tuyến','덱을 오프라인으로 쓸 수 있어요'],
+ 'Remove offline download?':['オフライン保存を削除しますか？','删除离线下载？','Xóa bản tải ngoại tuyến?','오프라인 저장을 지울까요?'],
+ 'You can download it again anytime.':['いつでも再ダウンロードできます。','随时可以重新下载。','Bạn có thể tải lại bất cứ lúc nào.','언제든 다시 받을 수 있어요.'],
+ 'Deck progress reset':['デッキをリセットしました','已重置卡组进度','Đã đặt lại bộ thẻ','덱을 초기화했어요'],
+ // study
+ 'End session':['セッション終了','结束学习','Kết thúc buổi học','학습 종료'],
+ 'Undo last swipe':['直前のスワイプを取り消す','撤销上一次滑动','Hoàn tác lần vuốt trước','마지막 스와이프 되돌리기'],
+ "Don't know":['わからない','不认识','Không biết','몰라요'],
+ 'Know it':['わかる','认识','Biết rồi','알아요'],
+ 'Flip card':['カードを裏返す','翻转卡片','Lật thẻ','카드 뒤집기'],
+ 'KNOW':['わかる','认识','BIẾT','알아요'],
+ "DON'T KNOW":['わからない','不认识','KHÔNG BIẾT','몰라요'],
+ 'Korean sign':['韓国語の看板','韩文招牌','Biển hiệu tiếng Hàn','한국어 간판'],
+ 'Korean sign. Tap to flip, swipe right if you know it, left if not.':['韓国語の看板。タップで裏返し、知っていれば右、知らなければ左へスワイプ。','韩文招牌。点按翻转，认识向右滑，不认识向左滑。','Biển hiệu tiếng Hàn. Chạm để lật, vuốt phải nếu biết, vuốt trái nếu không.','한국어 간판. 눌러서 뒤집고, 알면 오른쪽, 모르면 왼쪽으로 밀어요.'],
+ 'Can you read it? Tap to check':['読めますか？タップして確認','能读出来吗？点一下确认','Bạn đọc được không? Chạm để kiểm tra','읽을 수 있나요? 눌러서 확인'],
+ 'Play pronunciation':['発音を聞く','播放发音','Nghe phát âm','발음 듣기'],
+ 'Auto-translated':['自動翻訳','自动翻译','Dịch tự động','자동 번역'],
+ 'Auto':['自動','自动','Tự động','자동'],
+ 'Pending':['保留中','等待中','Đang chờ','대기 중'],
+ "Meaning will be added when you're online.":['オンラインになると意味が追加されます。','联网后会补充意思。','Nghĩa sẽ được thêm khi bạn trực tuyến.','온라인이 되면 뜻이 추가돼요.'],
+ 'Meaning pending':['意味は準備中','意思待补充','Nghĩa đang chờ','뜻 준비 중'],
+ 'Report a problem':['問題を報告','报告问题','Báo lỗi','오류 신고'],
+ 'Edit card':['カードを編集','编辑卡片','Sửa thẻ','카드 편집'],
+ 'Wrong meaning':['意味が違う','意思错误','Sai nghĩa','뜻이 틀려요'],
+ 'Wrong romanization':['ローマ字が違う','罗马字错误','Sai phiên âm La-tinh','로마자가 틀려요'],
+ 'Pronunciation problem':['発音の問題','发音问题','Lỗi phát âm','발음 문제'],
+ 'Image problem':['画像の問題','图片问题','Lỗi hình ảnh','이미지 문제'],
+ 'Something else':['その他','其他','Vấn đề khác','기타'],
+ 'Tell us more (optional)':['詳しく教えてください（任意）','详细说明（可选）','Mô tả thêm (không bắt buộc)','자세히 알려 주세요(선택)'],
+ "Thanks! We'll check it.":['ありがとうございます！確認します。','谢谢！我们会核查。','Cảm ơn! Chúng tôi sẽ kiểm tra.','감사합니다! 확인할게요.'],
+ "Saved. We'll send it when you're online.":['保存しました。オンラインになったら送信します。','已保存，联网后发送。','Đã lưu. Sẽ gửi khi bạn trực tuyến.','저장했어요. 온라인이 되면 보낼게요.'],
+ 'Audio is not available in this browser.':['このブラウザでは音声を再生できません。','此浏览器无法播放音频。','Trình duyệt này không phát được âm thanh.','이 브라우저에서는 소리를 낼 수 없어요.'],
+ 'Progress saved':['進捗を保存しました','进度已保存','Đã lưu tiến độ','진도를 저장했어요'],
+ 'No session.':['セッションがありません。','没有学习。','Không có buổi học.','학습이 없어요.'],
+ // result
+ 'Nice work!':['よくできました！','做得好！','Làm tốt lắm!','잘했어요!'],
+ 'Perfect!':['パーフェクト！','完美！','Hoàn hảo!','완벽해요!'],
+ 'Knew':['知っていた','认识','Đã biết','알았어요'],
+ 'To review':['復習','待复习','Cần ôn','복습 필요'],
+ 'Signs to review':['復習する看板','需要复习的招牌','Biển hiệu cần ôn','복습할 간판'],
+ 'Keep going':['続ける','继续学习','Học tiếp','계속하기'],
+ 'Want a daily reminder?':['毎日リマインダーを受け取りますか？','需要每日提醒吗？','Bạn có muốn nhắc nhở hằng ngày?','매일 알림을 받을까요?'],
+ 'A short nudge helps you keep your streak.':['短い通知で連続記録を守れます。','小小的提醒帮你保持连续学习。','Một lời nhắc ngắn giúp bạn giữ chuỗi ngày học.','짧은 알림이 연속 학습을 도와줘요.'],
+ 'Remind me':['通知する','提醒我','Nhắc tôi','알려 주세요'],
+ "You've seen every sign!":['すべての看板を学習しました！','所有招牌都学过了！','Bạn đã xem hết biển hiệu!','모든 간판을 봤어요!'],
+ 'Nothing to study right now.':['今学習するものはありません。','目前没有要学习的内容。','Hiện chưa có gì để học.','지금은 학습할 카드가 없어요.'],
+ 'No downloaded decks to study offline.':['オフラインで学習できるデッキがありません。','没有可离线学习的卡组。','Không có bộ thẻ đã tải để học ngoại tuyến.','오프라인으로 학습할 덱이 없어요.'],
+ "You've seen every sign. Come back for your next review!":['すべての看板を学習しました。次の復習でまた会いましょう！','所有招牌都学过了，下次复习再来吧！','Bạn đã xem hết biển hiệu. Hãy quay lại để ôn tập nhé!','모든 간판을 봤어요. 다음 복습 때 만나요!'],
+ 'All signs in this deck are scheduled for later.':['このデッキの看板はすべて後で復習予定です。','本卡组的招牌都安排在之后复习。','Tất cả biển trong bộ thẻ này đã được lên lịch ôn sau.','이 덱의 간판은 모두 나중에 복습할 예정이에요.'],
+ // camera & OCR
+ 'Camera access is off':['カメラへのアクセスがオフです','相机权限已关闭','Quyền truy cập máy ảnh đang tắt','카메라 권한이 꺼져 있어요'],
+ 'Allow camera access in Settings to scan signs.':['看板をスキャンするには、設定でカメラを許可してください。','请在设置中允许相机权限以扫描招牌。','Hãy cho phép máy ảnh trong Cài đặt để quét biển hiệu.','간판을 찍으려면 설정에서 카메라를 허용하세요.'],
+ 'Open Settings':['設定を開く','打开设置','Mở Cài đặt','설정 열기'],
+ 'Choose from gallery':['ギャラリーから選ぶ','从相册选择','Chọn từ thư viện','갤러리에서 선택'],
+ 'Flash':['フラッシュ','闪光灯','Đèn flash','플래시'],
+ 'Fit the sign in the box':['看板を枠に収めてください','把招牌放进框内','Đưa biển hiệu vào khung','간판을 네모 안에 맞춰 주세요'],
+ 'Take photo':['撮影','拍照','Chụp ảnh','사진 찍기'],
+ 'Next scene':['次の場面','下一个场景','Cảnh tiếp theo','다음 장면'],
+ 'Reading the sign…':['看板を読み取り中…','正在识别招牌…','Đang đọc biển hiệu…','간판을 읽는 중…'],
+ "We couldn't find Korean text":['韓国語の文字が見つかりませんでした','未找到韩文','Không tìm thấy chữ Hàn','한글을 찾지 못했어요'],
+ 'Move closer':['もっと近づく','靠近一点','Lại gần hơn','더 가까이'],
+ 'Face the sign straight on':['看板の正面から撮る','正对招牌拍摄','Chụp thẳng trước biển hiệu','간판 정면에서 찍기'],
+ "Make sure it's well lit":['明るい場所で撮る','确保光线充足','Đảm bảo đủ sáng','밝은 곳에서 찍기'],
+ 'Type it instead':['文字を入力する','改为手动输入','Nhập bằng tay','직접 입력하기'],
+ 'Recent photos':['最近の写真','最近的照片','Ảnh gần đây','최근 사진'],
+ 'Scan signs with your camera':['カメラで看板をスキャン','用相机扫描招牌','Quét biển hiệu bằng máy ảnh','카메라로 간판을 찍어요'],
+ 'SignSwipe uses the camera only to read sign text. Photos stay private unless you share them.':['SignSwipeはカメラを看板の文字を読むためだけに使います。共有しない限り写真は非公開です。','SignSwipe 只用相机识别招牌文字。除非你分享，照片不会公开。','SignSwipe chỉ dùng máy ảnh để đọc chữ trên biển hiệu. Ảnh luôn riêng tư trừ khi bạn chia sẻ.','SignSwipe는 간판 글자를 읽을 때만 카메라를 써요. 공유하지 않으면 사진은 나만 볼 수 있어요.'],
+ 'In the app this opens system settings. Access granted for the demo.':['アプリではシステム設定が開きます。デモでは許可済みにしました。','在应用中会打开系统设置。演示中已授予权限。','Trong ứng dụng, mục này mở cài đặt hệ thống. Bản demo đã cấp quyền.','앱에서는 시스템 설정이 열려요. 데모에서는 권한을 허용했어요.'],
+ 'Snack shop at night':['夜の軽食店','夜晚的小吃店','Quán ăn vặt về đêm','밤의 분식집'],
+ 'Subway exit sign':['地下鉄の出口案内','地铁出口指示牌','Biển lối ra tàu điện ngầm','지하철 출구 안내판'],
+ 'Station corridor':['駅の通路','车站通道','Hành lang nhà ga','역 통로'],
+ 'Pharmacy door':['薬局のドア','药店门口','Cửa nhà thuốc','약국 문'],
+ 'Blurry bus stop':['ぼやけたバス停','模糊的公交站','Trạm xe buýt bị mờ','흐린 버스 정류장'],
+ 'Select the text':['文字を選択','选择文字','Chọn chữ','글자 선택'],
+ 'Retake':['撮り直す','重拍','Chụp lại','다시 찍기'],
+ 'Captured photo':['撮影した写真','拍摄的照片','Ảnh đã chụp','찍은 사진'],
+ 'Tap the words you want to learn':['学びたい言葉をタップ','点选想学的词','Chạm vào từ bạn muốn học','배우고 싶은 글자를 누르세요'],
+ // create / edit
+ 'New sign':['新しい看板','新招牌','Biển hiệu mới','새 간판'],
+ 'Edit sign':['看板を編集','编辑招牌','Sửa biển hiệu','간판 편집'],
+ 'Cropped sign':['切り抜いた看板','裁剪后的招牌','Biển hiệu đã cắt','자른 간판'],
+ 'Crop':['切り抜き','裁剪','Cắt','자르기'],
+ 'Blur faces':['顔をぼかす','模糊人脸','Làm mờ khuôn mặt','얼굴 흐리게'],
+ 'Korean text':['韓国語の文字','韩文','Chữ Hàn','한글'],
+ 'Enter Korean text':['韓国語を入力してください','请输入韩文','Hãy nhập chữ Hàn','한글을 입력하세요'],
+ 'Romanization':['ローマ字表記','罗马字','Phiên âm La-tinh','로마자'],
+ 'Meaning':['意味','意思','Nghĩa','뜻'],
+ 'What does it mean?':['どういう意味？','是什么意思？','Nghĩa là gì?','무슨 뜻인가요?'],
+ 'Translating…':['翻訳中…','翻译中…','Đang dịch…','번역 중…'],
+ "We'll add the meaning when you're back online.":['オンラインに戻ったら意味を追加します。','恢复联网后会补充意思。','Chúng tôi sẽ thêm nghĩa khi bạn trực tuyến lại.','다시 온라인이 되면 뜻을 넣을게요.'],
+ "Couldn't translate. Type the meaning or try again.":['翻訳できませんでした。意味を入力するか、もう一度お試しください。','无法翻译。请输入意思或重试。','Không dịch được. Hãy nhập nghĩa hoặc thử lại.','번역하지 못했어요. 뜻을 입력하거나 다시 시도하세요.'],
+ "You've used today's auto-translations. Type the meaning yourself or try again tomorrow.":['今日の自動翻訳の上限に達しました。意味を入力するか、明日もう一度お試しください。','今天的自动翻译次数已用完。请自行输入意思或明天再试。','Bạn đã dùng hết lượt dịch tự động hôm nay. Hãy tự nhập nghĩa hoặc thử lại ngày mai.','오늘 자동 번역을 모두 썼어요. 뜻을 직접 입력하거나 내일 다시 시도하세요.'],
+ 'Word by word':['単語ごと','逐词解释','Từng từ','단어별 풀이'],
+ 'Save changes':['変更を保存','保存更改','Lưu thay đổi','변경 저장'],
+ 'Zoom out':['ズームアウト','缩小','Thu nhỏ','넓게 보기'],
+ 'Discard this sign?':['この看板を破棄しますか？','放弃这个招牌？','Bỏ biển hiệu này?','이 간판을 버릴까요?'],
+ "Your photo and edits won't be saved.":['写真と編集内容は保存されません。','照片和修改不会保存。','Ảnh và chỉnh sửa sẽ không được lưu.','사진과 수정 내용이 저장되지 않아요.'],
+ 'Keep editing':['編集を続ける','继续编辑','Tiếp tục sửa','계속 편집'],
+ 'Discard':['破棄','放弃','Bỏ','버리기'],
+ 'Added to My Signs':['マイ看板に追加しました','已添加到我的招牌','Đã thêm vào Biển của tôi','내 간판에 추가했어요'],
+ 'Study now':['今すぐ学習','立即学习','Học ngay','지금 학습'],
+ 'Changes saved':['変更を保存しました','已保存更改','Đã lưu thay đổi','변경을 저장했어요'],
+ // my signs
+ 'No signs yet':['まだ看板がありません','还没有招牌','Chưa có biển hiệu nào','아직 간판이 없어요'],
+ 'Scan a sign on the street and it becomes a card you can study.':['街の看板をスキャンすると、学習カードになります。','扫描街上的招牌，它就会变成学习卡片。','Quét một biển hiệu ngoài phố để biến nó thành thẻ học.','거리의 간판을 찍으면 학습 카드가 돼요.'],
+ 'Sort':['並べ替え','排序','Sắp xếp','정렬'],
+ 'Sort by':['並べ替え','排序方式','Sắp xếp theo','정렬 기준'],
+ 'Newest':['新しい順','最新','Mới nhất','최신순'],
+ 'Oldest':['古い順','最早','Cũ nhất','오래된 순'],
+ '가나다 (A–Z)':['가나다順','按가나다排序','Theo 가나다','가나다순'],
+ 'Needs review':['復習が必要な順','需要复习','Cần ôn','복습 필요순'],
+ 'Nothing here yet':['まだ何もありません','这里还没有内容','Chưa có gì ở đây','아직 없어요'],
+ 'Cancel selection':['選択をキャンセル','取消选择','Hủy chọn','선택 취소'],
+ 'Their photos and progress will be removed.':['写真と学習記録が削除されます。','照片和学习记录将被删除。','Ảnh và tiến độ học sẽ bị xóa.','사진과 학습 기록이 삭제돼요.'],
+ 'Its photo and progress will be removed.':['写真と学習記録が削除されます。','照片和学习记录将被删除。','Ảnh và tiến độ học sẽ bị xóa.','사진과 학습 기록이 삭제돼요.'],
+ 'Your signs are scheduled for later.':['あなたの看板は後で復習予定です。','你的招牌稍后才需要复习。','Biển của bạn đã được lên lịch ôn sau.','내 간판은 나중에 복습할 예정이에요.'],
+ 'Sign photo':['看板の写真','招牌照片','Ảnh biển hiệu','간판 사진'],
+ 'PROGRESS':['学習状況','学习进度','TIẾN ĐỘ','학습 현황'],
+ 'Deleted.':['削除しました。','已删除。','Đã xóa.','삭제됐어요.'],
+ // stats
+ 'Your stats will show up after your first session.':['最初のセッション後に統計が表示されます。','完成第一次学习后会显示统计。','Thống kê sẽ hiện sau buổi học đầu tiên.','첫 학습을 마치면 통계가 나타나요.'],
+ 'Streak':['連続日数','连续天数','Chuỗi ngày','연속 학습'],
+ 'Best':['最高記録','最佳','Kỷ lục','최고 기록'],
+ 'Signs learned':['覚えた看板','已学会的招牌','Biển đã học','익힌 간판'],
+ 'By deck':['デッキ別','按卡组','Theo bộ thẻ','덱별'],
+ // settings
+ 'Guest':['ゲスト','访客','Khách','게스트'],
+ 'Back up your progress':['学習記録をバックアップ','备份学习进度','Sao lưu tiến độ','학습 기록 백업하기'],
+ 'Backed up ✓':['バックアップ済み ✓','已备份 ✓','Đã sao lưu ✓','백업됨 ✓'],
+ 'App':['アプリ','应用','Ứng dụng','앱'],
+ 'Data':['データ','数据','Dữ liệu','데이터'],
+ 'About':['情報','关于','Thông tin','정보'],
+ 'Cards per session':['1回のカード数','每次学习卡片数','Số thẻ mỗi buổi','한 번에 학습할 카드'],
+ 'New signs per day':['1日の新しい看板','每天新招牌数','Biển mới mỗi ngày','하루 새 간판 수'],
+ 'Romanization hint':['ローマ字ヒント','罗马字提示','Gợi ý phiên âm','로마자 힌트'],
+ 'Show how to read the sign before flipping':['裏返す前に読み方を表示','翻转前显示读法','Hiện cách đọc trước khi lật','뒤집기 전에 읽는 법 보여 주기'],
+ 'Auto-play pronunciation':['発音を自動再生','自动播放发音','Tự động phát âm','발음 자동 재생'],
+ 'Slow pronunciation':['ゆっくり発音','慢速发音','Phát âm chậm','느린 발음'],
+ 'Language':['言語','语言','Ngôn ngữ','언어'],
+ 'Theme':['テーマ','主题','Giao diện','테마'],
+ 'System':['システム','系统','Hệ thống','시스템'],
+ 'Light':['ライト','浅色','Sáng','라이트'],
+ 'Dark':['ダーク','深色','Tối','다크'],
+ 'Haptic feedback':['触覚フィードバック','触感反馈','Phản hồi rung','진동 피드백'],
+ 'Off':['オフ','关闭','Tắt','끔'],
+ 'Reset learning progress':['学習記録をリセット','重置学习进度','Đặt lại tiến độ học','학습 기록 초기화'],
+ 'Privacy policy':['プライバシーポリシー','隐私政策','Chính sách quyền riêng tư','개인정보처리방침'],
+ 'Terms of service':['利用規約','服务条款','Điều khoản dịch vụ','이용약관'],
+ 'Open-source licenses':['オープンソースライセンス','开源许可','Giấy phép mã nguồn mở','오픈소스 라이선스'],
+ 'Contact us':['お問い合わせ','联系我们','Liên hệ','문의하기'],
+ 'The app opens your mail app with the version (1.0.0 · 12) filled in.':['アプリからメールアプリが開き、バージョン（1.0.0 · 12）が自動で入力されます。','应用会打开邮件应用并自动填入版本号（1.0.0 · 12）。','Ứng dụng sẽ mở ứng dụng email và điền sẵn phiên bản (1.0.0 · 12).','앱이 메일 앱을 열고 버전(1.0.0 · 12)을 자동으로 넣어요.'],
+ 'Reset progress?':['学習記録をリセットしますか？','重置学习进度？','Đặt lại tiến độ?','학습 기록을 초기화할까요?'],
+ "All review history and your streak will be deleted. This can't be undone.":['すべての復習履歴と連続記録が削除されます。元に戻せません。','所有复习记录和连续天数将被删除，且无法撤销。','Toàn bộ lịch sử ôn tập và chuỗi ngày học sẽ bị xóa. Không thể hoàn tác.','모든 복습 기록과 연속 학습일이 삭제돼요. 되돌릴 수 없어요.'],
+ "All review history for this deck will be deleted. This can't be undone.":['このデッキの復習履歴がすべて削除されます。元に戻せません。','该卡组的所有复习记录将被删除，且无法撤销。','Toàn bộ lịch sử ôn của bộ thẻ này sẽ bị xóa. Không thể hoàn tác.','이 덱의 복습 기록이 모두 삭제돼요. 되돌릴 수 없어요.'],
+ 'Progress reset':['リセットしました','已重置进度','Đã đặt lại tiến độ','초기화했어요'],
+ // account
+ 'Account':['アカウント','账户','Tài khoản','계정'],
+ 'Keep your progress safe':['学習記録を安全に保管','保护你的学习进度','Giữ an toàn tiến độ học','학습 기록을 안전하게 지키세요'],
+ 'Sign in to back up and sync across devices.':['ログインしてバックアップし、端末間で同期しましょう。','登录以备份并在多台设备间同步。','Đăng nhập để sao lưu và đồng bộ giữa các thiết bị.','로그인하면 백업되고 여러 기기에서 이어서 쓸 수 있어요.'],
+ 'Continue with Google':['Googleで続ける','使用 Google 继续','Tiếp tục với Google','Google로 계속하기'],
+ 'Continue with Apple':['Appleで続ける','使用 Apple 继续','Tiếp tục với Apple','Apple로 계속하기'],
+ 'Delete all my data':['すべてのデータを削除','删除我的所有数据','Xóa toàn bộ dữ liệu của tôi','내 데이터 모두 삭제'],
+ 'Sign out':['ログアウト','退出登录','Đăng xuất','로그아웃'],
+ 'Delete account':['アカウントを削除','删除账户','Xóa tài khoản','계정 삭제'],
+ 'Sign out?':['ログアウトしますか？','退出登录？','Đăng xuất?','로그아웃할까요?'],
+ 'Your progress stays in your account.':['学習記録はアカウントに残ります。','学习进度会保留在账户中。','Tiến độ vẫn được giữ trong tài khoản.','학습 기록은 계정에 남아 있어요.'],
+ 'Delete your account?':['アカウントを削除しますか？','删除你的账户？','Xóa tài khoản của bạn?','계정을 삭제할까요?'],
+ "This permanently deletes your progress, photos and account. This can't be undone.":['学習記録、写真、アカウントが完全に削除されます。元に戻せません。','这将永久删除你的学习进度、照片和账户，且无法撤销。','Thao tác này xóa vĩnh viễn tiến độ, ảnh và tài khoản. Không thể hoàn tác.','학습 기록, 사진, 계정이 영구 삭제돼요. 되돌릴 수 없어요.'],
+ 'Type DELETE to confirm':['確認のため DELETE と入力してください','输入 DELETE 以确认','Nhập DELETE để xác nhận','확인하려면 DELETE를 입력하세요'],
+ 'Connect to the internet to sign in.':['ログインするにはインターネットに接続してください。','请连接网络后登录。','Hãy kết nối internet để đăng nhập.','로그인하려면 인터넷에 연결하세요.'],
+ 'Your progress is now backed up':['学習記録がバックアップされました','学习进度已备份','Tiến độ của bạn đã được sao lưu','학습 기록이 백업됐어요'],
+ 'Demo data loaded: 2 weeks of history and 3 scanned signs':['デモデータを読み込みました：2週間の履歴とスキャンした看板3枚','已载入演示数据：两周记录和 3 个扫描的招牌','Đã tải dữ liệu demo: 2 tuần lịch sử và 3 biển đã quét','데모 데이터를 불러왔어요: 2주 기록과 찍은 간판 3장'],
+ // reminders
+ 'Daily reminder':['毎日のリマインダー','每日提醒','Nhắc nhở hằng ngày','매일 알림'],
+ '“Time for a quick swipe 🪧”':['「さっとスワイプしよう 🪧」','“来滑几张吧 🪧”','“Đến giờ vuốt nhanh rồi 🪧”','“잠깐 스와이프할 시간이에요 🪧”'],
+ 'Time':['時刻','时间','Thời gian','시간'],
+ 'Streak reminder':['連続記録リマインダー','连续学习提醒','Nhắc giữ chuỗi','연속 학습 알림'],
+ 'Remind me before I lose my streak':['連続記録が途切れる前に知らせる','在中断连续学习前提醒我','Nhắc tôi trước khi mất chuỗi ngày học','연속 학습이 끊기기 전에 알려 주기'],
+ // legal
+ 'What we collect':['収集する情報','我们收集的信息','Thông tin chúng tôi thu thập','수집하는 정보'],
+ 'Your learning progress, the signs you scan, and your account email if you sign in. Photos stay private to your account unless you choose to share them.':['学習記録、スキャンした看板、ログインした場合はアカウントのメールアドレスです。共有しない限り、写真はあなたのアカウント内で非公開です。','你的学习进度、扫描的招牌，以及登录时的账户邮箱。除非你选择分享，照片只对你的账户可见。','Tiến độ học, các biển hiệu bạn quét và email tài khoản nếu bạn đăng nhập. Ảnh chỉ thuộc về tài khoản của bạn trừ khi bạn chọn chia sẻ.','학습 기록, 찍은 간판, 로그인한 경우 계정 이메일이에요. 공유하지 않으면 사진은 내 계정에서만 볼 수 있어요.'],
+ 'What we don’t do':['行わないこと','我们不会做的事','Những điều chúng tôi không làm','하지 않는 일'],
+ 'We don’t send scanned text or photos to analytics, and we remove photo location data before upload.':['スキャンした文字や写真を分析ツールに送りません。アップロード前に写真の位置情報を削除します。','我们不会把扫描的文字或照片发送给分析工具，并会在上传前删除照片的位置信息。','Chúng tôi không gửi chữ hoặc ảnh đã quét cho công cụ phân tích, và xóa dữ liệu vị trí của ảnh trước khi tải lên.','찍은 글자나 사진을 분석 도구로 보내지 않고, 올리기 전에 사진의 위치 정보를 지워요.'],
+ 'Your choices':['あなたの選択','你的选择','Lựa chọn của bạn','사용자의 선택'],
+ 'You can delete your account and all data at any time in Settings → Account.':['設定 → アカウントから、いつでもアカウントとすべてのデータを削除できます。','你可以随时在 设置 → 账户 中删除账户和所有数据。','Bạn có thể xóa tài khoản và mọi dữ liệu bất cứ lúc nào trong Cài đặt → Tài khoản.','설정 → 계정에서 언제든 계정과 모든 데이터를 삭제할 수 있어요.'],
+ 'Using SignSwipe':['SignSwipeの利用','使用 SignSwipe','Sử dụng SignSwipe','SignSwipe 이용'],
+ 'SignSwipe is a learning aid. Translations, especially automatic ones, may be imperfect.':['SignSwipeは学習の補助ツールです。翻訳、特に自動翻訳は完全ではない場合があります。','SignSwipe 是学习辅助工具。翻译（尤其是自动翻译）可能不完全准确。','SignSwipe là công cụ hỗ trợ học. Bản dịch, nhất là dịch tự động, có thể chưa hoàn hảo.','SignSwipe는 학습 도우미예요. 번역, 특히 자동 번역은 정확하지 않을 수 있어요.'],
+ 'Your content':['あなたのコンテンツ','你的内容','Nội dung của bạn','사용자 콘텐츠'],
+ 'You keep the rights to photos you take. Only signs you submit for review can become public.':['撮影した写真の権利はあなたにあります。審査に提出した看板だけが公開されることがあります。','你拍摄的照片权利归你所有。只有你提交审核的招牌才可能公开。','Bạn giữ quyền với ảnh mình chụp. Chỉ những biển bạn gửi duyệt mới có thể được công khai.','찍은 사진의 권리는 사용자에게 있어요. 검토를 요청한 간판만 공개될 수 있어요.'],
+ 'Sign photos':['看板の写真','招牌照片','Ảnh biển hiệu','간판 사진'],
+ 'Real sign photos from Wikimedia Commons, used under the licences below. Some photos are cropped.':['Wikimedia Commonsの実際の看板写真を、以下のライセンスに基づいて使用しています。一部の写真は切り抜いています。','招牌照片来自 Wikimedia Commons，依照以下许可使用。部分照片经过裁剪。','Ảnh biển hiệu thật từ Wikimedia Commons, dùng theo các giấy phép bên dưới. Một số ảnh đã được cắt.','Wikimedia Commons의 실제 간판 사진을 아래 라이선스에 따라 썼어요. 일부 사진은 잘라서 썼어요.'],
+ 'Fonts':['フォント','字体','Phông chữ','글꼴'],
+ 'Libraries':['ライブラリ','库','Thư viện','라이브러리'],
+ 'Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.':['Pretendard、Noto Sans KR、Black Han Sans、Do Hyeon — SIL Open Font License 1.1。','Pretendard、Noto Sans KR、Black Han Sans、Do Hyeon — SIL Open Font License 1.1。','Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.','Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.'],
+ 'Flutter, Riverpod, Google ML Kit and others — see the full list in the app build.':['Flutter、Riverpod、Google ML Kit など — 全一覧はアプリのビルドに含まれます。','Flutter、Riverpod、Google ML Kit 等 — 完整列表见应用构建。','Flutter, Riverpod, Google ML Kit và các thư viện khác — xem danh sách đầy đủ trong bản dựng ứng dụng.','Flutter, Riverpod, Google ML Kit 등 — 전체 목록은 앱 빌드에 있어요.'],
+ 'Prototype copy — final text from legal review.':['プロトタイプ用の文面です。最終版は法務確認後に確定します。','原型文案，最终文本以法务审核为准。','Nội dung bản mẫu — văn bản chính thức sẽ có sau khi pháp lý duyệt.','시안용 문구예요. 최종 문구는 법무 검토 후 확정돼요.'],
+ // card meanings (official decks)
+ 'Snack bar — cheap Korean comfort food like tteokbokki, gimbap and ramyeon':['軽食店 — トッポッキ、キンパ、ラーメンなど手頃な韓国の定番軽食','小吃店——炒年糕、紫菜包饭、拉面等便宜的韩式小吃','Quán ăn vặt — món Hàn bình dân như tteokbokki, gimbap, ramyeon','분식집 — 떡볶이, 김밥, 라면 같은 저렴한 간편식'],
+ 'Gimbap — rice and fillings rolled in seaweed':['キンパ — ご飯と具を海苔で巻いたもの','紫菜包饭——用紫菜卷起米饭和馅料','Gimbap — cơm và nhân cuộn trong rong biển','김밥 — 밥과 속재료를 김으로 만 음식'],
+ 'Gukbap — rice served in a hot soup':['クッパ — 熱いスープにご飯を入れた料理','汤饭——泡在热汤里的米饭','Gukbap — cơm ăn cùng canh nóng','국밥 — 뜨거운 국에 밥을 만 음식'],
+ 'Samgyeopsal — grilled pork belly (Korean BBQ)':['サムギョプサル — 焼いた豚バラ肉（韓国式焼肉）','五花肉——烤猪五花（韩式烤肉）','Samgyeopsal — ba chỉ heo nướng (BBQ Hàn Quốc)','삼겹살 — 구워 먹는 돼지 뱃살(한국식 바비큐)'],
+ 'Tteokbokki — rice cakes in spicy red sauce':['トッポッキ — 甘辛い赤いソースの餅','炒年糕——辣红酱炒年糕','Tteokbokki — bánh gạo sốt cay đỏ','떡볶이 — 매콤한 빨간 양념의 떡'],
+ 'Fried chicken (from English "chicken")':['フライドチキン（英語の「chicken」から）','炸鸡（来自英语“chicken”）','Gà rán (từ tiếng Anh "chicken")','프라이드치킨 (영어 "chicken"에서 온 말)'],
+ 'Coffee (loanword)':['コーヒー（外来語）','咖啡（外来词）','Cà phê (từ mượn)','커피 (외래어)'],
+ 'A restaurant famous for tasty food':['おいしいと評判の店','以美味出名的餐厅','Quán ăn nổi tiếng ngon','맛있기로 소문난 식당'],
+ 'Open — currently doing business':['営業中 — 現在営業しています','营业中——正在营业','Đang mở cửa — đang kinh doanh','영업 중 — 지금 문을 열었어요'],
+ 'Takeout available':['テイクアウト可','可外带','Có bán mang về','포장 가능'],
+ 'Subway, metro':['地下鉄','地铁','Tàu điện ngầm','지하철'],
+ 'Exit':['出口','出口','Lối ra','출구'],
+ 'Entrance':['入口','入口','Lối vào','입구'],
+ 'Transfer — where to change lines':['乗り換え — 路線を乗り換える場所','换乘——换线的地方','Chuyển tuyến — nơi đổi tuyến','환승 — 노선을 갈아타는 곳'],
+ 'Boarding area, platform':['乗り場、ホーム','乘车处、站台','Nơi lên tàu, sân ga','타는 곳, 승강장'],
+ 'Bus stop':['バス停','公交车站','Trạm xe buýt','버스 정류장'],
+ 'Taxi':['タクシー','出租车','Taxi','택시'],
+ 'Transit card (e.g. T-money)':['交通カード（T-moneyなど）','交通卡（如 T-money）','Thẻ giao thông (ví dụ T-money)','교통카드 (예: 티머니)'],
+ 'Ticket office':['切符売り場','售票处','Quầy bán vé','매표소'],
+ 'Push (on doors)':['押す（ドア）','推（门上）','Đẩy (trên cửa)','미세요 (문을 밀어요)'],
+ 'Pull (on doors)':['引く（ドア）','拉（门上）','Kéo (trên cửa)','당기세요 (문을 당겨요)'],
+ 'Restroom, toilet':['トイレ、お手洗い','洗手间、厕所','Nhà vệ sinh','화장실'],
+ 'No smoking':['禁煙','禁止吸烟','Cấm hút thuốc','금연'],
+ 'No entry, keep out':['立入禁止','禁止入内','Cấm vào','출입 금지'],
+ 'Emergency exit':['非常口','紧急出口','Lối thoát hiểm','비상구'],
+ 'Parking lot':['駐車場','停车场','Bãi đỗ xe','주차장'],
+ 'Closed (day off)':['休業日','休息日（不营业）','Nghỉ (ngày nghỉ)','휴무 (쉬는 날)'],
+ 'Under construction':['工事中','施工中','Đang thi công','공사 중'],
+ 'Convenience store':['コンビニ','便利店','Cửa hàng tiện lợi','편의점'],
+ 'Bank':['銀行','银行','Ngân hàng','은행'],
+ 'Karaoke room':['カラオケ','KTV 包厢','Phòng karaoke','노래방'],
+ 'Laundry, dry cleaner':['クリーニング店','洗衣店、干洗店','Tiệm giặt ủi','세탁소'],
+ 'Real estate agency':['不動産屋','房地产中介','Văn phòng bất động sản','부동산 중개소'],
+ 'Hair salon':['美容室','美发店','Tiệm làm tóc','미용실'],
+ 'Post office':['郵便局','邮局','Bưu điện','우체국'],
+ 'Pharmacy':['薬局','药店','Nhà thuốc','약국'],
+ 'Hospital, clinic':['病院、クリニック','医院、诊所','Bệnh viện, phòng khám','병원, 의원'],
+ 'Emergency room':['救急室','急诊室','Phòng cấp cứu','응급실'],
+ 'Dentist':['歯科','牙科','Nha khoa','치과'],
+ 'Internal medicine clinic (general doctor for colds, stomach aches)':['内科（風邪や腹痛などを診る一般の医院）','内科（看感冒、肚子痛等的一般诊所）','Phòng khám nội (khám cảm, đau bụng…)','내과 (감기, 배탈 등을 보는 일반 진료)'],
+ "Pediatrics, children's clinic":['小児科','儿科','Khoa nhi','소아과'],
+ 'Traditional Korean medicine clinic (acupuncture, herbal medicine)':['韓医院（鍼や漢方などの伝統医療）','韩医院（针灸、草药等传统医学）','Phòng khám Đông y Hàn Quốc (châm cứu, thuốc thảo dược)','한의원 (침, 한약 등 전통 의학)'],
+ // tips
+ 'Great for a fast, budget meal. Order at the counter or from the wall menu.':['手早く安く食べたいときにぴったり。カウンターか壁のメニューで注文します。','适合快速、实惠地吃一顿。在柜台或看墙上菜单点餐。','Phù hợp cho bữa ăn nhanh, rẻ. Gọi món ở quầy hoặc theo thực đơn trên tường.','빠르고 저렴하게 먹기 좋아요. 카운터에서 주문하거나 벽 메뉴를 보세요.'],
+ 'Many gukbap places are open late or 24 hours.':['クッパの店は深夜営業や24時間営業が多いです。','很多汤饭店营业到深夜或24小时营业。','Nhiều quán gukbap mở khuya hoặc 24 giờ.','국밥집은 늦게까지 하거나 24시간 여는 곳이 많아요.'],
+ 'BBQ restaurants usually require an order of at least two servings.':['焼肉店はふつう2人前以上から注文できます。','烤肉店通常至少要点两人份。','Quán nướng thường yêu cầu gọi ít nhất hai suất.','고깃집은 보통 2인분 이상 주문해야 해요.'],
+ '치맥 (chimaek) = chicken + beer, a classic combo.':['치맥（チメク）= チキン＋ビール、定番の組み合わせ。','치맥（chimaek）= 炸鸡 + 啤酒，经典搭配。','치맥 (chimaek) = gà + bia, cặp đôi kinh điển.','치맥 = 치킨 + 맥주, 대표적인 조합이에요.'],
+ "Korean has no 'f' sound, so English f becomes ㅍ (p).":['韓国語には「f」の音がないため、英語の f は ㅍ（p）になります。','韩语没有“f”音，所以英语的 f 会变成 ㅍ（p）。','Tiếng Hàn không có âm "f", nên f trong tiếng Anh thành ㅍ (p).','한국어에는 f 소리가 없어서 영어 f는 ㅍ으로 적어요.'],
+ "Look for 준비중 (junbijung, 'preparing') when a shop is closed for a break.":['休憩中の店には 준비중（ジュンビジュン、「準備中」）と出ています。','店铺休息时会挂出 준비중（junbijung，“准备中”）。','Khi quán nghỉ giữa giờ sẽ có biển 준비중 (junbijung, "đang chuẩn bị").','가게가 잠시 쉴 때는 "준비중" 표시를 찾아보세요.'],
+ 'Subway exits are numbered. Map apps tell you which exit number to use.':['地下鉄の出口には番号があります。地図アプリで何番出口か確認できます。','地铁出口都有编号，地图应用会告诉你走几号口。','Lối ra tàu điện ngầm được đánh số. Ứng dụng bản đồ sẽ cho biết nên ra lối số mấy.','지하철 출구에는 번호가 있어요. 지도 앱에서 몇 번 출구인지 알려 줘요.'],
+ 'Buy and top up transit cards at convenience stores.':['交通カードはコンビニで購入・チャージできます。','交通卡可以在便利店购买和充值。','Mua và nạp thẻ giao thông ở cửa hàng tiện lợi.','교통카드는 편의점에서 사고 충전할 수 있어요.'],
+ 'Subway stations have free public restrooms.':['地下鉄の駅には無料の公衆トイレがあります。','地铁站有免费的公共厕所。','Ga tàu điện ngầm có nhà vệ sinh công cộng miễn phí.','지하철역에는 무료 공중화장실이 있어요.'],
+ '금 (forbid) appears in many warnings: 금지 = prohibited.':['금（禁）は多くの警告に出てきます：금지 = 禁止。','금（禁）常出现在警告中：금지 = 禁止。','금 (cấm) xuất hiện trong nhiều cảnh báo: 금지 = bị cấm.','"금"은 경고문에 자주 나와요: 금지 = 하면 안 됨.'],
+ '정기휴무 (jeonggihyumu) = regular closing day.':['정기휴무（チョンギヒュム）= 定休日。','정기휴무（jeonggihyumu）= 固定休息日。','정기휴무 (jeonggihyumu) = ngày nghỉ cố định.','정기휴무 = 정해진 쉬는 날.'],
+ '점 (store) is a common ending: 서점 = bookstore, 본점 = main branch.':['점（店）はよく使われる語尾です：서점 = 書店、본점 = 本店。','점（店）是常见词尾：서점 = 书店，본점 = 总店。','점 (cửa hàng) là đuôi thường gặp: 서점 = hiệu sách, 본점 = cửa hàng chính.','"점"은 자주 쓰는 끝말이에요: 서점, 본점.'],
+ '방 (room) shows up everywhere: PC방 = internet café.':['방（部屋）はあちこちで使われます：PC방 = ネットカフェ。','방（房间）随处可见：PC방 = 网吧。','방 (phòng) xuất hiện khắp nơi: PC방 = quán net.','"방"은 곳곳에 쓰여요: PC방 = 인터넷 카페.'],
+ 'On Sundays and holidays only designated pharmacies (당번약국) are open.':['日曜・祝日は当番薬局（당번약국）だけが開いています。','周日和节假日只有值班药店（당번약국）营业。','Chủ nhật và ngày lễ chỉ có nhà thuốc trực (당번약국) mở cửa.','일요일과 공휴일에는 당번약국만 문을 열어요.'],
+ 'Call 119 for an ambulance. 1330 is the tourist help line with interpreters.':['救急車は119番。1330は通訳付きの観光案内ダイヤルです。','叫救护车请拨 119。1330 是提供翻译的旅游热线。','Gọi 119 để gọi xe cấp cứu. 1330 là đường dây hỗ trợ du lịch có phiên dịch.','구급차는 119, 통역이 되는 관광 안내 전화는 1330이에요.'],
+ // word glosses (official decks)
+ 'flour':['小麦粉','面粉','bột mì','밀가루'],'food':['食べ物','食物','đồ ăn','음식'],
+ 'dried seaweed':['海苔','紫菜','rong biển khô','김'],'cooked rice':['ご飯','米饭','cơm','밥'],
+ 'soup':['スープ','汤','canh','국'],'three':['三','三','ba','셋'],'layer':['層','层','lớp','겹'],
+ 'meat, flesh':['肉','肉','thịt','살, 고기'],'rice cake':['餅','年糕','bánh gạo','떡'],
+ 'stir-fried dish':['炒め物','炒的菜','món xào','볶은 음식'],'chicken (loanword)':['チキン（外来語）','鸡（外来词）','gà (từ mượn)','치킨 (외래어)'],
+ 'coffee':['コーヒー','咖啡','cà phê','커피'],'taste':['味','味道','vị','맛'],'house, place':['家、店','家、店','nhà, nơi','집, 곳'],
+ 'business':['営業','营业','kinh doanh','영업'],'in progress':['〜中','进行中','đang','하는 중'],
+ 'packing, takeout':['包装、持ち帰り','包装、外带','gói, mang về','포장'],'possible':['可能','可以','có thể','가능'],
+ 'underground':['地下','地下','dưới lòng đất','땅 밑'],'iron (railway)':['鉄（鉄道）','铁（铁路）','sắt (đường sắt)','철(철도)'],
+ 'go out':['出る','出','đi ra','나가다'],'opening':['口','口','cửa','구멍, 입구'],'enter':['入る','进','đi vào','들어가다'],
+ 'changing (vehicles)':['乗り換える','换乘','đổi (xe)','갈아타는'],'place':['場所','地方','nơi','곳'],
+ 'riding, boarding':['乗る','乘坐','lên (xe)','타는'],'bus':['バス','公交车','xe buýt','버스'],'stop, station':['停留所','车站','trạm','정류장'],
+ 'taxi (loanword)':['タクシー（外来語）','出租车（外来词）','taxi (từ mượn)','택시 (외래어)'],'transportation':['交通','交通','giao thông','교통'],
+ 'card':['カード','卡','thẻ','카드'],'sell':['売る','卖','bán','팔다'],'ticket':['切符','票','vé','표'],
+ 'push (from 밀다)':['押す（밀다から）','推（来自 밀다）','đẩy (từ 밀다)','밀다'],'please (polite request)':['〜してください（丁寧な依頼）','请（礼貌请求）','xin hãy (yêu cầu lịch sự)','공손한 부탁'],
+ 'pull (from 당기다)':['引く（당기다から）','拉（来自 당기다）','kéo (từ 당기다)','당기다'],'makeup':['化粧','化妆','trang điểm','화장'],'room':['部屋','房间','phòng','방'],
+ 'forbid':['禁じる','禁止','cấm','금하다'],'smoke':['煙','烟','khói','연기'],'going in and out':['出入り','出入','ra vào','출입'],
+ 'prohibited':['禁止','禁止','bị cấm','금지'],'emergency':['非常','紧急','khẩn cấp','비상, 응급'],'opening, exit':['口、出口','口、出口','cửa, lối ra','구, 출구'],
+ 'parking':['駐車','停车','đỗ xe','주차'],'place, lot':['場所','场地','nơi, bãi','장소'],'rest':['休む','休息','nghỉ','쉬다'],
+ 'work, duty':['業務','工作','công việc','일'],'construction work':['工事','施工','thi công','공사'],'convenience':['便利','便利','tiện lợi','편의'],
+ 'store':['店','店','cửa hàng','가게'],'silver':['銀','银','bạc','은'],'firm, shop':['店、会社','商行','hãng, tiệm','가게'],
+ 'song':['歌','歌','bài hát','노래'],'laundry':['洗濯','洗衣','giặt giũ','세탁'],'immovable':['動かない','不动','bất động','움직이지 않는'],
+ 'property':['財産','财产','tài sản','재산'],'beauty':['美容','美容','làm đẹp','미용'],'postal':['郵便','邮政','bưu chính','우편'],
+ 'office, bureau':['局、事務所','局、机构','cơ quan, văn phòng','관청, 국'],'medicine':['薬','药','thuốc','약'],'illness':['病気','疾病','bệnh','병'],
+ 'institution':['施設','机构','cơ sở','기관'],'tooth':['歯','牙齿','răng','이'],'department':['科','科','khoa','과'],
+ 'inside':['内','内','bên trong','안'],'child':['子ども','儿童','trẻ em','어린이'],'Korean medicine':['韓医学','韩医学','Đông y Hàn Quốc','한의학'],
+ // camera-scene dictionary (simulated analyzeSign)
+ 'Gimbap Heaven — a budget snack restaurant chain':['キンパ天国 — 手頃な軽食チェーン店','紫菜包饭天国——平价小吃连锁店','Gimbap Heaven — chuỗi quán ăn vặt bình dân','김밥천국 — 저렴한 분식 체인점'],
+ 'Gimbap made to order':['注文を受けてから作るキンパ','现做的紫菜包饭','Gimbap làm tại chỗ','바로 만들어 주는 김밥'],
+ 'Open 24 hours':['24時間営業','24小时营业','Mở cửa 24 giờ','24시간 영업'],
+ 'Way out (exit)':['出口（出る所）','出口（出去的地方）','Lối ra','나가는 곳 (출구)'],
+ 'Toward Samseong-dong':['三成洞方面','往三成洞方向','Hướng Samseong-dong','삼성동 방향'],
+ 'Gangnam Fire Station':['江南消防署','江南消防署','Trạm cứu hỏa Gangnam','강남소방서'],
+ 'Exit 5 for COEX':['COEX方面 5番出口','前往 COEX 的 5 号出口','Lối ra số 5 đến COEX','코엑스 방면 5번 출구'],
+ 'COEX · World Trade Center':['COEX · 貿易センター','COEX · 贸易中心','COEX · Trung tâm Thương mại Thế giới','코엑스 · 무역센터'],
+ 'COEX (convention center)':['COEX（コンベンションセンター）','COEX（会展中心）','COEX (trung tâm hội nghị)','코엑스 (전시장)'],
+ 'World Trade Center':['貿易センター','贸易中心','Trung tâm Thương mại Thế giới','무역센터'],
+ 'Bongeunsa Temple':['奉恩寺','奉恩寺','Chùa Bongeunsa','봉은사'],
+ 'Notice: mask sales by day of the week':['お知らせ：曜日別マスク販売','通知：按星期销售口罩','Thông báo: bán khẩu trang theo ngày trong tuần','안내: 요일별 마스크 판매'],
+ 'Public (government-supplied) masks':['公的マスク（政府供給）','公共口罩（政府供应）','Khẩu trang công (do nhà nước cung cấp)','공적 마스크 (정부 공급)'],
+ 'Sold out':['品切れ','售罄','Hết hàng','품절'],
+ 'Public masks: sold out':['公的マスク：品切れ','公共口罩：售罄','Khẩu trang công: hết hàng','공적 마스크: 품절'],
+ 'Nuri Pharmacy':['ヌリ薬局','努里药店','Nhà thuốc Nuri','누리약국'],
+ 'Incheon Airport postal agency (a small post office)':['仁川空港郵便取扱局（小さな郵便局）','仁川机场邮政代办所（小型邮局）','Đại lý bưu chính sân bay Incheon (bưu cục nhỏ)','인천공항 우편취급국 (작은 우체국)'],
+ 'Domestic parcels: book in advance':['国内小包：事前受付','国内包裹：提前登记','Bưu kiện trong nước: đăng ký trước','국내 소포: 미리 접수'],
+ 'International mail: online booking':['国際郵便：オンライン受付','国际邮件：在线登记','Thư quốc tế: đăng ký trực tuyến','국제 우편: 온라인 접수'],
+ '3–15% off':['3〜15%割引','优惠 3–15%','Giảm 3–15%','3~15% 할인'],
+ '5% off':['5%割引','优惠 5%','Giảm 5%','5% 할인'],
+ 'Discount, sale':['割引、セール','折扣、促销','Giảm giá','할인'],
+ 'seaweed rice roll':['海苔巻き','紫菜包饭','cơm cuộn rong biển','김밥'],'heaven':['天国','天堂','thiên đường','천국'],
+ 'on the spot':['その場で','现场','tại chỗ','즉석'],'24 hours':['24時間','24小时','24 giờ','24시간'],'we are open':['営業しています','正在营业','chúng tôi mở cửa','영업합니다'],
+ 'going out':['出る','出去','đi ra','나가는'],'Samseong-dong (neighborhood)':['三成洞（地名）','三成洞（地名）','Samseong-dong (khu phố)','삼성동 (동네)'],
+ 'direction':['方面','方向','hướng','방향'],'Gangnam':['江南','江南','Gangnam','강남'],'fire station':['消防署','消防站','trạm cứu hỏa','소방서'],
+ 'exit':['出口','出口','lối ra','출구'],'number 5':['5番','5号','số 5','5번'],'trade center':['貿易センター','贸易中心','trung tâm thương mại','무역센터'],
+ 'COEX':['COEX','COEX','COEX','코엑스'],'trade':['貿易','贸易','thương mại','무역'],'center':['センター','中心','trung tâm','센터'],
+ 'Bongeunsa (Buddhist temple)':['奉恩寺（仏教寺院）','奉恩寺（佛教寺庙）','Bongeunsa (chùa Phật giáo)','봉은사 (절)'],
+ 'mask':['マスク','口罩','khẩu trang','마스크'],'sales':['販売','销售','bán hàng','판매'],'by weekday':['曜日別','按星期','theo ngày','요일별'],
+ 'five-group rotation':['5部制（5グループ交代）','五部制（分五组轮流）','luân phiên 5 nhóm','5부제'],'notice':['お知らせ','通知','thông báo','안내'],
+ 'public':['公的','公共','công','공적'],'sold out':['品切れ','售罄','hết hàng','품절'],'Nuri (name)':['ヌリ（名前）','努里（名字）','Nuri (tên)','누리 (이름)'],
+ 'pharmacy':['薬局','药店','nhà thuốc','약국'],'Incheon Airport':['仁川空港','仁川机场','sân bay Incheon','인천공항'],'mail':['郵便','邮件','thư','우편'],
+ 'handling office':['取扱局','代办处','văn phòng tiếp nhận','취급국'],'domestic':['国内','国内','trong nước','국내'],'parcel':['小包','包裹','bưu kiện','소포'],
+ 'in advance':['事前に','提前','trước','미리'],'registration':['受付','登记','đăng ký','접수'],'international':['国際','国际','quốc tế','국제'],
+ 'smart (online)':['スマート（オンライン）','智能（在线）','thông minh (trực tuyến)','스마트 (온라인)'],'3 to 15 percent':['3〜15%','3% 至 15%','3 đến 15 phần trăm','3~15퍼센트'],
+ 'discount':['割引','折扣','giảm giá','할인'],'5 percent':['5%','5%','5 phần trăm','5퍼센트']
+};
+const PATTERNS=[
+ [/^(\d+) signs? to read today$/,['今日読む看板 $1 枚','今天要读 $1 个招牌','$1 biển hiệu cần đọc hôm nay','오늘 읽을 간판 $1개']],
+ [/^(\d+) to review · (\d+) new$/,['復習 $1 · 新規 $2','待复习 $1 · 新 $2','$1 cần ôn · $2 mới','복습 $1 · 새 카드 $2']],
+ [/^(\d+) signs ·$/,['看板 $1 枚 ·','$1 个招牌 ·','$1 biển ·','간판 $1개 ·']],
+ [/^(\d+) signs · Level (.+)$/,['看板 $1 枚 · レベル $2','$1 个招牌 · 难度 $2','$1 biển · Cấp độ $2','간판 $1개 · 난이도 $2']],
+ [/^(\d+) days$/,['$1日間','$1 天','$1 ngày','$1일']],
+ [/^(\d+) day streak, open stats$/,['連続 $1 日、統計を開く','连续 $1 天，打开统计','Chuỗi $1 ngày, mở thống kê','연속 $1일, 통계 열기']],
+ [/^Keep your (\d+)-day streak$/,['$1日連続を守ろう','保持连续 $1 天','Giữ chuỗi $1 ngày','$1일 연속 학습을 이어 가요']],
+ [/^(\d+)-day streak$/,['$1日連続','连续 $1 天','Chuỗi $1 ngày','$1일 연속']],
+ [/^🔥 (\d+)-day streak!$/,['🔥 $1日連続！','🔥 连续 $1 天！','🔥 Chuỗi $1 ngày!','🔥 $1일 연속!']],
+ [/^(\d+) cards today\. Nice work!$/,['今日は $1 枚。よくできました！','今天学了 $1 张，真棒！','Hôm nay $1 thẻ. Làm tốt lắm!','오늘 $1장. 잘했어요!']],
+ [/^Next review: (.+)$/,['次の復習：$1','下次复习：$1','Lần ôn tới: $1','다음 복습: $1']],
+ [/^Next review (.+)$/,['次の復習：$1','下次复习：$1','Lần ôn tới: $1','다음 복습: $1']],
+ [/^Reviewed (\d+) times?$/,['復習 $1 回','已复习 $1 次','Đã ôn $1 lần','$1번 복습함']],
+ [/^Added (.+)$/,['$1 に追加','$1 添加','Thêm ngày $1','$1 추가']],
+ [/^(\d+) of (\d+) cards$/,['$2 枚中 $1 枚','第 $1 张，共 $2 张','$1 / $2 thẻ','$2장 중 $1장']],
+ [/^(\d+) cards on (\d+) days? · tap a bar for details$/,['$2 日間で $1 枚 · 棒をタップで詳細','$2 天共 $1 张 · 点柱状图查看详情','$1 thẻ trong $2 ngày · chạm vào cột để xem chi tiết','$2일 동안 $1장 · 막대를 누르면 자세히']],
+ [/^This week you studied (\d+) cards on (\d+) days?$/,['今週は $2 日間で $1 枚学習しました','本周你在 $2 天里学了 $1 张','Tuần này bạn học $1 thẻ trong $2 ngày','이번 주 $2일 동안 $1장 학습했어요']],
+ [/^Last 30 days you studied (\d+) cards on (\d+) days?$/,['直近30日のうち $2 日間で $1 枚学習しました','近 30 天你在 $2 天里学了 $1 张','30 ngày qua bạn học $1 thẻ trong $2 ngày','최근 30일 중 $2일 동안 $1장 학습했어요']],
+ [/^(.+): (\d+) cards \((\d+) known\)$/,['$1：$2 枚（知っていた $3）','$1：$2 张（认识 $3）','$1: $2 thẻ ($3 đã biết)','$1: $2장 (알았어요 $3)']],
+ [/^(.+): no study$/,['$1：学習なし','$1：未学习','$1: không học','$1: 학습 없음']],
+ [/^(.+): (\d+) cards$/,['$1：$2 枚','$1：$2 张','$1: $2 thẻ','$1: $2장']],
+ [/^(?:Nice|Excellent)! You got (\d) of 3\.$/,['3問中 $1 問正解！','3 题答对 $1 题！','Bạn đúng $1/3 câu!','3문제 중 $1개 맞혔어요!']],
+ [/^Question (\d) of 3$/,['3問中 $1 問目','第 $1 题，共 3 题','Câu $1/3','3문제 중 $1번째']],
+ [/^Download for offline \((.+) MB\)$/,['オフライン用にダウンロード（$1 MB）','下载以离线使用（$1 MB）','Tải để dùng ngoại tuyến ($1 MB)','오프라인 저장 ($1 MB)']],
+ [/^Downloading… (\d+)% · Cancel$/,['ダウンロード中… $1% · キャンセル','下载中… $1% · 取消','Đang tải… $1% · Hủy','저장 중… $1% · 취소']],
+ [/^All (\d+)$/,['すべて $1','全部 $1','Tất cả $1','전체 $1']],
+ [/^Learning (\d+)$/,['学習中 $1','学习中 $1','Đang học $1','학습 중 $1']],
+ [/^Mastered (\d+)$/,['習得 $1','已掌握 $1','Đã thuộc $1','숙달 $1']],
+ [/^Pending (\d+)$/,['保留中 $1','等待中 $1','Đang chờ $1','대기 중 $1']],
+ [/^Study my signs \((\d+)\)$/,['マイ看板を学習（$1）','学习我的招牌（$1）','Học biển của tôi ($1)','내 간판 학습 ($1)']],
+ [/^(\d+) selected$/,['$1 件選択','已选 $1 个','Đã chọn $1','$1개 선택']],
+ [/^Delete (\d+) signs?\?$/,['看板 $1 枚を削除しますか？','删除 $1 个招牌？','Xóa $1 biển hiệu?','간판 $1개를 삭제할까요?']],
+ [/^(\d+) signs? deleted$/,['看板 $1 枚を削除しました','已删除 $1 个招牌','Đã xóa $1 biển hiệu','간판 $1개를 삭제했어요']],
+ [/^Meanings added to (\d+) signs?$/,['看板 $1 枚に意味を追加しました','已为 $1 个招牌补充意思','Đã thêm nghĩa cho $1 biển','간판 $1개에 뜻을 넣었어요']],
+ [/^Store name: (.+)$/,['店名：$1','店名：$1','Tên cửa hàng: $1','상호: $1']],
+ [/^Version (.+)$/,['バージョン $1','版本 $1','Phiên bản $1','버전 $1']],
+ [/^What's wrong with (.+)\?$/,['$1 のどこが違いますか？','$1 有什么问题？','$1 có vấn đề gì?','$1에 어떤 문제가 있나요?']],
+ [/^Reminder set for (.+)$/,['$1 にリマインダーを設定しました','已设置提醒：$1','Đã đặt nhắc nhở lúc $1','$1에 알림을 설정했어요']],
+ [/^Camera view: (.+)$/,['カメラ映像：$1','相机画面：$1','Khung máy ảnh: $1','카메라 화면: $1']],
+ [/^Signing in with (.+)…$/,['$1 でログイン中…','正在使用 $1 登录…','Đang đăng nhập bằng $1…','$1로 로그인 중…']],
+ [/^Signed in with (.+)$/,['$1 でログイン済み','已使用 $1 登录','Đã đăng nhập bằng $1','$1로 로그인됨']]
+];
+/* Translation of one string, or null when it should stay as is. */
+function trOrNull(s){
+ const i=LANG_IDX[S.lang]; if(i==null) return null;
+ const hit=TR[s]; if(hit) return hit[i];
+ for(const [re,arr] of PATTERNS){const m=s.match(re); if(m) return arr[i].replace(/\$(\d)/g,(_,n)=>trOrNull(m[n])??m[n]);}
+ return null;
+}
+const t=s=>trOrNull(s)??s;
+/* Relative time ("in 10 min") in the selected language. */
+const REL={
+ en:{now:'now',min:n=>`in ${n} min`,h:n=>`in ${n} h`,tom:'tomorrow',d:n=>`in ${n} days`},
+ ja:{now:'今',min:n=>`${n}分後`,h:n=>`${n}時間後`,tom:'明日',d:n=>`${n}日後`},
+ 'zh-Hans':{now:'现在',min:n=>`${n} 分钟后`,h:n=>`${n} 小时后`,tom:'明天',d:n=>`${n} 天后`},
+ vi:{now:'bây giờ',min:n=>`${n} phút nữa`,h:n=>`${n} giờ nữa`,tom:'ngày mai',d:n=>`${n} ngày nữa`},
+ ko:{now:'지금',min:n=>`${n}분 후`,h:n=>`${n}시간 후`,tom:'내일',d:n=>`${n}일 후`}
+};
+const DOW={en:['M','T','W','T','F','S','S'],ja:['月','火','水','木','金','土','日'],'zh-Hans':['一','二','三','四','五','六','日'],vi:['T2','T3','T4','T5','T6','T7','CN'],ko:['월','화','수','목','금','토','일']};
+const loc=()=>LOCALE[S.lang]||'en-US';
+/* Swaps visible text and accessibility labels under root into the selected language. */
+function localize(root){
+ if(!root||LANG_IDX[S.lang]==null) return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('.ms,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+ const nodes=[];let n;while((n=w.nextNode()))nodes.push(n);
+ for(const node of nodes){const v=node.nodeValue,k=v.trim();if(!k||!/[A-Za-z…]/.test(k))continue;const r=trOrNull(k);if(r!=null)node.nodeValue=v.replace(k,r);}
+ root.querySelectorAll('[aria-label],[placeholder],[title],img[alt]').forEach(el=>{for(const a of ['aria-label','placeholder','title','alt']){const v=el.getAttribute(a);if(v){const r=trOrNull(v.trim());if(r!=null)el.setAttribute(a,r);}}});
+}
+
+/* =========================================================================
    Helpers
    ========================================================================= */
 const $=(s,r=document)=>r.querySelector(s);
@@ -1004,9 +1493,9 @@ function ttsFallback(text,btn){
   if(btn){btn.classList.add('playing');u.onend=u.onerror=()=>btn.classList.remove('playing');setTimeout(()=>btn.classList.remove('playing'),3000);}
   speechSynthesis.speak(u);}catch(e){snack('Audio is not available in this browser.');}
 }
-function relTime(t){const d=t-now();if(d<MIN)return'now';if(d<60*MIN)return`in ${Math.round(d/MIN)} min`;if(d<DAY)return`in ${Math.round(d/36e5)} h`;const n=Math.round(d/DAY);return n===1?'tomorrow':`in ${n} days`;}
-const fmtDate=t=>new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-const shortDate=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function relTime(t){const R=REL[S.lang]||REL.en,d=t-now();if(d<MIN)return R.now;if(d<60*MIN)return R.min(Math.round(d/MIN));if(d<DAY)return R.h(Math.round(d/36e5));const n=Math.round(d/DAY);return n===1?R.tom:R.d(n);}
+const fmtDate=t=>new Date(t).toLocaleDateString(loc(),{weekday:'short',month:'short',day:'numeric'});
+const shortDate=t=>new Date(t).toLocaleDateString(loc(),{month:'short',day:'numeric'});
 function hydrate(root=document){
  $$('img[data-card]',root).forEach(img=>{if(img.dataset.done)return;img.dataset.done=1;const c=cardById(img.dataset.card);if(c)cardImage(c).then(u=>{img.src=u;});});
  $$('img[data-scene]',root).forEach(img=>{if(img.dataset.done)return;img.dataset.done=1;sceneData(img.dataset.scene).then(d=>{img.src=d.url;});});
@@ -1033,19 +1522,20 @@ function dialog({emo,title,body,actions,input}){
   ${emo?`<div class="emo" aria-hidden="true">${emo}</div>`:''}<h2 class="t-h3" id="dlg-t">${esc(title)}</h2>${body?`<p class="t-body muted" style="margin:0">${esc(body)}</p>`:''}
   ${input?`<input class="input" id="dlg-in" autocomplete="off" placeholder="${esc(input.placeholder)}" aria-label="${esc(input.placeholder)}">`:''}
   <div class="acts">${actions.map((a,i)=>`<button class="btn ${a.kind==='primary'?'':'text'} ${a.kind==='danger'?'danger-t':''}" data-act="dlg" data-i="${i}" ${a.needs?'disabled':''}>${esc(a.label)}</button>`).join('')}</div></div>`;
+ localize($('#layer'));
  if(input){const el=$('#dlg-in');el.focus();el.addEventListener('input',()=>{$$('.dialog [data-act="dlg"]').forEach((b,i)=>{if(actions[i].needs)b.disabled=el.value.trim()!==actions[i].needs;});});}
  else $('.dialog .btn:last-child')?.focus();
 }
 function sheet(html,onMount){
  $('#layer').innerHTML=`<div class="scrim" data-act="scrimClose"></div><div class="sheet" role="dialog" aria-modal="true"><button class="handle" data-act="closeLayer" aria-label="Close"></button>${html}</div>`;
- onMount?.($('#layer .sheet')); hydrate($('#layer'));
+ onMount?.($('#layer .sheet')); hydrate($('#layer')); localize($('#layer'));
 }
 let snackTimer;
 function snack(msg,action,fn){
  clearTimeout(snackTimer);
  const tabs=!!SCREENS[cur().name]?.tabs;
  $('#snackhost').innerHTML=`<div class="snack ${tabs?'':'notabs'}" role="status"><span class="grow">${esc(msg)}</span>${action?`<button data-act="snackAct">${esc(action)}</button>`:''}</div>`;
- window.__snackFn=fn; snackTimer=setTimeout(()=>{$('#snackhost').innerHTML='';},4200);
+ localize($('#snackhost')); window.__snackFn=fn; snackTimer=setTimeout(()=>{$('#snackhost').innerHTML='';},4200);
 }
 
 /* =========================================================================
@@ -1126,7 +1616,7 @@ def('splash',{id:'SCR-00',title:'Splash',dark:true,req:'NFR-PERF-03 · FR-ONB-01
 
 /* SCR-01-1 Language */
 const LANGS=[['en','English'],['ja','日本語'],['zh-Hans','简体中文'],['vi','Tiếng Việt'],['ko','한국어']];
-def('lang',{id:'SCR-01-1',title:'Choose language',req:'FR-ONB-01 · NFR-L10N-01',tips:['Device language is pre-selected.','The prototype shows English UI for every choice; the selection is stored.'],
+def('lang',{id:'SCR-01-1',title:'Choose language',req:'FR-ONB-01 · NFR-L10N-01',tips:['Device language is pre-selected.','Tapping a language switches the whole app to it at once: buttons, messages, sign meanings, tips, dates and times.'],
  render:()=>`<div class="body"><div style="font-size:48px;margin-top:24px" aria-hidden="true">👋</div><h1 class="t-h1">Choose your language</h1><p class="t-body muted" style="margin:0">You can change it later in Settings.</p>
  <div class="lang-list" role="radiogroup" aria-label="Language">${LANGS.map(([k,n])=>`<button class="lang-row" role="radio" aria-checked="${S.lang===k}" data-act="setLang" data-k="${k}"><span>${n}</span><span class="radio ${S.lang===k?'on':''}"></span></button>`).join('')}</div>
  <div style="flex:1"></div><button class="btn" data-act="go" data-to="quiz">Continue</button></div>`});
@@ -1388,16 +1878,16 @@ def('stats',{id:'SCR-09',title:'Stats',tabs:true,req:'FR-PRG-02',tips:['Switch 7
   const tot=days.reduce((a,x)=>a+x.v.reviews,0),act=days.filter(x=>x.v.reviews>0).length;
   const svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${N===7?'This week':'Last 30 days'} you studied ${tot} cards on ${act} days">
    ${[0,1,2,3].map(i=>{const y=H-B-(H-B-8)*i/3;return `<line class="gl" x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+3}" text-anchor="end">${step*i}</text>`;}).join('')}
-   ${days.map((x,i)=>{const h=(H-B-8)*x.v.reviews/top,y=H-B-h,isT=i===N-1;return `<rect class="b ${isT?'today':''} ${UI.statsSel===x.k?'sel':''}" x="${L+i*bw+bw*.18}" y="${y}" width="${bw*.64}" height="${Math.max(h,x.v.reviews?2:0)}" rx="${Math.min(4,bw*.2)}" data-act="statSel" data-k="${x.k}"/><rect x="${L+i*bw}" y="0" width="${bw}" height="${H-B}" fill="transparent" data-act="statSel" data-k="${x.k}" style="cursor:pointer"/>${N===7||i%5===0||isT?`<text class="ax" x="${L+i*bw+bw/2}" y="${H-5}" text-anchor="middle">${N===7?x.d.toLocaleDateString('en-US',{weekday:'narrow'}):x.d.getDate()}</text>`:''}`;}).join('')}
+   ${days.map((x,i)=>{const h=(H-B-8)*x.v.reviews/top,y=H-B-h,isT=i===N-1;return `<rect class="b ${isT?'today':''} ${UI.statsSel===x.k?'sel':''}" x="${L+i*bw+bw*.18}" y="${y}" width="${bw*.64}" height="${Math.max(h,x.v.reviews?2:0)}" rx="${Math.min(4,bw*.2)}" data-act="statSel" data-k="${x.k}"/><rect x="${L+i*bw}" y="0" width="${bw}" height="${H-B}" fill="transparent" data-act="statSel" data-k="${x.k}" style="cursor:pointer"/>${N===7||i%5===0||isT?`<text class="ax" x="${L+i*bw+bw/2}" y="${H-5}" text-anchor="middle">${N===7?x.d.toLocaleDateString(loc(),{weekday:'narrow'}):x.d.getDate()}</text>`:''}`;}).join('')}
   </svg>`;
   const selD=UI.statsSel&&S.days[UI.statsSel];
   const m=new Date(base.getFullYear(),base.getMonth(),1),dim=new Date(base.getFullYear(),base.getMonth()+1,0).getDate(),off=(m.getDay()+6)%7;
-  const heat=`<div class="heat">${['M','T','W','T','F','S','S'].map(x=>`<span class="dow">${x}</span>`).join('')}${Array.from({length:off},()=>`<span class="pad"></span>`).join('')}${Array.from({length:dim},(_,i)=>{const d=new Date(base.getFullYear(),base.getMonth(),i+1),k=dayKey(d),v=S.days[k]?.reviews||0,lv=v===0?0:v<10?1:v<20?2:v<30?3:4;return `<button class="d lv${lv} ${k===dayKey(now())?'today':''}" data-act="statSel" data-k="${k}" aria-label="${shortDate(d)}: ${v} cards">${lv?`<i style="opacity:${[0,.25,.5,.75,1][lv]}"></i>`:''}<span>${i+1}</span></button>`;}).join('')}</div>`;
+  const heat=`<div class="heat">${(DOW[S.lang]||DOW.en).map(x=>`<span class="dow">${x}</span>`).join('')}${Array.from({length:off},()=>`<span class="pad"></span>`).join('')}${Array.from({length:dim},(_,i)=>{const d=new Date(base.getFullYear(),base.getMonth(),i+1),k=dayKey(d),v=S.days[k]?.reviews||0,lv=v===0?0:v<10?1:v<20?2:v<30?3:4;return `<button class="d lv${lv} ${k===dayKey(now())?'today':''}" data-act="statSel" data-k="${k}" aria-label="${shortDate(d)}: ${v} cards">${lv?`<i style="opacity:${[0,.25,.5,.75,1][lv]}"></i>`:''}<span>${i+1}</span></button>`;}).join('')}</div>`;
   const decks=[...DECKS.map(d=>({icon:d.icon,title:d.title,m:mastery(d.cards),id:d.id})),...(S.my.length?[{icon:'🪧',title:'My Signs',m:mastery(S.my),id:'my'}]:[])];
   return head+`<div class="body"><div class="tiles"><div class="tile"><span class="num tnum">🔥${streak()}</span><span class="t-cap">Streak</span></div><div class="tile"><span class="num tnum">🏆${bestStreak()}</span><span class="t-cap">Best</span></div><div class="tile"><span class="num tnum">${learnedN}</span><span class="t-cap">Signs learned</span></div></div>
   <div class="chips">${[7,30].map(n=>`<button class="chip ${UI.statsRange===n?'sel':''}" data-act="statRange" data-n="${n}" aria-pressed="${UI.statsRange===n}">${n} days</button>`).join('')}</div>
   <div class="card" style="padding:14px 12px 8px">${svg}<p class="t-cap muted" style="margin:6px 0 0;min-height:16px">${selD?`${shortDate(new Date(UI.statsSel+'T00:00'))}: ${selD.reviews} cards (${selD.known} known)`:UI.statsSel?`${shortDate(new Date(UI.statsSel+'T00:00'))}: no study`:`${tot} cards on ${act} day${act===1?'':'s'} · tap a bar for details`}</p></div>
-  <h2 class="t-h3">${base.toLocaleDateString('en-US',{month:'long'})}</h2>${heat}
+  <h2 class="t-h3">${base.toLocaleDateString(loc(),{month:'long'})}</h2>${heat}
   <h2 class="t-h3">By deck</h2><div>${decks.map(d=>`<button class="list-row" data-act="${d.id==='my'?'tab':'deck'}" data-id="${d.id}" data-to="my"><span style="font-size:24px;width:32px;text-align:center" aria-hidden="true">${d.icon}</span><span class="grow" style="display:flex;flex-direction:column;gap:6px"><span>${d.title}</span><span class="bar"><i style="width:${d.m*100}%"></i></span></span><span class="t-small tnum">${Math.round(d.m*100)}%</span></button>`).join('')}</div></div>`;
  }});
 
@@ -1423,7 +1913,7 @@ def('settings',{id:'SCR-10',title:'Settings',tabs:true,req:'FR-SET-01~05 · FR-A
    <button class="row" data-act="contact"><span class="grow">Contact us</span>${ic('chevron_right')}</button>
    <div class="row" style="cursor:default"><span class="grow muted">Version 1.0.0 (12)</span></div></div></div>`;
  }});
-const fmtTime=t=>{const [h,m]=t.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;};
+const fmtTime=t=>{const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(loc(),{hour:'numeric',minute:'2-digit'});};
 
 def('language',{id:'SCR-10-1',title:'Language',req:'FR-SET-01',tips:['Selection applies immediately and returns to Settings.'],
  render:()=>appbar('Language')+`<div class="body"><div class="lang-list" role="radiogroup" aria-label="Language">${LANGS.map(([k,n])=>`<button class="lang-row" role="radio" aria-checked="${S.lang===k}" data-act="setLang2" data-k="${k}"><span>${n}</span><span class="radio ${S.lang===k?'on':''}"></span></button>`).join('')}</div></div>`});
@@ -1466,6 +1956,7 @@ function render(){
  $('#tabbar').innerHTML=scr.tabs?tabbar(c.name):'';
  scr.mount?.(c.params||{});
  hydrate($('#view'));hydrate($('#tabbar'));
+ app.setAttribute('lang',S.lang);localize(app);
  renderPanel();
 }
 function tabbar(active){
@@ -1482,7 +1973,7 @@ const A={
  snackAct:()=>{$('#snackhost').innerHTML='';window.__snackFn?.();},
  tab:e=>{UI.mySel=null;root(e.dataset.to);},
  setLang:e=>{S.lang=e.dataset.k;save();render();},
- setLang2:e=>{S.lang=e.dataset.k;save();if(S.lang!=='en')snack('Prototype shows English UI; the choice is saved.');back();},
+ setLang2:e=>{S.lang=e.dataset.k;save();back();},
  quizPick:e=>{const st=UI.quiz,q=QUIZ[st.i];st.answered=e.dataset.o;if(st.answered===q.opts[0])st.score++;render();setTimeout(()=>{st.i++;st.answered=null;render();},800);},
  quizSkip:()=>{S.level=1;go('tutorial');},
  quizBack:()=>{UI.quiz=null;back();},
