@@ -2,7 +2,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=IBM+Plex+Mono:wght@500&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;900&family=Noto+Sans+JP:wght@400;500;700;800&family=Noto+Sans+SC:wght@400;500;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,bar_chart,battery_full,check,chevron_right,close,cloud_off,crop,delete,download,download_done,downloading,edit,error,fiber_new,flag,flash_auto,flash_off,flash_on,flip,home,language,lightbulb,local_fire_department,more_horiz,notifications,person,photo_camera,play_arrow,refresh,replay,schedule,settings,signal_cellular_alt,signpost,sort,style,touch_app,undo,volume_up,wifi,wifi_off,zoom_in&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,bar_chart,battery_full,check,chevron_right,close,cloud_off,crop,delete,download,download_done,downloading,edit,error,fiber_new,flag,flash_auto,flash_off,flash_on,flashlight_off,flashlight_on,flip,home,info,language,lightbulb,local_fire_department,more_horiz,notifications,person,photo_camera,photo_library,play_arrow,refresh,replay,schedule,settings,signal_cellular_alt,signpost,sort,style,touch_app,undo,vibration,volume_up,wifi,wifi_off,zoom_in&display=block">
 <style>
 /* Layout: phone-frame prototype centred, with a review panel beside it (stacks below on narrow screens). */
 :root{
@@ -301,7 +301,29 @@ button{font:inherit;color:inherit}
 @keyframes drift{from{transform:scale(1.08) translate(-1%,-1%)}to{transform:scale(1.12) translate(1%,1%)}}
 .cam .top{position:relative;display:flex;justify-content:space-between;padding:10px 12px}
 .cam .cbtn{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);border:0;color:#fff;display:grid;place-items:center;cursor:pointer}
-.guide{position:absolute;left:7.5%;right:7.5%;top:20%;aspect-ratio:4/3;pointer-events:none}
+.guide{position:absolute;pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+.guide.ok i{border-color:#4ADE80}.guide.warn i{border-color:#FACC15}.guide.bad i{border-color:#F87171}
+.cam .vf video,.cam .vf canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.cam .top{align-items:center}
+.cam-title{font-weight:700;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.top-r{display:flex;gap:8px;min-width:44px;justify-content:flex-end}
+.cam-note{position:absolute;top:62px;left:0;right:0;text-align:center;font-size:12px;color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
+.qpill{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);max-width:86%;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:22px;padding:10px 18px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;pointer-events:none;transition:background .2s}
+.qpill .qrow{display:flex;align-items:center;gap:8px;font-size:16px;color:#fff}
+[hidden]{display:none!important}
+.qpill .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.qpill.ok .dot{background:#22C55E}.qpill.warn .dot{background:#FACC15}.qpill.bad .dot{background:#EF4444}
+.qpill.bad{background:rgba(127,29,29,.72)}
+.qpill .sub{font-size:13px;opacity:.88}
+.horizon{position:absolute;width:120px;height:0;pointer-events:none;transform:translate(-50%,-50%)}
+.horizon i{position:absolute;left:0;right:0;top:-1px;height:2px;background:rgba(255,255,255,.75);border-radius:2px}
+.horizon::before,.horizon::after{content:"";position:absolute;top:-7px;width:2px;height:14px;background:rgba(255,255,255,.75)}
+.horizon::before{left:-8px}.horizon::after{right:-8px}
+.horizon.lvl i,.horizon.lvl::before,.horizon.lvl::after{background:#4ADE80}
+.focus-ring{position:absolute;width:68px;height:68px;border:2px solid #FFD54F;border-radius:10px;transform:translate(-50%,-50%) scale(1.3);opacity:0;pointer-events:none}
+.focus-ring.on{animation:fring .9s ease-out forwards}
+@keyframes fring{0%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.shutter.ok{border-color:rgba(74,222,128,.95)}.shutter.warn{border-color:rgba(250,204,21,.85)}
 .guide i{position:absolute;width:30px;height:30px;border:3px solid #fff}
 .guide i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
 .guide i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
@@ -311,7 +333,7 @@ button{font:inherit;color:inherit}
 .cam .bottom{position:absolute;left:0;right:0;bottom:0;padding:16px 28px 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 .shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box;cursor:pointer}
 .shutter:active{transform:scale(.94)}
-.gal{width:48px;height:48px;border-radius:10px;border:2px solid #fff;cursor:pointer;padding:0;background:#333;padding:2px}
+.gal{width:52px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 .gal img{width:100%;height:100%;object-fit:contain;display:block}
 .nextscene{justify-self:end;background:rgba(0,0,0,.45);border:0;color:#fff;border-radius:99px;padding:8px 12px;font-size:12px;display:flex;gap:4px;align-items:center;cursor:pointer}
 .nextscene .ms{font-size:16px}
@@ -1062,6 +1084,35 @@ const TR={
  "Not sure? Swipe left. We'll show it again later.":['自信がなければ左へ。あとでもう一度出します。','不确定就向左滑，稍后会再出现。','Chưa chắc? Vuốt sang trái. Thẻ sẽ xuất hiện lại sau.','잘 모르면 왼쪽으로 밀어요. 나중에 다시 보여 드려요.'],
  "You're all set!":['準備完了！','准备好了！','Đã sẵn sàng!','준비 완료!'],
  'Starting your first session…':['最初のセッションを始めます…','正在开始第一次学习…','Đang bắt đầu buổi học đầu tiên…','첫 학습을 시작할게요…'],
+
+ // camera guidance (FR-CAM)
+ 'Read a sign':['看板を読む','读招牌','Đọc biển hiệu','간판 읽기'],
+ "It's shaking":['揺れています','画面在晃动','Máy đang rung','흔들리고 있어요'],
+ 'Hold your phone steady for a moment':['スマホを少し固定してください','请稍微稳住手机','Hãy giữ yên điện thoại một chút','휴대폰을 잠시 고정해주세요'],
+ 'Hold a little steadier':['もう少し固定してください','再稳一点','Giữ chắc hơn một chút','조금만 고정해주세요'],
+ 'A bit dark':['少し暗いです','有点暗','Hơi tối','조금 어두워요'],
+ 'Turn on a light or move somewhere brighter':['ライトをつけるか、明るい場所で撮影してください','请打开灯光或到更亮的地方拍摄','Hãy bật đèn hoặc chụp ở nơi sáng hơn','조명을 켜거나 더 밝은 곳에서 촬영해주세요'],
+ 'Too much light':['光が強すぎます','光线太强','Ánh sáng quá mạnh','빛이 너무 강해요'],
+ 'The text may wash out':['文字が白飛びするかもしれません','文字可能会过曝','Chữ có thể bị lóa','글자가 하얗게 날아갈 수 있어요'],
+ 'Fit the sign in the box':['看板を枠に収めてください','把招牌放进框内','Đưa biển hiệu vào khung','간판을 네모 안에 맞춰 주세요'],
+ 'Focus on the sign':['看板にピントを合わせてください','请对准招牌对焦','Hãy lấy nét vào biển hiệu','간판에 초점을 맞춰주세요'],
+ 'Tap the sign to focus':['看板をタップしてピントを合わせる','点按招牌对焦','Chạm vào biển hiệu để lấy nét','간판을 눌러 초점을 맞추세요'],
+ 'Show the whole sign':['看板全体が見えるようにしてください','请让整个招牌入镜','Hãy để thấy toàn bộ biển hiệu','간판 전체가 보이게 해주세요'],
+ 'Move back a little':['少し離れて撮ってください','请稍微退后拍摄','Lùi ra xa một chút','조금 멀리서 찍어주세요'],
+ 'Hold your phone straighter':['スマホをもう少しまっすぐにしてください','请把手机拿正一点','Cầm điện thoại thẳng hơn một chút','휴대폰을 조금 똑바르게 해주세요'],
+ 'Move a little closer':['もう少し近づいてください','请再靠近一点','Lại gần hơn một chút','조금 가까이 가주세요'],
+ 'Text is too small':['文字が小さすぎます','文字太小','Chữ quá nhỏ','글자가 너무 작아요'],
+ 'Good to shoot':['撮影に適しています','可以拍摄了','Có thể chụp','촬영하기 좋아요'],
+ '✓ In focus':['✓ ピントが合いました','✓ 已对焦','✓ Đã lấy nét','✓ 초점이 맞았어요'],
+ '✓ The sign is clear':['✓ 看板がよく見えます','✓ 招牌清晰可见','✓ Biển hiệu rõ ràng','✓ 간판이 잘 보여요'],
+ '✓ Text size is good':['✓ 読みやすい大きさです','✓ 文字大小合适','✓ Cỡ chữ vừa đọc','✓ 읽기 좋은 크기예요'],
+ 'The photo may be blurry':['写真がぶれているかもしれません','照片可能拍糊了','Ảnh có thể bị nhòe','사진이 흔들릴 수 있어요'],
+ 'Hold still and try again.':['スマホを固定して、もう一度撮影してください。','请稳住手机再拍一次。','Giữ yên máy và chụp lại.','휴대폰을 고정하고 다시 찍어 보세요.'],
+ 'Use photo':['この写真を使う','使用这张照片','Dùng ảnh này','이 사진 사용'],
+ 'Demo photo · live checks need a phone camera':['デモ写真 · リアルタイム判定にはスマホのカメラが必要です','演示照片 · 实时检测需要手机相机','Ảnh mẫu · kiểm tra trực tiếp cần máy ảnh điện thoại','데모 사진 · 실시간 판단은 휴대폰 카메라에서 동작해요'],
+ 'Use motion sensor':['モーションセンサーを使う','使用运动传感器','Dùng cảm biến chuyển động','동작 센서 사용'],
+ 'Camera view':['カメラ映像','相机画面','Khung máy ảnh','카메라 화면'],
+ 'Type the Korean you see. On the phone app, text recognition fills this in.':['見えている韓国語を入力してください。スマホアプリでは文字認識が自動で入力します。','请输入看到的韩文。手机应用会通过文字识别自动填入。','Hãy nhập chữ Hàn bạn thấy. Trên ứng dụng điện thoại, nhận dạng chữ sẽ tự điền.','보이는 한글을 입력하세요. 휴대폰 앱에서는 글자 인식이 자동으로 채워요.'],
  // home
  'Reminders':['リマインダー','提醒','Nhắc nhở','알림'],
  "Today's study":['今日の学習','今日学习','Bài học hôm nay','오늘의 학습'],
@@ -1776,28 +1827,346 @@ def('result',{id:'SCR-05',title:'Session result',req:'FR-SWP-11 · FR-ONB-05',ti
   <div style="flex:1"></div><button class="btn" data-act="keepGoing">Keep going</button><button class="btn o" data-act="resultDone">Done</button></div>`;
  }});
 
-/* SCR-06 Camera */
-def('camera',{id:'SCR-06',title:'Camera',dark:true,req:'FR-OCR-01 · FR-OCR-11',tips:['First visit asks for camera access (D-04). “Not now” shows the denied state.','“Next scene” points the camera at another real street photo.','The blurry bus stop has no readable text: it shows the recognition-failed sheet.','Station corridor has people in it: “Blur faces” appears on the next screen.'],
- render(){
-  if(S.cam==='denied') return `<div class="cam" style="background:var(--a-bg);color:var(--a-text)">${appbar('',{icon:'close'})}<div class="empty" style="flex:1;justify-content:center"><div class="emo" aria-hidden="true">📷</div><h1 class="t-h3">Camera access is off</h1><p class="t-small muted" style="margin:0">Allow camera access in Settings to scan signs.</p><div style="height:8px"></div><button class="btn" data-act="openSettingsCam">Open Settings</button><button class="btn text" data-act="gallery">Choose from gallery</button></div></div>`;
-  const sc=SCENES[UI.sceneIdx%SCENES.length];
-  return `<div class="cam"><div class="vf"><img data-scene="${sc.id}" alt="Camera view: ${sc.name}"></div><div class="flash" id="flash"></div>
-  <div class="top"><button class="cbtn" data-act="back" aria-label="Close">${ic('close')}</button><button class="cbtn" data-act="flashCycle" aria-label="Flash">${ic(UI.flash)}</button></div>
-  <div class="guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div style="position:absolute;left:0;right:0;bottom:150px;text-align:center;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8)">Fit the sign in the box</div>
-  <div class="bottom"><button class="gal" data-act="gallery" aria-label="Choose from gallery"><img data-scene="${SCENES[(UI.sceneIdx+1)%SCENES.length].id}" alt=""></button><button class="shutter" data-act="shutter" aria-label="Take photo"></button><button class="nextscene" data-act="nextScene">${ic('refresh')}Next scene</button></div>
-  <div id="reading"></div></div>`;
- },
- mount(){ if(S.cam==='unknown') camPermission(); }});
-function camPermission(){
- dialog({emo:'📷',title:'Scan signs with your camera',body:'SignSwipe uses the camera only to read sign text. Photos stay private unless you share them.',
-  actions:[{label:'Not now',fn:()=>{S.cam='denied';save();render();}},{label:'Continue',kind:'primary',fn:()=>{S.cam='granted';save();render();}}]});
+/* =========================================================================
+   SCR-06 Camera with live capture-quality guidance (FR-CAM-01~12)
+
+   Sources, in order of preference:
+   - Live camera (getUserMedia). Motion from the gyroscope (devicemotion
+     rotationRate), tilt from gravity (accelerationIncludingGravity). Torch and
+     tap-to-focus only when the camera track reports them in getCapabilities().
+   - Demo photos when no camera can be opened (the claude.ai viewer, desktops
+     without a camera, permission denied). The same checks run on the pixels of
+     the rendered demo frame; reviewers can apply real image effects to it.
+   Checks run on a 240 px wide grayscale copy of the frame every 200 ms; the
+   preview itself is never touched by the analysis.
+   ========================================================================= */
+const Q={
+ TICK:200, AW:240, EDGE:44, CELL:8, TEXTY:.18,
+ gyro:[8,25],            // rotation rate deg/s: < slight, >= strong
+ diff:[2.6,7],           // mean abs frame difference (0-255) in the guide box
+ dark:60, bright:200, clip:.15,
+ sharpGood:1500, sharpBad:300, sharpRel:.25,
+ glyphMin:18,            // OCR needs about 18+ px per character at capture size
+ tilt:7, tiltImg:4.5, level:2.5,
+ far:.07, close:1.08
+};
+const CAM={mode:'none',stream:null,track:null,caps:{},video:null,demo:null,fx:{shake:false,dark:false,bright:false,blur:false,tilt:0,zoom:1,dx:0},
+ timer:null,raf:null,cv:null,cx:null,gray:null,prev:null,sharpMax:0,
+ motion:{source:null,ema:0,at:0,peak:0},tiltS:{roll:null,at:0},
+ cand:null,candN:0,shown:null,posUntil:0,readySince:0,ready:false,autoCapture:false,busy:false,last:null,torch:false,listening:false};
+
+/* Guide box in normalized frame coordinates (same for overlay and analysis). */
+function guideNorm(W,H){const gw=.85*W,gh=Math.min(gw*.75,.6*H);return{x:(W-gw)/2/W,y:(H*.45-gh/2)/H,w:gw/W,h:gh/H};}
+function sourceSize(){if(CAM.mode==='live'&&CAM.video)return[CAM.video.videoWidth,CAM.video.videoHeight];if(CAM.mode==='demo'&&CAM.demo)return[CAM.demo.cv.width,CAM.demo.cv.height];return[0,0];}
+function captureHeight(){return CAM.mode==='live'?CAM.video?.videoHeight||0:CAM.demo?.img.naturalHeight||0;}
+function sourceEl(){return CAM.mode==='live'?CAM.video:CAM.demo?.cv;}
+
+/* ---------- sensors ---------- */
+function onMotion(e){
+ const r=e.rotationRate,now=performance.now();
+ if(r&&(r.alpha!=null||r.beta!=null||r.gamma!=null)){
+  const mag=Math.hypot(r.alpha||0,r.beta||0,r.gamma||0);
+  CAM.motion.ema=CAM.motion.ema*.6+mag*.4;CAM.motion.at=now;CAM.motion.source='gyro';CAM.motion.peak=Math.max(CAM.motion.peak,mag);
+ }
+ const a=e.accelerationIncludingGravity;
+ if(a&&a.x!=null&&a.y!=null){
+  if(Math.abs(a.z||0)>7){CAM.tiltS.roll=null;return;}          // phone held flat: roll is not meaningful
+  const scr=(screen.orientation&&screen.orientation.angle)||0;
+  let roll=Math.atan2(a.x,a.y)*180/Math.PI-scr;
+  roll=((roll+90)%180+180)%180-90;                              // nearest upright, works for either axis sign
+  CAM.tiltS.roll=CAM.tiltS.roll==null?roll:CAM.tiltS.roll*.7+roll*.3;CAM.tiltS.at=now;
+ }
+}
+function listenSensors(on){
+ if(on&&!CAM.listening){window.addEventListener('devicemotion',onMotion);CAM.listening=true;}
+ if(!on&&CAM.listening){window.removeEventListener('devicemotion',onMotion);CAM.listening=false;}
+}
+const gyroLive=()=>CAM.motion.source==='gyro'&&performance.now()-CAM.motion.at<600;
+const rollLive=()=>CAM.tiltS.roll!=null&&performance.now()-CAM.tiltS.at<600;
+
+/* ---------- start / stop ---------- */
+async function camStart(){
+ camStop();
+ listenSensors(true);
+ let stream=null;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error('unsupported');
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+ }catch(e){stream=null;}
+ if(cur().name!=='camera'){stream?.getTracks().forEach(t=>t.stop());return;}
+ if(stream){
+  CAM.mode='live';CAM.stream=stream;CAM.track=stream.getVideoTracks()[0];
+  try{CAM.caps=CAM.track.getCapabilities?.()||{};}catch(e){CAM.caps={};}
+  const v=$('#cam-video');CAM.video=v;v.srcObject=stream;v.hidden=false;$('#cam-demo').hidden=true;
+  try{await v.play();}catch(e){}
+  v.addEventListener('loadedmetadata',layoutGuide,{once:true});
+ } else {
+  CAM.mode='demo';await demoLoad(UI.sceneIdx%SCENES.length);
+ }
+ camChrome();layoutGuide();
+ CAM.timer=setInterval(camTick,Q.TICK);
+}
+function camStop(){
+ clearInterval(CAM.timer);CAM.timer=null;cancelAnimationFrame(CAM.raf);CAM.raf=null;
+ CAM.stream?.getTracks().forEach(t=>t.stop());CAM.stream=null;CAM.track=null;CAM.caps={};CAM.video=null;
+ listenSensors(false);CAM.mode='none';CAM.prev=null;CAM.sharpMax=0;CAM.shown=null;CAM.cand=null;CAM.candN=0;CAM.ready=false;CAM.busy=false;CAM.torch=false;CAM.motion.source=null;CAM.tiltS.roll=null;
+}
+document.addEventListener('visibilitychange',()=>{if(cur().name!=='camera')return;if(document.hidden){clearInterval(CAM.timer);CAM.timer=null;}else if(CAM.mode!=='none'&&!CAM.timer)CAM.timer=setInterval(camTick,Q.TICK);});
+window.addEventListener('resize',()=>{if(cur().name==='camera')layoutGuide();});
+
+/* ---------- demo frame (real photo + optional test effects) ---------- */
+async function demoLoad(i){
+ const s=SCENES[i];const img=await photo(s.p);
+ const pw=Math.min(720,img.naturalWidth),ph=Math.round(pw*img.naturalHeight/img.naturalWidth);
+ const cv=$('#cam-demo')||mk(pw,ph);cv.width=pw;cv.height=ph;
+ CAM.demo={scene:s,img,cv,ctx:cv.getContext('2d')};
+ if($('#cam-video'))$('#cam-video').hidden=true;cv.hidden=false;
+ demoDraw();demoLoop();
+}
+function fxFilter(fx,scale){return[fx.dark?'brightness(.3)':'',fx.bright?'brightness(2.4)':'',fx.blur?`blur(${(2.4*scale).toFixed(1)}px)`:''].filter(Boolean).join(' ')||'none';}
+/* Draws the photo with effects into ctx (W×H) and returns a mapper for photo-space points. */
+function fxDraw(ctx,W,H,img,fx,t){
+ const iw=img.naturalWidth,ih=img.naturalHeight,s=Math.min(W/iw,H/ih),a=fx.tilt*Math.PI/180;
+ const jx=fx.shake?(Math.sin(t/31)+Math.sin(t/17))*W*.012:0,jy=fx.shake?(Math.cos(t/23)+Math.sin(t/13))*H*.01:0;
+ const tx=W/2+fx.dx*W+jx,ty=H/2+jy;
+ ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.translate(tx,ty);ctx.rotate(a);ctx.scale(fx.zoom,fx.zoom);
+ ctx.filter=fxFilter(fx,W/240);ctx.drawImage(img,-iw*s/2,-ih*s/2,iw*s,ih*s);ctx.restore();
+ const c=Math.cos(a),sn=Math.sin(a);
+ const map=(x,y)=>{const px=(x-iw/2)*s*fx.zoom,py=(y-ih/2)*s*fx.zoom;return[tx+px*c-py*sn,ty+px*sn+py*c];};map.scale=s;return map;
+}
+function demoDraw(){const d=CAM.demo;if(!d)return;d.map=fxDraw(d.ctx,d.cv.width,d.cv.height,d.img,CAM.fx,performance.now());d.scale=d.map.scale;}
+function demoLoop(){cancelAnimationFrame(CAM.raf);if(CAM.mode!=='demo'||!CAM.fx.shake)return;let last=0;const step=t=>{if(t-last>33){demoDraw();last=t;}CAM.raf=requestAnimationFrame(step);};CAM.raf=requestAnimationFrame(step);}
+
+/* ---------- overlay layout: guide box over the displayed (contained) frame ---------- */
+function mediaRect(){const vf=$('#vf');const[sw,sh]=sourceSize();if(!vf||!sw)return null;const W=vf.clientWidth,H=vf.clientHeight,s=Math.min(W/sw,H/sh);return{x:(W-sw*s)/2,y:(H-sh*s)/2,w:sw*s,h:sh*s};}
+function layoutGuide(){
+ const r=mediaRect(),g=$('#guide');if(!r||!g)return;const[sw,sh]=sourceSize();const n=guideNorm(sw,sh);
+ Object.assign(g.style,{left:r.x+n.x*r.w+'px',top:r.y+n.y*r.h+'px',width:n.w*r.w+'px',height:n.h*r.h+'px'});
+ const hz=$('#horizon');if(hz){hz.style.left=r.x+r.w/2+'px';hz.style.top=r.y+(n.y+n.h/2)*r.h+'px';}
+}
+
+/* ---------- frame analysis ---------- */
+/* Text regions in analysis-frame pixels.
+   Demo: the photo's labelled text boxes (the stand-in for the phone's on-device
+   OCR boxes), moved by the exact same transform as the test effects.
+   Live web camera: dense-edge regions, since the browser has no text recognizer. */
+function demoTextBoxes(k){
+ const d=CAM.demo;if(!d?.map)return[];
+ return d.scene.boxes.filter(b=>/[가-힣]/.test(b.t)).map(b=>{const[x,y,w,h]=b.b;const p=[d.map(x,y),d.map(x+w,y),d.map(x,y+h),d.map(x+w,y+h)];const xs=p.map(q=>q[0]*k),ys=p.map(q=>q[1]*k);
+  return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys),lineH:h*d.scale*CAM.fx.zoom*k};});
+}
+function edgeTextRegion(g,W,H,G){
+ const C=Q.CELL,cw=Math.floor(W/C),ch=Math.floor(H/C),dens=new Float32Array(cw*ch);
+ for(let y=1;y<ch*C-1;y++)for(let x=1;x<cw*C-1;x++){const i=y*W+x;if(Math.abs(g[i+1]-g[i-1])+Math.abs(g[i+W]-g[i-W])>Q.EDGE)dens[((y/C)|0)*cw+((x/C)|0)]++;}
+ for(let k=0;k<dens.length;k++)dens[k]/=C*C;
+ const inG=(cx,cy)=>cx*C>=G.x&&cx*C<G.x+G.w&&cy*C>=G.y&&cy*C<G.y+G.h;
+ const gv=[];for(let cy=0;cy<ch;cy++)for(let cx=0;cx<cw;cx++)if(inG(cx,cy))gv.push(dens[cy*cw+cx]);gv.sort((a,b)=>a-b);
+ const T=Math.max(Q.TEXTY,gv[Math.floor(gv.length*.6)]??1);
+ const seen=new Uint8Array(cw*ch);let best=null;
+ for(let k=0;k<cw*ch;k++){
+  if(seen[k]||dens[k]<T)continue;const q=[k];seen[k]=1;let c0=1e9,c1=-1,r0=1e9,r1=-1,count=0,ing=0,edge=0;
+  while(q.length){const u=q.pop(),cx=u%cw,cy=(u/cw)|0;count++;if(inG(cx,cy))ing++;if(cx===0||cy===0||cx===cw-1||cy===ch-1)edge++;
+   c0=Math.min(c0,cx);c1=Math.max(c1,cx);r0=Math.min(r0,cy);r1=Math.max(r1,cy);
+   for(const v of[u-1,u+1,u-cw,u+cw]){if(v<0||v>=cw*ch||seen[v])continue;if((v===u-1&&cx===0)||(v===u+1&&cx===cw-1))continue;if(dens[v]>=T){seen[v]=1;q.push(v);}}}
+  if(count>=3&&ing>=2&&(!best||ing>best.ing))best={count,ing,edge,c0,c1,r0,r1};
+ }
+ if(!best)return null;
+ const x0=best.c0*C,y0=best.r0*C,x1=(best.c1+1)*C,y1=(best.r1+1)*C;
+ // character height from runs of edge-rich rows inside the region
+ const rows=[];for(let y=Math.max(1,y0);y<Math.min(H-1,y1);y++){let e=0;for(let x=Math.max(1,x0);x<Math.min(W-1,x1);x++){const i=y*W+x;if(Math.abs(g[i+1]-g[i-1])+Math.abs(g[i+W]-g[i-W])>Q.EDGE)e++;}rows.push(e/(x1-x0));}
+ const runs=[];let r=0;for(const v of rows){if(v>.3)r++;else{if(r>=2)runs.push(r);r=0;}}if(r>=2)runs.push(r);runs.sort((a,b)=>a-b);
+ return{x:x0,y:y0,w:x1-x0,h:y1-y0,cutEdge:best.edge>=3,lineH:runs.length?runs[runs.length>>1]:null};
+}
+/* Rotation of the dominant straight edges (text lines, sign borders), from
+   Sobel gradients averaged on 4θ so horizontal and vertical lines agree. */
+function edgeRotation(g,W,H,r){
+ let S=0,Cc=0,T=0;
+ for(let y=Math.max(1,r.y|0);y<Math.min(H-1,(r.y+r.h)|0);y++)for(let x=Math.max(1,r.x|0);x<Math.min(W-1,(r.x+r.w)|0);x++){const i=y*W+x;
+  const gx=(g[i-W+1]+2*g[i+1]+g[i+W+1])-(g[i-W-1]+2*g[i-1]+g[i+W-1]),gy=(g[i+W-1]+2*g[i+W]+g[i+W+1])-(g[i-W-1]+2*g[i-W]+g[i-W+1]);
+  const m=Math.hypot(gx,gy);if(m<180)continue;const p=Math.atan2(gy,gx);S+=m*Math.sin(4*p);Cc+=m*Math.cos(4*p);T+=m;}
+ if(!T||Math.hypot(S,Cc)/T<.2)return null;
+ return Math.atan2(S,Cc)/4*180/Math.PI;
+}
+function analyzeFrame(){
+ const src=sourceEl(),[sw,sh]=sourceSize();if(!src||!sw||!sh)return null;
+ const W=Q.AW,H=Math.max(8,Math.round(W*sh/sw));
+ if(!CAM.cv||CAM.cv.width!==W||CAM.cv.height!==H){CAM.cv=mk(W,H);CAM.cx=CAM.cv.getContext('2d',{willReadFrequently:true});CAM.gray=new Uint8ClampedArray(W*H);CAM.prev=null;}
+ CAM.cx.drawImage(src,0,0,W,H);
+ const px=CAM.cx.getImageData(0,0,W,H).data,g=CAM.gray;
+ for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=(px[j]*77+px[j+1]*150+px[j+2]*29)>>8;
+ const n=guideNorm(W,H),G={x:Math.round(n.x*W),y:Math.round(n.y*H),w:Math.round(n.w*W),h:Math.round(n.h*H)};
+ // frame-to-frame motion in the guide box (fallback when there is no gyroscope)
+ let diff=null;
+ if(CAM.prev&&CAM.prev.length===g.length){let s=0,k=0;for(let y=G.y;y<G.y+G.h;y+=2)for(let x=G.x;x<G.x+G.w;x+=2){const i=y*W+x;s+=Math.abs(g[i]-CAM.prev[i]);k++;}diff=s/k;}
+ if(!CAM.prev||CAM.prev.length!==g.length)CAM.prev=new Uint8ClampedArray(g.length);CAM.prev.set(g);
+ // text regions
+ let text;
+ if(CAM.mode==='demo'){
+  const k=W/CAM.demo.cv.width,all=demoTextBoxes(k);
+  const cx=b=>b.x+b.w/2,cy=b=>b.y+b.h/2;
+  const ov=b=>Math.max(0,Math.min(b.x+b.w,G.x+G.w)-Math.max(b.x,G.x))*Math.max(0,Math.min(b.y+b.h,G.y+G.h)-Math.max(b.y,G.y))/Math.max(1,b.w*b.h);
+  const inG=all.filter(b=>(cx(b)>=G.x&&cx(b)<=G.x+G.w&&cy(b)>=G.y&&cy(b)<=G.y+G.h)||ov(b)>=.12);
+  if(inG.length){const x0=Math.min(...inG.map(b=>b.x)),y0=Math.min(...inG.map(b=>b.y)),x1=Math.max(...inG.map(b=>b.x+b.w)),y1=Math.max(...inG.map(b=>b.y+b.h));
+   const hs=inG.map(b=>b.lineH).sort((a,b)=>a-b);
+   text={src:'labels',x:x0,y:y0,w:x1-x0,h:y1-y0,cutEdge:inG.some(b=>b.x<0||b.y<0||b.x+b.w>W||b.y+b.h>H),lineH:hs[hs.length>>1]};}
+ } else text=edgeTextRegion(g,W,H,G);
+ // brightness, clipped highlights and contrast focus on the sign (or the guide box)
+ const R=text?{x:Math.max(0,text.x|0),y:Math.max(0,text.y|0),w:0,h:0}:{...G};
+ if(text){R.w=Math.min(W,Math.ceil(text.x+text.w))-R.x;R.h=Math.min(H,Math.ceil(text.y+text.h))-R.y;if(R.w<6||R.h<6)Object.assign(R,G);}
+ let sum=0,clip=0,cnt=0,ls=0,ls2=0,m=0;
+ for(let y=R.y;y<R.y+R.h;y++)for(let x=R.x;x<R.x+R.w;x++){const i=y*W+x,v=g[i];sum+=v;if(v>=250)clip++;cnt++;
+  if(x>0&&y>0&&x<W-1&&y<H-1){const L=4*v-g[i-1]-g[i+1]-g[i-W]-g[i+W];ls+=L;ls2+=L*L;m++;}}
+ const mean=cnt?sum/cnt:0,clipR=cnt?clip/cnt:0,sharp=m?ls2/m-(ls/m)**2:0;
+ const tiltImg=edgeRotation(g,W,H,G);
+ return{W,H,G,mean,clipR,sharp,diff,sign:text||null,lineH:text?.lineH??null,tiltImg,sw,sh};
+}
+
+/* ---------- one guidance message, most important first ---------- */
+const CAMMSG={
+ shake2:{lvl:'bad',t:"It's shaking",s:'Hold your phone steady for a moment'},
+ shake1:{lvl:'warn',t:'Hold a little steadier',s:''},
+ dark:{lvl:'warn',t:'A bit dark',s:'Turn on a light or move somewhere brighter'},
+ bright:{lvl:'warn',t:'Too much light',s:'The text may wash out'},
+ nosign:{lvl:'warn',t:'Fit the sign in the box',s:''},
+ focus:{lvl:'warn',t:'Focus on the sign',s:'Tap the sign to focus'},
+ cut:{lvl:'warn',t:'Show the whole sign',s:''},
+ close:{lvl:'warn',t:'Move back a little',s:''},
+ tilt:{lvl:'warn',t:'Hold your phone straighter',s:''},
+ far:{lvl:'warn',t:'Move a little closer',s:''},
+ small:{lvl:'warn',t:'Text is too small',s:'Move a little closer'},
+ ok:{lvl:'ok',t:'Good to shoot',s:''}
+};
+const CAMPOS={focus:'✓ In focus',cut:'✓ The sign is clear',small:'✓ Text size is good',far:'✓ Text size is good'};
+function judge(a){
+ const out={shake:null,focusOK:null,tilt:null,glyph:null};
+ // motion: gyroscope when it reports, else the difference between frames
+ if(gyroLive()){const v=CAM.motion.ema;out.shake=v>=Q.gyro[1]?2:v>=Q.gyro[0]?1:0;out.shakeSrc='gyro';}
+ else if(a.diff!=null){out.shake=a.diff>=Q.diff[1]?2:a.diff>=Q.diff[0]?1:0;out.shakeSrc='frames';}
+ // contrast-detection focus, relative to the sharpest recent frame
+ CAM.sharpMax=Math.max(a.sharp,CAM.sharpMax*.97);
+ out.focusOK=a.sharp>=Q.sharpGood||(a.sharp>=Q.sharpBad&&a.sharp>=Q.sharpRel*CAM.sharpMax);
+ // tilt: gravity sensor, else the rotation of the sign's straight edges
+ if(rollLive()){out.tilt=CAM.tiltS.roll;out.tiltSrc='sensor';out.tiltMax=Q.tilt;}
+ else if(a.tiltImg!=null){out.tilt=a.tiltImg;out.tiltSrc='image';out.tiltMax=Q.tiltImg;}
+ const s=a.sign,G=a.G;
+ if(s&&s.lineH)out.glyph=s.lineH*(captureHeight()/a.H);
+ out.frac=s?(s.w*s.h)/(G.w*G.h):0;out.textSrc=s?.src||(s?'edges':null);
+ let key='ok';
+ if(out.shake===2)key='shake2';else if(out.shake===1)key='shake1';
+ else if(a.mean<Q.dark)key='dark';else if(a.clipR>Q.clip||a.mean>Q.bright)key='bright';
+ else if(!s)key='nosign';else if(!out.focusOK)key='focus';
+ else if(s.w>Q.close*G.w||s.h>Q.close*G.h)key='close';
+ else if(s.cutEdge)key='cut';
+ else if(out.tilt!=null&&Math.abs(out.tilt)>out.tiltMax)key='tilt';
+ else if(out.frac<Q.far)key='far';else if(out.glyph!=null&&out.glyph<Q.glyphMin)key='small';
+ out.key=key;return out;
+}
+function camTick(){
+ if(cur().name!=='camera'||CAM.busy)return;
+ if(CAM.mode==='demo'&&CAM.fx.shake)demoDraw();
+ const a=analyzeFrame();if(!a)return;const j=judge(a);CAM.last={a,j};
+ // hysteresis: a new state must hold for 2 checks (3 for "good") before it shows
+ if(j.key===CAM.cand)CAM.candN++;else{CAM.cand=j.key;CAM.candN=1;}
+ const need=j.key==='ok'?3:2;
+ if(CAM.candN>=need&&j.key!==CAM.shown){
+  const prev=CAM.shown;CAM.shown=j.key;
+  if(prev&&CAMPOS[prev]&&!['shake2','shake1','dark','bright','nosign'].includes(j.key))CAM.posUntil=performance.now()+800,CAM.pos=CAMPOS[prev];
+ }
+ // ready for a future auto-capture: good state held for 1 s
+ if(CAM.shown==='ok'){if(!CAM.readySince)CAM.readySince=performance.now();CAM.ready=performance.now()-CAM.readySince>=1000;if(CAM.ready&&CAM.autoCapture)camShoot();}
+ else{CAM.readySince=0;CAM.ready=false;}
+ camPaint(j);
+}
+function camPaint(j){
+ const pill=$('#qpill');if(!pill)return;
+ const key=CAM.shown||'nosign',msg=CAMMSG[key];
+ const pos=performance.now()<CAM.posUntil?CAM.pos:null;
+ pill.className='qpill '+(pos?'ok':msg.lvl);
+ const okSub=key==='ok'?['✓ In focus',j.glyph!=null&&j.glyph>=Q.glyphMin?'✓ Text size is good':null].filter(Boolean).map(t).join(' · '):msg.s;
+ pill.innerHTML=`<span class="qrow"><span class="dot" aria-hidden="true"></span><b>${esc(pos||msg.t)}</b></span>${!pos&&okSub?`<span class="sub">${esc(okSub)}</span>`:''}`;
+ localize(pill);
+ const gd=$('#guide');if(gd)gd.className='guide '+msg.lvl;
+ const sh=$('#shutter');if(sh){sh.classList.toggle('ok',key==='ok');sh.classList.toggle('warn',key!=='ok');}
+ const hz=$('#horizon');if(hz){if(j.tilt==null)hz.hidden=true;else{hz.hidden=false;const lvl=Math.abs(j.tilt)<=Q.level;hz.classList.toggle('lvl',lvl);hz.style.transform=`translate(-50%,-50%) rotate(${(j.tiltSrc==='sensor'?-j.tilt:j.tilt).toFixed(1)}deg)`;hz.classList.toggle('lvl',Math.abs(j.tilt)<=Q.level);}}
+ const dbg=$('#pn-cam');if(dbg&&CAM.last){const a=CAM.last.a;dbg.textContent=`source ${CAM.mode} · motion ${j.shakeSrc||'n/a'}${j.shakeSrc==='gyro'?` ${CAM.motion.ema.toFixed(1)}°/s`:a.diff!=null?` Δ${a.diff.toFixed(1)}`:''} · tilt ${j.tiltSrc||'n/a'}${j.tilt!=null?` ${j.tilt.toFixed(1)}°`:''}\nbrightness ${a.mean.toFixed(0)} · clipped ${(a.clipR*100).toFixed(0)}% · sharpness ${a.sharp.toFixed(0)}\nsign ${a.sign?`${Math.round(j.frac*100)}% of box${a.sign.cutEdge?' · cut off':''} (${a.sign.src==='labels'?'labelled text':'edge estimate'})`:'none'} · text ${j.glyph?j.glyph.toFixed(0)+' px':'n/a'}\nstate ${CAM.shown||'—'}${CAM.ready?' · ready':''}`;}
+}
+function camChrome(){
+ const note=$('#cam-note');if(note){note.textContent=CAM.mode==='demo'?'Demo photo · live checks need a phone camera':'';localize(note);}
+ const tb=$('#torch');if(tb)tb.hidden=!(CAM.mode==='live'&&CAM.caps.torch);
+ const ns=$('#nextscene');if(ns)ns.hidden=CAM.mode!=='demo';
+ const ms=$('#motion-btn');if(ms)ms.hidden=!(CAM.mode==='live'&&typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'&&!gyroLive());
+ renderPanel();
+}
+
+/* ---------- tap to focus (only when the camera supports points of interest) ---------- */
+async function camTapFocus(e){
+ if(CAM.mode!=='live'||!CAM.track||!('pointsOfInterest' in CAM.caps))return;
+ const r=mediaRect(),vf=$('#vf').getBoundingClientRect();if(!r)return;
+ const x=(e.clientX-vf.left-r.x)/r.w,y=(e.clientY-vf.top-r.y)/r.h;if(x<0||x>1||y<0||y>1)return;
+ const ring=$('#focus-ring');ring.style.left=e.clientX-vf.left+'px';ring.style.top=e.clientY-vf.top+'px';ring.classList.remove('on');void ring.offsetWidth;ring.classList.add('on');
+ try{const adv={pointsOfInterest:[{x,y}]};if((CAM.caps.focusMode||[]).includes('single-shot'))adv.focusMode='single-shot';await CAM.track.applyConstraints({advanced:[adv]});}catch(err){}
+ CAM.sharpMax=0;
+}
+async function camTorch(){
+ if(!CAM.track||!CAM.caps.torch)return;CAM.torch=!CAM.torch;
+ try{await CAM.track.applyConstraints({advanced:[{torch:CAM.torch}]});}catch(e){CAM.torch=false;}
+ const tb=$('#torch');if(tb)tb.innerHTML=ic(CAM.torch?'flashlight_on':'flashlight_off');
+}
+
+/* ---------- shutter: quick motion re-check, capture, then OCR ---------- */
+function motionNow(ms){
+ return new Promise(res=>{
+  if(gyroLive()){CAM.motion.peak=0;setTimeout(()=>res(CAM.motion.peak>=Q.gyro[1]*1.2?2:CAM.motion.peak>=Q.gyro[0]*1.5?1:0),ms);return;}
+  let worst=0,n=0;const it=setInterval(()=>{if(CAM.mode==='demo'&&CAM.fx.shake)demoDraw();const a=analyzeFrame();if(a&&a.diff!=null)worst=Math.max(worst,a.diff>=Q.diff[1]?2:a.diff>=Q.diff[0]?1:0);if(++n>=2){clearInterval(it);res(worst);}},ms/2);
+ });
+}
+async function camShoot(){
+ if(CAM.busy||CAM.mode==='none')return;CAM.busy=true;
+ const shake=await motionNow(240);
+ const data=camCapture();
+ const f=$('#flash');if(f){f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
+ if(shake===2){
+  sheet(`<h2 class="t-h3">The photo may be blurry</h2><p class="t-body muted" style="margin:0">Hold still and try again.</p><button class="btn" data-act="camRetake">Retake</button><button class="btn text" data-act="camUse">Use photo</button>`);
+  CAM.pending=data;return;
+ }
+ camProcess(data);
+}
+let CAPN=0;
+function camCapture(){
+ const id='cap'+(++CAPN);let data;
+ if(CAM.mode==='live'){
+  const v=CAM.video,w=v.videoWidth,h=v.videoHeight,cv=mk(w,h);cv.getContext('2d').drawImage(v,0,0,w,h);
+  const sign=CAM.last?.a.sign,sc=w/(CAM.last?.a.W||w);
+  data={w,h,canvas:cv,blurred:null,url:cv.toDataURL('image/jpeg',.9),boxes:[],faces:[],live:true,signRegion:sign?[sign.x*sc,sign.y*sc,sign.w*sc,sign.h*sc]:null};
+ } else {
+  const d=CAM.demo,iw=d.img.naturalWidth,ih=d.img.naturalHeight,cv=mk(iw,ih);
+  const map=fxDraw(cv.getContext('2d'),iw,ih,d.img,{...CAM.fx,shake:false},0);
+  const tb=b=>{const p=[map(b[0],b[1]),map(b[0]+b[2],b[1]),map(b[0],b[1]+b[3]),map(b[0]+b[2],b[1]+b[3])];const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),pad=6;return{x:Math.min(...xs)-pad,y:Math.min(...ys)-pad,w:Math.max(...xs)-Math.min(...xs)+pad*2,h:Math.max(...ys)-Math.min(...ys)+pad*2};};
+  const inside=b=>b.x>=0&&b.y>=0&&b.x+b.w<=iw&&b.y+b.h<=ih;
+  const boxes=d.scene.boxes.map(b=>({t:b.t,...tb(b.b),latin:!/[가-힣]/.test(b.t)})).filter(inside);
+  const faces=(d.scene.faces||[]).map(tb);let blurred=null;
+  if(faces.length){const bc=mk(iw,ih),bx=bc.getContext('2d');bx.drawImage(cv,0,0);bx.imageSmoothingEnabled=false;for(const fc of faces){const t=mk(Math.max(2,Math.ceil(fc.w/9)),Math.max(2,Math.ceil(fc.h/9)));t.getContext('2d').drawImage(cv,fc.x,fc.y,fc.w,fc.h,0,0,t.width,t.height);bx.drawImage(t,0,0,t.width,t.height,fc.x,fc.y,fc.w,fc.h);}blurred=bc;}
+  // text recognition needs a readable photo: blurred, dark or washed-out shots fail like on a phone
+  const q=CAM.last?.a,unreadable=CAM.fx.blur||CAM.fx.dark||CAM.fx.bright||(q&&q.sharp<Q.sharpBad*.6);
+  data={w:iw,h:ih,canvas:cv,blurred,url:cv.toDataURL('image/jpeg',.88),boxes:d.scene.blur||unreadable?[]:boxes,faces,def:d.scene.def};
+ }
+ SCENE_IMG.set(id,Promise.resolve(data));data.id=id;return data;
+}
+function camProcess(data){
+ CAM.busy=true;
+ if(data.live){
+  // On-device text recognition belongs to the phone app (ML Kit); the web prototype asks for the text.
+  const r=data.signRegion?regionImage(data.canvas,signRegion([{x:data.signRegion[0],y:data.signRegion[1],w:data.signRegion[2],h:data.signRegion[3]}],data.w,data.h),700):null;
+  UI.draft={mode:'new',scene:data.id,boxes:[],blur:false,faceIn:false,img:fullImage(data.canvas,1000),focus:r,ko:'',meaning:'',auto:true,parts:[],status:'',dirty:true,note:'live'};
+  go('create');setTimeout(()=>$('#ko')?.focus(),50);return;
+ }
+ capture(data.id);
 }
 async function capture(sceneId){
  const r=$('#reading'); if(r) r.innerHTML=`<div class="reading"><div class="spinner" style="width:36px;height:36px"></div>Reading the sign…</div>`;
- const f=$('#flash'); if(f){f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
+ localize(r);
  const [data]=await Promise.all([sceneData(sceneId),new Promise(res=>setTimeout(res,1200))]);
- if(r) r.innerHTML='';
+ if(r) r.innerHTML='';CAM.busy=false;
  if(!data.boxes.length){
   sheet(`<h2 class="t-h3">We couldn't find Korean text</h2><ul class="t-body" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px"><li>Move closer</li><li>Face the sign straight on</li><li>Make sure it's well lit</li></ul><button class="btn" data-act="closeLayer">Try again</button><button class="btn text" data-act="typeInstead" data-scene="${sceneId}">Type it instead</button>`);
   return;
@@ -1806,6 +2175,29 @@ async function capture(sceneId){
  UI.select={scene:sceneId,sel:new Set([data.boxes.indexOf(big)])};
  go('ocr',{scene:sceneId});
 }
+
+def('camera',{id:'SCR-06',title:'Camera',dark:true,req:'FR-OCR-01 · FR-OCR-11 · FR-CAM-01~12',tips:['One guidance message at a time, most important first: shaking → light → no sign → focus → cut off → distance → tilt → text size.','On a phone (https or localhost) it uses the live camera, the gyroscope for shaking and gravity for tilt. Torch and tap-to-focus appear only if the camera supports them.','Here, where the camera is not available, the same checks run on the pixels of a demo photo. Use the Camera test effects in this panel to see each message.','The shutter always works. If the phone moves hard at the moment of capture, you can retake or keep the photo.'],
+ render(){
+  if(S.cam==='denied') return `<div class="cam" style="background:var(--a-bg);color:var(--a-text)">${appbar('',{icon:'close'})}<div class="empty" style="flex:1;justify-content:center"><div class="emo" aria-hidden="true">📷</div><h1 class="t-h3">Camera access is off</h1><p class="t-small muted" style="margin:0">Allow camera access in Settings to scan signs.</p><div style="height:8px"></div><button class="btn" data-act="openSettingsCam">Open Settings</button><button class="btn text" data-act="gallery">Choose from gallery</button></div></div>`;
+  return `<div class="cam">
+  <div class="vf" id="vf" data-act="camFocus"><video id="cam-video" playsinline muted hidden></video><canvas id="cam-demo" hidden aria-label="Camera view"></canvas>
+   <div class="guide" id="guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+   <div class="horizon" id="horizon" hidden aria-hidden="true"><i></i></div>
+   <div class="focus-ring" id="focus-ring" aria-hidden="true"></div></div>
+  <div class="flash" id="flash"></div>
+  <div class="top"><button class="cbtn" data-act="back" aria-label="Close">${ic('close')}</button><span class="cam-title">Read a sign</span><span class="top-r"><button class="cbtn" id="motion-btn" data-act="camMotion" hidden aria-label="Use motion sensor">${ic('vibration')}</button><button class="cbtn" id="torch" data-act="camTorch" hidden aria-label="Flash">${ic('flashlight_off')}</button></span></div>
+  <div class="cam-note" id="cam-note"></div>
+  <div class="qpill warn" id="qpill" role="status" aria-live="polite"><span class="qrow"><span class="dot" aria-hidden="true"></span><b>Fit the sign in the box</b></span></div>
+  <div class="bottom"><button class="gal" data-act="gallery" aria-label="Choose from gallery">${ic('photo_library')}</button><button class="shutter" id="shutter" data-act="shutter" aria-label="Take photo"></button><button class="nextscene" id="nextscene" data-act="nextScene" hidden>${ic('refresh')}Next scene</button></div>
+  <div id="reading"></div></div>`;
+ },
+ mount(){ if(S.cam==='unknown'){camPermission();return;} if(S.cam==='granted')camStart(); }});
+function camPermission(){
+ dialog({emo:'📷',title:'Scan signs with your camera',body:'SignSwipe uses the camera only to read sign text. Photos stay private unless you share them.',
+  actions:[{label:'Not now',fn:()=>{S.cam='denied';save();render();}},{label:'Continue',kind:'primary',fn:()=>{S.cam='granted';save();askMotion();render();}}]});
+}
+/* iOS asks for motion access separately; it must be called from a tap. */
+function askMotion(){try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')DeviceMotionEvent.requestPermission().then(()=>camChrome()).catch(()=>{});}catch(e){}}
 
 /* SCR-07-1 OCR select */
 def('ocr',{id:'SCR-07-1',title:'Select the text',req:'FR-OCR-02 · FR-OCR-03',tips:['Tap boxes or chips to choose what to learn. Latin-only text is dimmed.','Selecting several joins them in reading order.'],
@@ -1838,6 +2230,7 @@ def('create',{id:'SCR-07-2',title:'New sign',req:'FR-OCR-04~10',tips:['Edit the 
   <div class="photo-box"><img id="crop-img" src="${d.img}" alt="Sign photo"></div>
   ${d.focus?`<div class="field"><span class="lab">${ic('zoom_in')}Close-up</span><div class="photo-box sm"><img id="focus-img" src="${d.focus}" alt="Close-up of the sign"></div></div>`:''}
   ${d.faceIn?`<label class="check"><input type="checkbox" id="blur" ${d.blur?'checked':''}> Blur faces</label>`:''}
+  ${d.note==='live'?`<div class="status-box">${ic('info')}<span>Type the Korean you see. On the phone app, text recognition fills this in.</span></div>`:''}
   <div class="field"><label for="ko">Korean text</label><input class="input" id="ko" value="${esc(d.ko)}" autocomplete="off" lang="ko"><span class="err" id="ko-err">${d.koErr?'Enter Korean text':''}</span></div>
   <div class="field"><span class="lab">Romanization</span><div style="display:flex;align-items:center;gap:8px"><span class="roman" id="roman" style="flex:1">${esc(romanize(d.ko))||'—'}</span><button class="speak" data-act="speakDraft" aria-label="Play pronunciation">${ic('volume_up')}</button></div></div>
   <div class="field"><label for="meaning">Meaning ${d.auto&&d.meaning?`<span class="badge">${ic('language')}Auto-translated</span>`:''}</label>${status}<textarea class="input" id="meaning" rows="2" placeholder="What does it mean?">${esc(d.meaning)}</textarea></div>
@@ -1981,6 +2374,7 @@ def('legal',{id:'SCR-10-4',title:'About',req:'FR-SET-05',tips:['Shown in a web v
 function appIsDark(){const t=S.settings.theme;if(t==='dark')return true;if(t==='light')return false;const r=document.documentElement.getAttribute('data-theme');if(r)return r==='dark';return matchMedia('(prefers-color-scheme: dark)').matches;}
 function render(){
  const c=cur(),scr=SCREENS[c.name],app=$('#app');
+ if(c.name!=='camera'&&CAM.mode!=='none')camStop();
  app.classList.toggle('app-dark',appIsDark());
  app.classList.toggle('dark-chrome',!!scr.dark&&c.name==='camera'&&S.cam!=='denied');
  app.classList.toggle('brand-chrome',c.name==='splash');
@@ -2035,9 +2429,13 @@ const A={
  resultDone:()=>{const first=!S.firstSessionDone;S.firstSessionDone=true;UI.bumpStreak=!UI.session.studiedBefore;save();root('home');
   if(first&&!S.notifAsked){S.notifAsked=true;save();dialog({emo:'🔔',title:'Want a daily reminder?',body:'A short nudge helps you keep your streak.',actions:[{label:'Not now',fn:()=>{S.settings.reminder=false;save();}},{label:'Remind me',kind:'primary',fn:()=>{S.settings.reminder=true;save();snack('Reminder set for '+fmtTime(S.settings.reminderTime));}}]});}},
  camera:()=>{UI.mySel=null;go('camera');},
- flashCycle:()=>{UI.flash={flash_auto:'flash_on',flash_on:'flash_off',flash_off:'flash_auto'}[UI.flash];render();},
- nextScene:()=>{UI.sceneIdx=(UI.sceneIdx+1)%SCENES.length;render();},
- shutter:()=>capture(SCENES[UI.sceneIdx%SCENES.length].id),
+ nextScene:async()=>{UI.sceneIdx=(UI.sceneIdx+1)%SCENES.length;if(CAM.mode==='demo'){CAM.prev=null;CAM.sharpMax=0;CAM.shown=null;await demoLoad(UI.sceneIdx);layoutGuide();}},
+ shutter:()=>camShoot(),
+ camFocus:(el,ev)=>camTapFocus(ev),
+ camTorch:()=>camTorch(),
+ camMotion:()=>askMotion(),
+ camRetake:()=>{closeLayer();CAM.pending=null;CAM.busy=false;},
+ camUse:()=>{const d=CAM.pending;closeLayer();CAM.pending=null;camProcess(d);},
  gallery:()=>sheet(`<h2 class="t-h3">Recent photos</h2><div class="gallery">${SCENES.map(s=>`<button data-act="pickPhoto" data-id="${s.id}" aria-label="${s.name}"><img data-scene="${s.id}" alt=""></button>`).join('')}</div>`),
  pickPhoto:e=>{closeLayer();const id=e.dataset.id;if(cur().name!=='camera'||S.cam==='denied'){UI.sceneIdx=SCENES.findIndex(s=>s.id===id);}capture(id);},
  openSettingsCam:()=>{S.cam='granted';save();snack('In the app this opens system settings. Access granted for the demo.');render();},
@@ -2085,7 +2483,7 @@ function deleteMy(ids){
 }
 function wipe(){try{localStorage.removeItem('signswipe-proto-v1');}catch(e){}S=DEFAULTS();UI.session=null;UI.quiz=null;UI.tut=null;root('splash');}
 
-document.getElementById('app').addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=A[el.dataset.act];if(f){e.preventDefault();f(el);}});
+document.getElementById('app').addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=A[el.dataset.act];if(f){e.preventDefault();f(el,e);}});
 
 /* long-press: deck peek + My Signs selection */
 let lpTimer=null;
@@ -2116,11 +2514,18 @@ function renderPanel(){
   <div class="pn-row"><span>App theme</span><div class="pbtns">${[['system','System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="pbtn ${S.settings.theme===v?'on':''}" data-pact="theme" data-v="${v}">${l}</button>`).join('')}</div></div>
   <div class="pn-row"><span>Clock <span class="clock">${off?`+${d}d ${m}m`:'now'}</span></span><div class="pbtns"><button class="pbtn" data-pact="clock" data-v="${10*MIN}">+10 min</button><button class="pbtn" data-pact="clock" data-v="${DAY}">+1 day</button>${off?`<button class="pbtn" data-pact="clock0">Reset</button>`:''}</div></div>
   <div class="pbtns"><button class="pbtn" data-pact="demo">Load demo data</button><button class="pbtn" data-pact="reset">Start over</button></div></div>
+ ${c.name==='camera'?`<div class="pn-sec"><span class="eyebrow">Camera checks</span><pre id="pn-cam" class="keys" style="margin:0;white-space:pre-wrap;font-family:var(--f-mono);font-size:11.5px">starting…</pre>${CAM.mode==='demo'?`<span class="keys">Test effects change the demo frame; the checks read its real pixels.</span><div class="pbtns">${[['shake','Shake'],['dark','Dark'],['bright','Too bright'],['blur','Blur'],['tilt','Tilt'],['closer','Too close'],['farther','Far away'],['shift','Cut off']].map(([k,l])=>`<button class="pbtn ${camFxOn(k)?'on':''}" data-pact="camfx" data-k="${k}">${l}</button>`).join('')}<button class="pbtn" data-pact="camfx" data-k="reset">Reset</button></div>`:CAM.mode==='live'?`<span class="keys">Live camera${CAM.caps.torch?' · torch':''}${'pointsOfInterest' in CAM.caps?' · tap to focus':''}</span>`:''}</div>`:''}
  <div class="pn-sec"><span class="eyebrow">Jump to screen</span><div class="jump">${JUMPS.map(([k,id,t])=>`<button class="${c.name===k?'cur':''}" data-pact="jump" data-k="${k}"><small>${id}</small>${t}</button>`).join('')}</div></div>
  <div class="pn-sec keys"><span class="eyebrow">Pronunciation</span><span>${AUDIO?`Typecast voice <b>은경</b> · ${Object.keys(AUDIO).length} recorded clips. Signs you scan use device speech when no clip exists.`:'Device speech (Typecast clips not loaded).'}</span></div>
  <div class="pn-sec keys"><span class="eyebrow">Keyboard (study)</span><span><kbd>←</kbd> don't know &nbsp;<kbd>→</kbd> know it &nbsp;<kbd>Space</kbd> flip &nbsp;<kbd>Z</kbd> undo</span></div>`;
 }
+function camFxOn(k){const x=CAM.fx;return k==='closer'?x.zoom>1:k==='farther'?x.zoom<1:k==='shift'?x.dx!==0:k==='tilt'?x.tilt!==0:!!x[k];}
 const P={
+ camfx:e=>{const k=e.dataset.k,x=CAM.fx;
+  if(k==='reset')Object.assign(x,{shake:false,dark:false,bright:false,blur:false,tilt:0,zoom:1,dx:0});
+  else if(k==='closer')x.zoom=x.zoom>1?1:2.2;else if(k==='farther')x.zoom=x.zoom<1?1:.32;else if(k==='shift')x.dx=x.dx?0:-.3;else if(k==='tilt')x.tilt=x.tilt?0:13;else x[k]=!x[k];
+  if(k==='bright'&&x.bright)x.dark=false;if(k==='dark'&&x.dark)x.bright=false;
+  CAM.sharpMax=0;demoDraw();demoLoop();renderPanel();},
  offline:()=>{S.offline=!S.offline;save();
   if(!S.offline){const pend=S.my.filter(c=>c.pending);if(pend.length){Promise.all(pend.map(c=>analyze(c.ko).then(r=>{if(r.status==='ok'){c.meaning=r.meaning;c.parts=r.parts;c.auto=true;c.pending=false;}}))).then(()=>{save();render();const n=pend.filter(c=>!c.pending).length;if(n)snack(`Meanings added to ${n} sign${n>1?'s':''}`);});}}
   render();},
