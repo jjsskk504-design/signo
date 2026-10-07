@@ -501,16 +501,16 @@ kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border
 .pill-o .ms.hot{color:var(--a-streak)}
 .pill-o.bump{animation:bump .5s}
 .home-body{padding-top:0;gap:22px}
-.hero{position:relative;margin:0 -16px;height:330px;flex:none;background:var(--a-brand);overflow:hidden}
-.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:luminosity;opacity:.5}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,40,0,.55) 100%)}
+.hero{position:relative;margin:0 -16px;height:330px;flex:none;background:#111;overflow:hidden}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.7) 100%)}
 .notice-card{position:absolute;left:16px;right:16px;top:14px;z-index:2;background:var(--a-surface);color:var(--a-text);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
 .notice-card b{display:block;font-size:15px;font-weight:800}
 .notice-card span{font-size:13px;color:var(--a-text2);font-weight:500}
 .notice-ic,.notice-card .ms.notice-ic,.scan-first .ms.notice-ic{font-size:30px;color:var(--a-primary);flex:none}
 .hero-copy{position:absolute;left:20px;right:20px;bottom:52px;z-index:2;color:#fff;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
 .hero-copy h1{margin:0;font-size:30px;line-height:34px;font-weight:800;letter-spacing:-.02em;text-wrap:balance;text-shadow:0 2px 12px rgba(0,0,0,.25)}
-.hero-copy p{margin:0;font-size:15px;font-weight:600;opacity:.95}
+.hero-copy p{margin:0;font-size:15px;font-weight:600;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .hero-prog{display:flex;align-items:center;gap:10px;width:70%;font-weight:700;font-size:13px}
 .hero-prog .bar{flex:1;background:rgba(255,255,255,.3)}
 .hero-prog .bar>i{background:#fff}
@@ -1928,7 +1928,7 @@ def('tutorial',{id:'SCR-01-3',title:'Swipe tutorial',req:'FR-ONB-03',tips:['Step
  }});
 
 /* SCR-02 Home */
-def('home',{id:'SCR-02',title:'Home',tabs:true,req:'FR-PRG-01 · FR-DECK-01~06 · NFR-OFF-02',tips:['The hero shows the next sign in your queue, tinted in brand green.','Start swiping builds a session: due reviews first, then new cards.','The 🔥 pill opens Stats; the bell opens Reminders.','Toggle Offline in this panel: decks not downloaded dim out.'],
+def('home',{id:'SCR-02',title:'Home',tabs:true,req:'FR-PRG-01 · FR-DECK-01~06 · NFR-OFF-02',tips:['The hero shows the next sign in your queue as the original photo, whole and untinted.','Start swiping builds a session: due reviews first, then new cards.','The 🔥 pill opens Stats; the bell opens Reminders.','Toggle Offline in this panel: decks not downloaded dim out.'],
  render(){
   const st=homeStats(),goal=S.settings.sessionSize,hasWork=st.due>0||st.newLeft>0,t=now();
   const nextDue=allCards().map(c=>prog(c.id).due).filter(d=>d&&d>t).sort((a,b)=>a-b)[0];
