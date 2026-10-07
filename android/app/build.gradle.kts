@@ -49,6 +49,9 @@ flutter {
 }
 
 dependencies {
-    // Korean script model for google_mlkit_text_recognition (FR-OCR-02).
+    // Script models for google_mlkit_text_recognition (FR-OCR-02, FR-OCR-12).
+    // Latin is built in; each of these reads its own script plus Latin.
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
 }

@@ -14,6 +14,16 @@ class AppSettings {
 
   static const sessionSizes = [10, 20, 30];
 
+  /// App languages (FR-SET-01), named in their own language. Scanned signs
+  /// are translated into this language.
+  static const uiLanguages = {
+    'en': 'English',
+    'ja': '日本語',
+    'zh-Hans': '简体中文',
+    'vi': 'Tiếng Việt',
+    'ko': '한국어',
+  };
+
   final int sessionSize;
   final int dailyNewLimit;
   final bool showRomanHint;

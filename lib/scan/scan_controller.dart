@@ -6,6 +6,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show decodeImageFromList;
 import 'package:flutter/services.dart';
+import 'package:google_mlkit_language_id/google_mlkit_language_id.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
@@ -14,17 +15,28 @@ import 'quality/capture_quality.dart';
 import 'quality/frame_analyzer.dart';
 import 'quality/gray_frame.dart';
 import 'quality/text_layout.dart';
+import 'sign_language.dart';
 
 enum ScanStatus { starting, ready, noCamera, denied, error }
 
-/// One recognized line of Korean text in a captured photo.
+/// One recognized line of text in a captured photo, in any language.
 class RecognizedLine {
-  const RecognizedLine(this.text, this.box);
+  const RecognizedLine(this.text, this.box, {this.lang, this.langGuessed = false});
 
   final String text;
 
   /// Normalized box in the upright photo.
   final NRect box;
+
+  /// BCP-47 language code, or null for numbers and unknown languages.
+  final String? lang;
+
+  /// True when the language is a fallback guess (language ID was unsure).
+  final bool langGuessed;
+
+  bool get isKorean => lang == 'ko';
+
+  RecognizedLine withLang(String? lang) => RecognizedLine(text, box, lang: lang);
 }
 
 class CaptureResult {
@@ -41,13 +53,13 @@ class CaptureResult {
   final bool mayBeBlurry;
 }
 
-final _hangul = RegExp(r'[가-힣]');
-
 /// Drives the camera screen: preview, live quality checks, OCR and capture
 /// (FR-CAM-01~12, FR-OCR-01~03).
 ///
 /// Every 200 ms a 240 px grayscale copy of the latest frame is analyzed;
-/// every 700 ms ML Kit reads Korean text from the frame to locate the sign.
+/// every 700 ms ML Kit reads text from the frame to locate the sign. The
+/// live pass uses one recognizer at a time and moves on to the next script
+/// when it finds nothing, so Japanese and Chinese signs are located too.
 class ScanController extends ChangeNotifier {
   ScanController();
 
@@ -61,7 +73,17 @@ class ScanController extends ChangeNotifier {
 
   final motion = MotionMonitor();
   final _analyzer = FrameAnalyzer();
-  final _recognizer = TextRecognizer(script: TextRecognitionScript.korean);
+  final _recognizers = <OcrScript, TextRecognizer>{};
+  final _langId = LanguageIdentifier(confidenceThreshold: .5);
+  OcrScript _liveScript = OcrScript.korean;
+
+  static const _mlkitScript = {
+    OcrScript.korean: TextRecognitionScript.korean,
+    OcrScript.japanese: TextRecognitionScript.japanese,
+    OcrScript.chinese: TextRecognitionScript.chinese,
+  };
+
+  TextRecognizer _recognizer(OcrScript s) => _recognizers[s] ??= TextRecognizer(script: _mlkitScript[s]!);
   final filter = GuidanceFilter();
 
   QualityVerdict? verdict;
@@ -206,13 +228,15 @@ class ScanController extends ChangeNotifier {
       final quarter = (_rotation ~/ 90).isOdd;
       final uw = (quarter ? img.height : img.width).toDouble();
       final uh = (quarter ? img.width : img.height).toDouble();
-      final res = await _recognizer.processImage(input);
+      final script = _liveScript;
+      final res = await _recognizer(script).processImage(input);
       final lines = [
         for (final b in res.blocks)
           for (final l in b.lines)
-            if (_hangul.hasMatch(l.text))
+            if (ScriptCounts.of(l.text).nativeFor(script) > 0)
               NRect(l.boundingBox.left / uw, l.boundingBox.top / uh, l.boundingBox.width / uw, l.boundingBox.height / uh),
       ];
+      if (lines.isEmpty) _liveScript = OcrScript.values[(script.index + 1) % OcrScript.values.length];
       layout = TextLayout.from(lines, guideBox(uw, uh), captureHeightPx: uh);
       _layoutAt = DateTime.now();
     } catch (_) {
@@ -266,17 +290,7 @@ class ScanController extends ChangeNotifier {
       final decoded = await decodeImageFromList(bytes);
       final size = Size(decoded.width.toDouble(), decoded.height.toDouble());
       decoded.dispose();
-      final res = await _recognizer.processImage(InputImage.fromFilePath(file.path));
-      final lines = [
-        for (final b in res.blocks)
-          for (final l in b.lines)
-            if (_hangul.hasMatch(l.text))
-              RecognizedLine(
-                l.text.trim(),
-                NRect(l.boundingBox.left / size.width, l.boundingBox.top / size.height,
-                    l.boundingBox.width / size.width, l.boundingBox.height / size.height),
-              ),
-      ];
+      final lines = await _readPhoto(file.path, size);
       return CaptureResult(path: file.path, size: size, lines: lines, mayBeBlurry: shaky);
     } catch (e) {
       errorText = '$e';
@@ -284,6 +298,64 @@ class ScanController extends ChangeNotifier {
     } finally {
       busy = false;
       if (!_disposed) notifyListeners();
+    }
+  }
+
+  /// Reads the photo with every script's recognizer, keeps the best reading
+  /// of each line and works out its language (FR-OCR-12).
+  Future<List<RecognizedLine>> _readPhoto(String path, Size size) async {
+    final input = InputImage.fromFilePath(path);
+    final candidates = <OcrLine>[];
+    for (final script in OcrScript.values) {
+      try {
+        final res = await _recognizer(script).processImage(input);
+        for (final b in res.blocks) {
+          for (final l in b.lines) {
+            candidates.add(OcrLine(
+              l.text.trim(),
+              NRect(l.boundingBox.left / size.width, l.boundingBox.top / size.height,
+                  l.boundingBox.width / size.width, l.boundingBox.height / size.height),
+              script,
+            ));
+          }
+        }
+      } catch (e) {
+        debugPrint('OCR (${script.name}) failed: $e');
+      }
+    }
+    final merged = mergeOcr(candidates);
+    final hasKana = merged.any((l) => ScriptCounts.of(l.text).kana > 0);
+    final out = <RecognizedLine>[];
+    final unknown = <int>[];
+    for (final l in merged) {
+      final byScript = languageFromScript(l.text, photoHasKana: hasKana);
+      if (byScript != null || ScriptCounts.of(l.text).letters == 0) {
+        out.add(RecognizedLine(l.text, l.box, lang: byScript));
+        continue;
+      }
+      out.add(RecognizedLine(l.text, l.box, lang: await _identify(l.text)));
+      if (out.last.lang == null) unknown.add(out.length - 1);
+    }
+    // Short lines ("EXIT") are hard to identify; try them together.
+    if (unknown.isNotEmpty) {
+      final joined = unknown.map((i) => out[i].text).join('. ');
+      final lang = await _identify(joined);
+      for (final i in unknown) {
+        final latin = ScriptCounts.of(out[i].text).latin > 0;
+        out[i] = lang != null
+            ? out[i].withLang(lang)
+            : RecognizedLine(out[i].text, out[i].box, lang: latin ? 'en' : null, langGuessed: latin);
+      }
+    }
+    return out;
+  }
+
+  Future<String?> _identify(String text) async {
+    try {
+      return normalizeIdentified(await _langId.identifyLanguage(text));
+    } catch (e) {
+      debugPrint('Language ID failed: $e');
+      return null;
     }
   }
 
@@ -328,7 +400,10 @@ class ScanController extends ChangeNotifier {
       c?.stopImageStream().catchError((_) {});
     }
     c?.dispose();
-    _recognizer.close();
+    for (final r in _recognizers.values) {
+      r.close();
+    }
+    _langId.close();
     super.dispose();
   }
 }

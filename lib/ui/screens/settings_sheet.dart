@@ -29,6 +29,17 @@ class _SettingsSheet extends ConsumerWidget {
           children: [
             Text('Settings', style: theme.textTheme.titleLarge),
             const SizedBox(height: 16),
+            DropdownMenu<String>(
+              expandedInsets: EdgeInsets.zero,
+              label: const Text('Language'),
+              helperText: 'Card meanings and scanned signs use this language',
+              initialSelection: s.uiLanguage,
+              dropdownMenuEntries: [
+                for (final e in AppSettings.uiLanguages.entries) DropdownMenuEntry(value: e.key, label: e.value),
+              ],
+              onSelected: (v) => v == null ? null : notifier.update((x) => x.copyWith(uiLanguage: v)),
+            ),
+            const SizedBox(height: 16),
             Text('Cards per session', style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
             SegmentedButton<int>(

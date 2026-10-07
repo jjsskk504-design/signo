@@ -1,0 +1,176 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../domain/romanizer.dart';
+import '../state/tts.dart';
+import 'sign_language.dart';
+import 'sign_translator.dart';
+
+enum TranslationState { checking, needsPack, downloading, translating, done, same, numbers, unsupported, unknown, failed }
+
+/// Original sign text, its language, and the translation into the app
+/// language (FR-OCR-12). Korean text also gets romanization and
+/// pronunciation, as on study cards. The language can be corrected.
+class TranslationCard extends ConsumerStatefulWidget {
+  const TranslationCard({
+    super.key,
+    required this.text,
+    required this.from,
+    required this.to,
+    this.guessed = false,
+    required this.onLanguage,
+  });
+
+  final String text;
+
+  /// Source language code, or null when unknown.
+  final String? from;
+
+  /// The app language (translation target).
+  final String to;
+  final bool guessed;
+  final ValueChanged<String> onLanguage;
+
+  @override
+  ConsumerState<TranslationCard> createState() => _TranslationCardState();
+}
+
+class _TranslationCardState extends ConsumerState<TranslationCard> {
+  TranslationState _state = TranslationState.checking;
+  String? _translation;
+  List<String> _missing = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  Future<void> _start() async {
+    final from = widget.from;
+    if (from == null) {
+      return _set(ScriptCounts.of(widget.text).letters == 0 ? TranslationState.numbers : TranslationState.unknown);
+    }
+    if (from == widget.to) return _set(TranslationState.same);
+    if (!SignTranslator.supports(from) || !SignTranslator.supports(widget.to)) {
+      return _set(TranslationState.unsupported);
+    }
+    _set(TranslationState.checking);
+    try {
+      _missing = await ref.read(signTranslatorProvider).missingPacks(from, widget.to);
+    } catch (_) {
+      return _set(TranslationState.failed);
+    }
+    if (_missing.isNotEmpty) return _set(TranslationState.needsPack);
+    await _translate();
+  }
+
+  Future<void> _download() async {
+    _set(TranslationState.downloading);
+    try {
+      await ref.read(signTranslatorProvider).download(_missing);
+    } catch (_) {
+      return _set(TranslationState.failed);
+    }
+    _missing = const [];
+    await _translate();
+  }
+
+  Future<void> _translate() async {
+    _set(TranslationState.translating);
+    try {
+      _translation = await ref.read(signTranslatorProvider).translate(widget.text, from: widget.from!, to: widget.to);
+      _set(TranslationState.done);
+    } catch (_) {
+      _set(TranslationState.failed);
+    }
+  }
+
+  void _set(TranslationState s) {
+    if (mounted) setState(() => _state = s);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyMedium;
+    final from = widget.from;
+    final korean = from == 'ko';
+    final packs = _missing.map(languageName).join(' and ');
+    final body = switch (_state) {
+      TranslationState.checking || TranslationState.translating => const LinearProgressIndicator(),
+      TranslationState.done => Text(_translation ?? '', style: theme.textTheme.titleLarge),
+      TranslationState.same => Text('Already in your language', style: muted),
+      TranslationState.numbers => Text('Numbers only, nothing to translate', style: muted),
+      TranslationState.unknown => Text("We couldn't tell the language. Choose it above.", style: muted),
+      TranslationState.unsupported =>
+        Text("Translation from ${languageName(from ?? '')} isn't available yet.", style: muted),
+      TranslationState.needsPack => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('To translate, download the $packs language pack once (about 30 MB each). '
+              'After that it works offline.', style: muted),
+          const SizedBox(height: 8),
+          FilledButton.tonalIcon(onPressed: _download, icon: const Icon(Icons.download), label: const Text('Download')),
+        ]),
+      TranslationState.downloading => Row(children: [
+          const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          const SizedBox(width: 10),
+          Expanded(child: Text('Downloading $packs…', style: muted)),
+        ]),
+      TranslationState.failed => Row(children: [
+          Expanded(child: Text("Couldn't translate. Check your connection and try again.", style: muted)),
+          TextButton(onPressed: _start, child: const Text('Retry')),
+        ]),
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(widget.text, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                if (korean) ...[
+                  const SizedBox(height: 4),
+                  Text(const Romanizer().romanize(widget.text),
+                      style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
+                ],
+              ]),
+            ),
+            if (korean)
+              IconButton.filledTonal(
+                tooltip: 'Play pronunciation',
+                icon: const Icon(Icons.volume_up),
+                onPressed: () => ref.read(pronouncerProvider).speak(widget.text),
+              ),
+          ]),
+          if (_state != TranslationState.numbers) ...[
+            const SizedBox(height: 6),
+            PopupMenuButton<String>(
+              tooltip: 'Change the language',
+              onSelected: widget.onLanguage,
+              itemBuilder: (_) => [
+                for (final e in languageNames.entries)
+                  if (SignTranslator.supports(e.key)) PopupMenuItem(value: e.key, child: Text(e.value)),
+              ],
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.translate, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    from == null
+                        ? 'Choose the language'
+                        : '${languageName(from)}${widget.guessed ? ' (guess)' : ''} → ${languageName(widget.to)}',
+                    style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ),
+                Icon(Icons.arrow_drop_down, size: 18, color: theme.colorScheme.onSurfaceVariant),
+              ]),
+            ),
+          ],
+          const Divider(height: 20),
+          body,
+        ]),
+      ),
+    );
+  }
+}

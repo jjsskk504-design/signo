@@ -6,11 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../domain/romanizer.dart';
-import '../state/tts.dart';
+import '../state/providers.dart';
 import 'quality/capture_quality.dart';
 import 'quality/frame_analyzer.dart';
 import 'scan_controller.dart';
+import 'sign_language.dart';
+import 'translation_card.dart';
 
 const _good = Color(0xFF22C55E), _warn = Color(0xFFFACC15), _bad = Color(0xFFEF4444);
 
@@ -440,7 +441,8 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// SCR-07-1 (phone app): the whole photo with the recognized Korean lines.
+/// SCR-07-1 (phone app): the whole photo with the recognized lines, in any
+/// language, each translated into the app language (FR-OCR-12).
 /// The photo is shown in full (contain), never cropped (UI spec §2.5).
 class ScanResultPage extends ConsumerStatefulWidget {
   const ScanResultPage({super.key, required this.result});
@@ -464,16 +466,40 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
       }(),
   };
 
-  String get _text {
-    final picked = _selected.map((i) => widget.result.lines[i]).toList()
-      ..sort((a, b) => a.box.top != b.box.top ? a.box.top.compareTo(b.box.top) : a.box.left.compareTo(b.box.left));
-    return picked.map((l) => l.text).join(' ');
+  /// Languages the user corrected, by line index.
+  final _langFix = <int, String>{};
+
+  String? _langOf(int i) => _langFix[i] ?? widget.result.lines[i].lang;
+
+  /// Selected lines in reading order, joined per language.
+  List<_Group> get _groups {
+    final picked = _selected.toList()
+      ..sort((a, b) {
+        final x = widget.result.lines[a].box, y = widget.result.lines[b].box;
+        return x.top != y.top ? x.top.compareTo(y.top) : x.left.compareTo(y.left);
+      });
+    final groups = <_Group>[];
+    for (final i in picked) {
+      final lang = _langOf(i);
+      final l = widget.result.lines[i];
+      final same = groups.where((g) => g.lang == lang).firstOrNull;
+      if (same != null) {
+        same.lines.add(i);
+        same.text = '${same.text} ${l.text}';
+      } else {
+        groups.add(_Group(lang, l.text, [i], guessed: l.langGuessed && !_langFix.containsKey(i)));
+      }
+    }
+    return groups;
   }
+
+  void _toggle(int i) => setState(() => _selected.contains(i) ? _selected.remove(i) : _selected.add(i));
 
   @override
   Widget build(BuildContext context) {
     final r = widget.result;
     final theme = Theme.of(context);
+    final target = targetLanguageFor(ref.watch(settingsProvider.select((s) => s.uiLanguage)));
     return Scaffold(
       appBar: AppBar(title: const Text('Select the text')),
       body: SafeArea(
@@ -500,7 +526,7 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
                           width: r.lines[i].box.width * w + 6,
                           height: r.lines[i].box.height * h + 6,
                           child: GestureDetector(
-                            onTap: () => setState(() => _selected.contains(i) ? _selected.remove(i) : _selected.add(i)),
+                            onTap: () => _toggle(i),
                             child: Container(
                               decoration: BoxDecoration(
                                 color: _selected.contains(i) ? theme.colorScheme.primary.withValues(alpha: .28) : null,
@@ -519,44 +545,37 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
             ),
             const SizedBox(height: 16),
             if (r.lines.isEmpty) ...[
-              Text("We couldn't find Korean text", style: theme.textTheme.titleMedium),
+              Text("We couldn't find any text", style: theme.textTheme.titleMedium),
               const SizedBox(height: 6),
               const Text('• Move closer\n• Face the sign straight on\n• Make sure it\'s well lit'),
               const SizedBox(height: 16),
               FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Try again')),
             ] else ...[
-              Text('Tap the words you want to learn', style: theme.textTheme.bodyMedium),
+              Text('Tap the text you want to read', style: theme.textTheme.bodyMedium),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (var i = 0; i < r.lines.length; i++)
                   FilterChip(
                     label: Text(r.lines[i].text),
                     selected: _selected.contains(i),
-                    onSelected: (on) => setState(() => on ? _selected.add(i) : _selected.remove(i)),
+                    onSelected: (_) => _toggle(i),
                   ),
               ]),
-              if (_selected.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(_text, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 4),
-                          Text(const Romanizer().romanize(_text),
-                              style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
-                        ]),
-                      ),
-                      IconButton.filledTonal(
-                        tooltip: 'Play pronunciation',
-                        icon: const Icon(Icons.volume_up),
-                        onPressed: () => ref.read(pronouncerProvider).speak(_text),
-                      ),
-                    ]),
-                  ),
+              const SizedBox(height: 20),
+              for (final g in _groups) ...[
+                TranslationCard(
+                  key: ValueKey('${g.lang}|${g.text}|$target'),
+                  text: g.text,
+                  from: g.lang,
+                  to: target,
+                  guessed: g.guessed,
+                  onLanguage: (code) => setState(() {
+                    for (final i in g.lines) {
+                      _langFix[i] = code;
+                    }
+                  }),
                 ),
+                const SizedBox(height: 12),
               ],
             ],
           ],
@@ -564,4 +583,13 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
       ),
     );
   }
+}
+
+class _Group {
+  _Group(this.lang, this.text, this.lines, {this.guessed = false});
+
+  final String? lang;
+  String text;
+  final List<int> lines;
+  final bool guessed;
 }
