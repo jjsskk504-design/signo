@@ -1,0 +1,1614 @@
+<title>SignSwipe Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=IBM+Plex+Mono:wght@500&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=add,arrow_back,bar_chart,battery_full,check,chevron_right,close,cloud_off,crop,delete,download,download_done,downloading,edit,error,fiber_new,flag,flash_auto,flash_off,flash_on,flip,home,language,lightbulb,local_fire_department,more_horiz,notifications,person,photo_camera,play_arrow,refresh,replay,schedule,settings,signal_cellular_alt,signpost,sort,style,touch_app,undo,volume_up,wifi,wifi_off&display=block">
+<style>
+/* Layout: phone-frame prototype centred, with a review panel beside it (stacks below on narrow screens). */
+:root{
+  /* page chrome */
+  --bg:#EAF0EF; --panel:#FFFFFF; --fg:#172221; --muted:#566764; --line:#D2DDDB;
+  --accent:#00796B; --accent-soft:#D3ECE8; --bezel:#1B2322;
+  --f-app:"Outfit","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --f-sign:"Black Han Sans","Noto Sans KR",sans-serif;
+  /* app tokens (v2: bold green brand, warm paper grey, pill controls) */
+  --a-brand:#0A9A00; --a-onbrand:#FFFFFF; --a-brand-tonal:rgba(255,255,255,.22);
+  --a-primary:#078A00; --a-onp:#FFFFFF; --a-pc:#E2F3DD; --a-onpc:#0B3B07;
+  --a-bg:#F2F2EE; --a-surface:#FFFFFF; --a-sv:#EAEAE5; --a-text:#121212; --a-text2:#5F5F5A;
+  --a-outline:#D9D9D3; --a-known:#078A00; --a-onknown:#FFFFFF; --a-unknown:#F26B00; --a-onunknown:#FFFFFF;
+  --a-streak:#FF6A3D; --a-tip:#FFF4D6; --a-ontip:#5A4300; --a-error:#D32F2F; --a-shadow:rgba(20,24,18,.10);
+  --a-scrim:rgba(0,0,0,.5); --a-noise:.05;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A100F; --panel:#121A19; --fg:#E2EBE9; --muted:#93A6A2; --line:#24312F;
+    --accent:#4DB6AC; --accent-soft:#143430; --bezel:#000000; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A100F; --panel:#121A19; --fg:#E2EBE9; --muted:#93A6A2; --line:#24312F;
+  --accent:#4DB6AC; --accent-soft:#143430; --bezel:#000000; color-scheme:dark;
+}
+/* app dark palette, toggled by the app's own theme setting */
+.app-dark{
+  --a-brand:#0A8F00; --a-onbrand:#FFFFFF;
+  --a-primary:#3CC43C; --a-onp:#04210A; --a-pc:#183A16; --a-onpc:#CDEFC6;
+  --a-bg:#0F110F; --a-surface:#1A1D1A; --a-sv:#252925; --a-text:#F2F4F1; --a-text2:#A6ABA4;
+  --a-outline:#353B34; --a-known:#3CC43C; --a-onknown:#04210A; --a-unknown:#FF8A3D; --a-onunknown:#2B1300;
+  --a-streak:#FF8A65; --a-tip:#3A3220; --a-ontip:#FBE7B0; --a-error:#FF6F6F; --a-shadow:rgba(0,0,0,.5);
+  --a-scrim:rgba(0,0,0,.6); --a-noise:.03;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-app);margin:0;padding-inline:16px;padding-block:20px 40px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;width:1em;height:1em;overflow:hidden;flex:none;font-variation-settings:"FILL" 0}
+.ms.fill{font-variation-settings:"FILL" 1}
+
+/* ---------- page ---------- */
+.page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.page-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.page-head h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.01em}
+.page-head p{margin:0;color:var(--muted);font-size:14px}
+.stage{display:grid;grid-template-columns:auto minmax(0,340px);gap:36px;justify-content:center;align-items:start}
+@media (max-width:980px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center}}
+
+/* ---------- device ---------- */
+.device{width:392px;height:820px;border-radius:52px;padding:12px;background:var(--bezel);box-shadow:0 30px 60px rgba(0,0,0,.25),inset 0 0 0 2px rgba(255,255,255,.06);flex:none}
+.app{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:var(--a-bg);color:var(--a-text);display:flex;flex-direction:column;font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+.statusbar{height:42px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:13px;font-weight:600;color:var(--a-text)}
+.statusbar .sb-r{display:flex;gap:4px;align-items:center}
+.statusbar .ms{font-size:16px}
+.app.dark-chrome .statusbar{color:#fff;background:#000}
+.app.brand-chrome .statusbar{color:#fff;background:var(--a-brand)}
+#view{flex:1;min-height:0;position:relative}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;animation:scrIn .28s ease-out}
+.scr.no-anim{animation:none}
+@keyframes scrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.body{flex:1;min-height:0;overflow-y:auto;padding:4px 16px 24px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}
+.body.center{justify-content:center}
+@media (max-width:520px){
+  body{padding-inline:0;padding-block:0 24px}
+  .page-head{padding-inline:16px;padding-top:16px}
+  .device{width:100%;height:calc(100svh - 8px);max-height:900px;min-height:600px;border-radius:0;padding:0;background:none;box-shadow:none}
+  .app{border-radius:0}
+  .statusbar{display:none}
+  .panel{margin-inline:16px}
+}
+
+/* ---------- app typography ---------- */
+.t-display{font-size:40px;line-height:48px;font-weight:700}
+.t-h1{font-size:28px;line-height:36px;font-weight:700;margin:0;text-wrap:balance}
+.t-h2{font-size:22px;line-height:30px;font-weight:600;margin:0;text-wrap:balance}
+.t-h3{font-size:18px;line-height:26px;font-weight:600;margin:0}
+.t-body{font-size:16px;line-height:24px}
+.t-small{font-size:14px;line-height:20px}
+.t-cap{font-size:12px;line-height:16px;font-weight:500}
+.muted{color:var(--a-text2)}
+.roman{font-size:16px;line-height:22px;font-weight:500;letter-spacing:.5px;color:var(--a-primary)}
+.sec-label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--a-text2);margin-top:8px}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- app components ---------- */
+.appbar{height:56px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px}
+.appbar .title{flex:1;min-width:0;font-size:18px;font-weight:600;padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:transparent;border:0;color:var(--a-text);cursor:pointer;flex:none}
+.ibtn:hover{background:var(--a-sv)}
+.ibtn:disabled{opacity:.32;cursor:default;background:transparent}
+.ibtn.ring{border:1.5px solid var(--a-outline);width:56px;height:56px}
+.btn{height:52px;border-radius:16px;border:0;width:100%;font-size:16px;font-weight:600;background:var(--a-primary);color:var(--a-onp);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 16px;white-space:nowrap;flex:none}
+.btn:active{transform:scale(.985)}
+.btn.o{background:transparent;border:1px solid var(--a-outline);color:var(--a-primary)}
+.btn.text{background:transparent;color:var(--a-primary);height:44px}
+.btn.danger{background:transparent;color:var(--a-error);height:44px;justify-content:flex-start;padding:0}
+.btn:disabled{background:var(--a-sv);color:var(--a-text2);cursor:default;transform:none}
+.btn.known{background:var(--a-known);color:var(--a-onknown);height:56px}
+.btn.unknown{background:var(--a-unknown);color:var(--a-onunknown);height:56px}
+.btn .lbl{overflow:hidden;text-overflow:ellipsis}
+.chip{height:32px;padding:0 12px;border-radius:999px;background:var(--a-sv);color:var(--a-text);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;border:0;cursor:pointer;white-space:nowrap}
+.chip .ms{font-size:16px}
+.chip.sel{background:var(--a-primary);color:var(--a-onp)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.bar{height:8px;border-radius:99px;background:var(--a-sv);overflow:hidden}
+.bar.lg{height:10px}
+.bar>i{display:block;height:100%;background:var(--a-primary);border-radius:inherit;transition:width .4s ease}
+.card{background:var(--a-surface);border-radius:16px;box-shadow:0 2px 8px var(--a-shadow)}
+.app-dark .card{box-shadow:none}
+.seg{display:flex;border:1px solid var(--a-outline);border-radius:999px;overflow:hidden}
+.seg button{flex:1;height:36px;border:0;background:transparent;cursor:pointer;font-size:14px;font-weight:500;color:var(--a-text)}
+.seg button+button{border-left:1px solid var(--a-outline)}
+.seg button[aria-pressed="true"]{background:var(--a-pc);color:var(--a-onpc)}
+.switch{width:52px;height:32px;border-radius:99px;border:2px solid var(--a-outline);background:var(--a-sv);position:relative;cursor:pointer;flex:none;padding:0}
+.switch::after{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;border-radius:50%;background:var(--a-text2);transform:translateY(-50%);transition:all .18s}
+.switch[aria-checked="true"]{background:var(--a-primary);border-color:var(--a-primary)}
+.switch[aria-checked="true"]::after{left:24px;width:22px;height:22px;background:var(--a-onp)}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;background:none;border:0;text-align:left;width:100%;cursor:pointer;color:var(--a-text)}
+.row .grow{flex:1;min-width:0}
+.row .val{color:var(--a-text2);font-size:14px}
+.row+.row{border-top:1px solid var(--a-sv)}
+.input{width:100%;min-height:52px;border-radius:12px;border:1.5px solid transparent;background:var(--a-sv);color:var(--a-text);padding:14px;font:inherit;font-size:16px;resize:none}
+.input:focus{outline:none;border-color:var(--a-primary)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.field>.lab{font-size:12px;font-weight:600;color:var(--a-text2);display:flex;align-items:center;gap:8px}
+.field .err{font-size:12px;color:var(--a-error)}
+.badge{height:20px;padding:0 8px;border-radius:99px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:3px;background:var(--a-pc);color:var(--a-onpc);white-space:nowrap}
+.badge.pending{background:var(--a-sv);color:var(--a-text2)}
+.badge .ms{font-size:13px}
+.thumb{border-radius:12px;overflow:hidden;background:var(--a-sv);flex:none}
+.thumb img,.ph-img img{width:100%;height:100%;object-fit:cover;display:block}
+.skel{background:linear-gradient(90deg,var(--a-sv) 0%,var(--a-surface) 50%,var(--a-sv) 100%);background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:8px}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:32px 12px}
+.empty .emo{font-size:56px;line-height:1.1}
+.tile{border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--a-sv);text-align:center}
+.tile .num{font-size:28px;line-height:36px;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.offline-banner{height:32px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--a-sv);font-size:12px;color:var(--a-text2)}
+.offline-banner .ms{font-size:16px}
+.spinner{width:22px;height:22px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pressable{cursor:pointer}
+
+/* tab bar (C-02/C-03) */
+.tabbar{flex:none;height:68px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:var(--a-surface);border-top:1px solid var(--a-sv);position:relative;z-index:5}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--a-text2);background:none;border:0;cursor:pointer;height:100%;justify-content:center}
+.tab .pill{width:56px;height:30px;border-radius:99px;display:grid;place-items:center}
+.tab.on{color:var(--a-text)}
+.tab.on .pill{background:var(--a-pc);color:var(--a-onpc)}
+.tab.on .ms{font-variation-settings:"FILL" 1}
+.cam-btn{width:60px;height:60px;border-radius:50%;border:0;background:var(--a-primary);color:var(--a-onp);display:grid;place-items:center;margin:-26px auto 0;box-shadow:0 6px 16px var(--a-shadow);cursor:pointer}
+.cam-btn .ms{font-size:28px}
+
+/* overlays */
+.layer{position:absolute;inset:0;z-index:30;pointer-events:none}
+.scrim{position:absolute;inset:0;background:var(--a-scrim);pointer-events:auto;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--a-surface);border-radius:28px 28px 0 0;max-height:90%;overflow-y:auto;padding:8px 20px 24px;pointer-events:auto;animation:up .25s ease-out;display:flex;flex-direction:column;gap:12px}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .handle{width:32px;height:4px;border-radius:2px;background:var(--a-outline);margin:6px auto 4px;border:0;padding:0;cursor:pointer;flex:none}
+.dialog{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:var(--a-surface);border-radius:24px;padding:24px;pointer-events:auto;display:flex;flex-direction:column;gap:12px;animation:pop .2s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-46%) scale(.96)}}
+.dialog .emo{font-size:40px}
+.dialog .acts{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap;margin-top:4px}
+.dialog .acts .btn{width:auto;height:40px;padding:0 14px;font-size:15px}
+.dialog .acts .btn.text.danger-t{color:var(--a-error)}
+.snack{position:absolute;left:16px;right:16px;bottom:84px;z-index:40;background:#2A3533;color:#EEF4F3;border-radius:12px;padding:12px 8px 12px 16px;display:flex;align-items:center;gap:8px;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:up2 .22s ease-out}
+.app-dark .snack{background:#DCE7E5;color:#132120}
+.snack.notabs{bottom:92px}
+.snack .grow{flex:1}
+.snack button{background:none;border:0;color:#7FD8CD;font-weight:700;cursor:pointer;padding:6px 8px}
+.app-dark .snack button{color:#00695C}
+@keyframes up2{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- swipe deck (SCR-03) ---------- */
+.deck{position:relative;flex:1;min-height:0;margin:4px 20px 18px}
+.sc{position:absolute;inset:0;transform-origin:50% 100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;perspective:1400px;cursor:grab}
+.sc:active{cursor:grabbing}
+.sc .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .3s ease-in-out}
+.sc.flipped .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;background:var(--a-surface);box-shadow:0 10px 20px var(--a-shadow);overflow:hidden;display:flex;flex-direction:column}
+.face.back{transform:rotateY(180deg);overflow-y:auto;padding:16px 18px 20px;gap:10px;touch-action:pan-y}
+.face .ph-img{flex:1;min-height:0;background:var(--a-sv);position:relative}
+.face .ph-img img{pointer-events:none;-webkit-user-drag:none}
+.face .hint{padding:12px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--a-text2);font-size:14px;text-align:center}
+.face .hint .h{display:flex;align-items:center;gap:6px}
+.face .hint .ms{font-size:18px}
+.back-thumb{height:100px;border-radius:14px;overflow:hidden;flex:none;background:var(--a-sv)}
+.back-thumb img{width:100%;height:100%;object-fit:cover}
+.back-ko{display:flex;align-items:center;justify-content:center;gap:8px}
+.speak{width:44px;height:44px;border-radius:50%;border:0;background:var(--a-pc);color:var(--a-onpc);display:grid;place-items:center;cursor:pointer;flex:none}
+.speak.playing{animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--a-primary) 25%,transparent)}}
+.parts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.part{border-radius:12px;background:var(--a-sv);padding:8px 12px;display:flex;flex-direction:column;align-items:center;border:0;cursor:pointer;color:var(--a-text);min-width:64px}
+.part b{font-size:17px}
+.part span{font-size:11px;color:var(--a-text2)}
+.part em{font-style:normal;font-size:13px}
+.tip{background:var(--a-tip);color:var(--a-ontip);border-radius:12px;padding:12px;display:flex;gap:8px;font-size:14px;line-height:20px;text-align:left}
+.tip .ms{font-size:20px}
+.card-menu{position:absolute;top:8px;right:8px}
+.stamp{position:absolute;top:28px;padding:6px 14px;border-radius:10px;border:4px solid;background:rgba(255,255,255,.88);font-weight:900;font-size:24px;letter-spacing:1.5px;display:flex;align-items:center;gap:4px;opacity:0;pointer-events:none;z-index:3}
+.stamp .ms{font-size:28px}
+.stamp.k{left:22px;color:#2E9E5B;border-color:#2E9E5B;transform:rotate(-14deg)}
+.stamp.u{right:22px;color:#EF6C00;border-color:#EF6C00;transform:rotate(14deg)}
+.answers{flex:none;display:flex;align-items:center;gap:12px;padding:0 20px 18px}
+.answers .btn{flex:1;min-width:0}
+.prog{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.prog .bar{flex:1}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* home */
+.greet{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:8px}
+.streak-chip{height:36px;border-radius:99px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;background:var(--a-surface);border:1px solid var(--a-outline);font-weight:700;cursor:pointer;color:var(--a-text)}
+.streak-chip.hot{border-color:var(--a-streak);color:var(--a-streak)}
+.streak-chip.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.today{background:var(--a-pc);color:var(--a-onpc);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.today .bar{background:color-mix(in srgb,var(--a-surface) 60%,transparent)}
+.today .pillrow{display:flex;gap:8px;flex-wrap:wrap}
+.today .pl{height:30px;padding:0 10px;border-radius:99px;background:color-mix(in srgb,var(--a-surface) 70%,transparent);display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:500}
+.today .pl.dim{opacity:.5}
+.today .pl .ms{font-size:16px}
+.sec-head{display:flex;align-items:center;justify-content:space-between}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.strip .thumb{width:72px;height:72px;cursor:pointer;border:0;padding:0}
+.strip .add{width:72px;height:72px;border-radius:12px;border:1.5px dashed var(--a-outline);display:grid;place-items:center;color:var(--a-primary);background:none;cursor:pointer;flex:none}
+.scan-first{border:1.5px dashed var(--a-outline);border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px;background:none;cursor:pointer;color:var(--a-text);width:100%;text-align:left}
+.deck-tile{display:flex;align-items:center;gap:14px;padding:14px;cursor:pointer;border:0;width:100%;text-align:left;color:var(--a-text)}
+.deck-tile .emo{font-size:36px;width:44px;text-align:center}
+.deck-tile .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.deck-tile.dim{opacity:.45}
+.dl{display:inline-flex;align-items:center;color:var(--a-text2)}
+.dl .ms{font-size:18px}
+.dl.done{color:var(--a-primary)}
+.dots{letter-spacing:1px;color:var(--a-primary);font-size:12px}
+.list-row{display:flex;gap:12px;align-items:center;padding:8px 0;cursor:pointer;background:none;border:0;width:100%;text-align:left;color:var(--a-text)}
+.list-row+.list-row{border-top:1px solid var(--a-sv)}
+.list-row .thumb{width:56px;height:56px}
+.list-row .grow{flex:1;min-width:0}
+.list-row .meaning{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hidden-meaning{color:var(--a-text2);font-style:italic}
+.list-row.peek .hidden-meaning{display:none}
+.list-row .real-meaning{display:none}
+.list-row.peek .real-meaning{display:block}
+
+/* onboarding */
+.lang-list{border-radius:16px;background:var(--a-surface);overflow:hidden}
+.lang-row{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;border:0;background:none;width:100%;cursor:pointer;font-size:16px;color:var(--a-text)}
+.lang-row+.lang-row{border-top:1px solid var(--a-sv)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--a-outline);display:grid;place-items:center}
+.radio.on{border-color:var(--a-primary)}
+.radio.on::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--a-primary)}
+.steps{display:flex;gap:6px;align-items:center}
+.steps i{width:8px;height:8px;border-radius:4px;background:var(--a-outline);transition:width .2s}
+.steps i.on{width:22px;background:var(--a-primary)}
+.quiz-sign{height:170px;border-radius:16px;overflow:hidden;background:var(--a-sv)}
+.quiz-sign img{width:100%;height:100%;object-fit:cover}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{height:64px;border-radius:14px;border:2px solid var(--a-outline);background:var(--a-surface);font-size:16px;font-weight:600;cursor:pointer;color:var(--a-text);display:flex;align-items:center;justify-content:center;gap:6px}
+.opt.right{border-color:var(--a-known);color:var(--a-known)}
+.opt.wrong{border-color:var(--a-unknown);color:var(--a-unknown)}
+.finger{position:absolute;left:50%;top:58%;font-size:44px;transform:translateX(-50%);pointer-events:none;z-index:4;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.finger.tap{animation:tap 1.2s ease-in-out infinite}
+.finger.right{animation:sr 1.6s ease-in-out infinite}
+.finger.left{animation:sl 1.6s ease-in-out infinite}
+@keyframes tap{50%{transform:translateX(-50%) scale(.85)}}
+@keyframes sr{0%{transform:translateX(-80%)}60%,100%{transform:translateX(40%);opacity:.2}}
+@keyframes sl{0%{transform:translateX(-20%)}60%,100%{transform:translateX(-140%);opacity:.2}}
+.splash{position:absolute;inset:0;background:var(--a-pc);color:var(--a-onpc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.logo{width:96px;height:96px;border-radius:26px;background:var(--a-primary);display:grid;place-items:center;box-shadow:0 10px 24px var(--a-shadow)}
+.logo b{font-family:var(--f-sign);font-size:44px;color:var(--a-onp);font-weight:400}
+
+/* result */
+.res-emo{font-size:56px;text-align:center;animation:bump .6s}
+
+/* camera */
+.cam{position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column}
+.cam .vf{position:absolute;inset:0}
+.cam .vf img{width:100%;height:100%;object-fit:cover;animation:drift 8s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.08) translate(-1%,-1%)}to{transform:scale(1.12) translate(1%,1%)}}
+.cam .top{position:relative;display:flex;justify-content:space-between;padding:10px 12px}
+.cam .cbtn{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);border:0;color:#fff;display:grid;place-items:center;cursor:pointer}
+.guide{position:absolute;left:7.5%;right:7.5%;top:20%;aspect-ratio:4/3;pointer-events:none}
+.guide i{position:absolute;width:30px;height:30px;border:3px solid #fff}
+.guide i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.guide i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.guide i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.guide i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.cam .gtext{position:absolute;left:0;right:0;top:calc(20% + 85vw*0 + 10px);text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.8);font-weight:600}
+.cam .bottom{position:absolute;left:0;right:0;bottom:0;padding:16px 28px 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box;cursor:pointer}
+.shutter:active{transform:scale(.94)}
+.gal{width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid #fff;cursor:pointer;padding:0;background:#333}
+.gal img{width:100%;height:100%;object-fit:cover}
+.nextscene{justify-self:end;background:rgba(0,0,0,.45);border:0;color:#fff;border-radius:99px;padding:8px 12px;font-size:12px;display:flex;gap:4px;align-items:center;cursor:pointer}
+.nextscene .ms{font-size:16px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:fl .25s}
+@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+.reading{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:600;color:#fff}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gallery button{aspect-ratio:3/4;border:0;padding:0;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--a-sv)}
+.gallery img{width:100%;height:100%;object-fit:cover}
+
+/* OCR */
+.ocr-photo{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;flex:none;background:#000}
+.ocr-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.obox{position:absolute;border:2px dashed rgba(255,255,255,.9);border-radius:6px;background:rgba(255,255,255,.06);cursor:pointer;padding:0}
+.obox.sel{border:3px solid var(--a-primary);background:color-mix(in srgb,var(--a-primary) 28%,transparent);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.obox.latin{opacity:.55}
+.crop-prev{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:600/420;background:var(--a-sv);flex:none}
+.crop-prev img{width:100%;height:100%;object-fit:cover}
+.crop-prev .cropbtn{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:99px;padding:6px 12px;display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer}
+.crop-prev .cropbtn .ms{font-size:16px}
+.check{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--a-primary)}
+.status-box{border-radius:12px;padding:12px;background:var(--a-sv);font-size:14px;color:var(--a-text2);display:flex;gap:8px;align-items:flex-start}
+.status-box .ms{font-size:18px}
+.parts-list{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.parts-list b{font-size:15px}
+
+/* my signs */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mcard{border-radius:16px;overflow:hidden;background:var(--a-surface);box-shadow:0 2px 8px var(--a-shadow);cursor:pointer;border:0;padding:0;text-align:left;color:var(--a-text);position:relative;user-select:none}
+.app-dark .mcard{box-shadow:none}
+.mcard .im{aspect-ratio:1/1;background:var(--a-sv)}
+.mcard .im img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.mcard .tx{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.mcard .ko{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard .meta{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:2px}
+.mcard .selmark{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);display:grid;place-items:center;color:#fff}
+.mcard.sel{outline:3px solid var(--a-primary)}
+.mcard.sel .selmark{background:var(--a-primary);border-color:var(--a-primary)}
+.mcard .selmark .ms{font-size:16px}
+.float-cta{position:absolute;left:16px;right:16px;bottom:12px;z-index:4}
+
+/* stats */
+.chart{width:100%;height:auto;display:block}
+.chart .gl{stroke:var(--a-sv)}
+.chart .ax{fill:var(--a-text2);font-size:10px;font-family:var(--f-app)}
+.chart .b{fill:var(--a-primary);opacity:.55;cursor:pointer}
+.chart .b.today{opacity:1}
+.chart .b.sel{opacity:1;fill:var(--a-streak)}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.heat .dow{font-size:10px;color:var(--a-text2);text-align:center}
+.heat .d{aspect-ratio:1;border-radius:7px;background:var(--a-sv);position:relative;font-size:10px;display:grid;place-items:center;color:var(--a-text2);border:0;padding:0;cursor:pointer}
+.heat .d i{position:absolute;inset:0;border-radius:inherit;background:var(--a-primary)}
+.heat .d span{position:relative}
+.heat .d.lv3 span,.heat .d.lv4 span{color:var(--a-onp)}
+.heat .d.today{outline:2px solid var(--a-text);outline-offset:1px}
+.heat .pad{visibility:hidden}
+
+/* account */
+.acct-card{display:flex;align-items:center;gap:12px;padding:14px;border:0;width:100%;cursor:pointer;text-align:left;color:var(--a-text)}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--a-pc);color:var(--a-onpc);display:grid;place-items:center;font-weight:700;flex:none}
+.sso{height:52px;border-radius:14px;border:1px solid var(--a-outline);background:var(--a-surface);color:var(--a-text);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;width:100%}
+.sso.apple{background:#000;color:#fff;border-color:#000}
+.app-dark .sso.apple{background:#fff;color:#000}
+.sso .g{font-weight:900;font-size:18px;background:conic-gradient(#EA4335 0 25%,#FBBC05 0 50%,#34A853 0 75%,#4285F4 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.legal{font-size:14px;line-height:22px;display:flex;flex-direction:column;gap:10px}
+.legal h3{font-size:16px;margin:8px 0 0}
+
+/* ---------- review panel ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:20px;position:sticky;top:20px;width:100%;max-width:400px}
+@media (max-width:980px){.panel{position:static}}
+.pn-sec{display:flex;flex-direction:column;gap:10px}
+.pn-sec+.pn-sec{border-top:1px solid var(--line);padding-top:18px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pn-id{font-family:var(--f-mono);font-size:13px;color:var(--accent);background:var(--accent-soft);align-self:flex-start;padding:3px 8px;border-radius:6px}
+.pn-title{font-size:20px;font-weight:700;margin:0;text-wrap:balance}
+.pn-req{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin:0}
+.pn-tips{margin:0;padding-left:18px;font-size:14px;line-height:21px;display:flex;flex-direction:column;gap:4px}
+.pn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.pbtn{height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--fg);padding:0 12px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+.pbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pbtn.on{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px}
+.pswitch{width:44px;height:26px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.pswitch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--panel);transition:left .15s}
+.pswitch[aria-checked="true"]{background:var(--accent)}
+.pswitch[aria-checked="true"]::after{left:21px}
+.jump{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.jump button{text-align:left;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--fg);padding:7px 9px;cursor:pointer;font-size:12.5px;line-height:1.3;display:flex;flex-direction:column}
+.jump button small{font-family:var(--f-mono);color:var(--muted);font-size:10.5px}
+.jump button.cur{border-color:var(--accent);background:var(--accent-soft)}
+.keys{font-size:13px;color:var(--muted);line-height:20px}
+kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--fg)}
+.clock{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+/* ===== v2 visual style: bold green brand, paper-grey ground, pill controls ===== */
+.app{background-color:var(--a-bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .45 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");font-family:var(--f-app)}
+.t-display,.t-h1,.t-h2,.t-h3,.appbar .title{letter-spacing:-.01em}
+.t-h1{font-weight:800}.t-h2{font-weight:800}.t-h3{font-weight:700}
+.btn{border-radius:999px;font-weight:700}
+.btn.o{background:var(--a-surface);border:1.5px solid var(--a-outline);color:var(--a-text)}
+.btn.o .ms{color:var(--a-primary)}
+.btn.text{font-weight:700}
+.chip{background:var(--a-surface);border:1.5px solid var(--a-outline);font-weight:600}
+.chip.sel{border-color:var(--a-primary)}
+.card{border-radius:22px;box-shadow:0 1px 2px var(--a-shadow),0 8px 20px var(--a-shadow)}
+.tile{background:var(--a-surface);border:1.5px solid var(--a-outline)}
+.appbar .ibtn{width:44px;height:44px;border:1.5px solid var(--a-outline);background:var(--a-surface);margin:0 2px}
+.appbar .ibtn:hover{background:var(--a-sv)}
+.appbar .ibtn:disabled{background:var(--a-surface)}
+.seg{border-width:1.5px}.seg button{font-weight:600}
+.input{background:var(--a-surface);border:1.5px solid var(--a-outline)}
+.input:focus{border-color:var(--a-primary)}
+.face{border-radius:28px}
+.answers .btn{border-radius:999px;font-size:15px;padding:0 12px;gap:6px}
+.answers{gap:10px;padding:0 16px 18px}
+.ibtn.ring{background:var(--a-surface);border:1.5px solid var(--a-outline)}
+.stamp.k{color:#078A00;border-color:#078A00}
+.sheet{border-radius:28px 28px 0 0}.dialog{border-radius:26px}
+.dialog .acts .btn{border-radius:999px}
+.mcard{border-radius:20px}
+.lang-list{border:1.5px solid var(--a-outline)}
+.tabbar{border-top:0;box-shadow:0 -1px 0 var(--a-outline);background:var(--a-surface)}
+.tab{font-weight:600}
+.tab .pill{background:none;width:auto;height:28px}
+.tab.on{color:var(--a-primary)}
+.tab.on .pill{background:none;color:var(--a-primary)}
+.cam-btn{background:var(--a-brand);color:var(--a-onbrand);box-shadow:0 6px 16px rgba(10,154,0,.35);border:4px solid var(--a-surface);width:64px;height:64px}
+.dots{color:var(--a-primary)}
+.deck-tile .emo{width:52px;height:52px;border-radius:50%;background:var(--a-pc);display:grid;place-items:center;font-size:28px;flex:none}
+.scan-first{border:0;padding:16px 18px}
+.strip .thumb,.strip .add{border-radius:16px}
+
+/* splash */
+.splash{background:var(--a-brand);color:var(--a-onbrand);justify-content:space-between;padding:96px 24px 28px}
+.splash-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.splash-tag{margin:0;font-size:15px;font-weight:600;opacity:.9}
+.splash-actions{width:100%;display:grid;gap:12px;min-height:56px;align-items:center}
+.splash-actions.two{grid-template-columns:1fr 1fr}
+.pill-w,.pill-t{height:56px;border-radius:999px;border:0;font-size:18px;font-weight:800;cursor:pointer}
+.pill-w{background:#fff;color:#121212}
+.pill-t{background:var(--a-brand-tonal,rgba(255,255,255,.22));color:#fff}
+.app.dark-chrome .statusbar{color:#fff;background:#000}
+.app.brand-chrome .statusbar{color:#fff;background:var(--a-brand)}
+
+/* home */
+.home-top{flex:none;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.cbtn-o{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--a-outline);background:var(--a-surface);color:var(--a-text);display:grid;place-items:center;cursor:pointer}
+.cbtn-o .ms{font-size:22px}
+.brand-mini{color:var(--a-primary);display:flex}
+.pill-o{height:44px;border-radius:999px;border:1.5px solid var(--a-outline);background:var(--a-surface);color:var(--a-text);display:inline-flex;align-items:center;gap:5px;padding:0 14px 0 10px;cursor:pointer;font-weight:600;font-size:15px}
+.pill-o b{font-weight:800}
+.pill-o .ms{font-size:22px;color:var(--a-text2)}
+.pill-o .ms.hot{color:var(--a-streak)}
+.pill-o.bump{animation:bump .5s}
+.home-body{padding-top:0;gap:22px}
+.hero{position:relative;margin:0 -16px;height:330px;flex:none;background:var(--a-brand);overflow:hidden}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:luminosity;opacity:.5}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,40,0,.55) 100%)}
+.notice-card{position:absolute;left:16px;right:16px;top:14px;z-index:2;background:var(--a-surface);color:var(--a-text);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.notice-card b{display:block;font-size:15px;font-weight:800}
+.notice-card span{font-size:13px;color:var(--a-text2);font-weight:500}
+.notice-ic,.notice-card .ms.notice-ic,.scan-first .ms.notice-ic{font-size:30px;color:var(--a-primary);flex:none}
+.hero-copy{position:absolute;left:20px;right:20px;bottom:52px;z-index:2;color:#fff;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.hero-copy h1{margin:0;font-size:30px;line-height:34px;font-weight:800;letter-spacing:-.02em;text-wrap:balance;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.hero-copy p{margin:0;font-size:15px;font-weight:600;opacity:.95}
+.hero-prog{display:flex;align-items:center;gap:10px;width:70%;font-weight:700;font-size:13px}
+.hero-prog .bar{flex:1;background:rgba(255,255,255,.3)}
+.hero-prog .bar>i{background:#fff}
+.panel-up{margin:-40px -16px 0;position:relative;z-index:3;background:var(--a-surface);border-radius:28px 28px 0 0;padding:22px 16px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+.pill-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill-btn{height:52px;border-radius:999px;border:1.5px solid var(--a-outline);background:var(--a-surface);color:var(--a-text);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;padding:0 10px}
+.pill-btn .ms{color:var(--a-primary)}
+.pill-btn.primary{background:var(--a-primary);border-color:var(--a-primary);color:var(--a-onp)}
+.pill-btn.primary .ms{color:var(--a-onp)}
+.pill-btn:active,.pill-w:active,.pill-t:active{transform:scale(.97)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+</style>
+
+<div class="page">
+  <header class="page-head">
+    <h1>SignSwipe</h1>
+    <p>v1.0 interactive prototype · PRD_SRS v1.1 · UI_SPEC v1.0. Everything is clickable; sign photos are generated scenes.</p>
+  </header>
+  <div class="stage">
+    <div class="device"><div class="app" id="app">
+      <div class="statusbar" aria-hidden="true"><span class="tnum" id="sb-time">9:41</span><span class="sb-r"><span class="ms">signal_cellular_alt</span><span class="ms" id="sb-net">wifi</span><span class="ms">battery_full</span></span></div>
+      <div id="banner"></div>
+      <div id="view"></div>
+      <div id="tabbar"></div>
+      <div class="layer" id="layer"></div>
+      <div id="snackhost"></div>
+    </div></div>
+    <aside class="panel" id="panel" aria-label="Prototype controls"></aside>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =========================================================================
+   Data — official decks (assets/content/decks.json)
+   card tuple: [id, ko, level, style, color, meaning, parts "ko:gloss|…", tip]
+   ========================================================================= */
+const DECK_DATA=[
+ {id:'food',title:'Food & Cafés',icon:'🍜',level:1,cards:[
+  ['food-bunsik','분식',1,'shop','#E5532D','Snack bar — cheap Korean comfort food like tteokbokki, gimbap and ramyeon','분:flour|식:food','Great for a fast, budget meal. Order at the counter or from the wall menu.'],
+  ['food-gimbap','김밥',1,'shop','#2E7D32','Gimbap — rice and fillings rolled in seaweed','김:dried seaweed|밥:cooked rice',null],
+  ['food-gukbap','국밥',1,'shop','#6D4C41','Gukbap — rice served in a hot soup','국:soup|밥:cooked rice','Many gukbap places are open late or 24 hours.'],
+  ['food-samgyeopsal','삼겹살',2,'shop','#B71C1C','Samgyeopsal — grilled pork belly (Korean BBQ)','삼:three|겹:layer|살:meat, flesh','BBQ restaurants usually require an order of at least two servings.'],
+  ['food-tteokbokki','떡볶이',2,'shop','#D84315','Tteokbokki — rice cakes in spicy red sauce','떡:rice cake|볶이:stir-fried dish',null],
+  ['food-chikin','치킨',1,'shop','#F9A825','Fried chicken (from English "chicken")','치킨:chicken (loanword)','치맥 (chimaek) = chicken + beer, a classic combo.'],
+  ['food-keopi','커피',1,'shop','#4E342E','Coffee (loanword)','커피:coffee',"Korean has no 'f' sound, so English f becomes ㅍ (p)."],
+  ['food-matjip','맛집',2,'shop','#AD1457','A restaurant famous for tasty food','맛:taste|집:house, place',null],
+  ['food-yeongeopjung','영업중',2,'notice','#1565C0','Open — currently doing business','영업:business|중:in progress',"Look for 준비중 (junbijung, 'preparing') when a shop is closed for a break."],
+  ['food-pojang','포장 가능',3,'notice','#00695C','Takeout available','포장:packing, takeout|가능:possible',null]]},
+ {id:'transit',title:'Getting Around',icon:'🚇',level:1,cards:[
+  ['transit-jihacheol','지하철',1,'transit',null,'Subway, metro','지하:underground|철:iron (railway)',null],
+  ['transit-chulgu','출구',1,'transit',null,'Exit','출:go out|구:opening','Subway exits are numbered. Map apps tell you which exit number to use.'],
+  ['transit-ipgu','입구',1,'transit',null,'Entrance','입:enter|구:opening',null],
+  ['transit-garataneun','갈아타는 곳',3,'transit',null,'Transfer — where to change lines','갈아타는:changing (vehicles)|곳:place',null],
+  ['transit-taneun','타는 곳',2,'transit',null,'Boarding area, platform','타는:riding, boarding|곳:place',null],
+  ['transit-jeongnyujang','버스 정류장',2,'transit','#1E88E5','Bus stop','버스:bus|정류장:stop, station',null],
+  ['transit-taeksi','택시',1,'transit','#F57F17','Taxi','택시:taxi (loanword)',null],
+  ['transit-gyotongkadeu','교통카드',2,'transit','#00897B','Transit card (e.g. T-money)','교통:transportation|카드:card','Buy and top up transit cards at convenience stores.'],
+  ['transit-maepyoso','매표소',3,'transit',null,'Ticket office','매:sell|표:ticket|소:place',null]]},
+ {id:'notices',title:'Notices & Warnings',icon:'⚠️',level:1,cards:[
+  ['notice-miseyo','미세요',1,'notice',null,'Push (on doors)','미:push (from 밀다)|세요:please (polite request)',null],
+  ['notice-danggiseyo','당기세요',1,'notice',null,'Pull (on doors)','당기:pull (from 당기다)|세요:please (polite request)',null],
+  ['notice-hwajangsil','화장실',1,'notice',null,'Restroom, toilet','화장:makeup|실:room','Subway stations have free public restrooms.'],
+  ['notice-geumyeon','금연',1,'warning',null,'No smoking','금:forbid|연:smoke','금 (forbid) appears in many warnings: 금지 = prohibited.'],
+  ['notice-churipgeumji','출입금지',2,'warning',null,'No entry, keep out','출입:going in and out|금지:prohibited',null],
+  ['notice-bisanggu','비상구',2,'warning','#2E7D32','Emergency exit','비상:emergency|구:opening, exit',null],
+  ['notice-juchajang','주차장',2,'notice','#1565C0','Parking lot','주차:parking|장:place, lot',null],
+  ['notice-hyumu','휴무',2,'notice',null,'Closed (day off)','휴:rest|무:work, duty','정기휴무 (jeonggihyumu) = regular closing day.'],
+  ['notice-gongsajung','공사중',3,'warning',null,'Under construction','공사:construction work|중:in progress',null]]},
+ {id:'services',title:'Shops & Services',icon:'🏪',level:1,cards:[
+  ['svc-pyeonuijeom','편의점',1,'shop','#00838F','Convenience store','편의:convenience|점:store','점 (store) is a common ending: 서점 = bookstore, 본점 = main branch.'],
+  ['svc-eunhaeng','은행',1,'shop','#283593','Bank','은:silver|행:firm, shop',null],
+  ['svc-noraebang','노래방',1,'shop','#6A1B9A','Karaoke room','노래:song|방:room','방 (room) shows up everywhere: PC방 = internet café.'],
+  ['svc-setakso','세탁소',2,'shop','#0277BD','Laundry, dry cleaner','세탁:laundry|소:place',null],
+  ['svc-budongsan','부동산',3,'shop','#37474F','Real estate agency','부동:immovable|산:property',null],
+  ['svc-miyongsil','미용실',2,'shop','#C2185B','Hair salon','미용:beauty|실:room',null],
+  ['svc-ucheguk','우체국',2,'shop','#D32F2F','Post office','우체:postal|국:office, bureau',null]]},
+ {id:'medical',title:'Health & Medical',icon:'💊',level:2,cards:[
+  ['med-yakguk','약국',1,'medical',null,'Pharmacy','약:medicine|국:office, bureau','On Sundays and holidays only designated pharmacies (당번약국) are open.'],
+  ['med-byeongwon','병원',1,'medical',null,'Hospital, clinic','병:illness|원:institution',null],
+  ['med-eunggeupsil','응급실',2,'warning','#C62828','Emergency room','응급:emergency|실:room','Call 119 for an ambulance. 1330 is the tourist help line with interpreters.'],
+  ['med-chigwa','치과',2,'medical',null,'Dentist','치:tooth|과:department',null],
+  ['med-naegwa','내과',2,'medical',null,'Internal medicine clinic (general doctor for colds, stomach aches)','내:inside|과:department',null],
+  ['med-soagwa','소아과',3,'medical',null,"Pediatrics, children's clinic",'소아:child|과:department',null],
+  ['med-hanuiwon','한의원',3,'medical','#5D4037','Traditional Korean medicine clinic (acupuncture, herbal medicine)','한의:Korean medicine|원:institution',null]]}
+];
+
+/* Words the simulated translation service (Cloud Function analyzeSign) knows. */
+const DICT={
+ '김밥천국':{m:'Gimbap Heaven — a budget snack restaurant chain',p:'김밥:seaweed rice roll|천국:heaven',store:true},
+ '24시':{m:'Open 24 hours',p:'24:24|시:hour'},
+ '3번 출구':{m:'Exit 3',p:'3번:number 3|출구:exit'},
+ '처방조제':{m:'Prescriptions filled here',p:'처방:prescription|조제:dispensing medicine'},
+ '매주 월요일':{m:'Every Monday',p:'매주:every week|월요일:Monday'},
+ '정기휴무':{m:'Regular closing day',p:'정기:regular|휴무:closed (day off)'},
+ '매주 월요일 정기휴무':{m:'Closed every Monday',p:'매주:every week|월요일:Monday|정기:regular|휴무:closed (day off)'},
+ '전품목':{m:'All items',p:'전:all|품목:items'},
+ '50% 할인':{m:'50% off',p:'50%:50 percent|할인:discount'},
+ '전품목 50% 할인':{m:'50% off all items',p:'전품목:all items|50%:50 percent|할인:discount'},
+ '할인':{m:'Discount, sale',p:'할인:discount'}
+};
+
+/* =========================================================================
+   Revised Romanization (port of lib/domain/romanizer.dart)
+   ========================================================================= */
+const romanize=(()=>{
+ const INI=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+ const VOW=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+ const FIN=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+ const G=1,GG=2,GS=3,N=4,NJ=5,NH=6,D=7,L=8,LG=9,LM=10,LB=11,LS=12,LT=13,LP=14,LH=15,M=16,B=17,BS=18,S=19,SS=20,NG=21,J=22,CH=23,K=24,T=25,P=26,H=27;
+ const cG=0,cN=2,cD=3,cR=5,cM=6,cS=9,cO=11,cJ=12,cH=18,vI=20;
+ const kC=new Set([G,GG,GS,LG,K]),tC=new Set([D,S,SS,J,CH,T,H]),pC=new Set([B,BS,LP,P]),lC=new Set([L,LB,LS,LT,LH]);
+ const LIA={[G]:['','g'],[GG]:['','kk'],[GS]:['k','s'],[N]:['','n'],[NJ]:['n','j'],[NH]:['','n'],[D]:['','d'],[L]:['','r'],[LG]:['l','g'],[LM]:['l','m'],[LB]:['l','b'],[LS]:['l','s'],[LT]:['l','t'],[LP]:['l','p'],[LH]:['','r'],[M]:['','m'],[B]:['','b'],[BS]:['p','s'],[S]:['','s'],[SS]:['','ss'],[NG]:['ng',''],[J]:['','j'],[CH]:['','ch'],[K]:['','k'],[T]:['','t'],[P]:['','p'],[H]:['','']};
+ const dec=ch=>{const c=ch.codePointAt(0);if(c<0xAC00||c>0xD7A3)return null;const i=c-0xAC00;return{cho:Math.floor(i/588),jung:Math.floor(i%588/28),jong:i%28};};
+ function join(j,c,v){
+  const plain=INI[c]; if(!j) return ['',plain];
+  if(c===cO){ if(v===vI&&j===D) return ['','j']; if(v===vI&&(j===T||j===LT)) return [j===LT?'l':'','ch']; return LIA[j]; }
+  if(j===H||j===NH||j===LH){ const keep=j===NH?'n':j===LH?'l':'';
+   if(c===cG)return[keep,'k']; if(c===cD)return[keep,'t']; if(c===cJ)return[keep,'ch'];
+   if(c===cN)return j===LH?['l','l']:['n','n']; if(c===cS)return[keep,'s']; if(c===cH)return[keep,'h']; }
+  if(c===cN||c===cM){ if(kC.has(j))return['ng',plain]; if(tC.has(j))return['n',plain]; if(pC.has(j))return['m',plain]; if(c===cN&&lC.has(j))return['l','l']; }
+  if(c===cR){ if(j===L||j===N)return['l','l']; if(j===M||j===LM)return['m','n']; if(j===NG)return['ng','n']; if(kC.has(j))return['ng','n']; if(pC.has(j))return['m','n']; if(tC.has(j))return['n','n']; }
+  return [FIN[j],plain];
+ }
+ return text=>{const ch=[...text];let out='';ch.forEach((x,i)=>{const s=dec(x);if(!s){out+=x;return;}const p=i>0?dec(ch[i-1]):null,n=i+1<ch.length?dec(ch[i+1]):null;out+=(p?join(p.jong,s.cho,s.jung)[1]:INI[s.cho])+VOW[s.jung]+(n?join(s.jong,n.cho,n.jung)[0]:FIN[s.jong]);});return out;};
+})();
+
+const parseParts=p=>p.split('|').map(x=>{const [ko,gloss]=x.split(':');return{ko,roman:romanize(ko),gloss};});
+const DECKS=DECK_DATA.map(d=>({id:d.id,title:d.title,icon:d.icon,level:d.level,cards:d.cards.map(([id,ko,level,style,color,meaning,parts,tip])=>({id,deck:d.id,ko,roman:romanize(ko),level,style,color,meaning,parts:parseParts(parts),tip}))}));
+const OFFICIAL={}; DECKS.forEach(d=>d.cards.forEach(c=>OFFICIAL[c.id]=c));
+
+/* =========================================================================
+   State
+   ========================================================================= */
+const DAY=864e5, MIN=6e4;
+const INTERVALS=[0,10*MIN,DAY,3*DAY,7*DAY,14*DAY,30*DAY];
+const DEFAULTS=()=>({
+ onboarded:false, lang:'en', level:null,
+ settings:{sessionSize:20,dailyNew:20,romanHint:false,autoAudio:false,slow:false,haptics:true,theme:'system',
+           reminder:true,reminderTime:'20:00',streakReminder:true},
+ progress:{}, days:{}, my:[], downloads:{}, account:null,
+ clock:0, offline:false, cam:'unknown', notifAsked:false, firstSessionDone:false, translations:{}, reports:0
+});
+let S=load()||DEFAULTS();
+const UI={stack:[{name:'splash'}], session:null, draft:null, select:null, mySort:'new', myFilter:'all', statsRange:7, statsSel:null, sceneIdx:0, flash:'flash_auto', bumpStreak:false};
+
+function load(){ try{ const raw=localStorage.getItem('signswipe-proto-v1'); if(!raw) return null; const s=JSON.parse(raw); const d=DEFAULTS(); return {...d,...s,settings:{...d.settings,...s.settings}}; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem('signswipe-proto-v1',JSON.stringify(S)); }catch(e){} }
+
+const now=()=>Date.now()+S.clock;
+const dayKey=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const today=()=>{const k=dayKey(now());return S.days[k]||(S.days[k]={reviews:0,known:0,newCards:0});};
+const todayPeek=()=>S.days[dayKey(now())]||{reviews:0,known:0,newCards:0};
+
+const allCards=()=>[...DECKS.flatMap(d=>d.cards),...S.my];
+const cardById=id=>OFFICIAL[id]||S.my.find(c=>c.id===id);
+const prog=id=>S.progress[id]||{box:0,reviews:0,lapses:0,due:null,state:'new'};
+const isNew=p=>p.box===0&&p.reviews===0;
+const isDue=(p,t)=>!isNew(p)&&p.due!=null&&p.due<=t;
+const learned=id=>prog(id).box>=3;
+
+/* Leitner (PRD §7.4) */
+function onKnown(p,flipped,t){const top=p.box===6;const box=(p.box===0&&!flipped)?3:Math.min(Math.max(p.box+1,1),6);const mastered=top&&box===6;return{...p,box,state:mastered?'mastered':box<=2?'learning':'review',due:t+(mastered?90*DAY:INTERVALS[box]),reviews:p.reviews+1,last:t};}
+function onUnknown(p,t){return{...p,box:1,state:'learning',due:t+INTERVALS[1],lapses:isNew(p)?p.lapses:p.lapses+1,reviews:p.reviews+1,last:t};}
+
+function available(scope){
+ let list=scope==='my'?S.my:scope?(DECKS.find(d=>d.id===scope)?.cards||[]):allCards();
+ if(S.offline) list=list.filter(c=>c.deck==='my'||S.downloads[c.deck]==='done');
+ return list;
+}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildQueue(cards,size,newLimit){
+ const t=now();
+ const due=cards.filter(c=>isDue(prog(c.id),t)).sort((a,b)=>prog(a.id).due-prog(b.id).due);
+ const fresh=shuffle(cards.filter(c=>isNew(prog(c.id)))).map((c,i)=>[c,i]).sort((a,b)=>a[0].level-b[0].level||a[1]-b[1]).map(x=>x[0]);
+ const picked=due.slice(0,size); const room=size-picked.length;
+ if(room>0&&newLimit>0) picked.push(...fresh.slice(0,Math.min(room,newLimit)));
+ const pending=[...picked],out=[];
+ while(pending.length){let idx=0;const n=out.length;if(n>=2&&out[n-1].deck===out[n-2].deck){const alt=pending.findIndex(c=>c.deck!==out[n-1].deck);if(alt>=0)idx=alt;}out.push(pending.splice(idx,1)[0]);}
+ return out.map(c=>c.id);
+}
+function newAllowance(){return Math.max(0,S.settings.dailyNew-todayPeek().newCards);}
+function startSession(scope,ignoreLimit=false){
+ const size=S.settings.sessionSize;
+ const queue=buildQueue(available(scope),size,ignoreLimit?size:newAllowance());
+ if(!queue.length) return false;
+ UI.session={scope,queue,results:[],requeued:[],history:[],studiedBefore:todayPeek().reviews>0,streakBefore:streak()};
+ return true;
+}
+function answer(known,flipped){
+ const s=UI.session,id=s.queue[0],t=now(),k=dayKey(t);
+ const before={p:S.progress[id]?{...S.progress[id]}:undefined,day:S.days[k]?{...S.days[k]}:undefined};
+ const p=prog(id); S.progress[id]=known?onKnown(p,flipped,t):onUnknown(p,t);
+ const d=today(); d.reviews++; if(known)d.known++; if(isNew(p)) d.newCards++;
+ const requeue=!known&&!s.requeued.includes(id);
+ s.queue.shift(); if(requeue){s.queue.push(id);s.requeued.push(id);}
+ s.results.push({id,known,flipped}); s.history.push({id,known,flipped,before,requeue,k});
+ if(s.history.length>5) s.history.shift();
+ save();
+}
+function undo(){
+ const s=UI.session,h=s.history.pop(); if(!h) return null;
+ if(h.before.p) S.progress[h.id]=h.before.p; else delete S.progress[h.id];
+ if(h.before.day) S.days[h.k]=h.before.day; else delete S.days[h.k];
+ if(h.requeue){s.queue.pop();s.requeued=s.requeued.filter(x=>x!==h.id);}
+ s.queue.unshift(h.id); s.results.pop(); save(); return h;
+}
+function firstAnswers(s){const seen=new Set();return s.results.filter(r=>!seen.has(r.id)&&seen.add(r.id));}
+function streak(){
+ const d=new Date(now()); let cur=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ const has=x=>(S.days[dayKey(x)]?.reviews||0)>0;
+ if(!has(cur)) cur.setDate(cur.getDate()-1);
+ let n=0; while(has(cur)){n++;cur.setDate(cur.getDate()-1);} return n;
+}
+function bestStreak(){
+ const keys=Object.keys(S.days).filter(k=>S.days[k].reviews>0).sort(); let best=0,run=0,prev=null;
+ for(const k of keys){const t=new Date(k+'T00:00');run=prev&&Math.round((t-prev)/DAY)===1?run+1:1;best=Math.max(best,run);prev=t;} return best;
+}
+function homeStats(){
+ const t=now(),pool=available(null),unseen=pool.filter(c=>isNew(prog(c.id))).length;
+ return{due:pool.filter(c=>isDue(prog(c.id),t)).length,newLeft:Math.min(newAllowance(),unseen),reviews:todayPeek().reviews,streak:streak(),studied:todayPeek().reviews>0,unseen};
+}
+const mastery=cards=>cards.length?cards.filter(c=>learned(c.id)).length/cards.length:0;
+
+/* =========================================================================
+   Generated sign photos (canvas). Each official card and each camera
+   scene is painted once and cached as a JPEG data URL.
+   ========================================================================= */
+const IMG=new Map();
+function seeded(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);const f=v=>Math.round(amt<0?v*(1+amt):v+(255-v)*amt);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+let NOISE=null;
+function noise(){ if(NOISE) return NOISE; NOISE=mk(160,160); const x=NOISE.getContext('2d'),d=x.createImageData(160,160); for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;} x.putImageData(d,0,0); return NOISE; }
+function finish(ctx,w,h,dark=0){
+ ctx.save();ctx.globalAlpha=.06;ctx.globalCompositeOperation='overlay';ctx.fillStyle=ctx.createPattern(noise(),'repeat');ctx.fillRect(0,0,w,h);ctx.restore();
+ const g=ctx.createRadialGradient(w/2,h*.45,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.78);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.32+dark})`);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='rgba(255,236,210,.05)';ctx.fillRect(0,0,w,h);
+}
+function fitFont(ctx,text,family,maxW,maxH,weight=''){let size=maxH;ctx.font=`${weight} ${size}px ${family}`;const w=ctx.measureText(text).width;if(w>maxW)size=size*maxW/w;ctx.font=`${weight} ${size}px ${family}`;return size;}
+function signText(ctx,text,cx,cy,maxW,maxH,o={}){
+ const family=o.family||'"Black Han Sans","Noto Sans KR",sans-serif',color=o.color||'#fff';
+ const size=fitFont(ctx,text,family,maxW,maxH,o.weight||'');const w=ctx.measureText(text).width;
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+ if(o.glow){ctx.shadowColor=o.glowColor||color;ctx.shadowBlur=o.glow;}
+ if(o.shadow){ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=6;ctx.shadowOffsetY=3;}
+ ctx.fillStyle=color;ctx.fillText(text,cx,cy+size*.05);ctx.restore();
+ return{x:cx-w/2,y:cy-size*.55,w,h:size*1.1};
+}
+function smallText(ctx,text,x,y,size,color,align='left',weight=500){ctx.save();ctx.font=`${weight} ${size}px "Noto Sans KR",sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(text,x,y);ctx.restore();}
+function wallTex(ctx,x,y,w,h,col,r,tiles=0){
+ ctx.fillStyle=col;ctx.fillRect(x,y,w,h);
+ for(let i=0;i<70;i++){ctx.fillStyle=r()<.5?'rgba(0,0,0,.035)':'rgba(255,255,255,.04)';ctx.fillRect(x+r()*w,y+r()*h,20+r()*120,6+r()*40);}
+ ctx.strokeStyle='rgba(0,0,0,.08)';ctx.lineWidth=2;
+ const step=tiles||90;for(let yy=y+step;yy<y+h;yy+=step){ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.stroke();}
+ if(tiles){for(let xx=x;xx<x+w;xx+=tiles){ctx.beginPath();ctx.moveTo(xx,y);ctx.lineTo(xx,y+h);ctx.stroke();}}
+}
+function glass(ctx,x,y,w,h,r,warm){
+ const g=ctx.createLinearGradient(0,y,0,y+h);
+ if(warm){g.addColorStop(0,'#5A4630');g.addColorStop(1,'#C99A5B');}else{g.addColorStop(0,'#1F262D');g.addColorStop(1,'#46525E');}
+ ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='rgba(255,255,255,.07)';
+ for(let i=0;i<3;i++){const sx=x+r()*w;ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(sx+60+r()*60,y);ctx.lineTo(sx-80,y+h);ctx.lineTo(sx-140,y+h);ctx.fill();}
+ ctx.restore();
+}
+function storefront(ctx,x,y,w,h,r,warm){
+ glass(ctx,x,y,w,h,r,warm);
+ if(warm){for(let i=0;i<6;i++){const gx=x+r()*w,gy=y+r()*h*.5;const g=ctx.createRadialGradient(gx,gy,2,gx,gy,40+r()*40);g.addColorStop(0,'rgba(255,230,170,.55)');g.addColorStop(1,'rgba(255,230,170,0)');ctx.fillStyle=g;ctx.fillRect(gx-90,gy-90,180,180);}}
+ ctx.fillStyle='#8A9096';const cols=4;for(let i=0;i<=cols;i++)ctx.fillRect(x+i*w/cols-5,y,10,h);ctx.fillRect(x,y,w,10);
+ for(let i=0;i<2;i++){const px=x+30+r()*(w-150),py=y+40+r()*h*.3;ctx.fillStyle=pick(r,['#FFF3C4','#FFD9D2','#D7F0FF','#E9F7D9']);ctx.save();ctx.translate(px,py);ctx.rotate((r()-.5)*.08);ctx.fillRect(0,0,90,110);ctx.fillStyle='rgba(0,0,0,.35)';for(let l=0;l<4;l++)ctx.fillRect(10,16+l*20,50+r()*20,6);ctx.restore();}
+}
+function bokeh(ctx,w,h,r,n,cols){for(let i=0;i<n;i++){const x=r()*w,y=r()*h,rad=15+r()*55;const g=ctx.createRadialGradient(x,y,0,x,y,rad);const c=pick(r,cols);g.addColorStop(0,c.replace('A',String(.25+r()*.3)));g.addColorStop(1,c.replace('A','0'));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();}}
+const WARM=['rgba(255,214,150,A)','rgba(255,170,120,A)','rgba(255,240,200,A)','rgba(140,200,255,A)'];
+
+function sky(ctx,w,h,dusk){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,dusk?'#24324F':'#86B4D8');g.addColorStop(1,dusk?'#8C6A6A':'#D8E6EE');ctx.fillStyle=g;ctx.fillRect(-60,-60,w+120,h+60);}
+
+function sceneShop(ctx,w,h,r,c,o={}){
+ const dusk=o.dusk??r()<.4, col=c.color||'#E5532D';
+ sky(ctx,w,h*.14,dusk);
+ const wc=pick(r,['#CFC6B8','#B9B2A8','#D8D2C8','#A39C93','#C4BBAE']);
+ wallTex(ctx,-60,h*.08,w+120,h,dusk?shade(wc,-.4):wc,r);
+ for(let i=0;i<4;i++)glass(ctx,i*w/4+18,-10,w/4-36,h*.12,r,dusk&&r()<.5);
+ const y0=h*(o.y0||.17),y1=h*(o.y1||.46);
+ ctx.fillStyle=shade(col,-.5);ctx.fillRect(-60,y0-12,w+120,y1-y0+24);
+ const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,shade(col,.14));g.addColorStop(1,shade(col,-.14));ctx.fillStyle=g;ctx.fillRect(8,y0,w-16,y1-y0);
+ ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=4;ctx.strokeRect(22,y0+12,w-44,y1-y0-24);
+ const box=signText(ctx,c.ko,(o.textCx||w/2),(y0+y1)/2-4,(o.textW||w*.78),(y1-y0)*.6,{glow:dusk?22:4,glowColor:'rgba(255,255,255,.7)'});
+ smallText(ctx,`TEL 02-${3000+Math.floor(r()*6000)}-${1000+Math.floor(r()*8000)}`,w-40,y1-22,Math.max(13,w*.025),'rgba(255,255,255,.85)','right');
+ const ay=y1+12;
+ if(r()<.55){for(let i=0;i<14;i++){ctx.fillStyle=i%2?'#F4F1EC':shade(col,-.05);ctx.beginPath();ctx.moveTo(i*w/12-30,ay);ctx.lineTo((i+1)*w/12-30,ay);ctx.lineTo((i+1)*w/12-18,ay+h*.06);ctx.lineTo(i*w/12-18,ay+h*.06);ctx.fill();}}
+ storefront(ctx,-20,ay+h*.07,w+40,h-ay,r,dusk);
+ return box;
+}
+function sceneTransit(ctx,w,h,r,c,o={}){
+ const outdoor=!!c.color;
+ if(outdoor){
+  sky(ctx,w,h*.7,r()<.3);
+  ctx.fillStyle='#7C858C';for(let i=0;i<5;i++){const bw=80+r()*120,bh=h*(.25+r()*.3);ctx.fillRect(i*w/4-40,h*.7-bh,bw,bh);}
+  ctx.fillStyle='#5D646A';ctx.fillRect(-60,h*.7,w+120,h);ctx.fillStyle='#E7E1D3';for(let i=0;i<8;i++)ctx.fillRect(i*110-20,h*.86,60,8);
+  ctx.fillStyle='#9AA3AA';ctx.fillRect(w/2-9,h*.5,18,h*.5);
+ } else {
+  wallTex(ctx,-60,-60,w+120,h+120,'#D9DEE2',r,56);
+  ctx.fillStyle='#2E3439';ctx.fillRect(-60,-60,w+120,h*.13+60);
+  for(let i=0;i<3;i++){const lx=i*w/3+40;const g=ctx.createLinearGradient(0,h*.09,0,h*.2);g.addColorStop(0,'rgba(255,255,240,.9)');g.addColorStop(1,'rgba(255,255,240,0)');ctx.fillStyle=g;ctx.fillRect(lx,h*.09,w/3-80,h*.11);ctx.fillStyle='#FFFDF2';ctx.fillRect(lx,h*.085,w/3-80,10);}
+  ctx.fillStyle='#B8BEC3';ctx.fillRect(-60,h*.82,w+120,h);
+ }
+ const col=c.color||'#1B2A4A',py0=h*(o.y0||.24),py1=h*(o.y1||.5),px=w*.07,pw=w*.86;
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=18;ctx.shadowOffsetY=8;rrect(ctx,px,py0,pw,py1-py0,12);ctx.fillStyle=col;ctx.fill();ctx.restore();
+ let tx=w/2,tw=pw*.72;
+ if(!c.color){
+  ctx.fillStyle='#3CB44A';ctx.beginPath();ctx.arc(px+52,(py0+py1)/2,30,0,7);ctx.fill();
+  signText(ctx,o.lineNo||'2',px+52,(py0+py1)/2,36,40,{family:'"Noto Sans KR"',weight:900});
+  tx=w/2+24;tw=pw*.58;
+ }
+ const exit=/출구/.test(c.ko);
+ if(exit){ctx.fillStyle='#FFC107';rrect(ctx,px+pw-96,py0+18,76,py1-py0-36,8);ctx.fill();ctx.strokeStyle='#1B1B1B';ctx.lineWidth=9;ctx.lineCap='round';const ax=px+pw-58,ay=(py0+py1)/2;ctx.beginPath();ctx.moveTo(ax-16,ay+16);ctx.lineTo(ax+14,ay-14);ctx.moveTo(ax-6,ay-14);ctx.lineTo(ax+14,ay-14);ctx.lineTo(ax+14,ay+6);ctx.stroke();tx-=44;tw-=60;}
+ const box=signText(ctx,c.ko,tx,(py0+py1)/2,tw,(py1-py0)*.5,{family:'"Do Hyeon","Noto Sans KR",sans-serif'});
+ if(!c.color){ctx.fillStyle='#FFC107';ctx.fillRect(px,py1-10,pw,10);}
+ return box;
+}
+function hangingPlate(ctx,cx,cy,pw,ph,fill,stroke,textCol,text,r){
+ ctx.strokeStyle='#C9C3B6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-pw*.3,cy-ph/2);ctx.lineTo(cx,cy-ph/2-70);ctx.lineTo(cx+pw*.3,cy-ph/2);ctx.stroke();
+ ctx.save();ctx.translate(cx,cy);ctx.rotate((r()-.5)*.05);ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;rrect(ctx,-pw/2,-ph/2,pw,ph,14);ctx.fillStyle=fill;ctx.fill();ctx.shadowColor='transparent';
+ if(stroke){ctx.lineWidth=7;ctx.strokeStyle=stroke;rrect(ctx,-pw/2+10,-ph/2+10,pw-20,ph-20,8);ctx.stroke();}
+ const b=signText(ctx,text,0,0,pw*.8,ph*.55,{color:textCol,family:'"Noto Sans KR",sans-serif',weight:900});ctx.restore();
+ return{x:cx+b.x,y:cy+b.y,w:b.w,h:b.h};
+}
+function glassDoor(ctx,w,h,r){
+ const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3B3A36');g.addColorStop(1,'#6E6658');ctx.fillStyle=g;ctx.fillRect(-60,-60,w+120,h+120);
+ bokeh(ctx,w,h,r,26,WARM);
+ ctx.fillStyle='#9AA1A6';ctx.fillRect(-60,-60,w*.1+60,h+120);ctx.fillRect(w*.9,-60,w*.1+60,h+120);ctx.fillRect(-60,-60,w+120,h*.06+60);
+ ctx.fillStyle='rgba(255,255,255,.06)';ctx.beginPath();ctx.moveTo(w*.15,0);ctx.lineTo(w*.32,0);ctx.lineTo(w*.12,h);ctx.lineTo(w*.02,h);ctx.fill();
+}
+function sceneNotice(ctx,w,h,r,c){
+ if(c.ko==='화장실'){wallTex(ctx,-60,-60,w+120,h+120,'#E4E0D8',r,60);}
+ else glassDoor(ctx,w,h,r);
+ const door=/세요/.test(c.ko);
+ if(door){ctx.fillStyle='#D5D9DC';rrect(ctx,w*.8,h*.35,22,h*.4,10);ctx.fill();}
+ if(c.color) return hangingPlate(ctx,w/2,h*.45,w*.68,h*.26,c.color,'rgba(255,255,255,.35)','#fff',c.ko,r);
+ return hangingPlate(ctx,w/2,h*.45,w*.66,h*.24,'#FAFAF7','#263238','#263238',c.ko,r);
+}
+function sceneWarning(ctx,w,h,r,c){
+ wallTex(ctx,-60,-60,w+120,h+120,pick(r,['#A9A59E','#B7B2A9','#9B978F']),r,110);
+ const px=w*.09,pw=w*.82,py=h*.3,ph=h*.3;
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=16;ctx.shadowOffsetY=6;rrect(ctx,px,py,pw,ph,10);ctx.fillStyle=c.color||'#FBFBF8';ctx.fill();ctx.restore();
+ const ix=px+70,iy=py+ph/2;
+ if(c.color){
+  ctx.save();ctx.shadowColor=c.color;ctx.shadowBlur=40;rrect(ctx,px,py,pw,ph,10);ctx.fillStyle=c.color;ctx.fill();ctx.restore();
+  ctx.strokeStyle='#fff';ctx.lineWidth=10;ctx.lineCap='round';
+  if(/비상/.test(c.ko)){ctx.beginPath();ctx.arc(ix+6,iy-34,10,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.beginPath();ctx.moveTo(ix,iy-18);ctx.lineTo(ix-8,iy+12);ctx.lineTo(ix-26,iy+34);ctx.moveTo(ix-8,iy+12);ctx.lineTo(ix+16,iy+34);ctx.moveTo(ix-2,iy-12);ctx.lineTo(ix+24,iy-4);ctx.moveTo(ix-2,iy-12);ctx.lineTo(ix-26,iy);ctx.stroke();}
+  else{ctx.fillStyle='#fff';ctx.fillRect(ix-10,iy-32,20,64);ctx.fillRect(ix-32,iy-10,64,20);}
+ } else {
+  ctx.strokeStyle='#C62828';ctx.lineWidth=10;rrect(ctx,px+10,py+10,pw-20,ph-20,6);ctx.stroke();
+  ctx.lineWidth=9;ctx.beginPath();ctx.arc(ix,iy,34,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(ix-24,iy-24);ctx.lineTo(ix+24,iy+24);ctx.stroke();
+ }
+ return signText(ctx,c.ko,px+pw/2+44,iy,pw-170,ph*.48,{color:c.color?'#fff':'#C62828',family:'"Noto Sans KR",sans-serif',weight:900});
+}
+function sceneMedical(ctx,w,h,r,c,o={}){
+ sky(ctx,w,h*.16,true);
+ wallTex(ctx,-60,h*.1,w+120,h,'#3D4148',r);
+ for(let i=0;i<4;i++){ctx.fillStyle=r()<.6?'#F3D38C':'#2A2F36';ctx.fillRect(i*w/4+26,-10,w/4-52,h*.1);}
+ const col=c.color||'#2E7D32',y0=h*(o.y0||.19),y1=h*(o.y1||.45);
+ ctx.save();ctx.shadowColor=col;ctx.shadowBlur=36;ctx.fillStyle=col;ctx.fillRect(4,y0,w-8,y1-y0);ctx.restore();
+ ctx.fillStyle='#fff';const cx=74,cy=(y0+y1)/2;rrect(ctx,cx-44,cy-44,88,88,12);ctx.fill();ctx.fillStyle=col==='#2E7D32'?'#2E7D32':'#C62828';ctx.fillRect(cx-11,cy-32,22,64);ctx.fillRect(cx-32,cy-11,64,22);
+ const box=signText(ctx,c.ko,w/2+44,cy,w*.62,(y1-y0)*.58,{glow:20,glowColor:'rgba(255,255,255,.6)'});
+ const sy=y1+h*.05;const g=ctx.createLinearGradient(0,sy,0,h);g.addColorStop(0,'#E8F1EC');g.addColorStop(1,'#BFD3C8');ctx.fillStyle=g;ctx.fillRect(-60,sy,w+120,h);
+ ctx.fillStyle='rgba(60,90,80,.25)';for(let i=0;i<5;i++)ctx.fillRect(-20,sy+40+i*48,w+40,8);
+ for(let i=0;i<40;i++){ctx.fillStyle=pick(r,['#E57373','#64B5F6','#FFF176','#81C784','#FFFFFF']);ctx.fillRect(r()*w,sy+16+Math.floor(r()*5)*48,10+r()*14,24);}
+ ctx.fillStyle='#8A9096';for(let i=0;i<=4;i++)ctx.fillRect(i*w/4-5,sy,10,h);
+ return box;
+}
+const PAINT={shop:sceneShop,transit:sceneTransit,notice:sceneNotice,warning:sceneWarning,medical:sceneMedical};
+function camera(ctx,w,h,r,tilt=.035){ctx.translate(w/2,h/2);ctx.rotate((r()-.5)*tilt);ctx.scale(1.07,1.07);ctx.translate(-w/2,-h/2);}
+async function fontsFor(text){try{await Promise.all(['"Black Han Sans"','"Do Hyeon"','"Noto Sans KR"'].map(f=>document.fonts.load(`900 40px ${f}`,text+'0123456789TEL-%')));}catch(e){}}
+function cardImage(c){
+ if(c.deck==='my') return Promise.resolve(c.img);
+ if(!IMG.has(c.id)) IMG.set(c.id,fontsFor(c.ko).then(()=>{
+  const w=600,h=660,cv=mk(w,h),ctx=cv.getContext('2d'),r=seeded(c.id);
+  ctx.save();camera(ctx,w,h,r);PAINT[c.style](ctx,w,h,r,c);ctx.restore();finish(ctx,w,h);
+  return cv.toDataURL('image/jpeg',.86);
+ }));
+ return IMG.get(c.id);
+}
+
+/* Camera scenes: photos with OCR text regions (SCR-06/07). */
+const SCENES=[
+ {id:'g1',name:'Snack shop',paint(ctx,w,h,r){
+   const box=sceneShop(ctx,w,h,r,{ko:'김밥천국',color:'#F57C00'},{dusk:true,y0:.12,y1:.32,textW:w*.62,textCx:w*.44});
+   ctx.save();ctx.shadowColor='#E53935';ctx.shadowBlur=30;ctx.fillStyle='#E53935';ctx.beginPath();ctx.arc(w*.84,h*.22,62,0,7);ctx.fill();ctx.restore();
+   const b2=signText(ctx,'24시',w*.84,h*.22,96,56,{});
+   ctx.fillStyle='#FFE082';ctx.save();ctx.translate(w*.16,h*.58);ctx.rotate(-.04);ctx.fillRect(0,0,170,96);const b3=signText(ctx,'분식',85,48,140,64,{color:'#C62828'});ctx.restore();
+   return{boxes:[{t:'김밥천국',...box},{t:'24시',...b2},{t:'분식',x:w*.16+85-b3.w/2,y:h*.58+48-b3.h/2,w:b3.w,h:b3.h}]};
+ }},
+ {id:'g2',name:'Subway exit',paint(ctx,w,h,r){
+   const box=sceneTransit(ctx,w,h,r,{ko:'3번 출구',color:null},{y0:.22,y1:.4,lineNo:'3'});
+   const b2=signText(ctx,'Exit 3',w*.62,h*.445,180,40,{color:'#263238',family:'"Noto Sans KR"',weight:700});
+   return{boxes:[{t:'3번 출구',...box},{t:'Exit 3',latin:true,...b2}]};
+ }},
+ {id:'g3',name:'Pharmacy',paint(ctx,w,h,r){
+   const box=sceneMedical(ctx,w,h,r,{ko:'약국'},{y0:.14,y1:.32});
+   ctx.fillStyle='#FFFFFF';ctx.fillRect(w*.08,h*.42,200,70);const b2=signText(ctx,'처방조제',w*.08+100,h*.42+35,180,46,{color:'#2E7D32',family:'"Noto Sans KR"',weight:900});
+   const fx=w*.7,fy=h*.42;
+   ctx.fillStyle='#1E2228';ctx.beginPath();ctx.moveTo(fx-120,h+20);ctx.quadraticCurveTo(fx-110,fy+120,fx,fy+110);ctx.quadraticCurveTo(fx+110,fy+120,fx+120,h+20);ctx.fill();
+   ctx.fillStyle='#E0B48F';ctx.beginPath();ctx.ellipse(fx,fy+30,52,64,0,0,7);ctx.fill();
+   ctx.fillStyle='#2B1D16';ctx.beginPath();ctx.ellipse(fx,fy-6,56,40,0,Math.PI,0);ctx.fill();
+   ctx.fillStyle='#3B2A22';ctx.fillRect(fx-22,fy+24,10,6);ctx.fillRect(fx+12,fy+24,10,6);ctx.fillStyle='#B57A62';ctx.fillRect(fx-14,fy+60,28,6);
+   return{boxes:[{t:'약국',...box},{t:'처방조제',...b2}],face:{x:fx-62,y:fy-48,w:124,h:146}};
+ }},
+ {id:'g4',name:'Door notice',paint(ctx,w,h,r){
+   glassDoor(ctx,w,h,r);
+   ctx.save();ctx.translate(w/2,h*.46);ctx.rotate(.02);ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=12;ctx.fillStyle='#FCFCF8';ctx.fillRect(-170,-220,340,440);ctx.restore();
+   ctx.fillStyle='#D32F2F';ctx.fillRect(w/2-120,h*.46-180,240,8);
+   const a=signText(ctx,'매주 월요일',w/2,h*.46-100,270,64,{color:'#212121',family:'"Noto Sans KR"',weight:900});
+   const b=signText(ctx,'정기휴무',w/2,h*.46+10,280,96,{color:'#D32F2F',family:'"Noto Sans KR"',weight:900});
+   smallText(ctx,'영업시간 11:00 - 21:00',w/2,h*.46+130,24,'#555','center',500);
+   ctx.fillStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.moveTo(w*.5,0);ctx.lineTo(w*.7,0);ctx.lineTo(w*.4,h);ctx.lineTo(w*.2,h);ctx.fill();
+   return{boxes:[{t:'매주 월요일',...a},{t:'정기휴무',...b},{t:'영업시간 11:00 - 21:00',x:w/2-150,y:h*.46+114,w:300,h:32,small:true}]};
+ }},
+ {id:'g5',name:'Sale poster',paint(ctx,w,h,r){
+   sceneShop(ctx,w,h,r,{ko:'신발',color:'#37474F'},{y0:.06,y1:.2});
+   ctx.save();ctx.translate(w/2,h*.6);ctx.rotate(-.03);ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=14;ctx.fillStyle='#D50000';ctx.fillRect(-220,-170,440,340);ctx.restore();
+   const a=signText(ctx,'전품목',w/2,h*.6-80,300,90,{family:'"Black Han Sans"'});
+   const b=signText(ctx,'50% 할인',w/2,h*.6+50,380,120,{color:'#FFEB3B',family:'"Black Han Sans"'});
+   return{boxes:[{t:'신발',x:w/2-60,y:h*.09,w:120,h:h*.08},{t:'전품목',...a},{t:'50% 할인',...b}]};
+ }},
+ {id:'g6',name:'Night alley',paint(ctx,w,h,r){
+   const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0E1320');g.addColorStop(1,'#2A2230');ctx.fillStyle=g;ctx.fillRect(-60,-60,w+120,h+120);
+   bokeh(ctx,w,h,r,40,['rgba(255,80,120,A)','rgba(80,200,255,A)','rgba(255,210,120,A)']);
+   ctx.globalAlpha=.25;for(let i=0;i<14;i++){ctx.fillStyle=pick(r,['#FF5C8A','#4FC3F7','#FFD54F']);ctx.fillRect(r()*w,r()*h,120+r()*200,6);}ctx.globalAlpha=1;
+   return{boxes:[]};
+ }}
+];
+const SCENE_IMG=new Map();
+function sceneData(id){
+ if(!SCENE_IMG.has(id)) SCENE_IMG.set(id,fontsFor('김밥천국24시분식3번출구약국처방조제매주월요일정기휴무영업시간전품목50%할인신발Exit').then(()=>{
+  const s=SCENES.find(x=>x.id===id),w=720,h=960,cv=mk(w,h),ctx=cv.getContext('2d'),r=seeded(id);
+  ctx.save();camera(ctx,w,h,r,.02);const info=s.paint(ctx,w,h,r);ctx.restore();finish(ctx,w,h);
+  // map boxes through the same camera transform so overlays line up
+  const m=(()=>{const c=mk(1,1).getContext('2d');const rr=seeded(id);camera(c,w,h,rr,.02);return c.getTransform();})();
+  const tb=b=>{const pts=[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]].map(([x,y])=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]);const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const pad=8;return{x:Math.min(...xs)-pad,y:Math.min(...ys)-pad,w:Math.max(...xs)-Math.min(...xs)+pad*2,h:Math.max(...ys)-Math.min(...ys)+pad*2};};
+  const boxes=info.boxes.map(b=>({...b,...tb(b),latin:b.latin||!/[가-힣]/.test(b.t)}));
+  const face=info.face?tb(info.face):null;
+  let blurred=null;
+  if(face){const bc=mk(w,h),bx=bc.getContext('2d');bx.drawImage(cv,0,0);const s2=mk(Math.ceil(face.w/14),Math.ceil(face.h/14));s2.getContext('2d').drawImage(cv,face.x,face.y,face.w,face.h,0,0,s2.width,s2.height);bx.imageSmoothingEnabled=false;bx.drawImage(s2,0,0,s2.width,s2.height,face.x,face.y,face.w,face.h);blurred=bc;}
+  return{w,h,canvas:cv,blurred,url:cv.toDataURL('image/jpeg',.86),boxes,face};
+ }));
+ return SCENE_IMG.get(id);
+}
+function cropFrom(data,boxes,zoom=1,blur=true){
+ const src=blur&&data.blurred?data.blurred:data.canvas;
+ const x0=Math.min(...boxes.map(b=>b.x)),y0=Math.min(...boxes.map(b=>b.y)),x1=Math.max(...boxes.map(b=>b.x+b.w)),y1=Math.max(...boxes.map(b=>b.y+b.h));
+ const cx=(x0+x1)/2,cy=(y0+y1)/2;let cw=(x1-x0)*1.6*zoom,ch=(y1-y0)*2.4*zoom;const ar=600/660;
+ if(cw/ch>ar)ch=cw/ar;else cw=ch*ar;
+ cw=Math.min(cw,data.w);ch=Math.min(ch,data.h);
+ const sx=Math.max(0,Math.min(data.w-cw,cx-cw/2)),sy=Math.max(0,Math.min(data.h-ch,cy-ch/2));
+ const out=mk(600,660);out.getContext('2d').drawImage(src,sx,sy,cw,ch,0,0,600,660);
+ const faceIn=data.face&&!(data.face.x>sx+cw||data.face.x+data.face.w<sx||data.face.y>sy+ch||data.face.y+data.face.h<sy);
+ return{url:out.toDataURL('image/jpeg',.86),faceIn};
+}
+
+/* Simulated analyzeSign (FR-OCR-06) */
+function lookup(text){
+ const t=text.trim().replace(/\s+/g,' ');
+ if(DICT[t]) return{meaning:(DICT[t].store?'Store name: ':'')+DICT[t].m,parts:parseParts(DICT[t].p)};
+ const off=allCards().find(c=>c.deck!=='my'&&c.ko===t); if(off) return{meaning:off.meaning,parts:off.parts};
+ const words=t.split(' '),hits=words.map(w=>DICT[w]?{m:DICT[w].m,parts:parseParts(DICT[w].p)}:(()=>{const c=allCards().find(c=>c.deck!=='my'&&c.ko===w);return c?{m:c.meaning.split(' — ')[0],parts:c.parts}:null;})());
+ if(words.length>1&&hits.every(Boolean)) return{meaning:hits.map(h=>h.m).join(' · '),parts:hits.flatMap(h=>h.parts)};
+ return null;
+}
+function analyze(text){
+ return new Promise(res=>setTimeout(()=>{
+  if(S.offline) return res({status:'pending'});
+  const k=dayKey(now());S.translations[k]=(S.translations[k]||0)+1;
+  if(S.translations[k]>100) return res({status:'limit'});
+  const hit=lookup(text); res(hit?{status:'ok',...hit}:{status:'error'});
+ },850));
+}
+
+/* =========================================================================
+   Helpers
+   ========================================================================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,cls='')=>`<span class="ms ${cls}" aria-hidden="true">${n}</span>`;
+const dots=box=>box===0?'○○○':box<=2?'●○○':box<=5?'●●○':'●●●';
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function haptic(){if(S.settings.haptics){try{navigator.vibrate?.(12);}catch(e){}}}
+/* Pronunciation: Typecast voice files (voice 은경, tool/generate_tts.mjs) published
+   next to this page as audio/<hash>.mp3; device speech is the fallback. */
+let AUDIO=null,PLAYING=null;
+fetch('audio/manifest.json').then(r=>r.ok?r.json():null).then(m=>{AUDIO=m?.files||null;if(cur())renderPanel();}).catch(()=>{});
+function speak(text,btn){
+ const file=AUDIO?.[text.trim()];
+ if(file){
+  try{PLAYING?.pause();const a=new Audio('audio/'+file);a.playbackRate=S.settings.slow?.75:1;a.preservesPitch=true;PLAYING=a;
+   const stop=()=>btn?.classList.remove('playing');btn?.classList.add('playing');a.onended=a.onerror=stop;
+   a.play().catch(()=>{stop();ttsFallback(text,btn);});return;}catch(e){}
+ }
+ ttsFallback(text,btn);
+}
+function ttsFallback(text,btn){
+ try{const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=S.settings.slow?.75:1;speechSynthesis.cancel();
+  if(btn){btn.classList.add('playing');u.onend=u.onerror=()=>btn.classList.remove('playing');setTimeout(()=>btn.classList.remove('playing'),3000);}
+  speechSynthesis.speak(u);}catch(e){snack('Audio is not available in this browser.');}
+}
+function relTime(t){const d=t-now();if(d<MIN)return'now';if(d<60*MIN)return`in ${Math.round(d/MIN)} min`;if(d<DAY)return`in ${Math.round(d/36e5)} h`;const n=Math.round(d/DAY);return n===1?'tomorrow':`in ${n} days`;}
+const fmtDate=t=>new Date(t).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const shortDate=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function hydrate(root=document){
+ $$('img[data-card]',root).forEach(img=>{if(img.dataset.done)return;img.dataset.done=1;const c=cardById(img.dataset.card);if(c)cardImage(c).then(u=>{img.src=u;});});
+ $$('img[data-scene]',root).forEach(img=>{if(img.dataset.done)return;img.dataset.done=1;sceneData(img.dataset.scene).then(d=>{img.src=d.url;});});
+}
+const cimg=(id,alt='')=>`<img data-card="${esc(id)}" alt="${esc(alt)}">`;
+
+/* =========================================================================
+   Navigation
+   ========================================================================= */
+const TABS=['home','my','stats','settings'];
+const cur=()=>UI.stack[UI.stack.length-1];
+function go(name,params={},opt={}){ if(opt.replace) UI.stack.pop(); UI.stack.push({name,params}); render(); }
+function back(){ if(UI.stack.length>1){UI.stack.pop();render();} else if(cur().name!=='home'){UI.stack=[{name:'home'}];render();} }
+function root(name,params={}){ UI.stack=[{name,params}]; render(); }
+
+/* =========================================================================
+   Overlays: dialog, sheet, snackbar
+   ========================================================================= */
+let DACTS=[];
+function closeLayer(){$('#layer').innerHTML='';DACTS=[];}
+function dialog({emo,title,body,actions,input}){
+ DACTS=actions.map(a=>a.fn||(()=>{}));
+ $('#layer').innerHTML=`<div class="scrim" data-act="scrimClose" data-dismiss="${actions.length?0:1}"></div><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+  ${emo?`<div class="emo" aria-hidden="true">${emo}</div>`:''}<h2 class="t-h3" id="dlg-t">${esc(title)}</h2>${body?`<p class="t-body muted" style="margin:0">${esc(body)}</p>`:''}
+  ${input?`<input class="input" id="dlg-in" autocomplete="off" placeholder="${esc(input.placeholder)}" aria-label="${esc(input.placeholder)}">`:''}
+  <div class="acts">${actions.map((a,i)=>`<button class="btn ${a.kind==='primary'?'':'text'} ${a.kind==='danger'?'danger-t':''}" data-act="dlg" data-i="${i}" ${a.needs?'disabled':''}>${esc(a.label)}</button>`).join('')}</div></div>`;
+ if(input){const el=$('#dlg-in');el.focus();el.addEventListener('input',()=>{$$('.dialog [data-act="dlg"]').forEach((b,i)=>{if(actions[i].needs)b.disabled=el.value.trim()!==actions[i].needs;});});}
+ else $('.dialog .btn:last-child')?.focus();
+}
+function sheet(html,onMount){
+ $('#layer').innerHTML=`<div class="scrim" data-act="scrimClose"></div><div class="sheet" role="dialog" aria-modal="true"><button class="handle" data-act="closeLayer" aria-label="Close"></button>${html}</div>`;
+ onMount?.($('#layer .sheet')); hydrate($('#layer'));
+}
+let snackTimer;
+function snack(msg,action,fn){
+ clearTimeout(snackTimer);
+ const tabs=!!SCREENS[cur().name]?.tabs;
+ $('#snackhost').innerHTML=`<div class="snack ${tabs?'':'notabs'}" role="status"><span class="grow">${esc(msg)}</span>${action?`<button data-act="snackAct">${esc(action)}</button>`:''}</div>`;
+ window.__snackFn=fn; snackTimer=setTimeout(()=>{$('#snackhost').innerHTML='';},4200);
+}
+
+/* =========================================================================
+   Swipe deck (FR-SWP-03~05, UI spec §6 SCR-03)
+   ========================================================================= */
+function mountDeck(el,o){
+ el.innerHTML=''; const n=Math.min(3,o.ids.length),nodes=[];
+ for(let i=n-1;i>=0;i--){
+  const d=document.createElement('div');d.className='sc';d.style.zIndex=10-i;
+  if(i>0){d.setAttribute('aria-hidden','true');d.style.pointerEvents='none';}
+  d.innerHTML=`<div class="flip"><div class="face front">${o.front(o.ids[i],i)}</div><div class="face back">${i===0?o.back(o.ids[i]):''}</div></div>${i===0?`<div class="stamp k">${ic('check')}KNOW</div><div class="stamp u">${ic('close')}DON'T KNOW</div>`:''}`;
+  el.appendChild(d);nodes[i]=d;
+ }
+ hydrate(el);
+ const top=nodes[0];
+ if(!top) return{swipe(){},flip(){},animateIn(){},get flipped(){return false;}};
+ top.setAttribute('role','group');top.setAttribute('aria-label','Korean sign. Tap to flip, swipe right if you know it, left if not.');top.tabIndex=0;
+ let busy=false,flipped=false,dx=0,dy=0,ptr=null;
+ const W=()=>el.clientWidth||300;
+ const setBack=p=>{for(let i=1;i<n;i++){const depth=i-p;nodes[i].style.transform=`translateY(${14*depth}px) scale(${1-.05*depth})`;}};
+ const apply=()=>{const w=W(),rot=Math.max(-1,Math.min(1,dx/w))*15;top.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg)`;const p=Math.min(1,Math.abs(dx)/(w*.35));top.querySelector('.stamp.k').style.opacity=dx>0?p:0;top.querySelector('.stamp.u').style.opacity=dx<0?p:0;setBack(p);};
+ setBack(0);
+ const anim=(ms,ease)=>{const t=reduced()?'none':`transform ${ms}ms ${ease}`;top.style.transition=t;nodes.forEach((x,i)=>{if(i)x.style.transition=t;});apply();return new Promise(r=>setTimeout(r,reduced()?0:ms+20));};
+ async function snap(){dx=0;dy=0;await anim(220,'cubic-bezier(.34,1.56,.64,1)');top.style.transition='';}
+ async function fly(known){
+  if(busy) return;
+  if(o.allow&&!o.allow(known?'right':'left')){o.onReject?.();await snap();return;}
+  busy=true;dx=(known?1:-1)*W()*1.6;dy-=40;await anim(250,'ease-out');haptic();o.onAnswer(known,flipped);
+ }
+ function flip(){if(busy)return;flipped=!flipped;top.classList.toggle('flipped',flipped);o.onFlip?.(flipped);}
+ top.addEventListener('pointerdown',e=>{if(busy||e.button>0)return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,s:[[e.clientX,performance.now()]]};top.style.transition='none';});
+ top.addEventListener('pointermove',e=>{
+  if(!ptr||e.pointerId!==ptr.id)return;const mx=e.clientX-ptr.x,my=e.clientY-ptr.y;
+  if(!ptr.moved){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)){ptr.moved=true;try{top.setPointerCapture(e.pointerId);}catch(_){}}else if(Math.abs(my)>10){ptr=null;return;}else return;}
+  dx=mx;dy=-Math.abs(mx)*.05;ptr.s.push([e.clientX,performance.now()]);if(ptr.s.length>6)ptr.s.shift();apply();
+ });
+ const end=e=>{
+  if(!ptr)return;const p=ptr;ptr=null;
+  if(!p.moved){if(e.type==='pointerup'&&!e.target.closest('button'))flip();return;}
+  if(e.type==='pointercancel'){snap();return;}
+  const a=p.s[0],b=p.s[p.s.length-1],v=(b[0]-a[0])/Math.max(1,b[1]-a[1]);
+  if(Math.abs(dx)>W()*.35||(Math.abs(v)>.9&&Math.sign(v)===Math.sign(dx)))fly(dx>0);else snap();
+ };
+ top.addEventListener('pointerup',end);top.addEventListener('pointercancel',end);
+ return{swipe:k=>fly(k),flip,get flipped(){return flipped;},
+  async animateIn(fromKnown){busy=true;top.style.transition='none';dx=(fromKnown?1:-1)*W()*1.6;dy=-40;apply();void top.offsetWidth;dx=0;dy=0;await anim(300,'cubic-bezier(.34,1.56,.64,1)');busy=false;}};
+}
+function frontFace(id){
+ const c=cardById(id);
+ return `<div class="ph-img">${cimg(id,'Korean sign')}</div><div class="hint">${S.settings.romanHint?`<span class="roman">${esc(c.roman)}</span>`:''}<span class="h">${ic('touch_app')}Can you read it? Tap to check</span></div>`;
+}
+function backFace(id){
+ const c=cardById(id),my=c.deck==='my';
+ const parts=c.parts&&(c.parts.length>1||(c.parts[0]&&c.parts[0].ko!==c.ko.replace(/ /g,'')))?`<div class="parts">${c.parts.map(p=>`<button class="part" data-act="speak" data-text="${esc(p.ko)}"><b>${esc(p.ko)}</b><span>${esc(p.roman)}</span><em>${esc(p.gloss)}</em></button>`).join('')}</div>`:'';
+ const meaning=c.pending?`<span class="badge pending">${ic('schedule')}Pending</span><p class="t-small muted" style="margin:0">Meaning will be added when you're online.</p>`:`<p class="t-h2" style="margin:0">${esc(c.meaning)}</p>${my&&c.auto?`<div><span class="badge">${ic('language')}Auto-translated</span></div>`:''}`;
+ return `<button class="ibtn card-menu" data-act="cardMenu" data-id="${esc(id)}" aria-label="More options">${ic('more_horiz')}</button>
+ <div class="back-thumb">${cimg(id)}</div>
+ <div class="back-ko"><span class="t-display">${esc(c.ko)}</span><button class="speak" data-act="speak" data-text="${esc(c.ko)}" aria-label="Play pronunciation">${ic('volume_up')}</button></div>
+ <div class="roman" style="text-align:center">${esc(c.roman)}</div>
+ <div style="text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center">${meaning}</div>
+ ${parts}${c.tip?`<div class="tip">${ic('lightbulb')}<span>${esc(c.tip)}</span></div>`:''}`;
+}
+
+/* =========================================================================
+   Screens
+   ========================================================================= */
+const SCREENS={};
+const def=(name,o)=>SCREENS[name]=o;
+const appbar=(title,{backAct='back',icon='arrow_back',actions=''}={})=>`<div class="appbar"><button class="ibtn" data-act="${backAct}" aria-label="${icon==='close'?'Close':'Back'}">${ic(icon)}</button><div class="title">${esc(title)}</div>${actions}</div>`;
+
+/* SCR-00 Splash */
+/* Line-art logo: a signboard on two posts with 간 drawn in strokes. */
+const LOGO=(size=96,stroke='currentColor')=>`<svg width="${size}" height="${size}" viewBox="0 0 96 96" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="14" width="76" height="50" rx="12"/><path d="M28 64v18M68 64v18"/><path d="M24 28h16v15"/><path d="M50 25v24M50 36h7"/><path d="M28 47v8h20"/></svg>`;
+def('splash',{id:'SCR-00',title:'Splash',dark:true,req:'NFR-PERF-03 · FR-ONB-01 · FR-ONB-04',tips:['First launch: “Get started” begins onboarding; “Restore progress” simulates signing in (loads demo data).','Returning users skip the buttons and go straight to Home after loading.'],
+ render:()=>`<div class="splash"><div class="splash-mid">${LOGO(108,'#fff')}<p class="splash-tag">Read Korea, one sign at a time</p></div>
+  ${S.onboarded?`<div class="splash-actions"><div class="spinner" style="color:#fff;margin:0 auto"></div></div>`:`<div class="splash-actions two"><button class="pill-w" data-act="go" data-to="lang">Get started</button><button class="pill-t" data-act="restore">Restore</button></div>`}</div>`,
+ mount(){ if(!S.onboarded) return; const ready=Promise.all([document.fonts.ready,cardImage(OFFICIAL['notice-hwajangsil'])]); Promise.race([ready,new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(()=>{ if(cur().name==='splash') root('home'); },600)); }});
+
+/* SCR-01-1 Language */
+const LANGS=[['en','English'],['ja','日本語'],['zh-Hans','简体中文'],['vi','Tiếng Việt'],['ko','한국어']];
+def('lang',{id:'SCR-01-1',title:'Choose language',req:'FR-ONB-01 · NFR-L10N-01',tips:['Device language is pre-selected.','The prototype shows English UI for every choice; the selection is stored.'],
+ render:()=>`<div class="body"><div style="font-size:48px;margin-top:24px" aria-hidden="true">👋</div><h1 class="t-h1">Choose your language</h1><p class="t-body muted" style="margin:0">You can change it later in Settings.</p>
+ <div class="lang-list" role="radiogroup" aria-label="Language">${LANGS.map(([k,n])=>`<button class="lang-row" role="radio" aria-checked="${S.lang===k}" data-act="setLang" data-k="${k}"><span>${n}</span><span class="radio ${S.lang===k?'on':''}"></span></button>`).join('')}</div>
+ <div style="flex:1"></div><button class="btn" data-act="go" data-to="quiz">Continue</button></div>`});
+
+/* SCR-01-2 Quiz */
+const QUIZ=[{id:'transit-chulgu',ko:'출구',opts:['chulgu','churgu','jilgu']},{id:'svc-pyeonuijeom',ko:'편의점',opts:['pyeonuijeom','pyeoneuijeom','pyeonijeom']},{id:'q-jongno',ko:'종로',opts:['jongno','jongro','jonglo'],style:'transit'}];
+OFFICIAL['q-jongno']={id:'q-jongno',deck:'quiz',ko:'종로',roman:'jongno',level:1,style:'transit',color:null,meaning:'Jongno (district)',parts:[],tip:null};
+def('quiz',{id:'SCR-01-2',title:'Reading check',req:'FR-ONB-02',tips:['Three questions test liaison and nasalization.','Score sets the starting level (1–3). Skip sets level 1.'],
+ render(p){
+  const st=UI.quiz||(UI.quiz={i:0,score:0,answered:null,order:QUIZ.map(q=>shuffle([...q.opts,'unsure']))});
+  if(st.i>=QUIZ.length){
+   const n=st.score,lv=n<=1?1:n===2?2:3;S.level=lv;
+   const msg=['',"Let's start with the basics.","We'll start you with everyday signs.","You're ready for trickier signs."][lv];
+   return `<div class="body center" style="text-align:center;align-items:center"><div style="font-size:56px" aria-hidden="true">🎯</div><h1 class="t-h1">${n===3?'Excellent!':'Nice!'} You got ${n} of 3.</h1><p class="t-body muted" style="margin:0">${msg}</p><div style="height:24px"></div><button class="btn" data-act="go" data-to="tutorial">Continue</button></div>`;
+  }
+  const q=QUIZ[st.i];
+  return `<div class="appbar"><button class="ibtn" data-act="quizBack" aria-label="Back">${ic('arrow_back')}</button><div class="title"><span class="steps" aria-label="Question ${st.i+1} of 3">${QUIZ.map((_,i)=>`<i class="${i===st.i?'on':''}"></i>`).join('')}</span></div><button class="btn text" style="width:auto" data-act="quizSkip">Skip</button></div>
+  <div class="body"><h1 class="t-h2">How do you read this?</h1><div class="quiz-sign">${cimg(q.id,'Sign')}</div>
+  <div class="opts">${st.order[st.i].map(o=>{let cls='',mark='';if(st.answered){if(o===q.opts[0]){cls='right';mark=ic('check');}else if(o===st.answered){cls='wrong';mark=ic('close');}}return `<button class="opt ${cls}" data-act="quizPick" data-o="${o}" ${st.answered?'disabled':''}>${mark}${o==='unsure'?"I'm not sure":o}</button>`;}).join('')}</div></div>`;
+ }});
+
+/* SCR-01-3 Tutorial */
+const TUT=[{id:'notice-hwajangsil',text:'Tap the card to see what it means',f:'tap'},{id:'transit-chulgu',text:'Know it? Swipe right',f:'right'},{id:'med-yakguk',text:"Not sure? Swipe left. We'll show it again later.",f:'left'}];
+def('tutorial',{id:'SCR-01-3',title:'Swipe tutorial',req:'FR-ONB-03',tips:['Step 1: tap the card. Step 2: swipe right. Step 3: swipe left.','Wrong direction snaps back and shakes the hint.','Practice answers are not recorded.'],
+ render(){
+  const st=UI.tut||(UI.tut={i:0,done:false});
+  if(st.done) return `<div class="body center" style="text-align:center;align-items:center"><div class="res-emo" aria-hidden="true">🎉</div><h1 class="t-h1">You're all set!</h1><p class="t-body muted" style="margin:0">Starting your first session…</p></div>`;
+  const s=TUT[st.i];
+  return `<div class="appbar"><div class="title" style="padding-left:12px"><span class="steps">${TUT.map((_,i)=>`<i class="${i===st.i?'on':''}"></i>`).join('')}</span></div><button class="btn text" style="width:auto" data-act="tutSkip">Skip</button></div>
+  <div style="padding:0 20px 8px"><h1 class="t-h2" id="tut-text">${esc(s.text)}</h1></div>
+  <div class="deck" id="deck"></div><div class="finger ${s.f}" aria-hidden="true">${s.f==='tap'?'👆':s.f==='right'?'👉':'👈'}</div><div style="height:24px"></div>`;
+ },
+ mount(){
+  const st=UI.tut; if(st.done){setTimeout(()=>{S.onboarded=true;save();if(startSession(null)){UI.stack=[{name:'home'},{name:'study'}];render();}else root('home');},1100);return;}
+  const s=TUT[st.i];
+  const shake=()=>{const t=$('#tut-text');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');};
+  UI.deck=mountDeck($('#deck'),{ids:[s.id,...TUT.slice(st.i+1).map(x=>x.id)],front:frontFace,back:backFace,
+   allow:dir=>s.f===dir,onReject:shake,
+   onFlip:f=>{if(s.f==='tap'&&f){$('.finger')?.remove();setTimeout(()=>{st.i++;render();},900);}},
+   onAnswer:()=>{if(st.i<TUT.length-1){st.i++;}else st.done=true;render();}});
+ }});
+
+/* SCR-02 Home */
+def('home',{id:'SCR-02',title:'Home',tabs:true,req:'FR-PRG-01 · FR-DECK-01~06 · NFR-OFF-02',tips:['The hero shows the next sign in your queue, tinted in brand green.','Start swiping builds a session: due reviews first, then new cards.','The 🔥 pill opens Stats; the bell opens Reminders.','Toggle Offline in this panel: decks not downloaded dim out.'],
+ render(){
+  const st=homeStats(),goal=S.settings.sessionSize,hasWork=st.due>0||st.newLeft>0,t=now();
+  const nextDue=allCards().map(c=>prog(c.id).due).filter(d=>d&&d>t).sort((a,b)=>a-b)[0];
+  const recent=[...S.my].sort((a,b)=>b.created-a.created).slice(0,10);
+  const pool=available(null);
+  const hero=(pool.find(c=>isDue(prog(c.id),t))||pool.find(c=>isNew(prog(c.id)))||DECKS[0].cards[0]).id;
+  const total=st.due+st.newLeft;
+  const headline=hasWork?`${total} sign${total===1?'':'s'} to read today`:st.unseen===0&&!st.due?"You've seen every sign":"You're done for today!";
+  const sub=hasWork?`${st.due} to review · ${st.newLeft} new`:nextDue?`Next review ${relTime(nextDue)}`:'New decks are coming soon.';
+  const note=S.offline?{i:'cloud_off',t:"You're offline",s:'Downloaded decks still work.'}
+   :st.studied?{i:'local_fire_department',t:`${st.streak}-day streak`,s:`${st.reviews} cards today. Nice work!`}
+   :st.streak?{i:'local_fire_department',t:`Keep your ${st.streak}-day streak`,s:'One short session keeps it going.'}
+   :{i:'touch_app',t:'Swipe right if you know it',s:'Swipe left and we’ll show it again later.'};
+  return `<div class="home-top"><button class="cbtn-o" data-act="go" data-to="notifications" aria-label="Reminders">${ic('notifications')}</button><span class="brand-mini" aria-hidden="true">${LOGO(22)}</span><button class="pill-o ${UI.bumpStreak?'bump':''}" data-act="tab" data-to="stats" aria-label="${st.streak} day streak, open stats">${ic('local_fire_department',st.studied?'fill hot':'')}<b class="tnum">${st.streak}</b>${st.streak===1?'day':'days'}</button></div>
+  <div class="body home-body">
+  <section class="hero" aria-label="Today's study">
+   <img class="hero-img" data-card="${hero}" alt="">
+   <div class="notice-card">${ic(note.i,'notice-ic')}<div><b>${note.t}</b><span>${note.s}</span></div></div>
+   <div class="hero-copy"><h1>${headline}</h1><p>${sub}</p>${hasWork?`<div class="hero-prog"><div class="bar"><i style="width:${Math.min(100,st.reviews/goal*100)}%"></i></div><span class="tnum">${st.reviews}/${goal}</span></div>`:''}</div>
+  </section>
+  <section class="panel-up">
+   <h2 class="t-h2" style="text-align:center">${hasWork?'Choose how to study':'Want more?'}</h2>
+   <div class="pill-pair">${hasWork?`<button class="pill-btn primary" data-act="startToday">${ic('style')}Start swiping</button>`:`<button class="pill-btn primary" data-act="startExtra">${ic('add')}Learn more</button>`}<button class="pill-btn" data-act="camera">${ic('photo_camera')}Scan a sign</button></div>
+  </section>
+  <section style="display:flex;flex-direction:column;gap:10px"><div class="sec-head"><h2 class="t-h3">My Signs</h2>${S.my.length?`<button class="btn text" style="width:auto" data-act="tab" data-to="my">See all</button>`:''}</div>
+   ${S.my.length?`<div class="strip">${recent.map(c=>`<button class="thumb" data-act="myCard" data-id="${c.id}" aria-label="${esc(c.ko)}">${cimg(c.id)}</button>`).join('')}<button class="add" data-act="camera" aria-label="Scan a sign">${ic('add')}</button></div>`
+   :`<button class="card scan-first" data-act="camera">${ic('photo_camera','notice-ic')}<span><b>Scan your first sign</b><br><span class="t-small muted">Turn real street signs into cards.</span></span></button>`}
+  </section>
+  <section style="display:flex;flex-direction:column;gap:10px"><h2 class="t-h3">Decks</h2>
+   ${DECKS.map(d=>{const m=mastery(d.cards),dl=S.downloads[d.id],dim=S.offline&&dl!=='done';
+    return `<button class="card deck-tile ${dim?'dim':''}" data-act="deck" data-id="${d.id}"><span class="emo" aria-hidden="true">${d.icon}</span><span class="grow"><span class="t-h3">${d.title}</span><span class="t-cap muted">${d.cards.length} signs · <span class="dots">${'●'.repeat(d.level)}${'○'.repeat(3-d.level)}</span></span><span class="bar"><i style="width:${m*100}%"></i></span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="t-small tnum" style="font-weight:700">${Math.round(m*100)}%</span><span class="dl ${dl==='done'?'done':''}" aria-label="${dl==='done'?'Available offline':'Not downloaded'}">${ic(dl==='done'?'download_done':typeof dl==='number'?'downloading':'download')}</span></span></button>`;}).join('')}
+  </section></div>`;
+ },
+ mount(){UI.bumpStreak=false;}});
+
+/* SCR-02-1 Deck detail */
+def('deck',{id:'SCR-02-1',title:'Deck detail',req:'FR-DECK-03 · NFR-OFF-02',tips:['New cards hide their meaning. Press and hold a row to peek.','Download simulates offline saving with progress.','⋯ menu: reset progress for this deck only.'],
+ render({id}){
+  const d=DECKS.find(x=>x.id===id),ps=d.cards.map(c=>prog(c.id));
+  const mastered=ps.filter(p=>p.box>=3).length,learning=ps.filter(p=>p.box>=1&&p.box<=2).length,fresh=ps.filter(isNew).length;
+  const dl=S.downloads[id],mb=(d.cards.length*.24).toFixed(1);
+  const dlBtn=dl==='done'?`<button class="btn o" data-act="removeDl" data-id="${id}">${ic('download_done')}Available offline</button>`
+   :typeof dl==='number'?`<button class="btn o" data-act="cancelDl" data-id="${id}"><span class="spinner" style="width:18px;height:18px;border-width:2.5px"></span>Downloading… ${dl}% · Cancel</button>`
+   :`<button class="btn o" data-act="download" data-id="${id}" ${S.offline?'disabled':''}>${ic('download')}Download for offline (${mb} MB)</button>`;
+  return appbar('',{actions:`<button class="ibtn" data-act="deckMenu" data-id="${id}" aria-label="More options">${ic('more_horiz')}</button>`})+
+  `<div class="body"><div style="font-size:56px;line-height:1" aria-hidden="true">${d.icon}</div><div><h1 class="t-h1">${d.title}</h1><p class="t-small muted" style="margin:4px 0 0">${d.cards.length} signs · Level ${'●'.repeat(d.level)}${'○'.repeat(3-d.level)}</p></div>
+  <div class="tiles"><div class="tile"><span class="num tnum">${mastered}</span><span class="t-cap">Mastered</span></div><div class="tile"><span class="num tnum">${learning}</span><span class="t-cap">Learning</span></div><div class="tile"><span class="num tnum">${fresh}</span><span class="t-cap">New</span></div></div>
+  <button class="btn" data-act="studyDeck" data-id="${id}" ${S.offline&&dl!=='done'?'disabled':''}>Study this deck</button>${dlBtn}
+  <h2 class="t-h3">Signs in this deck</h2><div>
+  ${d.cards.map(c=>{const p=prog(c.id),n=isNew(p);return `<div class="list-row" ${n?`data-peek="1"`:''} role="${n?'button':'group'}" aria-label="${n?'Press and hold to peek':esc(c.ko)}"><span class="thumb">${cimg(c.id)}</span><span class="grow"><span style="display:flex;gap:8px;align-items:baseline"><b class="t-h3">${esc(c.ko)}</b><span class="roman">${esc(c.roman)}</span></span>${n?`<span class="t-small hidden-meaning">Not studied yet · hold to peek</span><span class="t-small meaning real-meaning">${esc(c.meaning)}</span>`:`<span class="t-small muted meaning" style="display:block">${esc(c.meaning)}</span>`}</span><span class="dots" aria-label="Mastery">${dots(p.box)}</span></div>`;}).join('')}
+  </div></div>`;
+ }});
+
+/* SCR-03 Study */
+def('study',{id:'SCR-03 / SCR-04',title:'Swipe study',req:'FR-SWP-01~12 · FR-CARD-01~07 · FR-SRS-01~06',tips:['Drag past 35% of the card width, or flick fast, to answer. Shorter drags snap back.','Tap to flip; ✕ / ✓ buttons do the same as swiping.','↶ undoes up to 5 swipes. Missed cards return once at the end.','Keys: ← → Space Z.'],
+ render(){
+  const s=UI.session; if(!s) return `<div class="body center"><p>No session.</p></div>`;
+  const done=s.results.length,total=done+s.queue.length;
+  return `<div class="appbar"><button class="ibtn" data-act="endSession" aria-label="End session">${ic('close')}</button><div class="prog" aria-label="${done} of ${total} cards"><div class="bar"><i style="width:${total?done/total*100:0}%"></i></div><span class="t-cap tnum">${done}/${total}</span></div><button class="ibtn" data-act="undo" aria-label="Undo last swipe" ${s.history.length?'':'disabled'}>${ic('undo')}</button></div>
+  <div class="deck" id="deck"></div>
+  <div class="answers"><button class="btn unknown" data-act="ans" data-k="0">${ic('close')}<span class="lbl">Don't know</span></button><button class="ibtn ring" data-act="flip" aria-label="Flip card">${ic('flip')}</button><button class="btn known" data-act="ans" data-k="1">${ic('check')}<span class="lbl">Know it</span></button></div>`;
+ },
+ mount(){
+  const s=UI.session; if(!s) return;
+  UI.deck=mountDeck($('#deck'),{ids:s.queue,front:frontFace,back:backFace,
+   onFlip:f=>{if(f&&S.settings.autoAudio)speak(cardById(s.queue[0]).ko);},
+   onAnswer:(known,flipped)=>{answer(known,flipped);if(!s.queue.length)go('result',{},{replace:true});else render();}});
+ }});
+
+/* SCR-05 Result */
+def('result',{id:'SCR-05',title:'Session result',req:'FR-SWP-11 · FR-ONB-05',tips:['Score counts each card’s first answer.','Tap a missed sign to see its back.','After the very first session, Done asks about reminders (D-05).'],
+ render(){
+  const s=UI.session,fa=firstAnswers(s),known=fa.filter(r=>r.known).length,missed=fa.filter(r=>!r.known);
+  const next=fa.map(r=>prog(r.id).due).filter(Boolean).sort((a,b)=>a-b)[0];
+  const showStreak=!s.studiedBefore&&fa.length>0;
+  return `<div class="body"><div style="height:16px"></div><div class="res-emo" aria-hidden="true">${missed.length?'👏':'🎉'}</div><h1 class="t-h1" style="text-align:center">${missed.length?'Nice work!':'Perfect!'}</h1>
+  <div class="tiles two"><div class="tile" style="background:color-mix(in srgb,var(--a-known) 14%,transparent)"><span class="num tnum" style="color:var(--a-known)">${known}</span><span class="t-cap">Knew</span></div><div class="tile" style="background:color-mix(in srgb,var(--a-unknown) 14%,transparent)"><span class="num tnum" style="color:var(--a-unknown)">${missed.length}</span><span class="t-cap">To review</span></div></div>
+  ${showStreak?`<p class="t-h3" style="text-align:center;color:var(--a-streak);margin:0">🔥 ${streak()}-day streak!</p>`:''}
+  ${next?`<p class="t-body" style="text-align:center;margin:0">Next review ${relTime(next)}</p>`:''}
+  ${missed.length?`<h2 class="t-h3">Signs to review</h2><div>${missed.map(r=>{const c=cardById(r.id);return `<button class="list-row" data-act="peekCard" data-id="${c.id}"><span class="thumb">${cimg(c.id)}</span><span class="grow"><b>${esc(c.ko)} · ${esc(c.roman)}</b><span class="t-small muted meaning" style="display:block">${esc(c.pending?'Meaning pending':c.meaning)}</span></span>${ic('chevron_right')}</button>`;}).join('')}</div>`:''}
+  <div style="flex:1"></div><button class="btn" data-act="keepGoing">Keep going</button><button class="btn o" data-act="resultDone">Done</button></div>`;
+ }});
+
+/* SCR-06 Camera */
+def('camera',{id:'SCR-06',title:'Camera',dark:true,req:'FR-OCR-01 · FR-OCR-11',tips:['First visit asks for camera access (D-04). “Not now” shows the denied state.','“Next scene” points the camera at another street sign.','Night alley has no text: it shows the recognition-failed sheet.'],
+ render(){
+  if(S.cam==='denied') return `<div class="cam" style="background:var(--a-bg);color:var(--a-text)">${appbar('',{icon:'close'})}<div class="empty" style="flex:1;justify-content:center"><div class="emo" aria-hidden="true">📷</div><h1 class="t-h3">Camera access is off</h1><p class="t-small muted" style="margin:0">Allow camera access in Settings to scan signs.</p><div style="height:8px"></div><button class="btn" data-act="openSettingsCam">Open Settings</button><button class="btn text" data-act="gallery">Choose from gallery</button></div></div>`;
+  const sc=SCENES[UI.sceneIdx%SCENES.length];
+  return `<div class="cam"><div class="vf"><img data-scene="${sc.id}" alt="Camera view: ${sc.name}"></div><div class="flash" id="flash"></div>
+  <div class="top"><button class="cbtn" data-act="back" aria-label="Close">${ic('close')}</button><button class="cbtn" data-act="flashCycle" aria-label="Flash">${ic(UI.flash)}</button></div>
+  <div class="guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div style="position:absolute;left:0;right:0;bottom:150px;text-align:center;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8)">Fit the sign in the box</div>
+  <div class="bottom"><button class="gal" data-act="gallery" aria-label="Choose from gallery"><img data-scene="${SCENES[(UI.sceneIdx+1)%SCENES.length].id}" alt=""></button><button class="shutter" data-act="shutter" aria-label="Take photo"></button><button class="nextscene" data-act="nextScene">${ic('refresh')}Next scene</button></div>
+  <div id="reading"></div></div>`;
+ },
+ mount(){ if(S.cam==='unknown') camPermission(); }});
+function camPermission(){
+ dialog({emo:'📷',title:'Scan signs with your camera',body:'SignSwipe uses the camera only to read sign text. Photos stay private unless you share them.',
+  actions:[{label:'Not now',fn:()=>{S.cam='denied';save();render();}},{label:'Continue',kind:'primary',fn:()=>{S.cam='granted';save();render();}}]});
+}
+async function capture(sceneId){
+ const r=$('#reading'); if(r) r.innerHTML=`<div class="reading"><div class="spinner" style="width:36px;height:36px"></div>Reading the sign…</div>`;
+ const f=$('#flash'); if(f){f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
+ const [data]=await Promise.all([sceneData(sceneId),new Promise(res=>setTimeout(res,1200))]);
+ if(r) r.innerHTML='';
+ if(!data.boxes.length){
+  sheet(`<h2 class="t-h3">We couldn't find Korean text</h2><ul class="t-body" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px"><li>Move closer</li><li>Face the sign straight on</li><li>Make sure it's well lit</li></ul><button class="btn" data-act="closeLayer">Try again</button><button class="btn text" data-act="typeInstead" data-scene="${sceneId}">Type it instead</button>`);
+  return;
+ }
+ const ko=data.boxes.filter(b=>!b.latin);const big=[...ko].sort((a,b)=>b.w*b.h-a.w*a.h)[0];
+ UI.select={scene:sceneId,sel:new Set([data.boxes.indexOf(big)])};
+ go('ocr',{scene:sceneId});
+}
+
+/* SCR-07-1 OCR select */
+def('ocr',{id:'SCR-07-1',title:'Select the text',req:'FR-OCR-02 · FR-OCR-03',tips:['Tap boxes or chips to choose what to learn. Latin-only text is dimmed.','Selecting several joins them in reading order.'],
+ render({scene}){
+  const sel=UI.select.sel;
+  return appbar('Select the text',{actions:`<button class="ibtn" data-act="retake" aria-label="Retake">${ic('refresh')}</button>`})+
+  `<div class="body"><div class="ocr-photo" id="ocr-photo"><img data-scene="${scene}" alt="Captured photo"></div>
+  <p class="t-small muted" style="margin:0">Tap the words you want to learn</p><div class="chips" id="ocr-chips"></div>
+  <button class="btn" data-act="ocrNext" ${sel.size?'':'disabled'}>Next</button></div>`;
+ },
+ mount({scene}){
+  sceneData(scene).then(d=>{
+   const sel=UI.select.sel,ph=$('#ocr-photo'); if(!ph) return;
+   ph.insertAdjacentHTML('beforeend',d.boxes.map((b,i)=>`<button class="obox ${sel.has(i)?'sel':''} ${b.latin?'latin':''}" style="left:${b.x/d.w*100}%;top:${b.y/d.h*100}%;width:${b.w/d.w*100}%;height:${b.h/d.h*100}%" data-act="ocrToggle" data-i="${i}" aria-pressed="${sel.has(i)}" aria-label="${esc(b.t)}"></button>`).join(''));
+   $('#ocr-chips').innerHTML=d.boxes.map((b,i)=>`<button class="chip ${sel.has(i)?'sel':''}" data-act="ocrToggle" data-i="${i}" aria-pressed="${sel.has(i)}">${sel.has(i)?ic('check'):''}${esc(b.t)}</button>`).join('');
+  });
+ }});
+
+/* SCR-07-2 Create / edit card */
+def('create',{id:'SCR-07-2',title:'New sign',req:'FR-OCR-04~10',tips:['Edit the Korean text: romanization updates instantly, meaning re-translates after 0.6 s.','Toggle Offline in the panel before saving to see the Pending state.','Pharmacy photo includes a face: “Blur faces” pixelates it.'],
+ render(){
+  const d=UI.draft; const edit=d.mode==='edit';
+  const status=d.status==='loading'?`<div class="skel" style="height:52px"></div><div class="t-cap muted">Translating…</div>`
+   :d.status==='pending'?`<div class="status-box">${ic('schedule')}<span>We'll add the meaning when you're back online.</span></div>`
+   :d.status==='error'?`<div class="status-box">${ic('error')}<span>Couldn't translate. Type the meaning or try again. <button class="btn text" style="width:auto;height:28px;padding:0 4px" data-act="retryTr">Retry</button></span></div>`
+   :d.status==='limit'?`<div class="status-box">${ic('error')}<span>You've used today's auto-translations. Type the meaning yourself or try again tomorrow.</span></div>`:'';
+  return appbar(edit?'Edit sign':'New sign',{backAct:'createBack'})+
+  `<div class="body">
+  <div class="crop-prev"><img id="crop-img" src="${d.img}" alt="Cropped sign">${d.scene?`<button class="cropbtn" data-act="crop">${ic('crop')}Crop</button>`:''}</div>
+  ${d.faceIn?`<label class="check"><input type="checkbox" id="blur" ${d.blur?'checked':''}> Blur faces</label>`:''}
+  <div class="field"><label for="ko">Korean text</label><input class="input" id="ko" value="${esc(d.ko)}" autocomplete="off" lang="ko"><span class="err" id="ko-err">${d.koErr?'Enter Korean text':''}</span></div>
+  <div class="field"><span class="lab">Romanization</span><div style="display:flex;align-items:center;gap:8px"><span class="roman" id="roman" style="flex:1">${esc(romanize(d.ko))||'—'}</span><button class="speak" data-act="speakDraft" aria-label="Play pronunciation">${ic('volume_up')}</button></div></div>
+  <div class="field"><label for="meaning">Meaning ${d.auto&&d.meaning?`<span class="badge">${ic('language')}Auto-translated</span>`:''}</label>${status}<textarea class="input" id="meaning" rows="2" placeholder="What does it mean?">${esc(d.meaning)}</textarea></div>
+  ${d.parts?.length?`<div class="field"><span class="lab">Word by word</span><div class="parts-list">${d.parts.map(p=>`<div><b>${esc(p.ko)}</b> <span class="roman" style="font-size:14px">${esc(p.roman)}</span> · ${esc(p.gloss)}</div>`).join('')}</div></div>`:''}
+  <button class="btn" data-act="saveCard">${edit?'Save changes':'Save'}</button></div>`;
+ },
+ mount(){
+  const d=UI.draft;let t;
+  $('#ko').addEventListener('input',e=>{d.ko=e.target.value;d.dirty=true;$('#roman').textContent=romanize(d.ko)||'—';clearTimeout(t);t=setTimeout(()=>translateDraft(),600);});
+  $('#meaning').addEventListener('input',e=>{d.meaning=e.target.value;d.auto=false;d.dirty=true;const b=$('label[for=meaning] .badge');b?.remove();});
+  $('#blur')?.addEventListener('change',e=>{d.blur=e.target.checked;recrop();});
+ }});
+async function recrop(){const d=UI.draft;const data=await sceneData(d.scene);const r=cropFrom(data,d.boxes,d.zoom,d.blur);d.img=r.url;d.faceIn=r.faceIn;const im=$('#crop-img');if(im)im.src=d.img;}
+async function translateDraft(){
+ const d=UI.draft;if(!d)return;const text=d.ko.trim();
+ if(!/[가-힣]/.test(text)){d.status='';d.parts=[];if(cur().name==='create')render();return;}
+ d.status='loading';if(cur().name==='create'){const m=d.meaning;render();}
+ const res=await analyze(text);if(UI.draft!==d||d.ko.trim()!==text)return;
+ if(res.status==='ok'){if(d.auto||!d.meaning){d.meaning=res.meaning;d.auto=true;}d.parts=res.parts;d.status='';}
+ else {d.status=res.status;if(res.status!=='pending')d.parts=[];}
+ if(cur().name==='create')render();
+}
+async function startDraft(sceneId,idxs){
+ const data=await sceneData(sceneId);const boxes=idxs.map(i=>data.boxes[i]).sort((a,b)=>a.y-b.y||a.x-b.x);
+ const ko=boxes.map(b=>b.t).join(' ');const r=cropFrom(data,boxes,1,true);
+ UI.draft={mode:'new',scene:sceneId,boxes,zoom:1,blur:true,faceIn:r.faceIn,img:r.url,ko,meaning:'',auto:true,parts:[],status:'loading',dirty:false};
+ go('create');translateDraft();
+}
+
+/* SCR-08 My Signs */
+def('my',{id:'SCR-08',title:'My Signs',tabs:true,req:'FR-DECK-05 · FR-OCR-10',tips:['Press and hold a card to enter selection mode, then delete (with Undo).','Filter chips and the sort menu change the grid.','Study my signs runs a session over your own cards only.'],
+ render(){
+  const sel=UI.mySel;
+  if(!S.my.length) return `<div class="appbar"><div class="title" style="font-size:28px;font-weight:700;padding-left:8px">My Signs</div></div><div class="body"><div class="empty" style="margin-top:40px"><div class="emo" aria-hidden="true">📷</div><h2 class="t-h3">No signs yet</h2><p class="t-small muted" style="margin:0;max-width:260px">Scan a sign on the street and it becomes a card you can study.</p><div style="height:8px"></div><button class="btn" style="width:auto" data-act="camera">${ic('photo_camera')}Scan a sign</button></div></div>`;
+  const cnt={all:S.my.length,learning:S.my.filter(c=>{const p=prog(c.id);return p.box>=1&&p.box<=2;}).length,mastered:S.my.filter(c=>learned(c.id)).length,pending:S.my.filter(c=>c.pending).length};
+  let list=S.my.filter(c=>UI.myFilter==='all'||(UI.myFilter==='learning'&&prog(c.id).box>=1&&prog(c.id).box<=2)||(UI.myFilter==='mastered'&&learned(c.id))||(UI.myFilter==='pending'&&c.pending));
+  const sorts={new:(a,b)=>b.created-a.created,old:(a,b)=>a.created-b.created,az:(a,b)=>a.ko.localeCompare(b.ko,'ko'),review:(a,b)=>(prog(a.id).due||9e15)-(prog(b.id).due||9e15)};
+  list.sort(sorts[UI.mySort]);
+  const studyN=S.my.filter(c=>isDue(prog(c.id),now())||isNew(prog(c.id))).length;
+  const head=sel?`<div class="appbar"><button class="ibtn" data-act="selCancel" aria-label="Cancel selection">${ic('close')}</button><div class="title">${sel.size} selected</div><button class="ibtn" data-act="selDelete" aria-label="Delete" ${sel.size?'':'disabled'}>${ic('delete')}</button></div>`
+   :`<div class="appbar"><div class="title" style="font-size:28px;font-weight:700;padding-left:8px">My Signs</div><button class="ibtn" data-act="sortMenu" aria-label="Sort">${ic('sort')}</button></div>`;
+  return head+`<div class="body" style="padding-bottom:${studyN&&!sel?88:24}px"><div class="chips" role="group" aria-label="Filter">${[['all','All'],['learning','Learning'],['mastered','Mastered'],['pending','Pending']].filter(([k])=>k==='all'||cnt[k]).map(([k,l])=>`<button class="chip ${UI.myFilter===k?'sel':''}" data-act="myFilter" data-k="${k}" aria-pressed="${UI.myFilter===k}">${l} ${cnt[k]}</button>`).join('')}</div>
+  ${list.length?`<div class="grid2">${list.map(c=>{const p=prog(c.id),on=sel?.has(c.id);return `<button class="mcard ${on?'sel':''}" data-act="myTap" data-id="${c.id}" data-lp="${c.id}" aria-label="${esc(c.ko)}">${sel?`<span class="selmark">${on?ic('check'):''}</span>`:''}<div class="im">${cimg(c.id)}</div><div class="tx"><span class="ko">${esc(c.ko)}</span><span class="roman" style="font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.roman)}</span><span class="meta"><span class="dots">${dots(p.box)}</span>${c.pending?`<span class="badge pending">${ic('schedule')}Pending</span>`:c.auto?`<span class="badge" title="Auto-translated">${ic('language')}Auto</span>`:''}</span></div></button>`;}).join('')}</div>`:`<div class="empty"><p class="t-body muted" style="margin:0">Nothing here yet</p></div>`}</div>
+  ${studyN&&!sel?`<div class="float-cta"><button class="btn" data-act="studyMy">${ic('play_arrow')}Study my signs (${studyN})</button></div>`:''}`;
+ }});
+
+/* SCR-08-1 My card detail */
+def('myCard',{id:'SCR-08-1',title:'My sign',req:'FR-DECK-05 · FR-OCR-07',tips:['✎ opens the editor. ⋯ → Delete asks for confirmation.'],
+ render({id}){
+  const c=S.my.find(x=>x.id===id); if(!c) return appbar('')+`<div class="body"><p>Deleted.</p></div>`;
+  const p=prog(id);
+  return appbar('',{actions:`<button class="ibtn" data-act="editCard" data-id="${id}" aria-label="Edit">${ic('edit')}</button><button class="ibtn" data-act="myMenu" data-id="${id}" aria-label="More options">${ic('more_horiz')}</button>`})+
+  `<div class="body"><div class="crop-prev" style="aspect-ratio:600/520">${cimg(id,'Sign photo')}</div>
+  <div class="back-ko" style="justify-content:flex-start"><span class="t-h1">${esc(c.ko)}</span><button class="speak" data-act="speak" data-text="${esc(c.ko)}" aria-label="Play pronunciation">${ic('volume_up')}</button></div>
+  <div class="roman">${esc(c.roman)}</div>
+  ${c.pending?`<div><span class="badge pending">${ic('schedule')}Pending</span></div><p class="t-small muted" style="margin:0">Meaning will be added when you're online.</p>`:`<p class="t-h2" style="margin:0">${esc(c.meaning)} ${c.auto?`<span class="badge" style="vertical-align:middle">${ic('language')}Auto</span>`:''}</p>`}
+  ${c.parts?.length?`<div class="field"><span class="lab">Word by word</span><div class="parts" style="justify-content:flex-start">${c.parts.map(x=>`<button class="part" data-act="speak" data-text="${esc(x.ko)}"><b>${esc(x.ko)}</b><span>${esc(x.roman)}</span><em>${esc(x.gloss)}</em></button>`).join('')}</div></div>`:''}
+  <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:4px"><span class="lab t-cap muted">PROGRESS</span>${isNew(p)?`<span>Not studied yet</span>`:`<span><span class="dots">${dots(p.box)}</span> &nbsp;Next review: ${shortDate(p.due)}</span><span class="t-small muted">Reviewed ${p.reviews} time${p.reviews===1?'':'s'}</span>`}</div>
+  <p class="t-cap muted" style="margin:0">Added ${shortDate(c.created)}</p></div>`;
+ }});
+
+/* SCR-09 Stats */
+def('stats',{id:'SCR-09',title:'Stats',tabs:true,req:'FR-PRG-02',tips:['Switch 7 / 30 days. Tap a bar or a calendar day for details.','“Load demo data” in this panel fills two weeks of history.'],
+ render(){
+  const hasAny=Object.values(S.days).some(d=>d.reviews>0);
+  const learnedN=allCards().filter(c=>learned(c.id)).length;
+  const head=`<div class="appbar"><div class="title" style="font-size:28px;font-weight:700;padding-left:8px">Stats</div></div>`;
+  if(!hasAny) return head+`<div class="body"><div class="empty" style="margin-top:40px"><div class="emo" aria-hidden="true">📊</div><p class="t-body" style="margin:0">Your stats will show up after your first session.</p><button class="btn" style="width:auto" data-act="startToday">Start swiping</button></div></div>`;
+  const N=UI.statsRange,base=new Date(now());const days=[];for(let i=N-1;i>=0;i--){const d=new Date(base.getFullYear(),base.getMonth(),base.getDate()-i);days.push({d,k:dayKey(d),v:S.days[dayKey(d)]||{reviews:0,known:0}});}
+  const max=Math.max(5,...days.map(x=>x.v.reviews));const step=Math.ceil(max/3/5)*5||5,top=step*3;
+  const W=330,H=150,L=26,B=20,bw=(W-L)/N;
+  const tot=days.reduce((a,x)=>a+x.v.reviews,0),act=days.filter(x=>x.v.reviews>0).length;
+  const svg=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${N===7?'This week':'Last 30 days'} you studied ${tot} cards on ${act} days">
+   ${[0,1,2,3].map(i=>{const y=H-B-(H-B-8)*i/3;return `<line class="gl" x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+3}" text-anchor="end">${step*i}</text>`;}).join('')}
+   ${days.map((x,i)=>{const h=(H-B-8)*x.v.reviews/top,y=H-B-h,isT=i===N-1;return `<rect class="b ${isT?'today':''} ${UI.statsSel===x.k?'sel':''}" x="${L+i*bw+bw*.18}" y="${y}" width="${bw*.64}" height="${Math.max(h,x.v.reviews?2:0)}" rx="${Math.min(4,bw*.2)}" data-act="statSel" data-k="${x.k}"/><rect x="${L+i*bw}" y="0" width="${bw}" height="${H-B}" fill="transparent" data-act="statSel" data-k="${x.k}" style="cursor:pointer"/>${N===7||i%5===0||isT?`<text class="ax" x="${L+i*bw+bw/2}" y="${H-5}" text-anchor="middle">${N===7?x.d.toLocaleDateString('en-US',{weekday:'narrow'}):x.d.getDate()}</text>`:''}`;}).join('')}
+  </svg>`;
+  const selD=UI.statsSel&&S.days[UI.statsSel];
+  const m=new Date(base.getFullYear(),base.getMonth(),1),dim=new Date(base.getFullYear(),base.getMonth()+1,0).getDate(),off=(m.getDay()+6)%7;
+  const heat=`<div class="heat">${['M','T','W','T','F','S','S'].map(x=>`<span class="dow">${x}</span>`).join('')}${Array.from({length:off},()=>`<span class="pad"></span>`).join('')}${Array.from({length:dim},(_,i)=>{const d=new Date(base.getFullYear(),base.getMonth(),i+1),k=dayKey(d),v=S.days[k]?.reviews||0,lv=v===0?0:v<10?1:v<20?2:v<30?3:4;return `<button class="d lv${lv} ${k===dayKey(now())?'today':''}" data-act="statSel" data-k="${k}" aria-label="${shortDate(d)}: ${v} cards">${lv?`<i style="opacity:${[0,.25,.5,.75,1][lv]}"></i>`:''}<span>${i+1}</span></button>`;}).join('')}</div>`;
+  const decks=[...DECKS.map(d=>({icon:d.icon,title:d.title,m:mastery(d.cards),id:d.id})),...(S.my.length?[{icon:'🪧',title:'My Signs',m:mastery(S.my),id:'my'}]:[])];
+  return head+`<div class="body"><div class="tiles"><div class="tile"><span class="num tnum">🔥${streak()}</span><span class="t-cap">Streak</span></div><div class="tile"><span class="num tnum">🏆${bestStreak()}</span><span class="t-cap">Best</span></div><div class="tile"><span class="num tnum">${learnedN}</span><span class="t-cap">Signs learned</span></div></div>
+  <div class="chips">${[7,30].map(n=>`<button class="chip ${UI.statsRange===n?'sel':''}" data-act="statRange" data-n="${n}" aria-pressed="${UI.statsRange===n}">${n} days</button>`).join('')}</div>
+  <div class="card" style="padding:14px 12px 8px">${svg}<p class="t-cap muted" style="margin:6px 0 0;min-height:16px">${selD?`${shortDate(new Date(UI.statsSel+'T00:00'))}: ${selD.reviews} cards (${selD.known} known)`:UI.statsSel?`${shortDate(new Date(UI.statsSel+'T00:00'))}: no study`:`${tot} cards on ${act} day${act===1?'':'s'} · tap a bar for details`}</p></div>
+  <h2 class="t-h3">${base.toLocaleDateString('en-US',{month:'long'})}</h2>${heat}
+  <h2 class="t-h3">By deck</h2><div>${decks.map(d=>`<button class="list-row" data-act="${d.id==='my'?'tab':'deck'}" data-id="${d.id}" data-to="my"><span style="font-size:24px;width:32px;text-align:center" aria-hidden="true">${d.icon}</span><span class="grow" style="display:flex;flex-direction:column;gap:6px"><span>${d.title}</span><span class="bar"><i style="width:${d.m*100}%"></i></span></span><span class="t-small tnum">${Math.round(d.m*100)}%</span></button>`).join('')}</div></div>`;
+ }});
+
+/* SCR-10 Settings */
+const sw=(key,label,sub='')=>`<div class="row"><span class="grow"><span style="display:block">${label}</span>${sub?`<span class="t-cap muted">${sub}</span>`:''}</span><button class="switch" role="switch" aria-checked="${!!S.settings[key]}" aria-label="${esc(label)}" data-act="toggle" data-k="${key}"></button></div>`;
+const segRow=(key,label,opts)=>`<div class="row" style="flex-wrap:wrap"><span class="grow">${label}</span><div class="seg" style="width:150px">${opts.map(([v,l])=>`<button aria-pressed="${S.settings[key]===v}" data-act="setVal" data-k="${key}" data-v="${v}">${l}</button>`).join('')}</div></div>`;
+def('settings',{id:'SCR-10',title:'Settings',tabs:true,req:'FR-SET-01~05 · FR-ACC-05',tips:['Every setting applies immediately — try the romanization hint, then start a session.','Theme here is the app’s own setting (also in the panel).'],
+ render(){
+  const a=S.account;
+  return `<div class="appbar"><div class="title" style="font-size:28px;font-weight:700;padding-left:8px">Settings</div></div><div class="body" style="gap:8px">
+  <button class="card acct-card" data-act="go" data-to="account">${a?`<span class="avatar">${a.email[0].toUpperCase()}</span><span class="grow"><b>${esc(a.email)}</b><br><span class="t-small" style="color:var(--a-primary)">Backed up ✓</span></span>`:`<span class="avatar">${ic('person')}</span><span class="grow"><b>Guest</b><br><span class="t-small muted">Back up your progress</span></span>`}${ic('chevron_right')}</button>
+  <div class="sec-label">Learning</div><div class="rows">
+   ${segRow('sessionSize','Cards per session',[[10,'10'],[20,'20'],[30,'30']])}${segRow('dailyNew','New signs per day',[[10,'10'],[20,'20'],[40,'40']])}
+   ${sw('romanHint','Romanization hint','Show how to read the sign before flipping')}${sw('autoAudio','Auto-play pronunciation')}${sw('slow','Slow pronunciation')}</div>
+  <div class="sec-label">App</div><div class="rows">
+   <button class="row" data-act="go" data-to="language"><span class="grow">Language</span><span class="val">${LANGS.find(l=>l[0]===S.lang)[1]}</span>${ic('chevron_right')}</button>
+   <div class="row" style="flex-wrap:wrap"><span class="grow">Theme</span><div class="seg" style="width:200px">${[['system','System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button aria-pressed="${S.settings.theme===v}" data-act="setTheme" data-v="${v}">${l}</button>`).join('')}</div></div>
+   ${sw('haptics','Haptic feedback')}
+   <button class="row" data-act="go" data-to="notifications"><span class="grow">Reminders</span><span class="val">${S.settings.reminder?fmtTime(S.settings.reminderTime):'Off'}</span>${ic('chevron_right')}</button></div>
+  <div class="sec-label">Data</div><button class="btn danger" data-act="resetProgress">${ic('delete')}Reset learning progress</button>
+  <div class="sec-label">About</div><div class="rows">
+   ${[['privacy','Privacy policy'],['terms','Terms of service'],['licenses','Open-source licenses']].map(([k,l])=>`<button class="row" data-act="legal" data-k="${k}"><span class="grow">${l}</span>${ic('chevron_right')}</button>`).join('')}
+   <button class="row" data-act="contact"><span class="grow">Contact us</span>${ic('chevron_right')}</button>
+   <div class="row" style="cursor:default"><span class="grow muted">Version 1.0.0 (12)</span></div></div></div>`;
+ }});
+const fmtTime=t=>{const [h,m]=t.split(':').map(Number);return `${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;};
+
+def('language',{id:'SCR-10-1',title:'Language',req:'FR-SET-01',tips:['Selection applies immediately and returns to Settings.'],
+ render:()=>appbar('Language')+`<div class="body"><div class="lang-list" role="radiogroup" aria-label="Language">${LANGS.map(([k,n])=>`<button class="lang-row" role="radio" aria-checked="${S.lang===k}" data-act="setLang2" data-k="${k}"><span>${n}</span><span class="radio ${S.lang===k?'on':''}"></span></button>`).join('')}</div></div>`});
+
+def('account',{id:'SCR-10-2',title:'Account',req:'FR-ACC-01~05',tips:['Continue with Google/Apple simulates linking the anonymous account.','Delete needs “DELETE” typed in a two-step dialog, then wipes the prototype.'],
+ render(){
+  const a=S.account;
+  if(UI.linking) return appbar('Account')+`<div class="body center" style="align-items:center"><div class="spinner" style="width:36px;height:36px;color:var(--a-primary)"></div><p>Signing in with ${UI.linking}…</p></div>`;
+  if(!a) return appbar('Account')+`<div class="body"><div style="font-size:48px;margin-top:16px" aria-hidden="true">☁️</div><h1 class="t-h1">Keep your progress safe</h1><p class="t-body muted" style="margin:0">Sign in to back up and sync across devices.</p>
+   <button class="sso" data-act="link" data-p="Google"><span class="g">G</span>Continue with Google</button><button class="sso apple" data-act="link" data-p="Apple">Continue with Apple</button><div style="flex:1"></div><button class="btn danger" data-act="deleteAccount">Delete all my data</button></div>`;
+  return appbar('Account')+`<div class="body"><div class="card" style="padding:16px;display:flex;gap:12px;align-items:center"><span class="avatar">${a.email[0].toUpperCase()}</span><span class="grow"><b>${esc(a.email)}</b><br><span class="t-small muted">Signed in with ${a.provider}</span></span></div>
+   <button class="btn o" data-act="signOut">Sign out</button><div style="flex:1"></div><button class="btn danger" data-act="deleteAccount">Delete account</button></div>`;
+ }});
+
+def('notifications',{id:'SCR-10-3',title:'Reminders',req:'FR-PRG-03 · FR-PRG-04',tips:['Turning the daily reminder off disables the time picker.'],
+ render:()=>appbar('Reminders')+`<div class="body"><div class="rows">${sw('reminder','Daily reminder','“Time for a quick swipe 🪧”')}
+  <div class="row" style="${S.settings.reminder?'':'opacity:.4'}"><label class="grow" for="rtime">Time</label><input type="time" id="rtime" class="input" style="width:140px;min-height:44px;padding:8px 12px" value="${S.settings.reminderTime}" ${S.settings.reminder?'':'disabled'}></div>
+  ${sw('streakReminder','Streak reminder','Remind me before I lose my streak')}</div></div>`,
+ mount(){$('#rtime')?.addEventListener('change',e=>{S.settings.reminderTime=e.target.value;save();});}});
+
+const LEGAL={privacy:['Privacy policy',['What we collect','Your learning progress, the signs you scan, and your account email if you sign in. Photos stay private to your account unless you choose to share them.'],['What we don’t do','We don’t send scanned text or photos to analytics, and we remove photo location data before upload.'],['Your choices','You can delete your account and all data at any time in Settings → Account.']],
+ terms:['Terms of service',['Using SignSwipe','SignSwipe is a learning aid. Translations, especially automatic ones, may be imperfect.'],['Your content','You keep the rights to photos you take. Only signs you submit for review can become public.']],
+ licenses:['Open-source licenses',['Fonts','Pretendard, Noto Sans KR, Black Han Sans, Do Hyeon — SIL Open Font License 1.1.'],['Libraries','Flutter, Riverpod, Google ML Kit and others — see the full list in the app build.']]};
+def('legal',{id:'SCR-10-4',title:'About',req:'FR-SET-05',tips:['Shown in a web view in the app; bundled copy is used offline.'],
+ render({k}){const [t,...secs]=LEGAL[k];return appbar(t)+`<div class="body legal">${secs.map(([h,p])=>`<h3>${h}</h3><p style="margin:0">${p}</p>`).join('')}<p class="t-cap muted">Prototype copy — final text from legal review.</p></div>`;}});
+
+/* =========================================================================
+   Render
+   ========================================================================= */
+function appIsDark(){const t=S.settings.theme;if(t==='dark')return true;if(t==='light')return false;const r=document.documentElement.getAttribute('data-theme');if(r)return r==='dark';return matchMedia('(prefers-color-scheme: dark)').matches;}
+function render(){
+ const c=cur(),scr=SCREENS[c.name],app=$('#app');
+ app.classList.toggle('app-dark',appIsDark());
+ app.classList.toggle('dark-chrome',!!scr.dark&&c.name==='camera'&&S.cam!=='denied');
+ app.classList.toggle('brand-chrome',c.name==='splash');
+ closeLayer();
+ $('#banner').innerHTML=S.offline&&!scr.dark?`<div class="offline-banner">${ic('cloud_off')}You're offline. Downloaded decks still work.</div>`:'';
+ $('#sb-net').textContent=S.offline?'wifi_off':'wifi';
+ $('#view').innerHTML=`<div class="scr" data-screen="${c.name}">${scr.render(c.params||{})}</div>`;
+ $('#tabbar').innerHTML=scr.tabs?tabbar(c.name):'';
+ scr.mount?.(c.params||{});
+ hydrate($('#view'));hydrate($('#tabbar'));
+ renderPanel();
+}
+function tabbar(active){
+ const t=(k,icon,label)=>`<button class="tab ${active===k?'on':''}" data-act="tab" data-to="${k}" aria-current="${active===k?'page':'false'}"><span class="pill">${ic(icon)}</span>${label}</button>`;
+ return `<nav class="tabbar" aria-label="Main">${t('home','home','Home')}${t('my','signpost','My Signs')}<div><button class="cam-btn" data-act="camera" aria-label="Scan a sign">${ic('photo_camera')}</button></div>${t('stats','bar_chart','Stats')}${t('settings','settings','Settings')}</nav>`;
+}
+
+/* =========================================================================
+   Actions
+   ========================================================================= */
+const A={
+ back, go:e=>go(e.dataset.to), closeLayer, restore:()=>P.demo(), scrimClose:e=>{if(!$('#layer .dialog')||e.dataset.dismiss==='1')closeLayer();},
+ dlg:e=>{const f=DACTS[+e.dataset.i];closeLayer();f();},
+ snackAct:()=>{$('#snackhost').innerHTML='';window.__snackFn?.();},
+ tab:e=>{UI.mySel=null;root(e.dataset.to);},
+ setLang:e=>{S.lang=e.dataset.k;save();render();},
+ setLang2:e=>{S.lang=e.dataset.k;save();if(S.lang!=='en')snack('Prototype shows English UI; the choice is saved.');back();},
+ quizPick:e=>{const st=UI.quiz,q=QUIZ[st.i];st.answered=e.dataset.o;if(st.answered===q.opts[0])st.score++;render();setTimeout(()=>{st.i++;st.answered=null;render();},800);},
+ quizSkip:()=>{S.level=1;go('tutorial');},
+ quizBack:()=>{UI.quiz=null;back();},
+ tutSkip:()=>{S.onboarded=true;save();root('home');},
+ startToday:()=>{if(startSession(null))go('study');else snack(S.offline?'No downloaded decks to study offline.':'Nothing to study right now.');},
+ startExtra:()=>{if(startSession(null,true))go('study');else snack("You've seen every sign. Come back for your next review!");},
+ deck:e=>go('deck',{id:e.dataset.id}),
+ studyDeck:e=>{if(startSession(e.dataset.id,true))go('study');else snack('All signs in this deck are scheduled for later.');},
+ download:e=>{const id=e.dataset.id;S.downloads[id]=0;render();const tick=()=>{if(typeof S.downloads[id]!=='number')return;S.downloads[id]=Math.min(100,S.downloads[id]+12+Math.floor(Math.random()*14));if(S.downloads[id]>=100){S.downloads[id]='done';save();snack('Deck available offline');}if(cur().name==='deck'||cur().name==='home')render();if(S.downloads[id]!=='done')setTimeout(tick,280);};setTimeout(tick,280);},
+ cancelDl:e=>{delete S.downloads[e.dataset.id];render();},
+ removeDl:e=>dialog({title:'Remove offline download?',body:'You can download it again anytime.',actions:[{label:'Cancel'},{label:'Remove',kind:'primary',fn:()=>{delete S.downloads[e.dataset.id];save();render();}}]}),
+ deckMenu:e=>sheet(`<h2 class="t-h3">${DECKS.find(d=>d.id===e.dataset.id).title}</h2><button class="row" data-act="resetDeck" data-id="${e.dataset.id}">${ic('replay')}<span class="grow">Reset this deck</span></button>`),
+ resetDeck:e=>{const d=DECKS.find(x=>x.id===e.dataset.id);dialog({title:'Reset progress?',body:'All review history for this deck will be deleted. This can\'t be undone.',actions:[{label:'Cancel'},{label:'Reset',kind:'danger',fn:()=>{d.cards.forEach(c=>delete S.progress[c.id]);save();render();snack('Deck progress reset');}}]});},
+ ans:e=>UI.deck?.swipe(e.dataset.k==='1'),
+ flip:()=>UI.deck?.flip(),
+ undo:()=>{const h=undo();if(h){render();UI.deck.animateIn(h.known);}},
+ endSession:()=>{UI.session=null;root('home');snack('Progress saved');},
+ speak:e=>speak(e.dataset.text,e.classList.contains('speak')?e:null),
+ cardMenu:e=>{const c=cardById(e.dataset.id);sheet(c.deck==='my'?`<button class="row" data-act="editCard" data-id="${c.id}">${ic('edit')}<span class="grow">Edit card</span></button>`:`<button class="row" data-act="report" data-id="${c.id}">${ic('flag')}<span class="grow">Report a problem</span></button>`);},
+ report:e=>{const c=cardById(e.dataset.id);sheet(`<h2 class="t-h3">Report a problem</h2><p class="t-small muted" style="margin:0">What's wrong with ${esc(c.ko)}?</p><div role="radiogroup" aria-label="Reason">${['Wrong meaning','Wrong romanization','Pronunciation problem','Image problem','Something else'].map((r,i)=>`<label class="check" style="min-height:44px"><input type="radio" name="reason" value="${i}"> ${r}</label>`).join('')}</div><textarea class="input" id="rep-txt" rows="2" maxlength="300" placeholder="Tell us more (optional)"></textarea><span class="t-cap muted" id="rep-n" style="text-align:right">0 / 300</span><button class="btn" id="rep-send" data-act="sendReport" disabled>Send</button>`,el=>{el.addEventListener('change',()=>{$('#rep-send').disabled=!el.querySelector('input[name=reason]:checked');});$('#rep-txt').addEventListener('input',x=>{$('#rep-n').textContent=`${x.target.value.length} / 300`;});});},
+ sendReport:()=>{closeLayer();S.reports++;save();snack(S.offline?"Saved. We'll send it when you're online.":"Thanks! We'll check it.");},
+ peekCard:e=>sheet(`<div style="display:flex;flex-direction:column;gap:10px;position:relative">${backFace(e.dataset.id).replace(/<button class="ibtn card-menu[^]*?<\/button>/,'')}</div>`),
+ keepGoing:()=>{if(startSession(UI.session.scope==='my'?'my':null)||startSession(null,true)){go('study',{},{replace:true});}else{snack("You've seen every sign!");}},
+ resultDone:()=>{const first=!S.firstSessionDone;S.firstSessionDone=true;UI.bumpStreak=!UI.session.studiedBefore;save();root('home');
+  if(first&&!S.notifAsked){S.notifAsked=true;save();dialog({emo:'🔔',title:'Want a daily reminder?',body:'A short nudge helps you keep your streak.',actions:[{label:'Not now',fn:()=>{S.settings.reminder=false;save();}},{label:'Remind me',kind:'primary',fn:()=>{S.settings.reminder=true;save();snack('Reminder set for '+fmtTime(S.settings.reminderTime));}}]});}},
+ camera:()=>{UI.mySel=null;go('camera');},
+ flashCycle:()=>{UI.flash={flash_auto:'flash_on',flash_on:'flash_off',flash_off:'flash_auto'}[UI.flash];render();},
+ nextScene:()=>{UI.sceneIdx=(UI.sceneIdx+1)%SCENES.length;render();},
+ shutter:()=>capture(SCENES[UI.sceneIdx%SCENES.length].id),
+ gallery:()=>sheet(`<h2 class="t-h3">Recent photos</h2><div class="gallery">${SCENES.map(s=>`<button data-act="pickPhoto" data-id="${s.id}" aria-label="${s.name}"><img data-scene="${s.id}" alt=""></button>`).join('')}</div>`),
+ pickPhoto:e=>{closeLayer();const id=e.dataset.id;if(cur().name!=='camera'||S.cam==='denied'){UI.sceneIdx=SCENES.findIndex(s=>s.id===id);}capture(id);},
+ openSettingsCam:()=>{S.cam='granted';save();snack('In the app this opens system settings. Access granted for the demo.');render();},
+ typeInstead:async e=>{closeLayer();const data=await sceneData(e.dataset.scene);const box={x:data.w*.2,y:data.h*.3,w:data.w*.6,h:data.h*.25};const r=cropFrom(data,[box]);UI.draft={mode:'new',scene:e.dataset.scene,boxes:[box],zoom:1,blur:true,faceIn:false,img:r.url,ko:'',meaning:'',auto:true,parts:[],status:'',dirty:false};go('create');setTimeout(()=>$('#ko')?.focus(),50);},
+ ocrToggle:e=>{const i=+e.dataset.i,s=UI.select.sel;s.has(i)?s.delete(i):s.add(i);render();},
+ retake:()=>back(),
+ ocrNext:()=>startDraft(UI.select.scene,[...UI.select.sel]),
+ retryTr:()=>translateDraft(),
+ speakDraft:e=>speak(UI.draft.ko,e),
+ crop:()=>{const d=UI.draft;sheet(`<h2 class="t-h3">Crop</h2><div class="crop-prev"><img id="crop-sheet-img" src="${d.img}" alt=""></div><label class="field"><span class="lab">Zoom out</span><input type="range" id="zoom" min="1" max="2" step="0.05" value="${d.zoom}" style="accent-color:var(--a-primary)"></label><button class="btn" data-act="closeLayer">Done</button>`,el=>{$('#zoom').addEventListener('input',async x=>{d.zoom=+x.target.value;await recrop();$('#crop-sheet-img').src=d.img;});});},
+ createBack:()=>{if(UI.draft?.dirty||UI.draft?.mode==='new')dialog({title:'Discard this sign?',body:"Your photo and edits won't be saved.",actions:[{label:'Keep editing'},{label:'Discard',kind:'primary',fn:()=>{UI.draft=null;back();}}]});else{UI.draft=null;back();}},
+ saveCard:()=>{
+  const d=UI.draft;if(!/[가-힣]/.test(d.ko)){d.koErr=true;render();return;}
+  const base={ko:d.ko.trim(),roman:romanize(d.ko.trim()),meaning:d.meaning.trim(),auto:d.auto&&!!d.meaning,parts:d.parts||[],pending:d.status==='pending'&&!d.meaning.trim(),img:d.img};
+  if(d.mode==='edit'){const c=S.my.find(x=>x.id===d.id);Object.assign(c,base);save();UI.draft=null;back();snack('Changes saved');return;}
+  const c={id:'my-'+Date.now(),deck:'my',level:1,style:'shop',created:now(),...base};S.my.unshift(c);save();UI.draft=null;UI.select=null;
+  root('my');snack('Added to My Signs','Study now',()=>{if(startSession('my'))go('study');});
+ },
+ myFilter:e=>{UI.myFilter=e.dataset.k;render();},
+ sortMenu:()=>sheet(`<h2 class="t-h3">Sort by</h2><div role="radiogroup">${[['new','Newest'],['old','Oldest'],['az','가나다 (A–Z)'],['review','Needs review']].map(([k,l])=>`<button class="lang-row" role="radio" aria-checked="${UI.mySort===k}" data-act="setSort" data-k="${k}"><span>${l}</span><span class="radio ${UI.mySort===k?'on':''}"></span></button>`).join('')}</div>`),
+ setSort:e=>{UI.mySort=e.dataset.k;render();},
+ myTap:e=>{if(UI.lpFired){UI.lpFired=false;return;}const id=e.dataset.id;if(UI.mySel){UI.mySel.has(id)?UI.mySel.delete(id):UI.mySel.add(id);render();}else go('myCard',{id});},
+ myCard:e=>go('myCard',{id:e.dataset.id}),
+ selCancel:()=>{UI.mySel=null;render();},
+ selDelete:()=>{const ids=[...UI.mySel];dialog({title:`Delete ${ids.length} sign${ids.length>1?'s':''}?`,body:'Their photos and progress will be removed.',actions:[{label:'Cancel'},{label:'Delete',kind:'danger',fn:()=>deleteMy(ids)}]});},
+ myMenu:e=>sheet(`<button class="row" data-act="delOne" data-id="${e.dataset.id}" style="color:var(--a-error)">${ic('delete')}<span class="grow">Delete</span></button>`),
+ delOne:e=>{const id=e.dataset.id;dialog({title:'Delete 1 sign?',body:'Its photo and progress will be removed.',actions:[{label:'Cancel'},{label:'Delete',kind:'danger',fn:()=>{root('my');deleteMy([id]);}}]});},
+ editCard:e=>{closeLayer();const c=S.my.find(x=>x.id===e.dataset.id);UI.draft={mode:'edit',id:c.id,scene:null,img:c.img,ko:c.ko,meaning:c.meaning,auto:c.auto,parts:c.parts,status:c.pending?'pending':'',dirty:false};go('create');},
+ studyMy:()=>{if(startSession('my'))go('study');else snack('Your signs are scheduled for later.');},
+ statRange:e=>{UI.statsRange=+e.dataset.n;UI.statsSel=null;render();},
+ statSel:e=>{UI.statsSel=UI.statsSel===e.dataset.k?null:e.dataset.k;render();},
+ toggle:e=>{const k=e.dataset.k;S.settings[k]=!S.settings[k];save();render();if(k==='haptics'&&S.settings.haptics)haptic();},
+ setVal:e=>{S.settings[e.dataset.k]=+e.dataset.v;save();render();},
+ setTheme:e=>{S.settings.theme=e.dataset.v;save();render();},
+ resetProgress:()=>dialog({title:'Reset progress?',body:'All review history and your streak will be deleted. This can\'t be undone.',actions:[{label:'Cancel'},{label:'Reset',kind:'danger',fn:()=>{S.progress={};S.days={};save();render();snack('Progress reset');}}]}),
+ legal:e=>go('legal',{k:e.dataset.k}),
+ contact:()=>sheet(`<h2 class="t-h3">Contact us</h2><p class="t-body" style="margin:0">Email <b style="user-select:all">support@signswipe.app</b></p><p class="t-small muted" style="margin:0">The app opens your mail app with the version (1.0.0 · 12) filled in.</p><button class="btn" data-act="closeLayer">OK</button>`),
+ link:e=>{if(S.offline){snack('Connect to the internet to sign in.');return;}const p=e.dataset.p;UI.linking=p;render();setTimeout(()=>{UI.linking=null;if(Math.random()<0&&p)return;S.account={provider:p,email:p==='Apple'?'traveler@privaterelay.example':'traveler@example.com'};save();render();snack('Your progress is now backed up');},1100);},
+ signOut:()=>dialog({title:'Sign out?',body:'Your progress stays in your account.',actions:[{label:'Cancel'},{label:'Sign out',kind:'primary',fn:()=>{S.account=null;save();render();}}]}),
+ deleteAccount:()=>dialog({title:'Delete your account?',body:'This permanently deletes your progress, photos and account. This can\'t be undone.',actions:[{label:'Cancel'},{label:'Continue',kind:'danger',fn:()=>setTimeout(()=>dialog({title:'Type DELETE to confirm',input:{placeholder:'DELETE'},actions:[{label:'Cancel'},{label:'Delete account',kind:'danger',needs:'DELETE',fn:wipe}]}),0)}]}),
+};
+function deleteMy(ids){
+ const removed=S.my.filter(c=>ids.includes(c.id)),prev={};ids.forEach(id=>{if(S.progress[id])prev[id]=S.progress[id];delete S.progress[id];});
+ S.my=S.my.filter(c=>!ids.includes(c.id));UI.mySel=null;save();render();
+ snack(`${ids.length} sign${ids.length>1?'s':''} deleted`,'Undo',()=>{S.my=[...removed,...S.my].sort((a,b)=>b.created-a.created);Object.assign(S.progress,prev);save();render();});
+}
+function wipe(){try{localStorage.removeItem('signswipe-proto-v1');}catch(e){}S=DEFAULTS();UI.session=null;UI.quiz=null;UI.tut=null;root('splash');}
+
+document.getElementById('app').addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=A[el.dataset.act];if(f){e.preventDefault();f(el);}});
+
+/* long-press: deck peek + My Signs selection */
+let lpTimer=null;
+document.getElementById('app').addEventListener('pointerdown',e=>{
+ const peek=e.target.closest('[data-peek]');if(peek){lpTimer=setTimeout(()=>peek.classList.add('peek'),450);const up=()=>{clearTimeout(lpTimer);peek.classList.remove('peek');window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);return;}
+ const lp=e.target.closest('[data-lp]');if(lp&&!UI.mySel){lpTimer=setTimeout(()=>{UI.lpFired=true;UI.mySel=new Set([lp.dataset.lp]);haptic();render();},500);const up=()=>{clearTimeout(lpTimer);window.removeEventListener('pointerup',up);};window.addEventListener('pointerup',up);}
+});
+document.getElementById('app').addEventListener('contextmenu',e=>{if(e.target.closest('[data-lp],[data-peek],.sc'))e.preventDefault();});
+
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea'))return;
+ const n=cur().name;if(!['study','tutorial'].includes(n)||$('#layer').innerHTML)return;
+ if(e.key==='ArrowRight'){UI.deck?.swipe(true);e.preventDefault();}
+ else if(e.key==='ArrowLeft'){UI.deck?.swipe(false);e.preventDefault();}
+ else if(e.key===' '||e.key==='Enter'){UI.deck?.flip();e.preventDefault();}
+ else if((e.key==='z'||e.key==='Z')&&n==='study'){A.undo();}
+});
+
+/* =========================================================================
+   Review panel
+   ========================================================================= */
+const JUMPS=[['splash','SCR-00','Splash'],['lang','SCR-01-1','Language'],['quiz','SCR-01-2','Reading check'],['tutorial','SCR-01-3','Tutorial'],['home','SCR-02','Home'],['deck','SCR-02-1','Deck detail'],['study','SCR-03','Swipe study'],['camera','SCR-06','Camera'],['my','SCR-08','My Signs'],['stats','SCR-09','Stats'],['settings','SCR-10','Settings'],['account','SCR-10-2','Account']];
+function renderPanel(){
+ const c=cur(),s=SCREENS[c.name],off=S.clock;const d=Math.floor(off/DAY),m=Math.round(off%DAY/MIN);
+ $('#panel').innerHTML=`<div class="pn-sec" aria-live="polite"><span class="eyebrow">Current screen</span><span class="pn-id">${s.id}</span><h2 class="pn-title">${s.title}</h2><p class="pn-req">${s.req}</p>${s.tips?`<ul class="pn-tips">${s.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div>
+ <div class="pn-sec"><span class="eyebrow">Simulate</span>
+  <div class="pn-row"><span>Offline mode</span><button class="pswitch" role="switch" aria-checked="${S.offline}" aria-label="Offline mode" data-pact="offline"></button></div>
+  <div class="pn-row"><span>App theme</span><div class="pbtns">${[['system','System'],['light','Light'],['dark','Dark']].map(([v,l])=>`<button class="pbtn ${S.settings.theme===v?'on':''}" data-pact="theme" data-v="${v}">${l}</button>`).join('')}</div></div>
+  <div class="pn-row"><span>Clock <span class="clock">${off?`+${d}d ${m}m`:'now'}</span></span><div class="pbtns"><button class="pbtn" data-pact="clock" data-v="${10*MIN}">+10 min</button><button class="pbtn" data-pact="clock" data-v="${DAY}">+1 day</button>${off?`<button class="pbtn" data-pact="clock0">Reset</button>`:''}</div></div>
+  <div class="pbtns"><button class="pbtn" data-pact="demo">Load demo data</button><button class="pbtn" data-pact="reset">Start over</button></div></div>
+ <div class="pn-sec"><span class="eyebrow">Jump to screen</span><div class="jump">${JUMPS.map(([k,id,t])=>`<button class="${c.name===k?'cur':''}" data-pact="jump" data-k="${k}"><small>${id}</small>${t}</button>`).join('')}</div></div>
+ <div class="pn-sec keys"><span class="eyebrow">Pronunciation</span><span>${AUDIO?`Typecast voice <b>은경</b> · ${Object.keys(AUDIO).length} recorded clips. Signs you scan use device speech when no clip exists.`:'Device speech (Typecast clips not loaded).'}</span></div>
+ <div class="pn-sec keys"><span class="eyebrow">Keyboard (study)</span><span><kbd>←</kbd> don't know &nbsp;<kbd>→</kbd> know it &nbsp;<kbd>Space</kbd> flip &nbsp;<kbd>Z</kbd> undo</span></div>`;
+}
+const P={
+ offline:()=>{S.offline=!S.offline;save();
+  if(!S.offline){const pend=S.my.filter(c=>c.pending);if(pend.length){Promise.all(pend.map(c=>analyze(c.ko).then(r=>{if(r.status==='ok'){c.meaning=r.meaning;c.parts=r.parts;c.auto=true;c.pending=false;}}))).then(()=>{save();render();const n=pend.filter(c=>!c.pending).length;if(n)snack(`Meanings added to ${n} sign${n>1?'s':''}`);});}}
+  render();},
+ theme:e=>{S.settings.theme=e.dataset.v;save();render();},
+ clock:e=>{S.clock+=+e.dataset.v;save();render();},
+ clock0:()=>{S.clock=0;save();render();},
+ reset:()=>{wipe();},
+ demo:async()=>{
+  const t0=Date.now()+S.clock;const days={};
+  for(let i=13;i>=1;i--){if(i===7||i===8)continue;const k=dayKey(t0-i*DAY);const r=8+Math.floor(Math.random()*26);days[k]={reviews:r,known:Math.round(r*(.6+Math.random()*.3)),newCards:Math.min(10,Math.floor(r/3))};}
+  S.days=days;S.progress={};
+  const ids=Object.keys(OFFICIAL).filter(k=>!k.startsWith('q-'));shuffle(ids).slice(0,24).forEach((id,i)=>{const box=1+(i%6);S.progress[id]={box,state:box<=2?'learning':box===6?'mastered':'review',due:t0+(i%3===0?-DAY:INTERVALS[box]),reviews:box+1,lapses:i%4===0?1:0,last:t0-DAY};});
+  const mk1=async(sid,idx,ago)=>{const d=await sceneData(sid);const b=idx.map(i=>d.boxes[i]);const r=cropFrom(d,b);const ko=b.map(x=>x.t).join(' ');const l=lookup(ko);return{id:'my-'+sid+idx.join(''),deck:'my',level:1,style:'shop',created:t0-ago*DAY,ko,roman:romanize(ko),meaning:l?.meaning||'',auto:true,parts:l?.parts||[],pending:false,img:r.url};};
+  S.my=await Promise.all([mk1('g1',[0],1),mk1('g2',[0],3),mk1('g4',[0,1],5)]);
+  S.progress[S.my[1].id]={box:2,state:'learning',due:t0-MIN,reviews:2,lapses:0,last:t0-2*DAY};
+  S.onboarded=true;S.firstSessionDone=true;S.notifAsked=true;S.downloads={food:'done',transit:'done'};S.cam='granted';
+  save();UI.session=null;root('home');snack('Demo data loaded: 2 weeks of history and 3 scanned signs');
+ },
+ jump:e=>{
+  const k=e.dataset.k;UI.mySel=null;
+  if(k==='quiz')UI.quiz=null;if(k==='tutorial')UI.tut=null;
+  if(k==='study'){if(!startSession(null)&&!startSession(null,true)){snack('No cards left — use Start over.');return;}UI.stack=[{name:'home'},{name:'study'}];render();return;}
+  if(k==='deck'){UI.stack=[{name:'home'},{name:'deck',params:{id:'food'}}];render();return;}
+  if(['camera','account'].includes(k)){UI.stack=[{name:k==='camera'?'home':'settings'},{name:k}];render();return;}
+  root(k);
+ }
+};
+document.getElementById('panel').addEventListener('click',e=>{const el=e.target.closest('[data-pact]');if(el)P[el.dataset.pact](el);});
+
+/* theme follows the viewer when the app theme is "System" */
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>render());
+new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* status bar clock */
+setInterval(()=>{const d=new Date(now());$('#sb-time').textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;},10000);
+$('#sb-time').textContent=(d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`)(new Date(now()));
+
+render();
+</script>
