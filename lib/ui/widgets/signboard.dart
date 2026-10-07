@@ -1,0 +1,182 @@
+import 'package:flutter/material.dart';
+
+import '../../models/sign_card.dart';
+
+/// Front-of-card image: the sign photo when bundled, otherwise a styled
+/// signboard drawn from the card's text and [SignStyle].
+class Signboard extends StatelessWidget {
+  const Signboard({super.key, required this.card, this.compact = false});
+
+  final SignCard card;
+
+  /// Smaller padding and text for thumbnails on the card back.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = card.imageAsset;
+    if (asset != null) {
+      return Image.asset(asset, fit: BoxFit.cover, semanticLabel: 'Sign photo');
+    }
+    final look = _SignLook.of(card);
+    return Semantics(
+      label: 'Korean sign',
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: look.scene),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(compact ? 10 : 24),
+            child: _Panel(card: card, look: look, compact: compact),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Panel extends StatelessWidget {
+  const _Panel({required this.card, required this.look, required this.compact});
+
+  final SignCard card;
+  final _SignLook look;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        card.textKo,
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: compact ? 28 : 64,
+          fontWeight: FontWeight.w900,
+          color: look.foreground,
+          letterSpacing: compact ? 1 : 4,
+          shadows: look.glow
+              ? [Shadow(color: look.foreground.withValues(alpha: 0.6), blurRadius: compact ? 6 : 16)]
+              : null,
+        ),
+      ),
+    );
+
+    return Container(
+      constraints: BoxConstraints(minHeight: compact ? 48 : 120),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 28, vertical: compact ? 8 : 20),
+      decoration: BoxDecoration(
+        color: look.panel,
+        borderRadius: BorderRadius.circular(look.radius * (compact ? 0.5 : 1)),
+        border: look.border == null ? null : Border.all(color: look.border!, width: compact ? 2 : 5),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (look.accent != null) ...[
+            Container(
+              width: compact ? 6 : 12,
+              height: compact ? 28 : 64,
+              decoration: BoxDecoration(color: look.accent, borderRadius: BorderRadius.circular(3)),
+            ),
+            SizedBox(width: compact ? 8 : 16),
+          ],
+          if (look.icon != null) ...[
+            Icon(look.icon, color: look.iconColor ?? look.foreground, size: compact ? 24 : 52),
+            SizedBox(width: compact ? 6 : 14),
+          ],
+          Flexible(child: text),
+        ],
+      ),
+    );
+  }
+}
+
+/// Colors and decoration for each [SignStyle].
+class _SignLook {
+  const _SignLook({
+    required this.scene,
+    required this.panel,
+    required this.foreground,
+    this.border,
+    this.accent,
+    this.icon,
+    this.iconColor,
+    this.radius = 10,
+    this.glow = false,
+  });
+
+  final Gradient scene;
+  final Color panel;
+  final Color foreground;
+  final Color? border;
+  final Color? accent;
+  final IconData? icon;
+  final Color? iconColor;
+  final double radius;
+  final bool glow;
+
+  static const _street = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF2B3440), Color(0xFF59636E)],
+  );
+  static const _wall = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFD7D2C8), Color(0xFFB9B2A5)],
+  );
+  static const _station = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFCFD8DC), Color(0xFF90A4AE)],
+  );
+
+  factory _SignLook.of(SignCard card) {
+    final custom = card.color == null ? null : Color(card.color!);
+    switch (card.style) {
+      case SignStyle.shop:
+        return _SignLook(
+          scene: _street,
+          panel: custom ?? const Color(0xFFE5532D),
+          foreground: Colors.white,
+          glow: true,
+        );
+      case SignStyle.transit:
+        return _SignLook(
+          scene: _station,
+          panel: custom ?? const Color(0xFF1B2A4A),
+          foreground: Colors.white,
+          accent: const Color(0xFFFFC107),
+          icon: card.textKo.contains('출구') ? Icons.north_east : null,
+          radius: 6,
+        );
+      case SignStyle.notice:
+        return _SignLook(
+          scene: _wall,
+          panel: custom ?? Colors.white,
+          foreground: custom == null ? const Color(0xFF263238) : Colors.white,
+          border: custom == null ? const Color(0xFF263238) : null,
+          radius: 8,
+        );
+      case SignStyle.warning:
+        return _SignLook(
+          scene: _wall,
+          panel: custom ?? Colors.white,
+          foreground: custom == null ? const Color(0xFFC62828) : Colors.white,
+          border: custom == null ? const Color(0xFFC62828) : null,
+          icon: custom == null ? Icons.do_not_disturb_alt : Icons.directions_run,
+          radius: 8,
+        );
+      case SignStyle.medical:
+        return _SignLook(
+          scene: _street,
+          panel: custom ?? const Color(0xFF2E7D32),
+          foreground: Colors.white,
+          icon: Icons.add_box,
+          iconColor: custom == null ? Colors.white : const Color(0xFF66BB6A),
+          glow: true,
+        );
+    }
+  }
+}

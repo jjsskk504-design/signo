@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-build",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tool/serve_web.mjs", "8080"],
+      "port": 8080
+    }
+  ]
+}

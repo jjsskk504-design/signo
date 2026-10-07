@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "decks": [
+    {
+      "id": "food",
+      "title": { "en": "Food & Cafés", "ko": "음식점·카페" },
+      "category": "food",
+      "level": 1,
+      "icon": "🍜",
+      "cards": [
+        {
+          "id": "food-bunsik", "textKo": "분식", "romanization": "bunsik", "level": 1, "style": "shop", "color": "0xFFE5532D",
+          "meaning": { "en": "Snack bar — cheap Korean comfort food like tteokbokki, gimbap and ramyeon" },
+          "breakdown": [
+            { "ko": "분", "roman": "bun", "gloss": { "en": "flour" } },
+            { "ko": "식", "roman": "sik", "gloss": { "en": "food" } }
+          ],
+          "tip": { "en": "Great for a fast, budget meal. Order at the counter or from the wall menu." }
+        },
+        {
+          "id": "food-gimbap", "textKo": "김밥", "romanization": "gimbap", "level": 1, "style": "shop", "color": "0xFF2E7D32",
+          "meaning": { "en": "Gimbap — rice and fillings rolled in seaweed" },
+          "breakdown": [
+            { "ko": "김", "roman": "gim", "gloss": { "en": "dried seaweed" } },
+            { "ko": "밥", "roman": "bap", "gloss": { "en": "cooked rice" } }
+          ]
+        },
+        {
+          "id": "food-gukbap", "textKo": "국밥", "romanization": "gukbap", "level": 1, "style": "shop", "color": "0xFF6D4C41",
+          "meaning": { "en": "Gukbap — rice served in a hot soup" },
+          "breakdown": [
+            { "ko": "국", "roman": "guk", "gloss": { "en": "soup" } },
+            { "ko": "밥", "roman": "bap", "gloss": { "en": "cooked rice" } }
+          ],
+          "tip": { "en": "Many gukbap places are open late or 24 hours." }
+        },
+        {
+          "id": "food-samgyeopsal", "textKo": "삼겹살", "romanization": "samgyeopsal", "level": 2, "style": "shop", "color": "0xFFB71C1C",
+          "meaning": { "en": "Samgyeopsal — grilled pork belly (Korean BBQ)" },
+          "breakdown": [
+            { "ko": "삼", "roman": "sam", "gloss": { "en": "three" } },
+            { "ko": "겹", "roman": "gyeop", "gloss": { "en": "layer" } },
+            { "ko": "살", "roman": "sal", "gloss": { "en": "meat, flesh" } }
+          ],
+          "tip": { "en": "BBQ restaurants usually require an order of at least two servings." }
+        },
+        {
+          "id": "food-tteokbokki", "textKo": "떡볶이", "romanization": "tteokbokki", "level": 2, "style": "shop", "color": "0xFFD84315",
+          "meaning": { "en": "Tteokbokki — rice cakes in spicy red sauce" },
+          "breakdown": [
+            { "ko": "떡", "roman": "tteok", "gloss": { "en": "rice cake" } },
+            { "ko": "볶이", "roman": "bokki", "gloss": { "en": "stir-fried dish" } }
+          ]
+        },
+        {
+          "id": "food-chikin", "textKo": "치킨", "romanization": "chikin", "level": 1, "style": "shop", "color": "0xFFF9A825",
+          "meaning": { "en": "Fried chicken (from English \"chicken\")" },
+          "breakdown": [
+            { "ko": "치킨", "roman": "chikin", "gloss": { "en": "chicken (loanword)" } }
+          ],
+          "tip": { "en": "치맥 (chimaek) = chicken + beer, a classic combo." }
+        },
+        {
+          "id": "food-keopi", "textKo": "커피", "romanization": "keopi", "level": 1, "style": "shop", "color": "0xFF4E342E",
+          "meaning": { "en": "Coffee (loanword)" },
+          "breakdown": [
+            { "ko": "커피", "roman": "keopi", "gloss": { "en": "coffee" } }
+          ],
+          "tip": { "en": "Korean has no 'f' sound, so English f becomes ㅍ (p)." }
+        },
+        {
+          "id": "food-matjip", "textKo": "맛집", "romanization": "matjip", "level": 2, "style": "shop", "color": "0xFFAD1457",
+          "meaning": { "en": "A restaurant famous for tasty food" },
+          "breakdown": [
+            { "ko": "맛", "roman": "mat", "gloss": { "en": "taste" } },
+            { "ko": "집", "roman": "jip", "gloss": { "en": "house, place" } }
+          ]
+        },
+        {
+          "id": "food-yeongeopjung", "textKo": "영업중", "romanization": "yeongeopjung", "level": 2, "style": "notice", "color": "0xFF1565C0",
+          "meaning": { "en": "Open — currently doing business" },
+          "breakdown": [
+            { "ko": "영업", "roman": "yeongeop", "gloss": { "en": "business" } },
+            { "ko": "중", "roman": "jung", "gloss": { "en": "in progress" } }
+          ],
+          "tip": { "en": "Look for 준비중 (junbijung, 'preparing') when a shop is closed for a break." }
+        },
+        {
+          "id": "food-pojang", "textKo": "포장 가능", "romanization": "pojang ganeung", "level": 3, "style": "notice", "color": "0xFF00695C",
+          "meaning": { "en": "Takeout available" },
+          "breakdown": [
+            { "ko": "포장", "roman": "pojang", "gloss": { "en": "packing, takeout" } },
+            { "ko": "가능", "roman": "ganeung", "gloss": { "en": "possible" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transit",
+      "title": { "en": "Getting Around", "ko": "교통" },
+      "category": "transport",
+      "level": 1,
+      "icon": "🚇",
+      "cards": [
+        {
+          "id": "transit-jihacheol", "textKo": "지하철", "romanization": "jihacheol", "level": 1, "style": "transit",
+          "meaning": { "en": "Subway, metro" },
+          "breakdown": [
+            { "ko": "지하", "roman": "jiha", "gloss": { "en": "underground" } },
+            { "ko": "철", "roman": "cheol", "gloss": { "en": "iron (railway)" } }
+          ]
+        },
+        {
+          "id": "transit-chulgu", "textKo": "출구", "romanization": "chulgu", "level": 1, "style": "transit",
+          "meaning": { "en": "Exit" },
+          "breakdown": [
+            { "ko": "출", "roman": "chul", "gloss": { "en": "go out" } },
+            { "ko": "구", "roman": "gu", "gloss": { "en": "opening" } }
+          ],
+          "tip": { "en": "Subway exits are numbered. Map apps tell you which exit number to use." }
+        },
+        {
+          "id": "transit-ipgu", "textKo": "입구", "romanization": "ipgu", "level": 1, "style": "transit",
+          "meaning": { "en": "Entrance" },
+          "breakdown": [
+            { "ko": "입", "roman": "ip", "gloss": { "en": "enter" } },
+            { "ko": "구", "roman": "gu", "gloss": { "en": "opening" } }
+          ]
+        },
+        {
+          "id": "transit-garataneun", "textKo": "갈아타는 곳", "romanization": "garataneun got", "level": 3, "style": "transit",
+          "meaning": { "en": "Transfer — where to change lines" },
+          "breakdown": [
+            { "ko": "갈아타는", "roman": "garataneun", "gloss": { "en": "changing (vehicles)" } },
+            { "ko": "곳", "roman": "got", "gloss": { "en": "place" } }
+          ]
+        },
+        {
+          "id": "transit-taneun", "textKo": "타는 곳", "romanization": "taneun got", "level": 2, "style": "transit",
+          "meaning": { "en": "Boarding area, platform" },
+          "breakdown": [
+            { "ko": "타는", "roman": "taneun", "gloss": { "en": "riding, boarding" } },
+            { "ko": "곳", "roman": "got", "gloss": { "en": "place" } }
+          ]
+        },
+        {
+          "id": "transit-jeongnyujang", "textKo": "버스 정류장", "romanization": "beoseu jeongnyujang", "level": 2, "style": "transit", "color": "0xFF1E88E5",
+          "meaning": { "en": "Bus stop" },
+          "breakdown": [
+            { "ko": "버스", "roman": "beoseu", "gloss": { "en": "bus" } },
+            { "ko": "정류장", "roman": "jeongnyujang", "gloss": { "en": "stop, station" } }
+          ]
+        },
+        {
+          "id": "transit-taeksi", "textKo": "택시", "romanization": "taeksi", "level": 1, "style": "transit", "color": "0xFFF57F17",
+          "meaning": { "en": "Taxi" },
+          "breakdown": [
+            { "ko": "택시", "roman": "taeksi", "gloss": { "en": "taxi (loanword)" } }
+          ]
+        },
+        {
+          "id": "transit-gyotongkadeu", "textKo": "교통카드", "romanization": "gyotongkadeu", "level": 2, "style": "transit", "color": "0xFF00897B",
+          "meaning": { "en": "Transit card (e.g. T-money)" },
+          "breakdown": [
+            { "ko": "교통", "roman": "gyotong", "gloss": { "en": "transportation" } },
+            { "ko": "카드", "roman": "kadeu", "gloss": { "en": "card" } }
+          ],
+          "tip": { "en": "Buy and top up transit cards at convenience stores." }
+        },
+        {
+          "id": "transit-maepyoso", "textKo": "매표소", "romanization": "maepyoso", "level": 3, "style": "transit",
+          "meaning": { "en": "Ticket office" },
+          "breakdown": [
+            { "ko": "매", "roman": "mae", "gloss": { "en": "sell" } },
+            { "ko": "표", "roman": "pyo", "gloss": { "en": "ticket" } },
+            { "ko": "소", "roman": "so", "gloss": { "en": "place" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notices",
+      "title": { "en": "Notices & Warnings", "ko": "안내·경고" },
+      "category": "notice",
+      "level": 1,
+      "icon": "⚠️",
+      "cards": [
+        {
+          "id": "notice-miseyo", "textKo": "미세요", "romanization": "miseyo", "level": 1, "style": "notice",
+          "meaning": { "en": "Push (on doors)" },
+          "breakdown": [
+            { "ko": "미", "roman": "mi", "gloss": { "en": "push (from 밀다)" } },
+            { "ko": "세요", "roman": "seyo", "gloss": { "en": "please (polite request)" } }
+          ]
+        },
+        {
+          "id": "notice-danggiseyo", "textKo": "당기세요", "romanization": "danggiseyo", "level": 1, "style": "notice",
+          "meaning": { "en": "Pull (on doors)" },
+          "breakdown": [
+            { "ko": "당기", "roman": "danggi", "gloss": { "en": "pull (from 당기다)" } },
+            { "ko": "세요", "roman": "seyo", "gloss": { "en": "please (polite request)" } }
+          ]
+        },
+        {
+          "id": "notice-hwajangsil", "textKo": "화장실", "romanization": "hwajangsil", "level": 1, "style": "notice",
+          "meaning": { "en": "Restroom, toilet" },
+          "breakdown": [
+            { "ko": "화장", "roman": "hwajang", "gloss": { "en": "makeup" } },
+            { "ko": "실", "roman": "sil", "gloss": { "en": "room" } }
+          ],
+          "tip": { "en": "Subway stations have free public restrooms." }
+        },
+        {
+          "id": "notice-geumyeon", "textKo": "금연", "romanization": "geumyeon", "level": 1, "style": "warning",
+          "meaning": { "en": "No smoking" },
+          "breakdown": [
+            { "ko": "금", "roman": "geum", "gloss": { "en": "forbid" } },
+            { "ko": "연", "roman": "yeon", "gloss": { "en": "smoke" } }
+          ],
+          "tip": { "en": "금 (forbid) appears in many warnings: 금지 = prohibited." }
+        },
+        {
+          "id": "notice-churipgeumji", "textKo": "출입금지", "romanization": "churipgeumji", "level": 2, "style": "warning",
+          "meaning": { "en": "No entry, keep out" },
+          "breakdown": [
+            { "ko": "출입", "roman": "churip", "gloss": { "en": "going in and out" } },
+            { "ko": "금지", "roman": "geumji", "gloss": { "en": "prohibited" } }
+          ]
+        },
+        {
+          "id": "notice-bisanggu", "textKo": "비상구", "romanization": "bisanggu", "level": 2, "style": "warning", "color": "0xFF2E7D32",
+          "meaning": { "en": "Emergency exit" },
+          "breakdown": [
+            { "ko": "비상", "roman": "bisang", "gloss": { "en": "emergency" } },
+            { "ko": "구", "roman": "gu", "gloss": { "en": "opening, exit" } }
+          ]
+        },
+        {
+          "id": "notice-juchajang", "textKo": "주차장", "romanization": "juchajang", "level": 2, "style": "notice", "color": "0xFF1565C0",
+          "meaning": { "en": "Parking lot" },
+          "breakdown": [
+            { "ko": "주차", "roman": "jucha", "gloss": { "en": "parking" } },
+            { "ko": "장", "roman": "jang", "gloss": { "en": "place, lot" } }
+          ]
+        },
+        {
+          "id": "notice-hyumu", "textKo": "휴무", "romanization": "hyumu", "level": 2, "style": "notice",
+          "meaning": { "en": "Closed (day off)" },
+          "breakdown": [
+            { "ko": "휴", "roman": "hyu", "gloss": { "en": "rest" } },
+            { "ko": "무", "roman": "mu", "gloss": { "en": "work, duty" } }
+          ],
+          "tip": { "en": "정기휴무 (jeonggihyumu) = regular closing day." }
+        },
+        {
+          "id": "notice-gongsajung", "textKo": "공사중", "romanization": "gongsajung", "level": 3, "style": "warning",
+          "meaning": { "en": "Under construction" },
+          "breakdown": [
+            { "ko": "공사", "roman": "gongsa", "gloss": { "en": "construction work" } },
+            { "ko": "중", "roman": "jung", "gloss": { "en": "in progress" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "title": { "en": "Shops & Services", "ko": "편의시설·서비스" },
+      "category": "services",
+      "level": 1,
+      "icon": "🏪",
+      "cards": [
+        {
+          "id": "svc-pyeonuijeom", "textKo": "편의점", "romanization": "pyeonuijeom", "level": 1, "style": "shop", "color": "0xFF00838F",
+          "meaning": { "en": "Convenience store" },
+          "breakdown": [
+            { "ko": "편의", "roman": "pyeonui", "gloss": { "en": "convenience" } },
+            { "ko": "점", "roman": "jeom", "gloss": { "en": "store" } }
+          ],
+          "tip": { "en": "점 (store) is a common ending: 서점 = bookstore, 본점 = main branch." }
+        },
+        {
+          "id": "svc-eunhaeng", "textKo": "은행", "romanization": "eunhaeng", "level": 1, "style": "shop", "color": "0xFF283593",
+          "meaning": { "en": "Bank" },
+          "breakdown": [
+            { "ko": "은", "roman": "eun", "gloss": { "en": "silver" } },
+            { "ko": "행", "roman": "haeng", "gloss": { "en": "firm, shop" } }
+          ]
+        },
+        {
+          "id": "svc-noraebang", "textKo": "노래방", "romanization": "noraebang", "level": 1, "style": "shop", "color": "0xFF6A1B9A",
+          "meaning": { "en": "Karaoke room" },
+          "breakdown": [
+            { "ko": "노래", "roman": "norae", "gloss": { "en": "song" } },
+            { "ko": "방", "roman": "bang", "gloss": { "en": "room" } }
+          ],
+          "tip": { "en": "방 (room) shows up everywhere: PC방 = internet café." }
+        },
+        {
+          "id": "svc-setakso", "textKo": "세탁소", "romanization": "setakso", "level": 2, "style": "shop", "color": "0xFF0277BD",
+          "meaning": { "en": "Laundry, dry cleaner" },
+          "breakdown": [
+            { "ko": "세탁", "roman": "setak", "gloss": { "en": "laundry" } },
+            { "ko": "소", "roman": "so", "gloss": { "en": "place" } }
+          ]
+        },
+        {
+          "id": "svc-budongsan", "textKo": "부동산", "romanization": "budongsan", "level": 3, "style": "shop", "color": "0xFF37474F",
+          "meaning": { "en": "Real estate agency" },
+          "breakdown": [
+            { "ko": "부동", "roman": "budong", "gloss": { "en": "immovable" } },
+            { "ko": "산", "roman": "san", "gloss": { "en": "property" } }
+          ]
+        },
+        {
+          "id": "svc-miyongsil", "textKo": "미용실", "romanization": "miyongsil", "level": 2, "style": "shop", "color": "0xFFC2185B",
+          "meaning": { "en": "Hair salon" },
+          "breakdown": [
+            { "ko": "미용", "roman": "miyong", "gloss": { "en": "beauty" } },
+            { "ko": "실", "roman": "sil", "gloss": { "en": "room" } }
+          ]
+        },
+        {
+          "id": "svc-ucheguk", "textKo": "우체국", "romanization": "ucheguk", "level": 2, "style": "shop", "color": "0xFFD32F2F",
+          "meaning": { "en": "Post office" },
+          "breakdown": [
+            { "ko": "우체", "roman": "uche", "gloss": { "en": "postal" } },
+            { "ko": "국", "roman": "guk", "gloss": { "en": "office, bureau" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medical",
+      "title": { "en": "Health & Medical", "ko": "의료·약국" },
+      "category": "medical",
+      "level": 2,
+      "icon": "💊",
+      "cards": [
+        {
+          "id": "med-yakguk", "textKo": "약국", "romanization": "yakguk", "level": 1, "style": "medical",
+          "meaning": { "en": "Pharmacy" },
+          "breakdown": [
+            { "ko": "약", "roman": "yak", "gloss": { "en": "medicine" } },
+            { "ko": "국", "roman": "guk", "gloss": { "en": "office, bureau" } }
+          ],
+          "tip": { "en": "On Sundays and holidays only designated pharmacies (당번약국) are open." }
+        },
+        {
+          "id": "med-byeongwon", "textKo": "병원", "romanization": "byeongwon", "level": 1, "style": "medical",
+          "meaning": { "en": "Hospital, clinic" },
+          "breakdown": [
+            { "ko": "병", "roman": "byeong", "gloss": { "en": "illness" } },
+            { "ko": "원", "roman": "won", "gloss": { "en": "institution" } }
+          ]
+        },
+        {
+          "id": "med-eunggeupsil", "textKo": "응급실", "romanization": "eunggeupsil", "level": 2, "style": "warning", "color": "0xFFC62828",
+          "meaning": { "en": "Emergency room" },
+          "breakdown": [
+            { "ko": "응급", "roman": "eunggeup", "gloss": { "en": "emergency" } },
+            { "ko": "실", "roman": "sil", "gloss": { "en": "room" } }
+          ],
+          "tip": { "en": "Call 119 for an ambulance. 1330 is the tourist help line with interpreters." }
+        },
+        {
+          "id": "med-chigwa", "textKo": "치과", "romanization": "chigwa", "level": 2, "style": "medical",
+          "meaning": { "en": "Dentist" },
+          "breakdown": [
+            { "ko": "치", "roman": "chi", "gloss": { "en": "tooth" } },
+            { "ko": "과", "roman": "gwa", "gloss": { "en": "department" } }
+          ]
+        },
+        {
+          "id": "med-naegwa", "textKo": "내과", "romanization": "naegwa", "level": 2, "style": "medical",
+          "meaning": { "en": "Internal medicine clinic (general doctor for colds, stomach aches)" },
+          "breakdown": [
+            { "ko": "내", "roman": "nae", "gloss": { "en": "inside" } },
+            { "ko": "과", "roman": "gwa", "gloss": { "en": "department" } }
+          ]
+        },
+        {
+          "id": "med-soagwa", "textKo": "소아과", "romanization": "soagwa", "level": 3, "style": "medical",
+          "meaning": { "en": "Pediatrics, children's clinic" },
+          "breakdown": [
+            { "ko": "소아", "roman": "soa", "gloss": { "en": "child" } },
+            { "ko": "과", "roman": "gwa", "gloss": { "en": "department" } }
+          ]
+        },
+        {
+          "id": "med-hanuiwon", "textKo": "한의원", "romanization": "hanuiwon", "level": 3, "style": "medical", "color": "0xFF5D4037",
+          "meaning": { "en": "Traditional Korean medicine clinic (acupuncture, herbal medicine)" },
+          "breakdown": [
+            { "ko": "한의", "roman": "hanui", "gloss": { "en": "Korean medicine" } },
+            { "ko": "원", "roman": "won", "gloss": { "en": "institution" } }
+          ]
+        }
+      ]
+    }
+  ]
+}
