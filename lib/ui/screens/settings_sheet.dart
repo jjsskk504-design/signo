@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/settings.dart';
 import '../../state/providers.dart';
+import 'credits_page.dart';
 
 /// SCR-10 (subset for M1): study and accessibility preferences.
 Future<void> showSettingsSheet(BuildContext context) => showModalBottomSheet<void>(
@@ -95,6 +96,21 @@ class _SettingsSheet extends ConsumerWidget {
               onChanged: (v) => notifier.update((x) => x.copyWith(swipeSound: v)),
             ),
             const Divider(height: 32),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Photo credits'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PhotoCreditsPage())),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.description_outlined),
+              title: const Text('Open-source licenses'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showLicensePage(context: context, applicationName: 'SignSwipe'),
+            ),
+            const SizedBox(height: 8),
             TextButton.icon(
               style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
               icon: const Icon(Icons.delete_outline),

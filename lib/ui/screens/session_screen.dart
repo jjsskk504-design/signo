@@ -6,13 +6,14 @@ import '../../state/providers.dart';
 import '../../state/session_controller.dart';
 import '../../state/swipe_sound.dart';
 import '../../state/tts.dart';
+import '../theme.dart';
 import '../widgets/card_faces.dart';
 import '../widgets/flip_card.dart';
 import '../widgets/swipe_deck.dart';
 import 'result_view.dart';
 
-const knownColor = Color(0xFF2E9E5B);
-const unknownColor = Color(0xFFEF6C00);
+const knownColor = AppTheme.known;
+const unknownColor = AppTheme.unknown;
 
 /// SCR-03: the swipe study screen. Shows [ResultView] once the queue is empty.
 class SessionScreen extends ConsumerStatefulWidget {
@@ -226,8 +227,8 @@ class _BigButton extends StatelessWidget {
         backgroundColor: color,
         foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(56),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        shape: const StadiumBorder(),
+        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
       ),
       icon: Icon(icon),
       label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)),

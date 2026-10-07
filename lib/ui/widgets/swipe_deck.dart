@@ -258,8 +258,8 @@ class _Stamp extends StatelessWidget {
   final bool known;
   final double opacity;
 
-  static const knownColor = Color(0xFF2E9E5B);
-  static const unknownColor = Color(0xFFEF6C00);
+  static const knownColor = Color(0xFF078A00);
+  static const unknownColor = Color(0xFFF26B00);
 
   @override
   Widget build(BuildContext context) {

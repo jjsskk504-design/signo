@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/deck.dart';
+import '../models/sign_photo.dart';
 
 /// Loads the official decks. In M1 they ship as a bundled JSON asset;
 /// M3 replaces this with Firestore sync plus a local cache (FR-DECK-04).
@@ -10,12 +11,21 @@ class ContentRepository {
   ContentRepository({AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
 
   static const assetPath = 'assets/content/decks.json';
+  static const photosPath = 'assets/content/photos.json';
 
   final AssetBundle _bundle;
 
   Future<List<Deck>> loadDecks() async {
     final raw = await _bundle.loadString(assetPath);
     return parseDecks(raw);
+  }
+
+  /// Real sign photos with credits and readable areas, by key.
+  Future<Map<String, SignPhoto>> loadPhotos() async => parsePhotos(await _bundle.loadString(photosPath));
+
+  static Map<String, SignPhoto> parsePhotos(String raw) {
+    final photos = (jsonDecode(raw) as Map<String, dynamic>)['photos'] as Map<String, dynamic>;
+    return {for (final e in photos.entries) e.key: SignPhoto.fromJson(e.key, e.value as Map<String, dynamic>)};
   }
 
   static List<Deck> parseDecks(String raw) {

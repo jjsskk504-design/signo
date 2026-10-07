@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/sign_card.dart';
 import '../../state/providers.dart';
 import '../../state/tts.dart';
+import '../screens/card_photo_page.dart';
 import 'signboard.dart';
 
 /// Shared rounded card shell.
@@ -37,6 +38,8 @@ class CardFront extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final showHint = ref.watch(settingsProvider.select((s) => s.showRomanHint));
+    final key = card.photo;
+    final photo = key == null ? null : ref.watch(photoProvider(key));
     final theme = Theme.of(context);
     return CardShell(
       child: Column(
@@ -47,6 +50,18 @@ class CardFront extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
             child: Column(
               children: [
+                if (photo != null && photo.areas.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('explore-photo'),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => CardPhotoPage(card: card, photo: photo),
+                      )),
+                      icon: const Icon(Icons.zoom_in, size: 18),
+                      label: Text('Explore photo · ${photo.areas.length}'),
+                    ),
+                  ),
                 if (showHint)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),

@@ -8,6 +8,7 @@ import '../models/card_progress.dart';
 import '../models/deck.dart';
 import '../models/settings.dart';
 import '../models/sign_card.dart';
+import '../models/sign_photo.dart';
 
 /// Overridden in `main()` with the loaded instance.
 final sharedPreferencesProvider = Provider<SharedPreferences>(
@@ -23,6 +24,11 @@ final progressRepositoryProvider =
 final contentRepositoryProvider = Provider<ContentRepository>((ref) => ContentRepository());
 
 final decksProvider = FutureProvider<List<Deck>>((ref) => ref.watch(contentRepositoryProvider).loadDecks());
+
+final photosProvider = FutureProvider<Map<String, SignPhoto>>((ref) => ref.watch(contentRepositoryProvider).loadPhotos());
+
+/// The bundled photo with this key, once loaded.
+final photoProvider = Provider.family<SignPhoto?, String>((ref, key) => ref.watch(photosProvider).valueOrNull?[key]);
 
 final allCardsProvider = Provider<List<SignCard>>((ref) {
   final decks = ref.watch(decksProvider).valueOrNull ?? const <Deck>[];

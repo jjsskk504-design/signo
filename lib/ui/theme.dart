@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+
+/// Design v2 (UI spec §2): one bold brand green, warm paper-grey background,
+/// white cards and pill-shaped controls. Only "what to do now" is green.
+abstract final class AppTheme {
+  static const brand = Color(0xFF0A9A00);
+  static const known = Color(0xFF078A00);
+  static const unknown = Color(0xFFF26B00);
+
+  static const _light = ColorScheme(
+    brightness: Brightness.light,
+    primary: Color(0xFF078A00),
+    onPrimary: Colors.white,
+    primaryContainer: Color(0xFFE2F3DD),
+    onPrimaryContainer: Color(0xFF0B3B07),
+    secondary: Color(0xFF3F5F3A),
+    onSecondary: Colors.white,
+    secondaryContainer: Color(0xFFEAEAE5),
+    onSecondaryContainer: Color(0xFF121212),
+    tertiary: Color(0xFF8A6A00),
+    onTertiary: Colors.white,
+    tertiaryContainer: Color(0xFFFFF4D6),
+    onTertiaryContainer: Color(0xFF5A4300),
+    error: Color(0xFFD32F2F),
+    onError: Colors.white,
+    surface: Color(0xFFF2F2EE),
+    onSurface: Color(0xFF121212),
+    onSurfaceVariant: Color(0xFF5F5F5A),
+    surfaceContainerLowest: Colors.white,
+    surfaceContainerLow: Colors.white,
+    surfaceContainer: Color(0xFFF7F7F4),
+    surfaceContainerHigh: Color(0xFFEAEAE5),
+    surfaceContainerHighest: Color(0xFFE2E2DC),
+    outline: Color(0xFF8C8C86),
+    outlineVariant: Color(0xFFD9D9D3),
+  );
+
+  static const _dark = ColorScheme(
+    brightness: Brightness.dark,
+    primary: Color(0xFF3CC43C),
+    onPrimary: Color(0xFF04210A),
+    primaryContainer: Color(0xFF183A16),
+    onPrimaryContainer: Color(0xFFCDEFC6),
+    secondary: Color(0xFFA9C9A2),
+    onSecondary: Color(0xFF102010),
+    secondaryContainer: Color(0xFF252925),
+    onSecondaryContainer: Color(0xFFF2F4F1),
+    tertiary: Color(0xFFF5D27A),
+    onTertiary: Color(0xFF3A2C00),
+    tertiaryContainer: Color(0xFF3A3220),
+    onTertiaryContainer: Color(0xFFFBE7B0),
+    error: Color(0xFFFF6F6F),
+    onError: Color(0xFF2B0000),
+    surface: Color(0xFF0F110F),
+    onSurface: Color(0xFFF2F4F1),
+    onSurfaceVariant: Color(0xFFA6ABA4),
+    surfaceContainerLowest: Color(0xFF1A1D1A),
+    surfaceContainerLow: Color(0xFF1A1D1A),
+    surfaceContainer: Color(0xFF1E211E),
+    surfaceContainerHigh: Color(0xFF252925),
+    surfaceContainerHighest: Color(0xFF2E332E),
+    outline: Color(0xFF6C726A),
+    outlineVariant: Color(0xFF353B34),
+  );
+
+  static ThemeData light() => _build(_light);
+  static ThemeData dark() => _build(_dark);
+
+  static ThemeData _build(ColorScheme s) {
+    const pill = StadiumBorder();
+    final base = ThemeData(
+      colorScheme: s,
+      useMaterial3: true,
+      scaffoldBackgroundColor: s.surface,
+      // Korean and emoji glyphs; the system picks its own when these are absent.
+      fontFamilyFallback: const ['Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Color Emoji', 'Segoe UI Emoji'],
+    );
+    final text = base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface);
+    return base.copyWith(
+      textTheme: text.copyWith(
+        headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.3),
+        titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -.2),
+        titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w700, fontSize: 15),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: s.surface,
+        foregroundColor: s.onSurface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: text.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+      ),
+      cardTheme: CardThemeData(
+        color: s.surfaceContainerLowest,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: s.outlineVariant),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(minimumSize: const Size(64, 52), shape: pill, textStyle: text.labelLarge),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(64, 48),
+          shape: pill,
+          foregroundColor: s.onSurface,
+          side: BorderSide(color: s.outlineVariant, width: 1.5),
+          backgroundColor: s.surfaceContainerLowest,
+          textStyle: text.labelLarge,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: pill, foregroundColor: s.primary)),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: const CircleBorder())),
+      chipTheme: base.chipTheme.copyWith(
+        shape: pill,
+        side: BorderSide(color: s.outlineVariant, width: 1.5),
+        backgroundColor: s.surfaceContainerLowest,
+        selectedColor: s.primary,
+        secondarySelectedColor: s.primary,
+        labelStyle: text.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+        secondaryLabelStyle: text.labelMedium?.copyWith(color: s.onPrimary, fontWeight: FontWeight.w600),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: s.primary,
+        linearTrackColor: s.surfaceContainerHigh,
+        linearMinHeight: 6,
+      ),
+      snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: s.surface, surfaceTintColor: Colors.transparent),
+      dividerTheme: DividerThemeData(color: s.outlineVariant),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? s.onPrimary : null),
+        trackColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? s.primary : null),
+      ),
+    );
+  }
+}

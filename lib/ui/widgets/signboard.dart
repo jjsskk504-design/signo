@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/sign_card.dart';
+import '../../state/providers.dart';
 
-/// Front-of-card image: the sign photo when bundled, otherwise a styled
-/// signboard drawn from the card's text and [SignStyle].
-class Signboard extends StatelessWidget {
+/// Front-of-card image: the real sign photo when the card has one, shown
+/// whole and never cropped (UI spec §2.5), otherwise a styled signboard drawn
+/// from the card's text and [SignStyle].
+class Signboard extends ConsumerWidget {
   const Signboard({super.key, required this.card, this.compact = false});
 
   final SignCard card;
@@ -13,10 +16,21 @@ class Signboard extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
-    final asset = card.imageAsset;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final key = card.photo;
+    final photo = key == null ? null : ref.watch(photoProvider(key));
+    final asset = photo?.asset ?? card.imageAsset;
     if (asset != null) {
-      return Image.asset(asset, fit: BoxFit.cover, semanticLabel: 'Sign photo');
+      return ColoredBox(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        child: Padding(
+          padding: EdgeInsets.all(compact ? 4 : 10),
+          child: Image.asset(asset, fit: BoxFit.contain, semanticLabel: 'Korean sign photo'),
+        ),
+      );
+    }
+    if (key != null && ref.watch(photosProvider).isLoading) {
+      return ColoredBox(color: Theme.of(context).colorScheme.surfaceContainerHigh);
     }
     final look = _SignLook.of(card);
     return Semantics(

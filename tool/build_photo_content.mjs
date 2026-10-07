@@ -1,0 +1,117 @@
+// Builds the app's photo content from the prototype's data, so both use the
+// same Commons photos, areas and translations:
+//   node tool/build_photo_content.mjs
+// Reads docs/prototype.html (PHOTOS, CARD_PHOTO, PHOTO_REGIONS, EXTRA_REGIONS,
+// SCENES, SIGN_TR) and writes
+//   assets/photos/<key>.jpg          the card photos
+//   assets/content/photos.json       credits, size and readable areas per photo
+//   assets/content/decks.json        each card with a photo gets "photo": <key>
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const html = readFileSync(join(root, 'docs', 'prototype.html'), 'utf8');
+
+/** The object/array literal that starts at [from] (a "{" or "["). */
+function literalAt(from) {
+  const open = html[from], close = open === '{' ? '}' : ']';
+  let depth = 0, quote = null;
+  for (let i = from; i < html.length; i++) {
+    const c = html[i];
+    if (quote) {
+      if (c === '\\') i++;
+      else if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') quote = c;
+    else if (c === open) depth++;
+    else if (c === close && --depth === 0) return html.slice(from, i + 1);
+  }
+  throw new Error('unterminated literal');
+}
+const evalLiteral = src => new Function(`return (${src});`)();
+function constant(name) {
+  const at = html.indexOf(`const ${name}=`);
+  if (at < 0) throw new Error(`missing ${name}`);
+  return evalLiteral(literalAt(html.indexOf('=', at) + 1));
+}
+function assigned(name) {
+  const at = html.indexOf(`Object.assign(${name},`);
+  return at < 0 ? {} : evalLiteral(literalAt(html.indexOf(',', at) + 1));
+}
+
+const PHOTOS = { ...constant('PHOTOS'), ...assigned('PHOTOS') };
+const CARD_PHOTO = constant('CARD_PHOTO');
+const PHOTO_REGIONS = constant('PHOTO_REGIONS');
+const EXTRA_REGIONS = constant('EXTRA_REGIONS');
+const SCENES = constant('SCENES');
+const SIGN_TR = { ...constant('SIGN_TR'), ...assigned('SIGN_TR') };
+
+/** Width and height of a JPEG (SOF marker) or PNG (IHDR); some Commons
+ *  files keep a .jpg name but are PNG. */
+function imageSize(file) {
+  const b = readFileSync(file);
+  if (b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  let i = 2;
+  while (i < b.length) {
+    if (b[i] !== 0xff) { i++; continue; }
+    const m = b[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  throw new Error('no size: ' + file);
+}
+
+/** Same rule as the prototype's signLang and the app's languageFromScript. */
+function langOf(t, kana) {
+  if (/[가-힣]/.test(t)) return 'ko';
+  if (/[぀-ヿ]/.test(t)) return 'ja';
+  if (/[一-鿿]/.test(t)) return kana ? 'ja' : 'zh';
+  if (SIGN_TR[t]) return SIGN_TR[t][0];
+  return /\p{L}/u.test(t) ? 'en' : null;
+}
+
+const keys = [...new Set(Object.values(CARD_PHOTO).map(c => c.p))];
+mkdirSync(join(root, 'assets', 'photos'), { recursive: true });
+const photos = {};
+for (const key of keys) {
+  const src = join(root, 'docs', 'photos', PHOTOS[key].file);
+  copyFileSync(src, join(root, 'assets', 'photos', PHOTOS[key].file));
+  const [w, h] = imageSize(src);
+  const scene = SCENES.find(s => s.p === key && !s.blur);
+  const raw = [...(PHOTO_REGIONS[key] || scene?.boxes || []), ...(EXTRA_REGIONS[key] || [])];
+  const kana = raw.some(r => r.t && /[぀-ヿ]/.test(r.t));
+  const r4 = v => Math.round(v * 1e4) / 1e4;
+  const areas = raw
+    .map(r => {
+      const box = [r4(r.b[0] / w), r4(r.b[1] / h), r4(r.b[2] / w), r4(r.b[3] / h)];
+      if (r.sym) return { symbol: r.sym, box };
+      const lang = langOf(r.t, kana);
+      const tr = SIGN_TR[r.t]?.[1];
+      return { text: r.t, ...(lang ? { lang } : {}), ...(tr ? { tr } : {}), box };
+    })
+    .sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
+  const p = PHOTOS[key];
+  photos[key] = {
+    asset: `assets/photos/${p.file}`,
+    width: w,
+    height: h,
+    credit: { title: p.title, artist: p.artist, license: p.license, licenseUrl: p.licenseUrl, page: p.page },
+    areas,
+  };
+}
+writeFileSync(join(root, 'assets', 'content', 'photos.json'), JSON.stringify({ version: 1, photos }, null, 1) + '\n');
+
+const decksPath = join(root, 'assets', 'content', 'decks.json');
+// Edit the text in place so the hand-kept layout of decks.json stays as is.
+let linked = 0;
+const text = readFileSync(decksPath, 'utf8')
+  .replace(/"photo": "[^"]*", /g, '')
+  .replace(/"id": "([^"]+)", /g, (m, id) => {
+    if (!CARD_PHOTO[id]) return m;
+    linked++;
+    return `${m}"photo": "${CARD_PHOTO[id].p}", `;
+  });
+writeFileSync(decksPath, text);
+console.log(`${keys.length} photos, ${linked} cards linked`);

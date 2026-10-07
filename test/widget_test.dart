@@ -61,13 +61,13 @@ void main() {
     await tester.tap(find.text('Start learning'));
     await tester.pumpAndSettle();
 
-    expect(find.text("Today's study"), findsOneWidget);
+    expect(find.text('Start swiping'), findsOneWidget);
     expect(find.text('Food & Cafés'), findsOneWidget);
   });
 
   testWidgets('full session: flip, swipe right, button left, results', (tester) async {
     await pumpApp(tester);
-    expect(find.text('2 new'), findsOneWidget);
+    expect(find.text('0 to review · 2 new'), findsOneWidget);
 
     await tester.tap(find.text('Start swiping'));
     await tester.pumpAndSettle();
@@ -99,8 +99,10 @@ void main() {
 
     await tester.tap(find.text('Back to home'));
     await tester.pumpAndSettle();
-    expect(find.text('3 / 20 cards today'), findsOneWidget);
-    expect(find.text('🔥'), findsOneWidget);
+    expect(find.text('3/20'), findsOneWidget);
+    // The streak flame is lit once today's study has started.
+    final flame = tester.widget<Icon>(find.byIcon(Icons.local_fire_department));
+    expect(flame.color, const Color(0xFFFF6A3D));
   });
 
   testWidgets('a short drag snaps back without answering', (tester) async {

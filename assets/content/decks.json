@@ -18,7 +18,7 @@
           "tip": { "en": "Great for a fast, budget meal. Order at the counter or from the wall menu." }
         },
         {
-          "id": "food-gimbap", "textKo": "김밥", "romanization": "gimbap", "level": 1, "style": "shop", "color": "0xFF2E7D32",
+          "id": "food-gimbap", "photo": "gimbap7", "textKo": "김밥", "romanization": "gimbap", "level": 1, "style": "shop", "color": "0xFF2E7D32",
           "meaning": { "en": "Gimbap — rice and fillings rolled in seaweed" },
           "breakdown": [
             { "ko": "김", "roman": "gim", "gloss": { "en": "dried seaweed" } },
@@ -26,7 +26,7 @@
           ]
         },
         {
-          "id": "food-gukbap", "textKo": "국밥", "romanization": "gukbap", "level": 1, "style": "shop", "color": "0xFF6D4C41",
+          "id": "food-gukbap", "photo": "gukbap", "textKo": "국밥", "romanization": "gukbap", "level": 1, "style": "shop", "color": "0xFF6D4C41",
           "meaning": { "en": "Gukbap — rice served in a hot soup" },
           "breakdown": [
             { "ko": "국", "roman": "guk", "gloss": { "en": "soup" } },
@@ -35,7 +35,7 @@
           "tip": { "en": "Many gukbap places are open late or 24 hours." }
         },
         {
-          "id": "food-samgyeopsal", "textKo": "삼겹살", "romanization": "samgyeopsal", "level": 2, "style": "shop", "color": "0xFFB71C1C",
+          "id": "food-samgyeopsal", "photo": "samgyeop", "textKo": "삼겹살", "romanization": "samgyeopsal", "level": 2, "style": "shop", "color": "0xFFB71C1C",
           "meaning": { "en": "Samgyeopsal — grilled pork belly (Korean BBQ)" },
           "breakdown": [
             { "ko": "삼", "roman": "sam", "gloss": { "en": "three" } },
@@ -61,7 +61,7 @@
           "tip": { "en": "치맥 (chimaek) = chicken + beer, a classic combo." }
         },
         {
-          "id": "food-keopi", "textKo": "커피", "romanization": "keopi", "level": 1, "style": "shop", "color": "0xFF4E342E",
+          "id": "food-keopi", "photo": "keopi", "textKo": "커피", "romanization": "keopi", "level": 1, "style": "shop", "color": "0xFF4E342E",
           "meaning": { "en": "Coffee (loanword)" },
           "breakdown": [
             { "ko": "커피", "roman": "keopi", "gloss": { "en": "coffee" } }
@@ -111,7 +111,7 @@
           ]
         },
         {
-          "id": "transit-chulgu", "textKo": "출구", "romanization": "chulgu", "level": 1, "style": "transit",
+          "id": "transit-chulgu", "photo": "ex5", "textKo": "출구", "romanization": "chulgu", "level": 1, "style": "transit",
           "meaning": { "en": "Exit" },
           "breakdown": [
             { "ko": "출", "roman": "chul", "gloss": { "en": "go out" } },
@@ -136,7 +136,7 @@
           ]
         },
         {
-          "id": "transit-taneun", "textKo": "타는 곳", "romanization": "taneun got", "level": 2, "style": "transit",
+          "id": "transit-taneun", "photo": "taneun0", "textKo": "타는 곳", "romanization": "taneun got", "level": 2, "style": "transit",
           "meaning": { "en": "Boarding area, platform" },
           "breakdown": [
             { "ko": "타는", "roman": "taneun", "gloss": { "en": "riding, boarding" } },
@@ -194,7 +194,7 @@
           ]
         },
         {
-          "id": "notice-danggiseyo", "textKo": "당기세요", "romanization": "danggiseyo", "level": 1, "style": "notice",
+          "id": "notice-danggiseyo", "photo": "yak9", "textKo": "당기세요", "romanization": "danggiseyo", "level": 1, "style": "notice",
           "meaning": { "en": "Pull (on doors)" },
           "breakdown": [
             { "ko": "당기", "roman": "danggi", "gloss": { "en": "pull (from 당기다)" } },
@@ -202,7 +202,7 @@
           ]
         },
         {
-          "id": "notice-hwajangsil", "textKo": "화장실", "romanization": "hwajangsil", "level": 1, "style": "notice",
+          "id": "notice-hwajangsil", "photo": "hwajang4", "textKo": "화장실", "romanization": "hwajangsil", "level": 1, "style": "notice",
           "meaning": { "en": "Restroom, toilet" },
           "breakdown": [
             { "ko": "화장", "roman": "hwajang", "gloss": { "en": "makeup" } },
@@ -220,7 +220,7 @@
           "tip": { "en": "금 (forbid) appears in many warnings: 금지 = prohibited." }
         },
         {
-          "id": "notice-churipgeumji", "textKo": "출입금지", "romanization": "churipgeumji", "level": 2, "style": "warning",
+          "id": "notice-churipgeumji", "photo": "churip0", "textKo": "출입금지", "romanization": "churipgeumji", "level": 2, "style": "warning",
           "meaning": { "en": "No entry, keep out" },
           "breakdown": [
             { "ko": "출입", "roman": "churip", "gloss": { "en": "going in and out" } },
@@ -236,7 +236,7 @@
           ]
         },
         {
-          "id": "notice-juchajang", "textKo": "주차장", "romanization": "juchajang", "level": 2, "style": "notice", "color": "0xFF1565C0",
+          "id": "notice-juchajang", "photo": "jucha2", "textKo": "주차장", "romanization": "juchajang", "level": 2, "style": "notice", "color": "0xFF1565C0",
           "meaning": { "en": "Parking lot" },
           "breakdown": [
             { "ko": "주차", "roman": "jucha", "gloss": { "en": "parking" } },
@@ -270,7 +270,7 @@
       "icon": "🏪",
       "cards": [
         {
-          "id": "svc-pyeonuijeom", "textKo": "편의점", "romanization": "pyeonuijeom", "level": 1, "style": "shop", "color": "0xFF00838F",
+          "id": "svc-pyeonuijeom", "photo": "pyeonsign", "textKo": "편의점", "romanization": "pyeonuijeom", "level": 1, "style": "shop", "color": "0xFF00838F",
           "meaning": { "en": "Convenience store" },
           "breakdown": [
             { "ko": "편의", "roman": "pyeonui", "gloss": { "en": "convenience" } },
@@ -337,7 +337,7 @@
       "icon": "💊",
       "cards": [
         {
-          "id": "med-yakguk", "textKo": "약국", "romanization": "yakguk", "level": 1, "style": "medical",
+          "id": "med-yakguk", "photo": "yak9", "textKo": "약국", "romanization": "yakguk", "level": 1, "style": "medical",
           "meaning": { "en": "Pharmacy" },
           "breakdown": [
             { "ko": "약", "roman": "yak", "gloss": { "en": "medicine" } },
@@ -346,7 +346,7 @@
           "tip": { "en": "On Sundays and holidays only designated pharmacies (당번약국) are open." }
         },
         {
-          "id": "med-byeongwon", "textKo": "병원", "romanization": "byeongwon", "level": 1, "style": "medical",
+          "id": "med-byeongwon", "photo": "byeong5", "textKo": "병원", "romanization": "byeongwon", "level": 1, "style": "medical",
           "meaning": { "en": "Hospital, clinic" },
           "breakdown": [
             { "ko": "병", "roman": "byeong", "gloss": { "en": "illness" } },
@@ -363,7 +363,7 @@
           "tip": { "en": "Call 119 for an ambulance. 1330 is the tourist help line with interpreters." }
         },
         {
-          "id": "med-chigwa", "textKo": "치과", "romanization": "chigwa", "level": 2, "style": "medical",
+          "id": "med-chigwa", "photo": "byeong5", "textKo": "치과", "romanization": "chigwa", "level": 2, "style": "medical",
           "meaning": { "en": "Dentist" },
           "breakdown": [
             { "ko": "치", "roman": "chi", "gloss": { "en": "tooth" } },

@@ -1,0 +1,1156 @@
+{
+ "version": 1,
+ "photos": {
+  "gimbap7": {
+   "asset": "assets/photos/gimbap7.jpg",
+   "width": 1280,
+   "height": 960,
+   "credit": {
+    "title": "2020-07-05 원주 찐이네 김밥 IMG 2537.jpg",
+    "artist": "Choi Kwang-mo",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:2020-07-05_%EC%9B%90%EC%A3%BC_%EC%B0%90%EC%9D%B4%EB%84%A4_%EA%B9%80%EB%B0%A5_IMG_2537.jpg"
+   },
+   "areas": [
+    {
+     "text": "단체주문환영",
+     "lang": "ko",
+     "tr": {
+      "en": "Group orders welcome",
+      "ja": "団体注文歓迎",
+      "zh": "欢迎团体订购",
+      "vi": "Hoan nghênh đặt hàng theo nhóm"
+     },
+     "box": [
+      0.6031,
+      0.1042,
+      0.1469,
+      0.0479
+     ]
+    },
+    {
+     "text": "찐이네 김밥",
+     "lang": "ko",
+     "tr": {
+      "en": "Jjini's Gimbap (shop name)",
+      "ja": "チニネ・キンパ(店名)",
+      "zh": "Jjini家紫菜包饭(店名)",
+      "vi": "Gimbap nhà Jjini (tên quán)"
+     },
+     "box": [
+      0.2734,
+      0.1438,
+      0.3008,
+      0.1094
+     ]
+    },
+    {
+     "text": "동호회·각종모임",
+     "lang": "ko",
+     "tr": {
+      "en": "Clubs and all kinds of gatherings",
+      "ja": "同好会・各種集まり",
+      "zh": "社团·各类聚会",
+      "vi": "Câu lạc bộ và các buổi họp mặt"
+     },
+     "box": [
+      0.6031,
+      0.1521,
+      0.1469,
+      0.0438
+     ]
+    },
+    {
+     "text": "원주 전지역 신속배달",
+     "lang": "ko",
+     "tr": {
+      "en": "Fast delivery anywhere in Wonju",
+      "ja": "原州全域 スピード配達",
+      "zh": "原州全区快速配送",
+      "vi": "Giao nhanh khắp Wonju"
+     },
+     "box": [
+      0.6031,
+      0.1938,
+      0.1469,
+      0.0417
+     ]
+    },
+    {
+     "text": "010.4082.2347 / 010.8790.9777",
+     "box": [
+      0.3164,
+      0.2271,
+      0.4297,
+      0.0646
+     ]
+    },
+    {
+     "text": "찐이네 김밥",
+     "lang": "ko",
+     "tr": {
+      "en": "Jjini's Gimbap (shop name)",
+      "ja": "チニネ・キンパ(店名)",
+      "zh": "Jjini家紫菜包饭(店名)",
+      "vi": "Gimbap nhà Jjini (tên quán)"
+     },
+     "box": [
+      0.65,
+      0.4604,
+      0.1031,
+      0.1146
+     ]
+    },
+    {
+     "text": "단체주문환영",
+     "lang": "ko",
+     "tr": {
+      "en": "Group orders welcome",
+      "ja": "団体注文歓迎",
+      "zh": "欢迎团体订购",
+      "vi": "Hoan nghênh đặt hàng theo nhóm"
+     },
+     "box": [
+      0.5078,
+      0.7083,
+      0.1266,
+      0.0479
+     ]
+    }
+   ]
+  },
+  "gukbap": {
+   "asset": "assets/photos/gukbap.jpg",
+   "width": 1280,
+   "height": 960,
+   "credit": {
+    "title": "Oribori somorigukbap (39908018523).jpg",
+    "artist": "lazy fri13th from Tokyo, Japan",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Oribori_somorigukbap_(39908018523).jpg"
+   },
+   "areas": [
+    {
+     "text": "어리버리",
+     "lang": "ko",
+     "tr": {
+      "en": "Eoribeori (restaurant name)",
+      "ja": "オリボリ(店名)",
+      "zh": "Eoribeori(店名)",
+      "vi": "Eoribeori (tên quán)"
+     },
+     "box": [
+      0.5898,
+      0.4083,
+      0.2813,
+      0.075
+     ]
+    },
+    {
+     "text": "국밥 7,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Gukbap (rice in soup) ₩7,000",
+      "ja": "クッパ 7,000ウォン",
+      "zh": "汤饭 7,000韩元",
+      "vi": "Gukbap (cơm canh) 7.000 won"
+     },
+     "box": [
+      0.0898,
+      0.5042,
+      0.4141,
+      0.0938
+     ]
+    },
+    {
+     "text": "소주 4,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Soju ₩4,000",
+      "ja": "焼酎 4,000ウォン",
+      "zh": "烧酒 4,000韩元",
+      "vi": "Soju 4.000 won"
+     },
+     "box": [
+      0.5422,
+      0.5104,
+      0.4125,
+      0.1042
+     ]
+    },
+    {
+     "text": "따로국밥 8,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Ttaro-gukbap (soup and rice served separately) ₩8,000",
+      "ja": "タロクッパ(スープとご飯別) 8,000ウォン",
+      "zh": "汤饭分开上 8,000韩元",
+      "vi": "Ttaro-gukbap (canh và cơm để riêng) 8.000 won"
+     },
+     "box": [
+      0.0898,
+      0.5938,
+      0.4141,
+      0.0938
+     ]
+    },
+    {
+     "text": "맥주 4,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Beer ₩4,000",
+      "ja": "ビール 4,000ウォン",
+      "zh": "啤酒 4,000韩元",
+      "vi": "Bia 4.000 won"
+     },
+     "box": [
+      0.5422,
+      0.6146,
+      0.4125,
+      0.1094
+     ]
+    },
+    {
+     "text": "따로국밥(특) 10,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Ttaro-gukbap, large ₩10,000",
+      "ja": "タロクッパ(特) 10,000ウォン",
+      "zh": "汤饭分开上(特) 10,000韩元",
+      "vi": "Ttaro-gukbap (đặc biệt) 10.000 won"
+     },
+     "box": [
+      0.0781,
+      0.6896,
+      0.4258,
+      0.0854
+     ]
+    },
+    {
+     "text": "공기밥 1,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Bowl of rice ₩1,000",
+      "ja": "ご飯 1,000ウォン",
+      "zh": "米饭 1,000韩元",
+      "vi": "Bát cơm 1.000 won"
+     },
+     "box": [
+      0.5422,
+      0.7229,
+      0.4125,
+      0.1146
+     ]
+    },
+    {
+     "text": "국밥(포장 - 7,000)",
+     "lang": "ko",
+     "tr": {
+      "en": "Gukbap to go ₩7,000",
+      "ja": "クッパ(持ち帰り 7,000ウォン)",
+      "zh": "汤饭(外带 7,000韩元)",
+      "vi": "Gukbap (mang đi 7.000 won)"
+     },
+     "box": [
+      0.0625,
+      0.7771,
+      0.3906,
+      0.0729
+     ]
+    },
+    {
+     "text": "*국내산 소머리",
+     "lang": "ko",
+     "tr": {
+      "en": "*Beef head: Korean origin",
+      "ja": "*牛頭肉:国産",
+      "zh": "*牛头肉:韩国产",
+      "vi": "*Thịt đầu bò: xuất xứ Hàn Quốc"
+     },
+     "box": [
+      0.0781,
+      0.8521,
+      0.2,
+      0.0479
+     ]
+    }
+   ]
+  },
+  "samgyeop": {
+   "asset": "assets/photos/samgyeop.jpg",
+   "width": 734,
+   "height": 516,
+   "credit": {
+    "title": "청주 삼겹살 거리.png",
+    "artist": "Byhisword",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%B2%AD%EC%A3%BC_%EC%82%BC%EA%B2%B9%EC%82%B4_%EA%B1%B0%EB%A6%AC.png"
+   },
+   "areas": [
+    {
+     "text": "청주삼겹살거리",
+     "lang": "ko",
+     "tr": {
+      "en": "Cheongju Samgyeopsal (pork belly) Street",
+      "ja": "清州サムギョプサル通り",
+      "zh": "清州五花肉街",
+      "vi": "Phố thịt ba chỉ Cheongju"
+     },
+     "box": [
+      0.2112,
+      0.3566,
+      0.6294,
+      0.1279
+     ]
+    },
+    {
+     "text": "CHEONGJU",
+     "lang": "en",
+     "tr": {
+      "ko": "청주 (도시 이름)",
+      "ja": "清州(都市名)",
+      "zh": "清州(城市名)",
+      "vi": "Cheongju (tên thành phố)"
+     },
+     "box": [
+      0.8992,
+      0.4651,
+      0.0981,
+      0.0426
+     ]
+    },
+    {
+     "text": "Welcome to Cheongju Samgyeopsal Street",
+     "lang": "en",
+     "tr": {
+      "ko": "청주 삼겹살 거리에 오신 것을 환영합니다",
+      "ja": "清州サムギョプサル通りへようこそ",
+      "zh": "欢迎来到清州五花肉街",
+      "vi": "Chào mừng đến phố thịt ba chỉ Cheongju"
+     },
+     "box": [
+      0.2112,
+      0.4845,
+      0.6294,
+      0.0853
+     ]
+    },
+    {
+     "text": "서문시장",
+     "lang": "ko",
+     "tr": {
+      "en": "Seomun Market",
+      "ja": "西門市場",
+      "zh": "西门市场",
+      "vi": "Chợ Seomun"
+     },
+     "box": [
+      0.4155,
+      0.593,
+      0.2262,
+      0.0891
+     ]
+    }
+   ]
+  },
+  "keopi": {
+   "asset": "assets/photos/keopi.jpg",
+   "width": 1280,
+   "height": 1022,
+   "credit": {
+    "title": "커피숍.jpg",
+    "artist": "Hippietrail",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%BB%A4%ED%94%BC%EC%88%8D.jpg"
+   },
+   "areas": [
+    {
+     "text": "커피숍",
+     "lang": "ko",
+     "tr": {
+      "en": "Coffee shop",
+      "ja": "コーヒーショップ",
+      "zh": "咖啡店",
+      "vi": "Quán cà phê"
+     },
+     "box": [
+      0.1391,
+      0.09,
+      0.8008,
+      0.501
+     ]
+    },
+    {
+     "text": "COFFEE SHOP",
+     "lang": "en",
+     "tr": {
+      "ko": "커피숍",
+      "ja": "コーヒーショップ",
+      "zh": "咖啡店",
+      "vi": "Quán cà phê"
+     },
+     "box": [
+      0.1391,
+      0.6243,
+      0.7641,
+      0.274
+     ]
+    }
+   ]
+  },
+  "ex5": {
+   "asset": "assets/photos/ex5.jpg",
+   "width": 1280,
+   "height": 1707,
+   "credit": {
+    "title": "20260609 삼성역 8번 출구.jpg",
+    "artist": "Striker9498",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:20260609_%EC%82%BC%EC%84%B1%EC%97%AD_8%EB%B2%88_%EC%B6%9C%EA%B5%AC.jpg"
+   },
+   "areas": [
+    {
+     "text": "나가는 곳",
+     "lang": "ko",
+     "tr": {
+      "en": "Way out",
+      "ja": "出口",
+      "zh": "出口",
+      "vi": "Lối ra"
+     },
+     "box": [
+      0.775,
+      0.4815,
+      0.1484,
+      0.034
+     ]
+    },
+    {
+     "text": "삼성동 방면",
+     "lang": "ko",
+     "tr": {
+      "en": "Toward Samseong-dong",
+      "ja": "三成洞方面",
+      "zh": "三成洞方向",
+      "vi": "Hướng Samseong-dong"
+     },
+     "box": [
+      0.8188,
+      0.5436,
+      0.1055,
+      0.0211
+     ]
+    },
+    {
+     "text": "강남소방서",
+     "lang": "ko",
+     "tr": {
+      "en": "Gangnam Fire Station",
+      "ja": "江南消防署",
+      "zh": "江南消防署",
+      "vi": "Trạm cứu hỏa Gangnam"
+     },
+     "box": [
+      0.8203,
+      0.577,
+      0.1,
+      0.0193
+     ]
+    },
+    {
+     "text": "코엑스 출구 5번",
+     "lang": "ko",
+     "tr": {
+      "en": "COEX, Exit 5",
+      "ja": "COEX 5番出口",
+      "zh": "COEX 5号出口",
+      "vi": "COEX, lối ra số 5"
+     },
+     "box": [
+      0.7695,
+      0.7979,
+      0.0883,
+      0.0187
+     ]
+    },
+    {
+     "text": "COEX EXIT 5",
+     "lang": "en",
+     "tr": {
+      "ko": "코엑스 5번 출구",
+      "ja": "COEX 5番出口",
+      "zh": "COEX 5号出口",
+      "vi": "COEX, lối ra số 5"
+     },
+     "box": [
+      0.7695,
+      0.8166,
+      0.0883,
+      0.0141
+     ]
+    },
+    {
+     "text": "COEX 出口 5 (コエックス)",
+     "lang": "ja",
+     "tr": {
+      "en": "COEX, Exit 5 (Japanese sign)",
+      "ko": "코엑스 5번 출구 (일본어 안내)",
+      "zh": "COEX 5号出口(日文标识)",
+      "vi": "COEX, lối ra số 5 (biển tiếng Nhật)"
+     },
+     "box": [
+      0.7695,
+      0.8319,
+      0.0883,
+      0.0269
+     ]
+    }
+   ]
+  },
+  "taneun0": {
+   "asset": "assets/photos/taneun0.jpg",
+   "width": 1280,
+   "height": 720,
+   "credit": {
+    "title": "20260729 상봉역 경의중앙선 용문방면 타는곳 계단.jpg",
+    "artist": "Striker9498",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:20260729_%EC%83%81%EB%B4%89%EC%97%AD_%EA%B2%BD%EC%9D%98%EC%A4%91%EC%95%99%EC%84%A0_%EC%9A%A9%EB%AC%B8%EB%B0%A9%EB%A9%B4_%ED%83%80%EB%8A%94%EA%B3%B3_%EA%B3%84%EB%8B%A8.jpg"
+   },
+   "areas": [
+    {
+     "text": "망우 덕소 양평 용문",
+     "lang": "ko",
+     "tr": {
+      "en": "Toward Mangu, Deokso, Yangpyeong, Yongmun (stations)",
+      "ja": "忘憂・徳沼・楊平・龍門方面(駅名)",
+      "zh": "忘忧、德沼、杨平、龙门方向(站名)",
+      "vi": "Hướng Mangu, Deokso, Yangpyeong, Yongmun (tên ga)"
+     },
+     "box": [
+      0.3758,
+      0.2417,
+      0.0859,
+      0.0972
+     ]
+    },
+    {
+     "text": "타는 곳",
+     "lang": "ko",
+     "tr": {
+      "en": "Boarding area (platforms)",
+      "ja": "乗り場",
+      "zh": "乘车处",
+      "vi": "Nơi lên tàu"
+     },
+     "box": [
+      0.5297,
+      0.25,
+      0.0844,
+      0.0611
+     ]
+    },
+    {
+     "text": "경의중앙선",
+     "lang": "ko",
+     "tr": {
+      "en": "Gyeongui–Jungang Line",
+      "ja": "京義・中央線",
+      "zh": "京义中央线",
+      "vi": "Tuyến Gyeongui–Jungang"
+     },
+     "box": [
+      0.3313,
+      0.2611,
+      0.0344,
+      0.0639
+     ]
+    },
+    {
+     "text": "Tracks 乘车 のりば",
+     "lang": "ja",
+     "tr": {
+      "ko": "타는 곳 (영어·중국어·일본어 안내)",
+      "ja": "乗り場(英語・中国語・日本語の案内)",
+      "zh": "乘车处(英、中、日文标识)",
+      "vi": "Nơi lên tàu (biển tiếng Anh, Trung, Nhật)"
+     },
+     "box": [
+      0.5156,
+      0.3083,
+      0.1094,
+      0.0306
+     ]
+    }
+   ]
+  },
+  "hwajang4": {
+   "asset": "assets/photos/hwajang4.jpg",
+   "width": 1280,
+   "height": 450,
+   "credit": {
+    "title": "화장실.jpg",
+    "artist": "sarang 사탕",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "page": "https://commons.wikimedia.org/wiki/File:%ED%99%94%EC%9E%A5%EC%8B%A4.jpg"
+   },
+   "areas": [
+    {
+     "symbol": {
+      "en": "Women's and men's restroom symbols",
+      "ja": "女性用・男性用トイレのマーク",
+      "zh": "女卫生间和男卫生间标志",
+      "vi": "Biểu tượng nhà vệ sinh nữ và nam",
+      "ko": "여자·남자 화장실 표시"
+     },
+     "box": [
+      0.7148,
+      0.0333,
+      0.2852,
+      0.9333
+     ]
+    },
+    {
+     "text": "화장실",
+     "lang": "ko",
+     "tr": {
+      "en": "Restroom",
+      "ja": "トイレ",
+      "zh": "卫生间",
+      "vi": "Nhà vệ sinh"
+     },
+     "box": [
+      0,
+      0.0444,
+      0.6797,
+      0.9333
+     ]
+    }
+   ]
+  },
+  "churip0": {
+   "asset": "assets/photos/churip0.jpg",
+   "width": 1280,
+   "height": 853,
+   "credit": {
+    "title": "DMZ 2582.jpg",
+    "artist": "박종우",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:DMZ_2582.jpg"
+   },
+   "areas": [
+    {
+     "text": "북진교 민통초소",
+     "lang": "ko",
+     "tr": {
+      "en": "Bukjingyo Civilian Control Checkpoint",
+      "ja": "北進橋 民間人統制哨所",
+      "zh": "北进桥 民间人控制哨所",
+      "vi": "Trạm kiểm soát dân sự cầu Bukjin"
+     },
+     "box": [
+      0.1445,
+      0.17,
+      0.6734,
+      0.1547
+     ]
+    },
+    {
+     "text": "허가자외 출입금지",
+     "lang": "ko",
+     "tr": {
+      "en": "No entry except authorized persons",
+      "ja": "許可者以外立入禁止",
+      "zh": "非许可人员禁止入内",
+      "vi": "Cấm vào, trừ người được phép"
+     },
+     "box": [
+      0.1445,
+      0.3705,
+      0.6813,
+      0.1501
+     ]
+    },
+    {
+     "text": "출입시간 05:40~19:20",
+     "lang": "ko",
+     "tr": {
+      "en": "Entry hours 05:40–19:20",
+      "ja": "出入時間 05:40~19:20",
+      "zh": "出入时间 05:40~19:20",
+      "vi": "Giờ ra vào 05:40–19:20"
+     },
+     "box": [
+      0.1734,
+      0.5698,
+      0.6367,
+      0.1008
+     ]
+    },
+    {
+     "text": "제5978부대",
+     "lang": "ko",
+     "tr": {
+      "en": "Military unit 5978",
+      "ja": "第5978部隊",
+      "zh": "第5978部队",
+      "vi": "Đơn vị quân đội 5978"
+     },
+     "box": [
+      0.1484,
+      0.7339,
+      0.668,
+      0.1571
+     ]
+    }
+   ]
+  },
+  "jucha2": {
+   "asset": "assets/photos/jucha2.jpg",
+   "width": 1280,
+   "height": 960,
+   "credit": {
+    "title": "Parkinglot in Front of the ROKA 102nd Replacement Battalion Entrance sign.jpg",
+    "artist": "Lesmilitaribulsse",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Parkinglot_in_Front_of_the_ROKA_102nd_Replacement_Battalion_Entrance_sign.jpg"
+   },
+   "areas": [
+    {
+     "text": "102보충대",
+     "lang": "ko",
+     "tr": {
+      "en": "102nd Replacement Battalion",
+      "ja": "第102補充隊",
+      "zh": "第102补充队",
+      "vi": "Tiểu đoàn bổ sung 102"
+     },
+     "box": [
+      0.2602,
+      0.3563,
+      0.3609,
+      0.1396
+     ]
+    },
+    {
+     "text": "주차장",
+     "lang": "ko",
+     "tr": {
+      "en": "Parking lot",
+      "ja": "駐車場",
+      "zh": "停车场",
+      "vi": "Bãi đỗ xe"
+     },
+     "box": [
+      0.6203,
+      0.3563,
+      0.2125,
+      0.1396
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Arrow: go left",
+      "ja": "矢印:左へ",
+      "zh": "箭头:向左走",
+      "vi": "Mũi tên: đi sang trái",
+      "ko": "화살표: 왼쪽으로"
+     },
+     "box": [
+      0.3984,
+      0.5156,
+      0.3047,
+      0.075
+     ]
+    }
+   ]
+  },
+  "yak9": {
+   "asset": "assets/photos/yak9.jpg",
+   "width": 1280,
+   "height": 2276,
+   "credit": {
+    "title": "Pharmacy Jongno 1.jpg",
+    "artist": "Bonnielou2013",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pharmacy_Jongno_1.jpg"
+   },
+   "areas": [
+    {
+     "text": "마스크판매 요일별 5부제 시행안내",
+     "lang": "ko",
+     "tr": {
+      "en": "Notice: face masks are sold by weekday (5-day rotation)",
+      "ja": "マスク販売の曜日別5部制実施のお知らせ",
+      "zh": "口罩按星期分五组限购实施通知",
+      "vi": "Thông báo: bán khẩu trang theo ngày trong tuần (luân phiên 5 ngày)"
+     },
+     "box": [
+      0.1375,
+      0.3102,
+      0.2891,
+      0.0158
+     ]
+    },
+    {
+     "text": "공적 마스크",
+     "lang": "ko",
+     "tr": {
+      "en": "Public face masks (government supply)",
+      "ja": "公的マスク(政府供給)",
+      "zh": "公共口罩(政府供应)",
+      "vi": "Khẩu trang công (do nhà nước cung cấp)"
+     },
+     "box": [
+      0.5586,
+      0.3392,
+      0.3063,
+      0.0343
+     ]
+    },
+    {
+     "text": "KF 80 마스크",
+     "lang": "ko",
+     "tr": {
+      "en": "KF80 face masks",
+      "ja": "KF80マスク",
+      "zh": "KF80口罩",
+      "vi": "Khẩu trang KF80"
+     },
+     "box": [
+      0.5586,
+      0.3853,
+      0.3063,
+      0.0316
+     ]
+    },
+    {
+     "text": "KF 94 마스크",
+     "lang": "ko",
+     "tr": {
+      "en": "KF94 face masks",
+      "ja": "KF94マスク",
+      "zh": "KF94口罩",
+      "vi": "Khẩu trang KF94"
+     },
+     "box": [
+      0.5586,
+      0.4315,
+      0.3063,
+      0.0316
+     ]
+    },
+    {
+     "text": "일회용 마스크",
+     "lang": "ko",
+     "tr": {
+      "en": "Disposable face masks",
+      "ja": "使い捨てマスク",
+      "zh": "一次性口罩",
+      "vi": "Khẩu trang dùng một lần"
+     },
+     "box": [
+      0.5586,
+      0.4776,
+      0.3063,
+      0.0316
+     ]
+    },
+    {
+     "text": "품절",
+     "lang": "ko",
+     "tr": {
+      "en": "Sold out",
+      "ja": "品切れ",
+      "zh": "售罄",
+      "vi": "Hết hàng"
+     },
+     "box": [
+      0.6078,
+      0.5242,
+      0.1992,
+      0.0294
+     ]
+    },
+    {
+     "text": "누리약국",
+     "lang": "ko",
+     "tr": {
+      "en": "Nuri Pharmacy",
+      "ja": "ヌリ薬局",
+      "zh": "Nuri药店",
+      "vi": "Nhà thuốc Nuri"
+     },
+     "box": [
+      0.0266,
+      0.6643,
+      0.5406,
+      0.087
+     ]
+    },
+    {
+     "text": "당기세요",
+     "lang": "ko",
+     "tr": {
+      "en": "Pull",
+      "ja": "引いてください",
+      "zh": "请拉",
+      "vi": "Kéo"
+     },
+     "box": [
+      0.8875,
+      0.8963,
+      0.0922,
+      0.0826
+     ]
+    }
+   ]
+  },
+  "pyeonsign": {
+   "asset": "assets/photos/pyeonsign.jpg",
+   "width": 1280,
+   "height": 760,
+   "credit": {
+    "title": "편의점 sign.jpg",
+    "artist": "Hippietrail",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%ED%8E%B8%EC%9D%98%EC%A0%90_sign.jpg"
+   },
+   "areas": [
+    {
+     "text": "편의점",
+     "lang": "ko",
+     "tr": {
+      "en": "Convenience store",
+      "ja": "コンビニ",
+      "zh": "便利店",
+      "vi": "Cửa hàng tiện lợi"
+     },
+     "box": [
+      0.3516,
+      0.2921,
+      0.575,
+      0.4316
+     ]
+    },
+    {
+     "text": "24시 OPEN",
+     "lang": "ko",
+     "tr": {
+      "en": "Open 24 hours",
+      "ja": "24時間営業",
+      "zh": "24小时营业",
+      "vi": "Mở cửa 24 giờ"
+     },
+     "box": [
+      0.2688,
+      0.8553,
+      0.4984,
+      0.1395
+     ]
+    }
+   ]
+  },
+  "byeong5": {
+   "asset": "assets/photos/byeong5.jpg",
+   "width": 1280,
+   "height": 1707,
+   "credit": {
+    "title": "Seoul National University Hospital Main Gate 20200128.jpg",
+    "artist": "Thddbfk",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Seoul_National_University_Hospital_Main_Gate_20200128.jpg"
+   },
+   "areas": [
+    {
+     "text": "치의학대학원",
+     "lang": "ko",
+     "tr": {
+      "en": "School of Dentistry",
+      "ja": "歯学大学院",
+      "zh": "牙医学研究生院",
+      "vi": "Trường sau đại học Nha khoa"
+     },
+     "box": [
+      0.1109,
+      0.2718,
+      0.1234,
+      0.0305
+     ]
+    },
+    {
+     "text": "간호대학",
+     "lang": "ko",
+     "tr": {
+      "en": "College of Nursing",
+      "ja": "看護大学",
+      "zh": "护理学院",
+      "vi": "Trường Điều dưỡng"
+     },
+     "box": [
+      0.1078,
+      0.3035,
+      0.0953,
+      0.0305
+     ]
+    },
+    {
+     "text": "치과병원",
+     "lang": "ko",
+     "tr": {
+      "en": "Dental hospital",
+      "ja": "歯科病院",
+      "zh": "牙科医院",
+      "vi": "Bệnh viện nha khoa"
+     },
+     "box": [
+      0.1047,
+      0.3327,
+      0.0984,
+      0.0316
+     ]
+    },
+    {
+     "text": "어린이병원",
+     "lang": "ko",
+     "tr": {
+      "en": "Children's hospital",
+      "ja": "子ども病院",
+      "zh": "儿童医院",
+      "vi": "Bệnh viện nhi"
+     },
+     "box": [
+      0.1016,
+      0.3644,
+      0.1188,
+      0.0316
+     ]
+    },
+    {
+     "text": "암병원",
+     "lang": "ko",
+     "tr": {
+      "en": "Cancer hospital",
+      "ja": "がん病院",
+      "zh": "癌症医院",
+      "vi": "Bệnh viện ung bướu"
+     },
+     "box": [
+      0.1016,
+      0.396,
+      0.075,
+      0.0293
+     ]
+    },
+    {
+     "text": "서울권역 응급의료센터",
+     "lang": "ko",
+     "tr": {
+      "en": "Seoul Regional Emergency Medical Center",
+      "ja": "ソウル圏域救急医療センター",
+      "zh": "首尔圈急救医疗中心",
+      "vi": "Trung tâm cấp cứu khu vực Seoul"
+     },
+     "box": [
+      0.0953,
+      0.43,
+      0.225,
+      0.0387
+     ]
+    },
+    {
+     "text": "서울대학교병원",
+     "lang": "ko",
+     "tr": {
+      "en": "Seoul National University Hospital",
+      "ja": "ソウル大学校病院",
+      "zh": "首尔大学医院",
+      "vi": "Bệnh viện Đại học Quốc gia Seoul"
+     },
+     "box": [
+      0.1172,
+      0.4745,
+      0.1781,
+      0.0422
+     ]
+    },
+    {
+     "text": "SNUH",
+     "lang": "en",
+     "tr": {
+      "ko": "서울대학교병원 (약자)",
+      "ja": "ソウル大学校病院(略称)",
+      "zh": "首尔大学医院(缩写)",
+      "vi": "Bệnh viện ĐH Quốc gia Seoul (viết tắt)"
+     },
+     "box": [
+      0.2656,
+      0.5272,
+      0.175,
+      0.0937
+     ]
+    },
+    {
+     "text": "서울대학교 연건캠퍼스",
+     "lang": "ko",
+     "tr": {
+      "en": "Seoul National University, Yeongeon Campus",
+      "ja": "ソウル大学校 蓮建キャンパス",
+      "zh": "首尔大学 莲建校区",
+      "vi": "Đại học Quốc gia Seoul, cơ sở Yeongeon"
+     },
+     "box": [
+      0.4125,
+      0.6093,
+      0.2719,
+      0.0398
+     ]
+    },
+    {
+     "text": "서울대학교병원",
+     "lang": "ko",
+     "tr": {
+      "en": "Seoul National University Hospital",
+      "ja": "ソウル大学校病院",
+      "zh": "首尔大学医院",
+      "vi": "Bệnh viện Đại học Quốc gia Seoul"
+     },
+     "box": [
+      0.4109,
+      0.6772,
+      0.3984,
+      0.0914
+     ]
+    },
+    {
+     "text": "SEOUL NATIONAL UNIVERSITY HOSPITAL",
+     "lang": "en",
+     "tr": {
+      "ko": "서울대학교병원",
+      "ja": "ソウル大学校病院",
+      "zh": "首尔大学医院",
+      "vi": "Bệnh viện Đại học Quốc gia Seoul"
+     },
+     "box": [
+      0.4109,
+      0.7686,
+      0.3984,
+      0.034
+     ]
+    }
+   ]
+  }
+ }
+}

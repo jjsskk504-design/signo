@@ -4,11 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'state/providers.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/onboarding_screen.dart';
+import 'ui/theme.dart';
 
 class SignSwipeApp extends ConsumerWidget {
   const SignSwipeApp({super.key});
-
-  static const _seed = Color(0xFF00897B);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -16,8 +15,8 @@ class SignSwipeApp extends ConsumerWidget {
     return MaterialApp(
       title: 'SignSwipe',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: _seed, useMaterial3: true),
-      darkTheme: ThemeData(colorSchemeSeed: _seed, brightness: Brightness.dark, useMaterial3: true),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       home: onboarded ? const HomeScreen() : const OnboardingScreen(),
     );
   }

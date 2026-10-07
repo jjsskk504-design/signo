@@ -34,6 +34,7 @@ class SignCard {
     this.style = SignStyle.shop,
     this.color,
     this.imageAsset,
+    this.photo,
   });
 
   final String id;
@@ -53,6 +54,10 @@ class SignCard {
   /// is rendered as a styled signboard.
   final String? imageAsset;
 
+  /// Key of a real photo in ; shown whole on
+  /// the card and explorable area by area (FR-OCR-13).
+  final String? photo;
+
   factory SignCard.fromJson(Map<String, dynamic> json, String deckId) => SignCard(
         id: json['id'] as String,
         deckId: deckId,
@@ -67,6 +72,7 @@ class SignCard {
         style: _parseStyle(json['style'] as String?),
         color: json['color'] == null ? null : int.parse(json['color'] as String),
         imageAsset: json['imageAsset'] as String?,
+        photo: json['photo'] as String?,
       );
 }
 

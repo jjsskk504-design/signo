@@ -7,6 +7,7 @@ import '../../models/sign_card.dart';
 import '../../state/providers.dart';
 import '../../state/session_controller.dart';
 import 'session_screen.dart';
+import '../theme.dart';
 import 'settings_sheet.dart';
 
 /// SCR-02: today's study, streak and deck list (FR-PRG-01, FR-DECK-03).
@@ -67,6 +68,9 @@ void openSession(BuildContext context, bool Function() start, {required String e
   }
 }
 
+/// Today's study as a hero banner (C-25): a real sign photo in its original
+/// colours with a neutral dark gradient so the white text stays readable,
+/// then the main actions on a white sheet.
 class _TodayCard extends ConsumerWidget {
   const _TodayCard();
 
@@ -74,112 +78,115 @@ class _TodayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(homeStatsProvider);
     final goal = ref.watch(settingsProvider.select((s) => s.sessionSize));
+    final photos = ref.watch(photosProvider).valueOrNull ?? const {};
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final hasWork = stats.dueCount > 0 || stats.newRemainingToday > 0;
     final session = ref.read(sessionProvider.notifier);
+    final keys = photos.keys.toList()..sort();
+    final now = ref.watch(clockProvider)();
+    final photo = keys.isEmpty ? null : photos[keys[now.difference(DateTime(now.year)).inDays % keys.length]];
+    final todo = stats.dueCount + stats.newRemainingToday;
+    const white = Colors.white;
 
-    return Card(
-      elevation: 0,
-      color: scheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    "Today's study",
-                    style: theme.textTheme.titleLarge?.copyWith(color: scheme.onPrimaryContainer),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(26),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // The photo whole, in its own colours; the text sits on the green
+            // panel below so busy signs never fight with the headline.
+            SizedBox(
+              height: 190,
+              child: Stack(fit: StackFit.expand, children: [
+                const ColoredBox(color: Color(0xFF111111)),
+                if (photo != null) Image.asset(photo.asset, fit: BoxFit.contain, excludeFromSemantics: true),
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Semantics(
+                    label: '${stats.streak} day streak',
+                    excludeSemantics: true,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: ShapeDecoration(color: scheme.surfaceContainerLowest, shape: const StadiumBorder()),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.local_fire_department,
+                            size: 18, color: stats.studiedToday ? const Color(0xFFFF6A3D) : scheme.outline),
+                        const SizedBox(width: 4),
+                        Text('${stats.streak}', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                      ]),
+                    ),
                   ),
                 ),
-                Semantics(
-                  label: '${stats.streak} day streak',
-                  excludeSemantics: true,
-                  child: Chip(
-                    avatar: Text(stats.studiedToday ? '🔥' : '🕯️'),
-                    label: Text('${stats.streak} day${stats.streak == 1 ? '' : 's'}'),
+              ]),
+            ),
+            ColoredBox(
+              color: AppTheme.brand,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Text(
+                    hasWork ? '$todo sign${todo == 1 ? '' : 's'} to read today' : "Today's study is done!",
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: white,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: (stats.reviewsToday / goal).clamp(0.0, 1.0),
-                minHeight: 10,
-                backgroundColor: scheme.surface.withValues(alpha: 0.6),
+                  const SizedBox(height: 4),
+                  Text(
+                    hasWork ? '${stats.dueCount} to review · ${stats.newRemainingToday} new' : 'Come back tomorrow, or learn a few more.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: white, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: (stats.reviewsToday / goal).clamp(0.0, 1.0),
+                          minHeight: 6,
+                          color: white,
+                          backgroundColor: white.withValues(alpha: .3),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text('${stats.reviewsToday}/$goal',
+                        style: theme.textTheme.labelLarge?.copyWith(color: white, fontSize: 13)),
+                  ]),
+                ]),
               ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              '${stats.reviewsToday} / $goal cards today',
-              style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onPrimaryContainer),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _Pill(icon: Icons.replay, label: '${stats.dueCount} to review'),
-                _Pill(icon: Icons.fiber_new_outlined, label: '${stats.newRemainingToday} new'),
-              ],
-            ),
-            const SizedBox(height: 16),
-            if (hasWork)
-              FilledButton.icon(
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                icon: const Icon(Icons.style),
-                label: const Text('Start swiping'),
-                onPressed: () => openSession(
-                  context,
-                  session.start,
-                  emptyMessage: 'Nothing to study right now.',
-                ),
-              )
-            else ...[
-              Text(
-                "You're done for today! 🎉",
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(color: scheme.onPrimaryContainer),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                onPressed: () => openSession(
-                  context,
-                  session.startExtra,
-                  emptyMessage: "You've seen every sign. Come back for your next review!",
-                ),
-                child: const Text('Learn more signs'),
-              ),
-            ],
-          ],
+          ]),
         ),
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: scheme.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(20)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [Icon(icon, size: 16), const SizedBox(width: 4), Text(label)],
-      ),
+        const SizedBox(height: 14),
+        if (hasWork)
+          FilledButton.icon(
+            icon: const Icon(Icons.swipe),
+            label: const Text('Start swiping'),
+            onPressed: () => openSession(context, session.start, emptyMessage: 'Nothing to study right now.'),
+          )
+        else
+          FilledButton.icon(
+            icon: const Icon(Icons.add),
+            label: const Text('Learn more signs'),
+            onPressed: () => openSession(
+              context,
+              session.startExtra,
+              emptyMessage: "You've seen every sign. Come back for your next review!",
+            ),
+          ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.photo_camera_outlined),
+          label: const Text('Scan a sign'),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanPage())),
+        ),
+      ],
     );
   }
 }
@@ -198,8 +205,8 @@ class _DeckTile extends ConsumerWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: () => openSession(
           context,
           () => session.start(deckIds: {deck.id}) || session.startExtra(deckIds: {deck.id}),

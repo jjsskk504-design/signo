@@ -49,3 +49,6 @@ app.*.map.json
 
 # Secrets
 .env
+
+# design screenshots (flutter test test/screenshots --update-goldens --dart-define=SCREENSHOTS=true)
+test/screenshots/shots/
