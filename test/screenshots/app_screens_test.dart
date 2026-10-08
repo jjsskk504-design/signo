@@ -154,5 +154,13 @@ void main() {
     await shot(tester, '12_detail_vi');
     await lang('zh-Hans');
     await shot(tester, '13_detail_zh');
+
+    Navigator.of(tester.element(find.byType(Scaffold).first)).popUntil((r) => r.isFirst);
+    await tester.pumpAndSettle();
+    await lang('vi');
+    await shot(tester, '14_home_vi');
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    await shot(tester, '15_settings_vi');
   }, skip: !enabled);
 }

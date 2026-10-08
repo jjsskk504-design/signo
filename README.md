@@ -3,21 +3,24 @@
 한글을 대략 읽을 줄 아는 외국인이 한국 거리 간판을 틴더처럼 좌우로 넘기며 익히는 Flutter 앱입니다.
 요구사항 전체는 [docs/PRD_SRS.md](docs/PRD_SRS.md)를 보세요.
 
-## 현재 구현 범위 (M1 + M2 일부)
+## 현재 구현 범위
 
 | 구분 | 구현 내용 | PRD 요구사항 |
 |---|---|---|
 | 스와이프 학습 | 카드 스택, 드래그 회전·스탬프, 35% 거리/플링 임계값, 버튼·키보드 조작, 되돌리기(최대 5회), 햅틱, 넘김 소리 | FR-SWP-01~13 |
-| 카드 상세 | 탭으로 3D 뒤집기, 한글·로마자·뜻·단어 분해·팁, 기기 TTS 발음 | FR-CARD-01~06 |
+| 카드 상세 | 탭으로 3D 뒤집기, 한글·로마자·뜻·단어 분해(조각을 누르면 그 부분 발음)·팁, 기기 TTS 발음. 실사진 카드는 앞면에서 "사진 분석"으로 사진 속 모든 글자·기호를 번호로 보고, 카드의 정답 영역은 "읽는 법 보기" 전까지 가림 | FR-CARD-01~06, FR-OCR-13 |
 | 간격 반복 | 라이트너 6단계(10분/1일/3일/7일/14일/30일), 숙달 후 90일, 처음 보자마자 안 카드는 3단계로 | FR-SRS-01~06 |
 | 세션 구성 | 복습 대기 우선 → 새 카드(쉬운 순), 같은 덱 3연속 방지, 몰라요 카드 세션 끝에 1회 재출제 | FR-SWP-09~10 |
 | 진도 | 오늘 학습량, 복습 대기 수, 새 카드 수, 연속 학습일, 덱별 숙달률, 결과 화면 | FR-PRG-01, FR-SWP-11 |
-| 콘텐츠 | 5개 덱, 42장 (음식·교통·안내/경고·편의시설·의료) | FR-DECK-01~03 (출시 목표: 8덱 400장) |
+| 콘텐츠 | 8개 덱, 122장 (음식점·메뉴/주문·교통·안내/경고·영업/결제·편의시설·의료·관광/숙소). 뜻·단어 풀이·팁 모두 영어·일본어·중국어·베트남어. 14장은 Wikimedia Commons 실사진(항상 전체 표시) | FR-DECK-01~03 (출시 목표: 400장) |
+| 간판 사전 | 홈 🔍: 모든 간판을 한글·로마자·뜻(앱 언어·영어)으로 오프라인 검색. 덱 상세: 간판별 상태(새 카드·학습 중·앎·완전히 익힘)와 "이 덱 학습하기". 간판 상세: 사진·발음·단어 풀이·팁·다음 복습 시점 | FR-DECK-03, FR-DICT-01~03 |
+| 내 간판 | 찍은 사진의 한글 줄을 카드로 저장(글자·뜻 수정 가능, 번역으로 뜻 자동 채움). 사진과 사진 속 모든 줄을 함께 저장해 나중에 사진 분석. 다른 덱처럼 간격 반복 학습, 편집·삭제(사진과 기록까지) | FR-DECK-05, FR-OCR-08·10 |
+| 다국어 UI | 화면 문구 전체를 영어·일본어·중국어(간체)·베트남어·한국어로. 첫 실행 때 휴대폰 언어를 따르고, 온보딩 첫 화면에서 고를 수 있음(누르는 즉시 전환). 일본어·중국어 사용자는 한자를 자기 글꼴 모양으로 봄 | FR-ONB-01, FR-SET-01, NFR-L10N-01 |
 | 로마자 변환기 | 국립국어원 표기법: 연음, 구개음화, 비음화, 유음화, ㅎ 축약 | FR-OCR-05 |
-| 기타 | 온보딩 튜토리얼, 설정(세션 크기, 하루 새 카드, 로마자 힌트, 자동 발음, 느린 발음, 햅틱, 스와이프 소리, 초기화), 다크 모드 | FR-ONB-03, FR-SET |
-| 카메라 (Android·iOS) | 홈 오른쪽 위 📷. 실시간 촬영 품질 안내(흔들림·밝기·초점·간판 위치·잘림·거리·기울기·글자 크기 중 가장 중요한 하나), 수평선 가이드, 탭 초점, 손전등, 셔터 순간 흔들림 재확인, ML Kit OCR(한국어·일본어·중국어·라틴 문자), 전체 사진 위 글자 선택 + 로마자·발음, **어느 나라 간판이든 앱 언어로 온디바이스 번역**(언어 팩은 처음 한 번 받음), **사진 분석**: 찍은 사진 전체에 번호 붙은 영역 표시, 영역을 누르면 그 부분으로 확대하고 그 영역만 읽기, 핀치·두 번 탭·버튼으로 확대/축소·이동 | FR-CAM-01~12, FR-OCR-01~03·05·12·13 |
+| 기타 | 디자인 v2(브랜드 초록, 알약형 버튼, 실사진 히어로), 다크 모드, 온보딩, 설정(언어, 세션 크기, 하루 새 카드, 로마자 힌트, 자동 발음, 느린 발음, 햅틱, 스와이프 소리, 사진 출처, 오픈소스 라이선스, 초기화), 앱 아이콘·이름 | FR-ONB-03, FR-SET |
+| 카메라 (Android·iOS) | 홈 "간판 찍기". 실시간 촬영 품질 안내(흔들림·밝기·초점·간판 위치·잘림·거리·기울기·글자 크기 중 가장 중요한 하나), 수평선 가이드, 탭 초점, 손전등, 셔터 순간 흔들림 재확인, ML Kit OCR(한국어·일본어·중국어·라틴 문자), 전체 사진 위 글자 선택 + 로마자·발음, **어느 나라 간판이든 앱 언어로 온디바이스 번역**(언어 팩은 처음 한 번 받음), **사진 분석**: 찍은 사진 전체에 번호 붙은 영역 표시, 영역을 누르면 그 부분으로 확대하고 그 영역만 읽기, 핀치·두 번 탭·버튼으로 확대/축소·이동 | FR-CAM-01~12, FR-OCR-01~03·05·12·13 |
 
-아직 구현하지 않은 것 (PRD §10 순서): Firebase 연동·계정·동기화(M3), Drift DB 전환(M3), 찍은 간판을 "내 간판" 카드로 저장·번역(M4), 앨범에서 사진 고르기, 화면 문구 다국어화(M5, 지금은 카드 뜻과 간판 번역만 앱 언어를 따름), 알림(M5).
+아직 구현하지 않은 것 (PRD §10 순서): Firebase 연동·계정·동기화(M3), Drift DB 전환(M3), 앨범에서 사진 고르기, 학습 알림(M5). 실제 휴대폰에서 카메라·ML Kit·번역 팩·사진 저장을 확인하는 일이 남아 있습니다(이 환경에는 기기와 Android SDK가 없음).
 
 ### 카메라 구조 (`lib/scan/`)
 
@@ -96,14 +99,20 @@ subst S: "C:\Users\jjssk\Desktop\간판 읽기앱(중간고사 프로젝트)"
 
 ```
 lib/
-  models/      SignCard, Deck, CardProgress, AppSettings
+  models/      SignCard, Deck, CardProgress, AppSettings, SignPhoto
   domain/      LeitnerScheduler, SessionBuilder, Romanizer (순수 Dart, 단위 테스트 대상)
-  data/        ContentRepository (번들 JSON), ProgressRepository (SharedPreferences)
-  state/       Riverpod providers, SessionController, TTS
-  ui/          screens/ (onboarding, home, session, result, settings), widgets/ (swipe deck, flip card, signboard)
-assets/content/decks.json   공식 덱 콘텐츠
+  data/        ContentRepository (번들 JSON), ProgressRepository, MySignsRepository (SharedPreferences)
+  state/       Riverpod providers, SessionController, TTS, 스와이프 소리
+  l10n/        화면 문구 5개 언어 (strings.dart)
+  scan/        카메라, 품질 안내, OCR, 언어 판별, 번역, 사진 분석 뷰어
+  ui/          screens/ (onboarding, home, deck, search, card detail, card photo, session, result, settings, credits), widgets/
+assets/content/decks.json   공식 덱 콘텐츠 (tool/content/decks.src.mjs → node tool/build_content.mjs)
+assets/content/photos.json  실사진 출처·영역·번역 (node tool/build_photo_content.mjs)
+assets/photos/              카드 실사진 (Wikimedia Commons)
 assets/sounds/              스와이프 넘김 소리 (`node tool/generate_swipe_sounds.mjs`로 생성)
-test/          도메인·상태·콘텐츠 검증·위젯 테스트 (92개)
+test/          도메인·상태·콘텐츠·번역표·위젯 테스트 (104개)
+test/screenshots/           휴대폰 크기 화면 캡처 (--dart-define=SCREENSHOTS=true --update-goldens)
+test/tool/app_icon_test.dart  앱 아이콘 생성 (--dart-define=ICONS=true)
 ```
 
 `test/content_test.dart`는 모든 공식 카드의 로마자 표기를 변환기 결과와 대조하고, 단어 분해가 원문과 일치하는지 검사합니다. 콘텐츠를 추가할 때 오타를 잡아 줍니다.

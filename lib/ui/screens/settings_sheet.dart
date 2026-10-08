@@ -34,12 +34,18 @@ class _SettingsSheet extends ConsumerWidget {
             DropdownMenu<String>(
               expandedInsets: EdgeInsets.zero,
               label: Text(context.t('Language')),
-              helperText: context.t('Card meanings and scanned signs use this language'),
               initialSelection: s.uiLanguage,
               dropdownMenuEntries: [
                 for (final e in AppSettings.uiLanguages.entries) DropdownMenuEntry(value: e.key, label: e.value),
               ],
               onSelected: (v) => v == null ? null : notifier.update((x) => x.copyWith(uiLanguage: v)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+              child: Text(
+                context.t('Card meanings and scanned signs use this language'),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
             ),
             const SizedBox(height: 16),
             Text(context.t('Cards per session'), style: theme.textTheme.titleSmall),
