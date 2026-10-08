@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/sign_card.dart';
 import '../../state/providers.dart';
+import 'photo_image.dart';
 
 /// Front-of-card image: the real sign photo when the card has one, shown
 /// whole and never cropped (UI spec §2.5), otherwise a styled signboard drawn
@@ -19,13 +20,15 @@ class Signboard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final key = card.photo;
     final photo = key == null ? null : ref.watch(photoProvider(key));
-    final asset = photo?.asset ?? card.imageAsset;
-    if (asset != null) {
+    final asset = card.imageAsset;
+    if (photo != null || asset != null) {
       return ColoredBox(
         color: Theme.of(context).colorScheme.surfaceContainerHigh,
         child: Padding(
           padding: EdgeInsets.all(compact ? 4 : 10),
-          child: Image.asset(asset, fit: BoxFit.contain, semanticLabel: 'Korean sign photo'),
+          child: photo != null
+              ? PhotoImage(photo, semanticLabel: 'Korean sign photo')
+              : Image.asset(asset!, fit: BoxFit.contain, semanticLabel: 'Korean sign photo'),
         ),
       );
     }
@@ -38,12 +41,16 @@ class Signboard extends ConsumerWidget {
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(gradient: look.scene),
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.all(compact ? 10 : 24),
-            child: _Panel(card: card, look: look, compact: compact),
-          ),
-        ),
+        // Thumbnails show just the panel, filling the box, so the text stays
+        // readable at list size.
+        child: compact
+            ? Padding(padding: const EdgeInsets.all(4), child: _Panel(card: card, look: look, compact: true))
+            : Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: _Panel(card: card, look: look, compact: false),
+                ),
+              ),
       ),
     );
   }
@@ -76,18 +83,19 @@ class _Panel extends StatelessWidget {
     );
 
     return Container(
-      constraints: BoxConstraints(minHeight: compact ? 48 : 120),
-      padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 28, vertical: compact ? 8 : 20),
+      constraints: compact ? const BoxConstraints.expand() : const BoxConstraints(minHeight: 120),
+      alignment: Alignment.center,
+      padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 28, vertical: compact ? 4 : 20),
       decoration: BoxDecoration(
         color: look.panel,
         borderRadius: BorderRadius.circular(look.radius * (compact ? 0.5 : 1)),
         border: look.border == null ? null : Border.all(color: look.border!, width: compact ? 2 : 5),
-        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))],
+        boxShadow: compact ? null : const [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (look.accent != null) ...[
+          if (look.accent != null && !compact) ...[
             Container(
               width: compact ? 6 : 12,
               height: compact ? 28 : 64,
@@ -95,7 +103,7 @@ class _Panel extends StatelessWidget {
             ),
             SizedBox(width: compact ? 8 : 16),
           ],
-          if (look.icon != null) ...[
+          if (look.icon != null && !compact) ...[
             Icon(look.icon, color: look.iconColor ?? look.foreground, size: compact ? 24 : 52),
             SizedBox(width: compact ? 6 : 14),
           ],

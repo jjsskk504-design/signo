@@ -19,6 +19,8 @@ class Morpheme {
         roman: json['roman'] as String,
         gloss: Map<String, String>.from(json['gloss'] as Map),
       );
+
+  Map<String, dynamic> toJson() => {'ko': ko, 'roman': roman, 'gloss': gloss};
 }
 
 class SignCard {
@@ -73,6 +75,35 @@ class SignCard {
         color: json['color'] == null ? null : int.parse(json['color'] as String),
         imageAsset: json['imageAsset'] as String?,
         photo: json['photo'] as String?,
+      );
+
+  /// Used for My Signs; official cards come from decks.json.
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'textKo': textKo,
+        'romanization': romanization,
+        'meaning': meaning,
+        'breakdown': [for (final m in breakdown) m.toJson()],
+        if (tip != null) 'tip': tip,
+        'level': level,
+        'style': style.name,
+        if (color != null) 'color': '0x${color!.toRadixString(16).toUpperCase()}',
+        if (photo != null) 'photo': photo,
+      };
+
+  SignCard copyWith({String? textKo, String? romanization, Map<String, String>? meaning}) => SignCard(
+        id: id,
+        deckId: deckId,
+        textKo: textKo ?? this.textKo,
+        romanization: romanization ?? this.romanization,
+        meaning: meaning ?? this.meaning,
+        breakdown: breakdown,
+        tip: tip,
+        level: level,
+        style: style,
+        color: color,
+        imageAsset: imageAsset,
+        photo: photo,
       );
 }
 

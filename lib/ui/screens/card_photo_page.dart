@@ -5,9 +5,11 @@ import '../../domain/romanizer.dart';
 import '../../models/sign_card.dart';
 import '../../models/sign_photo.dart';
 import '../../scan/photo_explorer.dart';
+import '../../scan/translation_card.dart';
 import '../../scan/sign_language.dart';
 import '../../state/providers.dart';
 import '../../state/tts.dart';
+import '../widgets/photo_image.dart';
 
 /// SCR-07-3: photo analysis of a study card's real photo (FR-OCR-13). Every
 /// readable or meaningful area is numbered; tapping one zooms to it and shows
@@ -15,10 +17,13 @@ import '../../state/tts.dart';
 /// card's own answer stays hidden until the learner asks, so the quiz isn't
 /// spoiled.
 class CardPhotoPage extends ConsumerStatefulWidget {
-  const CardPhotoPage({super.key, required this.card, required this.photo});
+  const CardPhotoPage({super.key, required this.card, required this.photo, this.hideAnswer = true});
 
   final SignCard card;
   final SignPhoto photo;
+
+  /// From a study card the answer stays hidden; from the dictionary it doesn't.
+  final bool hideAnswer;
 
   /// Whether [area] contains the card's answer (spaces ignored).
   static bool isAnswer(PhotoAreaInfo area, SignCard card) {
@@ -49,12 +54,12 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
         ]),
       ),
       body: PhotoExplorer(
-        image: Image.asset(p.asset, fit: BoxFit.fill),
+        image: PhotoImage(p, fit: BoxFit.fill),
         imageSize: p.size,
         areas: [for (final a in p.areas) PhotoArea(a.text ?? 'Symbol', a.box)],
         areaBuilder: (context, i) => _AreaResult(
           area: p.areas[i],
-          hidden: CardPhotoPage.isAnswer(p.areas[i], widget.card) && !_revealed.contains(i),
+          hidden: widget.hideAnswer && CardPhotoPage.isAnswer(p.areas[i], widget.card) && !_revealed.contains(i),
           onReveal: () => setState(() => _revealed.add(i)),
         ),
       ),
@@ -100,6 +105,10 @@ class _AreaResult extends ConsumerWidget {
         const SizedBox(height: 8),
         OutlinedButton.icon(onPressed: onReveal, icon: const Icon(Icons.visibility_outlined), label: const Text('Show reading')),
       ]);
+    }
+    // My Signs photos have no prepared translations: translate on the device.
+    if (lang != null && lang != target && area.translations[target] == null && area.translations['en'] == null) {
+      return TranslationCard(text: text, from: lang, to: target, onLanguage: (_) {});
     }
     final String meaning;
     if (lang == null) {

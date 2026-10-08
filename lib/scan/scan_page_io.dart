@@ -5,8 +5,14 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
+import '../data/my_signs_repository.dart';
+import '../domain/romanizer.dart';
+import '../models/sign_card.dart';
+import '../models/sign_photo.dart';
 import '../state/providers.dart';
+import '../ui/widgets/sign_editor_sheet.dart';
 import 'quality/capture_quality.dart';
 import 'quality/frame_analyzer.dart';
 import 'photo_explorer.dart';
@@ -444,8 +450,9 @@ class _Message extends StatelessWidget {
 
 /// SCR-07-1 (phone app): photo analysis of the captured photo. Every line
 /// ML Kit found is a numbered area; tapping one zooms to it and translates
-/// just that area into the app language (FR-OCR-12, FR-OCR-13). The photo
-/// is shown whole at first and can be zoomed and moved freely (§2.5).
+/// just that area into the app language (FR-OCR-12, FR-OCR-13). Korean
+/// areas can be saved to My Signs (FR-OCR-10). The photo is shown whole at
+/// first and can be zoomed and moved freely (§2.5).
 class ScanResultPage extends ConsumerStatefulWidget {
   const ScanResultPage({super.key, required this.result});
 
@@ -459,6 +466,15 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
   /// Languages the user corrected, by line index.
   final _langFix = <int, String>{};
 
+  /// Finished translations, by line index, to prefill the meaning.
+  final _translations = <int, String>{};
+
+  /// Lines already saved to My Signs.
+  final _saved = <int>{};
+
+  /// The photo copied into the app's documents, once something is saved.
+  SignPhoto? _kept;
+
   /// The largest line, as the most likely sign name.
   int? get _largest {
     final lines = widget.result.lines;
@@ -468,6 +484,54 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
       if (lines[i].box.area > lines[best].box.area) best = i;
     }
     return best;
+  }
+
+  /// Copies the capture out of the cache so the card keeps its photo, with
+  /// every line found in it for later photo analysis.
+  Future<SignPhoto?> _keepPhoto() async {
+    if (_kept != null) return _kept;
+    final r = widget.result;
+    try {
+      final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/my_signs');
+      await dir.create(recursive: true);
+      final key = 'my-photo-${DateTime.now().millisecondsSinceEpoch}';
+      final file = await File(r.path).copy('${dir.path}/$key.jpg');
+      return _kept = SignPhoto(
+        key: key,
+        file: file.path,
+        width: r.size.width.round(),
+        height: r.size.height.round(),
+        areas: [
+          for (var i = 0; i < r.lines.length; i++)
+            PhotoAreaInfo(box: r.lines[i].box, text: r.lines[i].text, lang: _langFix[i] ?? r.lines[i].lang),
+        ],
+      );
+    } catch (e) {
+      debugPrint('Could not keep the photo: $e');
+      return null;
+    }
+  }
+
+  Future<void> _save(int i, String target) async {
+    final line = widget.result.lines[i];
+    final draft = await showSignEditor(context, korean: line.text, meaning: _translations[i] ?? '');
+    if (draft == null || !mounted) return;
+    final photo = await _keepPhoto();
+    final now = DateTime.now();
+    final card = SignCard(
+      id: 'my-${now.microsecondsSinceEpoch}',
+      deckId: MySignsRepository.deckId,
+      textKo: draft.korean,
+      romanization: const Romanizer().romanize(draft.korean),
+      meaning: {if (draft.meaning.isNotEmpty) target: draft.meaning},
+      photo: photo?.key,
+    );
+    ref.read(mySignsProvider.notifier).add(MySign(card: card, photo: photo, created: now));
+    setState(() => _saved.add(i));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('Saved “${draft.korean}” to My Signs')));
   }
 
   @override
@@ -504,14 +568,27 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
               areaBuilder: (context, i) {
                 final line = r.lines[i];
                 final lang = _langFix[i] ?? line.lang;
-                return TranslationCard(
-                  key: ValueKey('$i|$lang|$target'),
-                  text: line.text,
-                  from: lang,
-                  to: target,
-                  guessed: line.langGuessed && !_langFix.containsKey(i),
-                  onLanguage: (code) => setState(() => _langFix[i] = code),
-                );
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  TranslationCard(
+                    key: ValueKey('$i|$lang|$target'),
+                    text: line.text,
+                    from: lang,
+                    to: target,
+                    guessed: line.langGuessed && !_langFix.containsKey(i),
+                    onLanguage: (code) => setState(() => _langFix[i] = code),
+                    onTranslated: (t) => _translations[i] = t,
+                  ),
+                  if (lang == 'ko') ...[
+                    const SizedBox(height: 8),
+                    _saved.contains(i)
+                        ? const OutlinedButton(onPressed: null, child: Text('Saved to My Signs ✓'))
+                        : FilledButton.icon(
+                            icon: const Icon(Icons.bookmark_add_outlined),
+                            label: const Text('Save to My Signs'),
+                            onPressed: () => _save(i, target),
+                          ),
+                  ],
+                ]);
               },
             ),
     );

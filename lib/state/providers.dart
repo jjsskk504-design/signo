@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/content_repository.dart';
+import '../data/my_signs_repository.dart';
 import '../data/progress_repository.dart';
 import '../domain/leitner_scheduler.dart';
 import '../models/card_progress.dart';
@@ -9,6 +10,7 @@ import '../models/deck.dart';
 import '../models/settings.dart';
 import '../models/sign_card.dart';
 import '../models/sign_photo.dart';
+import '../ui/widgets/photo_image.dart' show deleteLocalFile;
 
 /// Overridden in `main()` with the loaded instance.
 final sharedPreferencesProvider = Provider<SharedPreferences>(
@@ -27,12 +29,63 @@ final decksProvider = FutureProvider<List<Deck>>((ref) => ref.watch(contentRepos
 
 final photosProvider = FutureProvider<Map<String, SignPhoto>>((ref) => ref.watch(contentRepositoryProvider).loadPhotos());
 
-/// The bundled photo with this key, once loaded.
-final photoProvider = Provider.family<SignPhoto?, String>((ref, key) => ref.watch(photosProvider).valueOrNull?[key]);
+/// The photo with this key, bundled or from My Signs, once loaded.
+final photoProvider = Provider.family<SignPhoto?, String>((ref, key) {
+  final bundled = ref.watch(photosProvider).valueOrNull?[key];
+  if (bundled != null) return bundled;
+  for (final s in ref.watch(mySignsProvider)) {
+    if (s.photo?.key == key) return s.photo;
+  }
+  return null;
+});
+
+// ---------------------------------------------------------------------------
+// My Signs (FR-OCR-10): signs the user photographed, studied like any deck.
+
+final mySignsRepositoryProvider = Provider<MySignsRepository>((ref) => MySignsRepository(ref.watch(sharedPreferencesProvider)));
+
+final mySignsProvider = NotifierProvider<MySignsNotifier, List<MySign>>(MySignsNotifier.new);
+
+class MySignsNotifier extends Notifier<List<MySign>> {
+  @override
+  List<MySign> build() => ref.watch(mySignsRepositoryProvider).load();
+
+  void add(MySign sign) => _set([sign, ...state]);
+
+  void update(SignCard card) =>
+      _set([for (final s in state) s.card.id == card.id ? MySign(card: card, photo: s.photo, created: s.created) : s]);
+
+  /// Removes the card, its review history and, when no other card uses it,
+  /// its photo file.
+  void remove(String cardId) {
+    final gone = state.where((s) => s.card.id == cardId).firstOrNull;
+    final rest = [for (final s in state) if (s.card.id != cardId) s];
+    _set(rest);
+    ref.read(progressProvider.notifier).forget(cardId);
+    final file = gone?.photo?.file;
+    if (file != null && !rest.any((s) => s.photo?.file == file)) deleteLocalFile(file);
+  }
+
+  void _set(List<MySign> signs) {
+    state = signs;
+    ref.read(mySignsRepositoryProvider).save(signs);
+  }
+}
+
+/// My Signs as a deck, so sessions, mastery and the dictionary treat it like
+/// the official ones.
+final myDeckProvider = Provider<Deck>((ref) => Deck(
+      id: MySignsRepository.deckId,
+      title: const {'en': 'My Signs', 'ja': 'マイ看板', 'zh': '我的招牌', 'vi': 'Biển của tôi', 'ko': '내 간판'},
+      category: MySignsRepository.deckId,
+      level: 1,
+      icon: '📷',
+      cards: [for (final s in ref.watch(mySignsProvider)) s.card],
+    ));
 
 final allCardsProvider = Provider<List<SignCard>>((ref) {
   final decks = ref.watch(decksProvider).valueOrNull ?? const <Deck>[];
-  return [for (final d in decks) ...d.cards];
+  return [...ref.watch(myDeckProvider).cards, for (final d in decks) ...d.cards];
 });
 
 // ---------------------------------------------------------------------------
@@ -120,6 +173,12 @@ class ProgressNotifier extends Notifier<ProgressState> {
 
   void undo(ReviewUndo token) => _set(token.before);
 
+  /// Drops a deleted card's history.
+  void forget(String cardId) {
+    if (!state.cards.containsKey(cardId)) return;
+    _set(state.copyWith(cards: {...state.cards}..remove(cardId)));
+  }
+
   Future<void> resetAll() async {
     await _repo.clearAll();
     state = ProgressState(cards: const {}, studyDays: const {}, today: DailyCounts(dayKey(_now())));
@@ -186,7 +245,7 @@ int computeStreak(Set<String> days, DateTime now) {
 /// Share of a deck's cards in review or mastered state (box ≥ 3).
 final deckMasteryProvider = Provider.family<double, String>((ref, deckId) {
   final decks = ref.watch(decksProvider).valueOrNull ?? const <Deck>[];
-  final deck = decks.where((d) => d.id == deckId).firstOrNull;
+  final deck = deckId == MySignsRepository.deckId ? ref.watch(myDeckProvider) : decks.where((d) => d.id == deckId).firstOrNull;
   if (deck == null || deck.cards.isEmpty) return 0;
   final progress = ref.watch(progressProvider);
   final learned = deck.cards.where((c) => progress.of(c.id).box >= LeitnerScheduler.knownAtSightBox).length;

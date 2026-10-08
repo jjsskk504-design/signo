@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/sign_card.dart';
 import '../../state/providers.dart';
-import '../../state/tts.dart';
 import '../screens/card_photo_page.dart';
+import 'sign_info.dart';
 import 'signboard.dart';
 
 /// Shared rounded card shell.
@@ -90,19 +90,14 @@ class CardFront extends ConsumerWidget {
   }
 }
 
-/// Card back: reading, meaning, breakdown and tip (FR-CARD-01~06).
-class CardBack extends ConsumerWidget {
+/// Card back: the sign small, then its reading and meaning (FR-CARD-01~06).
+class CardBack extends StatelessWidget {
   const CardBack({super.key, required this.card});
 
   final SignCard card;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final tip = card.tip;
-
+  Widget build(BuildContext context) {
     return CardShell(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -111,99 +106,12 @@ class CardBack extends ConsumerWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
-              child: SizedBox(height: 96, child: Signboard(card: card, compact: true)),
+              child: SizedBox(height: 120, child: Signboard(card: card, compact: true)),
             ),
             const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    card.textKo,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                IconButton.filledTonal(
-                  tooltip: 'Play pronunciation',
-                  icon: const Icon(Icons.volume_up),
-                  onPressed: () => ref.read(pronouncerProvider).speak(card.textKo),
-                ),
-              ],
-            ),
-            Text(
-              card.romanization,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(color: scheme.primary, letterSpacing: 0.5),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              localized(card.meaning, lang),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge,
-            ),
-            if (card.breakdown.length > 1 || (card.breakdown.isNotEmpty && card.breakdown.first.ko != card.textKo)) ...[
-              const SizedBox(height: 16),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [for (final m in card.breakdown) _MorphemeChip(morpheme: m, lang: lang)],
-              ),
-            ],
-            if (tip != null) ...[
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: scheme.tertiaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.lightbulb_outline, size: 20, color: scheme.onTertiaryContainer),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        localized(tip, lang),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onTertiaryContainer),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            SignInfo(card: card),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _MorphemeChip extends StatelessWidget {
-  const _MorphemeChip({required this.morpheme, required this.lang});
-
-  final Morpheme morpheme;
-  final String lang;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(morpheme.ko, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-          Text(morpheme.roman, style: theme.textTheme.labelSmall),
-          Text(localized(morpheme.gloss, lang), style: theme.textTheme.bodySmall),
-        ],
       ),
     );
   }

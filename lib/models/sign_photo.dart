@@ -51,34 +51,55 @@ class PhotoAreaInfo {
       symbol: json['symbol'] == null ? null : Map<String, String>.from(json['symbol'] as Map),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'box': [box.left, box.top, box.width, box.height],
+        if (text != null) 'text': text,
+        if (lang != null) 'lang': lang,
+        if (translations.isNotEmpty) 'tr': translations,
+        if (symbol != null) 'symbol': symbol,
+      };
 }
 
-/// A real sign photo bundled with the app, shown whole (never cropped).
+/// A real sign photo, shown whole (never cropped): bundled with the app
+/// ([asset], with a [credit]) or taken by the user for My Signs ([file]).
 class SignPhoto {
   const SignPhoto({
     required this.key,
-    required this.asset,
+    this.asset,
+    this.file,
     required this.width,
     required this.height,
-    required this.credit,
+    this.credit,
     this.areas = const [],
-  });
+  }) : assert(asset != null || file != null);
 
   final String key;
-  final String asset;
+  final String? asset;
+  final String? file;
   final int width;
   final int height;
-  final PhotoCredit credit;
+  final PhotoCredit? credit;
   final List<PhotoAreaInfo> areas;
 
   Size get size => Size(width.toDouble(), height.toDouble());
 
   factory SignPhoto.fromJson(String key, Map<String, dynamic> json) => SignPhoto(
         key: key,
-        asset: json['asset'] as String,
+        asset: json['asset'] as String?,
+        file: json['file'] as String?,
         width: json['width'] as int,
         height: json['height'] as int,
-        credit: PhotoCredit.fromJson(json['credit'] as Map<String, dynamic>),
+        credit: json['credit'] == null ? null : PhotoCredit.fromJson(json['credit'] as Map<String, dynamic>),
         areas: [for (final a in json['areas'] as List? ?? const []) PhotoAreaInfo.fromJson(a as Map<String, dynamic>)],
       );
+
+  /// For My Signs; bundled photos are read from photos.json only.
+  Map<String, dynamic> toJson() => {
+        if (asset != null) 'asset': asset,
+        if (file != null) 'file': file,
+        'width': width,
+        'height': height,
+        'areas': [for (final a in areas) a.toJson()],
+      };
 }

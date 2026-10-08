@@ -89,8 +89,30 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byTooltip('Search signs'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'exit');
+    await tester.pumpAndSettle();
+    await shot(tester, '07_search');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Getting Around'), 200);
+    await tester.tap(find.text('Getting Around'));
+    await tester.pumpAndSettle();
+    await shot(tester, '08_deck');
+    await tester.tap(find.text('Exit').first);
+    await tester.pumpAndSettle();
+    await shot(tester, '09_detail');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.scrollUntilVisible(find.text('Health & Medical'), 200);
     await tester.tap(find.text('Health & Medical'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Study this deck'));
     await tester.pumpAndSettle();
     await shot(tester, '03_card_front');
 

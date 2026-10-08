@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/my_signs_repository.dart';
 import '../../models/deck.dart';
 import '../../scan/scan_page.dart';
 import '../../models/sign_card.dart';
 import '../../state/providers.dart';
 import '../../state/session_controller.dart';
+import 'deck_page.dart';
+import 'search_page.dart';
 import 'session_screen.dart';
 import '../theme.dart';
+import '../widgets/photo_image.dart';
 import 'settings_sheet.dart';
 
 /// SCR-02: today's study, streak and deck list (FR-PRG-01, FR-DECK-03).
@@ -22,9 +26,9 @@ class HomeScreen extends ConsumerWidget {
         title: const Text('SignSwipe', style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
-            tooltip: 'Scan a sign',
-            icon: const Icon(Icons.photo_camera_outlined),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanPage())),
+            tooltip: 'Search signs',
+            icon: const Icon(Icons.search),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
           ),
           IconButton(
             tooltip: 'Settings',
@@ -46,6 +50,7 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
                 Text('Decks', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
+                _DeckTile(deck: ref.watch(myDeckProvider)),
                 for (final deck in decks) _DeckTile(deck: deck),
               ],
             ),
@@ -101,7 +106,7 @@ class _TodayCard extends ConsumerWidget {
               height: 190,
               child: Stack(fit: StackFit.expand, children: [
                 const ColoredBox(color: Color(0xFF111111)),
-                if (photo != null) Image.asset(photo.asset, fit: BoxFit.contain, excludeFromSemantics: true),
+                if (photo != null) PhotoImage(photo),
                 Positioned(
                   top: 12,
                   right: 12,
@@ -201,17 +206,13 @@ class _DeckTile extends ConsumerWidget {
     final mastery = ref.watch(deckMasteryProvider(deck.id));
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     final theme = Theme.of(context);
-    final session = ref.read(sessionProvider.notifier);
+    final mine = deck.id == MySignsRepository.deckId;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => openSession(
-          context,
-          () => session.start(deckIds: {deck.id}) || session.startExtra(deckIds: {deck.id}),
-          emptyMessage: 'All signs in this deck are scheduled for later.',
-        ),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DeckPage(deckId: deck.id))),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -225,7 +226,9 @@ class _DeckTile extends ConsumerWidget {
                     Text(localized(deck.title, lang), style: theme.textTheme.titleMedium),
                     const SizedBox(height: 2),
                     Text(
-                      '${deck.cards.length} signs · ${'●' * deck.level}${'○' * (3 - deck.level)}',
+                      mine
+                          ? (deck.cards.isEmpty ? 'Scan a sign to add your own' : '${deck.cards.length} signs you saved')
+                          : '${deck.cards.length} signs · ${'●' * deck.level}${'○' * (3 - deck.level)}',
                       style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),

@@ -19,6 +19,7 @@ class TranslationCard extends ConsumerStatefulWidget {
     required this.to,
     this.guessed = false,
     required this.onLanguage,
+    this.onTranslated,
   });
 
   final String text;
@@ -30,6 +31,9 @@ class TranslationCard extends ConsumerStatefulWidget {
   final String to;
   final bool guessed;
   final ValueChanged<String> onLanguage;
+
+  /// Receives the translation once it is ready.
+  final ValueChanged<String>? onTranslated;
 
   @override
   ConsumerState<TranslationCard> createState() => _TranslationCardState();
@@ -81,6 +85,7 @@ class _TranslationCardState extends ConsumerState<TranslationCard> {
     try {
       _translation = await ref.read(signTranslatorProvider).translate(widget.text, from: widget.from!, to: widget.to);
       _set(TranslationState.done);
+      if (mounted) widget.onTranslated?.call(_translation!);
     } catch (_) {
       _set(TranslationState.failed);
     }
