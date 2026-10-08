@@ -5,3 +5,9 @@ Widget localFileImage(String path, {BoxFit fit = BoxFit.contain, int? cacheWidth
     const SizedBox.shrink();
 
 Future<void> deleteLocalFile(String path) async {}
+
+Future<void> initLocalFiles() async {}
+
+String resolveLocalFile(String path) => path;
+
+Future<String> keepLocalFile(String source, String name) => throw UnsupportedError('No device files on the web');

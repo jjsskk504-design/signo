@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../data/my_signs_repository.dart';
 import '../domain/romanizer.dart';
 import '../models/sign_card.dart';
 import '../models/sign_photo.dart';
 import '../state/providers.dart';
+import '../ui/widgets/photo_image.dart' show keepLocalFile;
 import '../ui/widgets/sign_editor_sheet.dart';
 import 'quality/capture_quality.dart';
 import 'quality/frame_analyzer.dart';
@@ -493,13 +493,11 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
     if (_kept != null) return _kept;
     final r = widget.result;
     try {
-      final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/my_signs');
-      await dir.create(recursive: true);
       final key = 'my-photo-${DateTime.now().millisecondsSinceEpoch}';
-      final file = await File(r.path).copy('${dir.path}/$key.jpg');
+      final file = await keepLocalFile(r.path, '$key.jpg');
       return _kept = SignPhoto(
         key: key,
-        file: file.path,
+        file: file,
         width: r.size.width.round(),
         height: r.size.height.round(),
         areas: [
