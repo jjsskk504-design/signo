@@ -6,6 +6,7 @@ import 'package:sign_swipe/app.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/sign_card.dart';
 import 'package:sign_swipe/state/providers.dart';
+import 'package:sign_swipe/ui/widgets/sign_tile.dart';
 import 'package:sign_swipe/ui/widgets/swipe_deck.dart';
 
 final _decks = [
@@ -105,7 +106,7 @@ void main() {
 
     expect(find.text('Session complete'), findsOneWidget);
     expect(find.text('Signs to review'), findsOneWidget);
-    expect(find.text(topIsGimbap ? '커피 · keopi' : '김밥 · gimbap'), findsOneWidget);
+    expect(find.widgetWithText(SignTile, topIsGimbap ? 'keopi' : 'gimbap'), findsOneWidget);
 
     await tester.tap(find.text('Back to home'));
     await tester.pumpAndSettle();

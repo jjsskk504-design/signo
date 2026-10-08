@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../models/sign_card.dart';
 import '../../state/providers.dart';
 import '../../state/session_controller.dart';
-import '../widgets/signboard.dart';
+import '../theme.dart';
+import '../widgets/sign_tile.dart';
 
 /// SCR-05: session summary (FR-SWP-11).
 class ResultView extends ConsumerWidget {
@@ -16,11 +16,11 @@ class ResultView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     final progress = ref.watch(progressProvider);
     final missed = session.missedCards;
     final known = session.knownCount;
     final total = known + session.unknownCount;
+    final streak = ref.watch(homeStatsProvider.select((s) => s.streak));
 
     // Earliest upcoming review among the cards studied in this session.
     final nextDue = session.firstAnswers
@@ -40,18 +40,28 @@ class ResultView extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
+                Text(known == total ? '🎉' : '👏', textAlign: TextAlign.center, style: const TextStyle(fontSize: 56)),
+                const SizedBox(height: 4),
                 Text(
-                  known == total ? '🎉 Perfect!' : '👏 Nice work!',
+                  known == total ? context.t('Perfect!') : context.t('Nice work!'),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
+                if (streak > 0) ...[
+                  const SizedBox(height: 6),
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Icon(Icons.local_fire_department, color: Color(0xFFFF6A3D), size: 20),
+                    const SizedBox(width: 4),
+                    Text(context.t('{n} day streak', {'n': streak}), style: theme.textTheme.titleSmall),
+                  ]),
+                ],
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    Expanded(child: _Stat(label: context.t('Knew'), value: '$known', color: const Color(0xFF2E9E5B))),
+                    Expanded(child: _Stat(label: context.t('Knew'), value: '$known', color: AppTheme.known)),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: _Stat(label: context.t('To review'), value: '${session.unknownCount}', color: const Color(0xFFEF6C00)),
+                      child: _Stat(label: context.t('To review'), value: '${session.unknownCount}', color: AppTheme.unknown),
                     ),
                   ],
                 ),
@@ -67,7 +77,7 @@ class ResultView extends ConsumerWidget {
                   const SizedBox(height: 24),
                   Text(context.t('Signs to review'), style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
-                  for (final card in missed) _MissedTile(card: card, lang: lang),
+                  for (final card in missed) ...[SignTile(card: card), const SizedBox(height: 8)],
                 ],
                 const SizedBox(height: 24),
                 FilledButton(
@@ -116,51 +126,12 @@ class _Stat extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 18),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
         children: [
           Text(value, style: theme.textTheme.displaySmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
           Text(label, style: theme.textTheme.titleSmall),
-        ],
-      ),
-    );
-  }
-}
-
-class _MissedTile extends StatelessWidget {
-  const _MissedTile({required this.card, required this.lang});
-
-  final SignCard card;
-  final String lang;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
-        children: [
-          SizedBox(width: 96, height: 64, child: Signboard(card: card, compact: true)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('${card.textKo} · ${card.romanization}', style: Theme.of(context).textTheme.titleSmall),
-                  Text(
-                    localized(card.meaning, lang),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
         ],
       ),
     );

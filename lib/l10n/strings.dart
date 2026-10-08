@@ -131,6 +131,8 @@ const strings = <String, List<String>>{
   'KNOW': ['知ってる', '认识', 'BIẾT', '알아요'],
   "DON'T KNOW": ['知らない', '不认识', 'KHÔNG BIẾT', '몰라요'],
   // results
+  'Perfect!': ['パーフェクト!', '全对!', 'Hoàn hảo!', '완벽해요!'],
+  'Nice work!': ['よくできました!', '做得好!', 'Làm tốt lắm!', '잘했어요!'],
   'Session complete': ['学習完了', '学习完成', 'Hoàn thành phiên học', '학습 완료'],
   'Knew': ['知ってた', '认识', 'Đã biết', '알았어요'],
   'To review': ['要復習', '要复习', 'Cần ôn', '복습할 카드'],
