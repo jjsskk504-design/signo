@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/providers.dart';
@@ -40,12 +41,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
             onChanged: (_) => setState(() {}),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'Search signs',
+              hintText: context.t('Search signs'),
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _query.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Clear',
+                      tooltip: context.t('Clear'),
                       icon: const Icon(Icons.close),
                       onPressed: () => setState(_query.clear),
                     ),
@@ -64,7 +65,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               ? Padding(
                   padding: const EdgeInsets.all(32),
                   child: Text(
-                    'Search ${cards.length} signs by Korean, romanization or meaning.',
+                    context.t('Search {n} signs by Korean, romanization or meaning.', {'n': cards.length}),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
@@ -73,7 +74,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   ? Padding(
                       padding: const EdgeInsets.all(32),
                       child: Text(
-                        'No signs match “${_query.text.trim()}”.',
+                        context.t('No signs match “{q}”.', {'q': _query.text.trim()}),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyLarge,
                       ),

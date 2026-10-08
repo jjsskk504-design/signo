@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 
 /// Lets buttons and keyboard shortcuts drive a [SwipeDeck] (FR-SWP-06).
 class SwipeDeckController {
@@ -284,7 +285,7 @@ class _Stamp extends StatelessWidget {
                   Icon(known ? Icons.check : Icons.close, color: color, size: 28, weight: 900),
                   const SizedBox(width: 4),
                   Text(
-                    known ? 'KNOW' : "DON'T KNOW",
+                    known ? context.t('KNOW') : context.t("DON'T KNOW"),
                     style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                   ),
                 ],

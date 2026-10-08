@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/sign_card.dart';
@@ -30,7 +31,7 @@ class ResultView extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text('Session complete'),
+        title: Text(context.t('Session complete')),
       ),
       body: SafeArea(
         child: Center(
@@ -47,24 +48,24 @@ class ResultView extends ConsumerWidget {
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    Expanded(child: _Stat(label: 'Knew', value: '$known', color: const Color(0xFF2E9E5B))),
+                    Expanded(child: _Stat(label: context.t('Knew'), value: '$known', color: const Color(0xFF2E9E5B))),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: _Stat(label: 'To review', value: '${session.unknownCount}', color: const Color(0xFFEF6C00)),
+                      child: _Stat(label: context.t('To review'), value: '${session.unknownCount}', color: const Color(0xFFEF6C00)),
                     ),
                   ],
                 ),
                 if (nextDue != null) ...[
                   const SizedBox(height: 16),
                   Text(
-                    'Next review ${_relative(nextDue, ref.read(clockProvider)())}',
+                    context.t('Next review {when}', {'when': _relative(context, nextDue, ref.read(clockProvider)())}),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyLarge,
                   ),
                 ],
                 if (missed.isNotEmpty) ...[
                   const SizedBox(height: 24),
-                  Text('Signs to review', style: theme.textTheme.titleMedium),
+                  Text(context.t('Signs to review'), style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
                   for (final card in missed) _MissedTile(card: card, lang: lang),
                 ],
@@ -75,13 +76,13 @@ class ResultView extends ConsumerWidget {
                     final started = ref.read(sessionProvider.notifier).start();
                     if (!started) Navigator.of(context).pop();
                   },
-                  child: const Text('Keep going'),
+                  child: Text(context.t('Keep going')),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Back to home'),
+                  child: Text(context.t('Back to home')),
                 ),
               ],
             ),
@@ -91,13 +92,13 @@ class ResultView extends ConsumerWidget {
     );
   }
 
-  static String _relative(DateTime due, DateTime now) {
+  static String _relative(BuildContext context, DateTime due, DateTime now) {
     final d = due.difference(now);
-    if (d.inMinutes < 1) return 'now';
-    if (d.inMinutes < 60) return 'in ${d.inMinutes} min';
-    if (d.inHours < 24) return 'in ${d.inHours} h';
+    if (d.inMinutes < 1) return context.t('now');
+    if (d.inMinutes < 60) return context.t('in {n} min', {'n': d.inMinutes});
+    if (d.inHours < 24) return context.t('in {n} h', {'n': d.inHours});
     final days = d.inHours ~/ 24;
-    return days == 1 ? 'tomorrow' : 'in $days days';
+    return days == 1 ? context.t('tomorrow') : context.t('in {n} days', {'n': days});
   }
 }
 

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
 import 'package:flutter/material.dart';
+import '../l10n/strings.dart';
 
 import 'quality/frame_analyzer.dart' show NRect;
 
@@ -239,11 +240,11 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                   right: 10,
                   bottom: 10,
                   child: Column(children: [
-                    _ToolButton(icon: Icons.remove, tooltip: 'Zoom out', onTap: () => _zoomAt(size.center(Offset.zero), 1 / 1.6)),
+                    _ToolButton(icon: Icons.remove, tooltip: context.t('Zoom out'), onTap: () => _zoomAt(size.center(Offset.zero), 1 / 1.6)),
                     const SizedBox(height: 6),
-                    _ToolButton(icon: Icons.fit_screen, tooltip: 'Whole photo', onTap: showWhole),
+                    _ToolButton(icon: Icons.fit_screen, tooltip: context.t('Whole photo'), onTap: showWhole),
                     const SizedBox(height: 6),
-                    _ToolButton(icon: Icons.add, tooltip: 'Zoom in', onTap: () => _zoomAt(size.center(Offset.zero), 1.6)),
+                    _ToolButton(icon: Icons.add, tooltip: context.t('Zoom in'), onTap: () => _zoomAt(size.center(Offset.zero), 1.6)),
                   ]),
                 ),
               ]),
@@ -262,7 +263,7 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Text(
-                    n == 0 ? 'No text found in this photo.' : 'Tap a numbered area, or pinch and drag to explore the photo.',
+                    n == 0 ? context.t('No text found in this photo.') : context.t('Tap a numbered area, or pinch and drag to explore the photo.'),
                     style: theme.textTheme.bodyMedium,
                   ),
                 )
@@ -273,16 +274,16 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                   Text('${i + 1} / $n', style: theme.textTheme.bodySmall),
                   const Spacer(),
                   IconButton(
-                    tooltip: 'Previous area',
+                    tooltip: context.t('Previous area'),
                     onPressed: i > 0 ? () => select(i - 1) : null,
                     icon: const Icon(Icons.chevron_left),
                   ),
                   IconButton(
-                    tooltip: 'Next area',
+                    tooltip: context.t('Next area'),
                     onPressed: i < n - 1 ? () => select(i + 1) : null,
                     icon: const Icon(Icons.chevron_right),
                   ),
-                  IconButton(tooltip: 'Back to the whole photo', onPressed: showWhole, icon: const Icon(Icons.fit_screen)),
+                  IconButton(tooltip: context.t('Back to the whole photo'), onPressed: showWhole, icon: const Icon(Icons.fit_screen)),
                 ]),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 280),

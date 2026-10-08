@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/strings.dart';
+import '../../models/settings.dart';
 import '../../state/providers.dart';
 
-/// SCR-01: three-step swipe tutorial (FR-ONB-03).
+/// SCR-01: choose the app language, then a three-step swipe tutorial
+/// (FR-ONB-01, FR-ONB-03). Picking a language switches the app at once.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -16,10 +19,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _index = 0;
 
   static const _steps = [
-    (emoji: '🪧', title: 'Read real Korean signs', body: 'You can already sound out Hangul. Now learn what the signs on the street actually mean.'),
-    (emoji: '👆', title: 'Tap to check', body: 'Try to read the sign first, then tap the card to see the reading, meaning and pronunciation.'),
-    (emoji: '👉', title: 'Swipe right if you know it', body: "Swipe left if you don't. Signs you miss come back at the right time until they stick."),
+    (
+      icon: Icons.signpost_outlined,
+      title: 'Read real Korean signs',
+      body: 'You can already sound out Hangul. Now learn what the signs on the street actually mean.',
+    ),
+    (
+      icon: Icons.touch_app_outlined,
+      title: 'Tap to check',
+      body: 'Try to read the sign first, then tap the card to see the reading, meaning and pronunciation.',
+    ),
+    (
+      icon: Icons.swipe_right_outlined,
+      title: 'Swipe right if you know it',
+      body: "Swipe left if you don't. Signs you miss come back at the right time until they stick.",
+    ),
   ];
+
+  static const _pageCount = 1 + 3;
 
   @override
   void dispose() {
@@ -29,10 +46,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _finish() => ref.read(settingsProvider.notifier).update((s) => s.copyWith(onboarded: true));
 
+  void _next() => _pages.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final last = _index == _steps.length - 1;
+    final scheme = theme.colorScheme;
+    final last = _index == _pageCount - 1;
+    final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -40,30 +61,44 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             constraints: const BoxConstraints(maxWidth: 480),
             child: Column(
               children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(onPressed: _finish, child: const Text('Skip')),
+                SizedBox(
+                  height: 48,
+                  child: _index == 0
+                      ? null
+                      : Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(onPressed: _finish, child: Text(context.t('Skip'))),
+                        ),
                 ),
                 Expanded(
                   child: PageView(
                     controller: _pages,
                     onPageChanged: (i) => setState(() => _index = i),
                     children: [
+                      _LanguagePage(
+                        selected: lang,
+                        onPick: (code) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(uiLanguage: code)),
+                      ),
                       for (final step in _steps)
                         Padding(
                           padding: const EdgeInsets.all(32),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(step.emoji, style: const TextStyle(fontSize: 88)),
-                              const SizedBox(height: 24),
+                              Container(
+                                width: 132,
+                                height: 132,
+                                decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
+                                child: Icon(step.icon, size: 64, color: scheme.primary),
+                              ),
+                              const SizedBox(height: 28),
                               Text(
-                                step.title,
+                                context.t(step.title),
                                 textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                                style: theme.textTheme.headlineSmall,
                               ),
                               const SizedBox(height: 12),
-                              Text(step.body, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+                              Text(context.t(step.body), textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
                             ],
                           ),
                         ),
@@ -73,14 +108,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    for (var i = 0; i < _steps.length; i++)
+                    for (var i = 0; i < _pageCount; i++)
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         margin: const EdgeInsets.all(4),
                         width: i == _index ? 22 : 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: i == _index ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
+                          color: i == _index ? scheme.primary : scheme.outlineVariant,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -90,14 +125,83 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   padding: const EdgeInsets.all(24),
                   child: FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                    onPressed: last
-                        ? _finish
-                        : () => _pages.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
-                    child: Text(last ? 'Start learning' : 'Next'),
+                    onPressed: last ? _finish : _next,
+                    child: Text(last ? context.t('Start learning') : context.t('Next')),
                   ),
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Every language named in itself, so anyone can find theirs.
+class _LanguagePage extends StatelessWidget {
+  const _LanguagePage({required this.selected, required this.onPick});
+
+  final String selected;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+      children: [
+        Icon(Icons.translate, size: 48, color: scheme.primary),
+        const SizedBox(height: 16),
+        Text(context.t('Choose your language'), textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
+        const SizedBox(height: 8),
+        Text(
+          context.t('Meanings, tips and scanned signs appear in this language.'),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 24),
+        for (final e in AppSettings.uiLanguages.entries) ...[
+          _LanguageOption(
+            key: ValueKey('lang-${e.key}'),
+            label: e.value,
+            selected: e.key == selected,
+            onTap: () => onPick(e.key),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+}
+
+class _LanguageOption extends StatelessWidget {
+  const _LanguageOption({super.key, required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? scheme.primaryContainer : scheme.surfaceContainerLowest,
+        shape: StadiumBorder(side: BorderSide(color: selected ? scheme.primary : scheme.outlineVariant, width: selected ? 2 : 1.5)),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
+            child: Row(children: [
+              Expanded(child: Text(label, style: theme.textTheme.titleMedium)),
+              if (selected) Icon(Icons.check_circle, color: scheme.primary),
+            ]),
           ),
         ),
       ),

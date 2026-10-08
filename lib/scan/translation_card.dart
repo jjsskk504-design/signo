@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/romanizer.dart';
@@ -101,29 +102,32 @@ class _TranslationCardState extends ConsumerState<TranslationCard> {
     final muted = theme.textTheme.bodyMedium;
     final from = widget.from;
     final korean = from == 'ko';
-    final packs = _missing.map(languageName).join(' and ');
+    final packs = _missing.map((c) => languageNameIn(context.lang, c)).join(context.t(' and '));
     final body = switch (_state) {
       TranslationState.checking || TranslationState.translating => const LinearProgressIndicator(),
       TranslationState.done => Text(_translation ?? '', style: theme.textTheme.titleLarge),
-      TranslationState.same => Text('Already in your language', style: muted),
-      TranslationState.numbers => Text('Numbers only, nothing to translate', style: muted),
-      TranslationState.unknown => Text("We couldn't tell the language. Choose it above.", style: muted),
+      TranslationState.same => Text(context.t('Already in your language'), style: muted),
+      TranslationState.numbers => Text(context.t('Numbers only, nothing to translate'), style: muted),
+      TranslationState.unknown => Text(context.t("We couldn't tell the language. Choose it above."), style: muted),
       TranslationState.unsupported =>
-        Text("Translation from ${languageName(from ?? '')} isn't available yet.", style: muted),
+        Text(context.t("Translation from {from} isn't available yet.", {'from': languageNameIn(context.lang, from ?? '')}), style: muted),
       TranslationState.needsPack => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('To translate, download the $packs language pack once (about 30 MB each). '
-              'After that it works offline.', style: muted),
+          Text(
+            context.t('To translate, download the {packs} language pack once (about 30 MB each). After that it works offline.',
+                {'packs': packs}),
+            style: muted,
+          ),
           const SizedBox(height: 8),
-          FilledButton.tonalIcon(onPressed: _download, icon: const Icon(Icons.download), label: const Text('Download')),
+          FilledButton.tonalIcon(onPressed: _download, icon: const Icon(Icons.download), label: Text(context.t('Download'))),
         ]),
       TranslationState.downloading => Row(children: [
           const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
           const SizedBox(width: 10),
-          Expanded(child: Text('Downloading $packs…', style: muted)),
+          Expanded(child: Text(context.t('Downloading {packs}…', {'packs': packs}), style: muted)),
         ]),
       TranslationState.failed => Row(children: [
-          Expanded(child: Text("Couldn't translate. Check your connection and try again.", style: muted)),
-          TextButton(onPressed: _start, child: const Text('Retry')),
+          Expanded(child: Text(context.t("Couldn't translate. Check your connection and try again."), style: muted)),
+          TextButton(onPressed: _start, child: Text(context.t('Retry'))),
         ]),
     };
     return Card(
@@ -143,7 +147,7 @@ class _TranslationCardState extends ConsumerState<TranslationCard> {
             ),
             if (korean)
               IconButton.filledTonal(
-                tooltip: 'Play pronunciation',
+                tooltip: context.t('Play pronunciation'),
                 icon: const Icon(Icons.volume_up),
                 onPressed: () => ref.read(pronouncerProvider).speak(widget.text),
               ),
@@ -151,7 +155,7 @@ class _TranslationCardState extends ConsumerState<TranslationCard> {
           if (_state != TranslationState.numbers) ...[
             const SizedBox(height: 6),
             PopupMenuButton<String>(
-              tooltip: 'Change the language',
+              tooltip: context.t('Change the language'),
               onSelected: widget.onLanguage,
               itemBuilder: (_) => [
                 for (final e in languageNames.entries)
@@ -163,8 +167,9 @@ class _TranslationCardState extends ConsumerState<TranslationCard> {
                 Flexible(
                   child: Text(
                     from == null
-                        ? 'Choose the language'
-                        : '${languageName(from)}${widget.guessed ? ' (guess)' : ''} → ${languageName(widget.to)}',
+                        ? context.t('Choose the language')
+                        : context.t(widget.guessed ? '{from} (guess) → {to}' : '{from} → {to}',
+                            {'from': languageNameIn(context.lang, from), 'to': languageNameIn(context.lang, widget.to)}),
                     style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),

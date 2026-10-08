@@ -63,17 +63,31 @@ abstract final class AppTheme {
     outlineVariant: Color(0xFF353B34),
   );
 
-  static ThemeData light() => _build(_light);
-  static ThemeData dark() => _build(_dark);
+  static ThemeData light([String lang = 'en']) => _build(_light, lang);
+  static ThemeData dark([String lang = 'en']) => _build(_dark, lang);
 
-  static ThemeData _build(ColorScheme s) {
+  /// Han characters look different in Japanese, Chinese and Korean, so the
+  /// app language decides which CJK fonts come first. Names that aren't
+  /// installed are skipped; the system fills in the rest.
+  static List<String> fontFallback(String lang) {
+    const ko = ['Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic'];
+    const ja = ['Hiragino Sans', 'Noto Sans JP', 'Yu Gothic'];
+    const zh = ['PingFang SC', 'Noto Sans SC', 'Microsoft YaHei'];
+    const emoji = ['Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Emoji'];
+    return switch (lang.split('-').first) {
+      'ja' => [...ja, ...ko, ...zh, ...emoji],
+      'zh' => [...zh, ...ko, ...ja, ...emoji],
+      _ => [...ko, ...ja, ...zh, ...emoji],
+    };
+  }
+
+  static ThemeData _build(ColorScheme s, String lang) {
     const pill = StadiumBorder();
     final base = ThemeData(
       colorScheme: s,
       useMaterial3: true,
       scaffoldBackgroundColor: s.surface,
-      // Korean and emoji glyphs; the system picks its own when these are absent.
-      fontFamilyFallback: const ['Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Color Emoji', 'Segoe UI Emoji'],
+      fontFamilyFallback: fontFallback(lang),
     );
     final text = base.textTheme.apply(bodyColor: s.onSurface, displayColor: s.onSurface);
     return base.copyWith(

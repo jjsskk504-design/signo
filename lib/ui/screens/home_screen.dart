@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/my_signs_repository.dart';
@@ -26,12 +27,12 @@ class HomeScreen extends ConsumerWidget {
         title: const Text('SignSwipe', style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
-            tooltip: 'Search signs',
+            tooltip: context.t('Search signs'),
             icon: const Icon(Icons.search),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: context.t('Settings'),
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => showSettingsSheet(context),
           ),
@@ -39,7 +40,7 @@ class HomeScreen extends ConsumerWidget {
       ),
       body: decks.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Could not load signs.\n$e', textAlign: TextAlign.center)),
+        error: (e, _) => Center(child: Text('${context.t('Could not load signs.')}\n$e', textAlign: TextAlign.center)),
         data: (decks) => Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
@@ -48,7 +49,7 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 const _TodayCard(),
                 const SizedBox(height: 24),
-                Text('Decks', style: Theme.of(context).textTheme.titleLarge),
+                Text(context.t('Decks'), style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
                 _DeckTile(deck: ref.watch(myDeckProvider)),
                 for (final deck in decks) _DeckTile(deck: deck),
@@ -111,7 +112,7 @@ class _TodayCard extends ConsumerWidget {
                   top: 12,
                   right: 12,
                   child: Semantics(
-                    label: '${stats.streak} day streak',
+                    label: context.t('{n} day streak', {'n': stats.streak}),
                     excludeSemantics: true,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -133,7 +134,7 @@ class _TodayCard extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
                   Text(
-                    hasWork ? '$todo sign${todo == 1 ? '' : 's'} to read today' : "Today's study is done!",
+                    hasWork ? context.tn(todo, '{n} sign to read today', '{n} signs to read today') : context.t("Today's study is done!"),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineMedium?.copyWith(
                       color: white,
@@ -142,7 +143,9 @@ class _TodayCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    hasWork ? '${stats.dueCount} to review · ${stats.newRemainingToday} new' : 'Come back tomorrow, or learn a few more.',
+                    hasWork
+                        ? context.t('{due} to review · {fresh} new', {'due': stats.dueCount, 'fresh': stats.newRemainingToday})
+                        : context.t('Come back tomorrow, or learn a few more.'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium?.copyWith(color: white, fontWeight: FontWeight.w600),
                   ),
@@ -172,23 +175,23 @@ class _TodayCard extends ConsumerWidget {
         if (hasWork)
           FilledButton.icon(
             icon: const Icon(Icons.swipe),
-            label: const Text('Start swiping'),
-            onPressed: () => openSession(context, session.start, emptyMessage: 'Nothing to study right now.'),
+            label: Text(context.t('Start swiping')),
+            onPressed: () => openSession(context, session.start, emptyMessage: context.t('Nothing to study right now.')),
           )
         else
           FilledButton.icon(
             icon: const Icon(Icons.add),
-            label: const Text('Learn more signs'),
+            label: Text(context.t('Learn more signs')),
             onPressed: () => openSession(
               context,
               session.startExtra,
-              emptyMessage: "You've seen every sign. Come back for your next review!",
+              emptyMessage: context.t("You've seen every sign. Come back for your next review!"),
             ),
           ),
         const SizedBox(height: 10),
         OutlinedButton.icon(
           icon: const Icon(Icons.photo_camera_outlined),
-          label: const Text('Scan a sign'),
+          label: Text(context.t('Scan a sign')),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanPage())),
         ),
       ],
@@ -227,8 +230,8 @@ class _DeckTile extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       mine
-                          ? (deck.cards.isEmpty ? 'Scan a sign to add your own' : '${deck.cards.length} signs you saved')
-                          : '${deck.cards.length} signs · ${'●' * deck.level}${'○' * (3 - deck.level)}',
+                          ? (deck.cards.isEmpty ? context.t('Scan a sign to add your own') : context.tn(deck.cards.length, '{n} sign you saved', '{n} signs you saved'))
+                          : '${context.t('{n} signs', {'n': deck.cards.length})} · ${'●' * deck.level}${'○' * (3 - deck.level)}',
                       style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),

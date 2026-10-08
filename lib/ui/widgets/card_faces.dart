@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/sign_card.dart';
@@ -59,7 +60,7 @@ class CardFront extends ConsumerWidget {
                         builder: (_) => CardPhotoPage(card: card, photo: photo),
                       )),
                       icon: const Icon(Icons.zoom_in, size: 18),
-                      label: Text('Explore photo · ${photo.areas.length}'),
+                      label: Text(context.t('Explore photo · {n}', {'n': photo.areas.length})),
                     ),
                   ),
                 if (showHint)
@@ -74,7 +75,7 @@ class CardFront extends ConsumerWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'Can you read it? Tap to check',
+                        context.t('Can you read it? Tap to check'),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
                       ),

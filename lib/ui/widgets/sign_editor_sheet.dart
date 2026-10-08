@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/romanizer.dart';
+import '../../l10n/strings.dart';
 
 /// What the user confirmed in [showSignEditor].
 class SignDraft {
@@ -19,14 +20,19 @@ Future<SignDraft?> showSignEditor(
   BuildContext context, {
   required String korean,
   String meaning = '',
-  String title = 'Save to My Signs',
-  String action = 'Save',
+  String? title,
+  String? action,
 }) =>
     showModalBottomSheet<SignDraft>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _SignEditor(korean: korean, meaning: meaning, title: title, action: action),
+      builder: (ctx) => _SignEditor(
+        korean: korean,
+        meaning: meaning,
+        title: title ?? ctx.t('Save to My Signs'),
+        action: action ?? ctx.t('Save'),
+      ),
     );
 
 class _SignEditor extends StatefulWidget {
@@ -68,9 +74,9 @@ class _SignEditorState extends State<_SignEditor> {
           onChanged: (_) => setState(() {}),
           style: theme.textTheme.titleLarge,
           decoration: InputDecoration(
-            labelText: 'Korean text',
+            labelText: context.t('Korean text'),
             border: const OutlineInputBorder(),
-            errorText: _ko.text.isNotEmpty && !_valid ? 'Enter Korean text' : null,
+            errorText: _ko.text.isNotEmpty && !_valid ? context.t('Enter Korean text') : null,
           ),
         ),
         const SizedBox(height: 6),
@@ -84,9 +90,9 @@ class _SignEditorState extends State<_SignEditor> {
           controller: _meaning,
           minLines: 1,
           maxLines: 3,
-          decoration: const InputDecoration(
-            labelText: 'Meaning',
-            hintText: 'What does it mean?',
+          decoration: InputDecoration(
+            labelText: context.t('Meaning'),
+            hintText: context.t('What does it mean?'),
             border: OutlineInputBorder(),
           ),
         ),

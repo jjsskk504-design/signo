@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import '../l10n/strings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -73,7 +74,7 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
     final result = await _scan.capture();
     if (!mounted) return;
     if (result == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Couldn't take the photo. Try again.")));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t("Couldn't take the photo. Try again."))));
       await _scan.resume();
       return;
     }
@@ -88,12 +89,12 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('The photo may be blurry', style: Theme.of(ctx).textTheme.titleLarge),
+                Text(context.t('The photo may be blurry'), style: Theme.of(ctx).textTheme.titleLarge),
                 const SizedBox(height: 6),
-                const Text('Hold still and try again.'),
+                Text(context.t('Hold still and try again.')),
                 const SizedBox(height: 16),
-                FilledButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Retake')),
-                TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Use photo')),
+                FilledButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.t('Retake'))),
+                TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.t('Use photo'))),
               ],
             ),
           ),
@@ -120,18 +121,18 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
           child: switch (_scan.status) {
             ScanStatus.denied => _Message(
                 icon: Icons.no_photography_outlined,
-                title: 'Camera access is off',
-                body: 'Allow camera access in Settings to scan signs.',
+                title: context.t('Camera access is off'),
+                body: context.t('Allow camera access in Settings to scan signs.'),
               ),
-            ScanStatus.noCamera => const _Message(
+            ScanStatus.noCamera => _Message(
                 icon: Icons.no_photography_outlined,
-                title: 'No camera found',
-                body: 'This device has no camera SignSwipe can use.',
+                title: context.t('No camera found'),
+                body: context.t('This device has no camera SignSwipe can use.'),
               ),
             ScanStatus.error => _Message(
                 icon: Icons.error_outline,
-                title: "The camera didn't start",
-                body: _scan.errorText ?? 'Try closing and opening the camera again.',
+                title: context.t("The camera didn't start"),
+                body: _scan.errorText ?? context.t('Try closing and opening the camera again.'),
               ),
             _ when c == null || !c.value.isInitialized => const Center(child: CircularProgressIndicator()),
             _ => _cameraView(c),
@@ -195,16 +196,16 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
           right: 8,
           top: 4,
           child: Row(children: [
-            _RoundButton(icon: Icons.close, label: 'Close', onTap: () => Navigator.of(context).pop()),
-            const Expanded(
-              child: Text('Read a sign',
+            _RoundButton(icon: Icons.close, label: context.t('Close'), onTap: () => Navigator.of(context).pop()),
+            Expanded(
+              child: Text(context.t('Read a sign'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
             ),
             _scan.torchSupported
                 ? _RoundButton(
                     icon: _scan.torchOn ? Icons.flashlight_on : Icons.flashlight_off,
-                    label: 'Flash',
+                    label: context.t('Flash'),
                     onTap: _scan.toggleTorch)
                 : const SizedBox(width: 44),
           ]),
@@ -220,15 +221,15 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
               child: _GuidancePill(
                 color: _levelColor(level),
                 bad: level == GuidanceLevel.bad,
-                title: confirm ?? issue.message,
+                title: context.t(confirm ?? issue.message),
                 detail: confirm != null
                     ? null
                     : issue == CaptureIssue.good
                         ? [
-                            '✓ In focus',
-                            if ((_scan.layout?.glyphPx ?? 0) >= QualityThresholds.minGlyphPx) '✓ Text size is good',
+                            context.t('✓ In focus'),
+                            if ((_scan.layout?.glyphPx ?? 0) >= QualityThresholds.minGlyphPx) context.t('✓ Text size is good'),
                           ].join(' · ')
-                        : issue.detail,
+                        : (issue.detail == null ? null : context.t(issue.detail!)),
               ),
             ),
           ),
@@ -241,7 +242,7 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
           child: Center(
             child: Semantics(
               button: true,
-              label: 'Take photo',
+              label: context.t('Take photo'),
               child: GestureDetector(
                 onTap: _scan.busy ? null : _shoot,
                 child: AnimatedContainer(
@@ -428,7 +429,7 @@ class _Message extends StatelessWidget {
       Positioned(
         left: 8,
         top: 4,
-        child: _RoundButton(icon: Icons.close, label: 'Close', onTap: () => Navigator.of(context).pop()),
+        child: _RoundButton(icon: Icons.close, label: context.t('Close'), onTap: () => Navigator.of(context).pop()),
       ),
       Center(
         child: Padding(
@@ -531,7 +532,7 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('Saved “${draft.korean}” to My Signs')));
+      ..showSnackBar(SnackBar(content: Text(context.t('Saved “{text}” to My Signs', {'text': draft.korean}))));
   }
 
   @override
@@ -543,8 +544,8 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
     return Scaffold(
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Photo analysis'),
-          if (r.lines.isNotEmpty) Text('${r.lines.length} areas found', style: theme.textTheme.bodySmall),
+          Text(context.t('Photo analysis')),
+          if (r.lines.isNotEmpty) Text(context.tn(r.lines.length, '{n} area found', '{n} areas found'), style: theme.textTheme.bodySmall),
         ]),
       ),
       body: r.lines.isEmpty
@@ -554,11 +555,11 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
                 child: ClipRRect(borderRadius: BorderRadius.circular(16), child: photo),
               ),
               const SizedBox(height: 16),
-              Text("We couldn't find any text", style: theme.textTheme.titleMedium),
+              Text(context.t("We couldn't find any text"), style: theme.textTheme.titleMedium),
               const SizedBox(height: 6),
-              const Text('• Move closer\n• Face the sign straight on\n• Make sure it\'s well lit'),
+              Text(context.t("• Move closer\n• Face the sign straight on\n• Make sure it's well lit")),
               const SizedBox(height: 16),
-              FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Try again')),
+              FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.t('Try again'))),
             ])
           : PhotoExplorer(
               image: photo,
@@ -581,10 +582,10 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
                   if (lang == 'ko') ...[
                     const SizedBox(height: 8),
                     _saved.contains(i)
-                        ? const OutlinedButton(onPressed: null, child: Text('Saved to My Signs ✓'))
+                        ? OutlinedButton(onPressed: null, child: Text(context.t('Saved to My Signs ✓')))
                         : FilledButton.icon(
                             icon: const Icon(Icons.bookmark_add_outlined),
-                            label: const Text('Save to My Signs'),
+                            label: Text(context.t('Save to My Signs')),
                             onPressed: () => _save(i, target),
                           ),
                   ],

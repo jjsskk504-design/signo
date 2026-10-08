@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/settings.dart';
@@ -28,12 +29,12 @@ class _SettingsSheet extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Settings', style: theme.textTheme.titleLarge),
+            Text(context.t('Settings'), style: theme.textTheme.titleLarge),
             const SizedBox(height: 16),
             DropdownMenu<String>(
               expandedInsets: EdgeInsets.zero,
-              label: const Text('Language'),
-              helperText: 'Card meanings and scanned signs use this language',
+              label: Text(context.t('Language')),
+              helperText: context.t('Card meanings and scanned signs use this language'),
               initialSelection: s.uiLanguage,
               dropdownMenuEntries: [
                 for (final e in AppSettings.uiLanguages.entries) DropdownMenuEntry(value: e.key, label: e.value),
@@ -41,7 +42,7 @@ class _SettingsSheet extends ConsumerWidget {
               onSelected: (v) => v == null ? null : notifier.update((x) => x.copyWith(uiLanguage: v)),
             ),
             const SizedBox(height: 16),
-            Text('Cards per session', style: theme.textTheme.titleSmall),
+            Text(context.t('Cards per session'), style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
             SegmentedButton<int>(
               segments: [
@@ -51,7 +52,7 @@ class _SettingsSheet extends ConsumerWidget {
               onSelectionChanged: (v) => notifier.update((x) => x.copyWith(sessionSize: v.first)),
             ),
             const SizedBox(height: 16),
-            Text('New signs per day', style: theme.textTheme.titleSmall),
+            Text(context.t('New signs per day'), style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
             SegmentedButton<int>(
               segments: const [
@@ -65,33 +66,33 @@ class _SettingsSheet extends ConsumerWidget {
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Romanization hint on front'),
-              subtitle: const Text('Show how to read the sign before flipping'),
+              title: Text(context.t('Romanization hint on front')),
+              subtitle: Text(context.t('Show how to read the sign before flipping')),
               value: s.showRomanHint,
               onChanged: (v) => notifier.update((x) => x.copyWith(showRomanHint: v)),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Auto-play pronunciation'),
+              title: Text(context.t('Auto-play pronunciation')),
               value: s.autoPlayAudio,
               onChanged: (v) => notifier.update((x) => x.copyWith(autoPlayAudio: v)),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Slow pronunciation'),
+              title: Text(context.t('Slow pronunciation')),
               value: s.speechRate < 1,
               onChanged: (v) => notifier.update((x) => x.copyWith(speechRate: v ? 0.75 : 1.0)),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Haptic feedback'),
+              title: Text(context.t('Haptic feedback')),
               value: s.haptics,
               onChanged: (v) => notifier.update((x) => x.copyWith(haptics: v)),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Swipe sound'),
-              subtitle: const Text('Page-turn sound as each card leaves. Muted in silent mode.'),
+              title: Text(context.t('Swipe sound')),
+              subtitle: Text(context.t('Page-turn sound as each card leaves. Muted in silent mode.')),
               value: s.swipeSound,
               onChanged: (v) => notifier.update((x) => x.copyWith(swipeSound: v)),
             ),
@@ -99,14 +100,14 @@ class _SettingsSheet extends ConsumerWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Photo credits'),
+              title: Text(context.t('Photo credits')),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PhotoCreditsPage())),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.description_outlined),
-              title: const Text('Open-source licenses'),
+              title: Text(context.t('Open-source licenses')),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => showLicensePage(context: context, applicationName: 'SignSwipe'),
             ),
@@ -114,7 +115,7 @@ class _SettingsSheet extends ConsumerWidget {
             TextButton.icon(
               style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
               icon: const Icon(Icons.delete_outline),
-              label: const Text('Reset learning progress'),
+              label: Text(context.t('Reset learning progress')),
               onPressed: () => _confirmReset(context, ref),
             ),
           ],
@@ -127,11 +128,11 @@ class _SettingsSheet extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset progress?'),
-        content: const Text('All review history and your streak will be deleted. This cannot be undone.'),
+        title: Text(context.t('Reset progress?')),
+        content: Text(context.t('All review history and your streak will be deleted. This cannot be undone.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reset')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.t('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.t('Reset'))),
         ],
       ),
     );

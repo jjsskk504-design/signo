@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -95,7 +97,9 @@ final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(Setting
 
 class SettingsNotifier extends Notifier<AppSettings> {
   @override
-  AppSettings build() => ref.watch(progressRepositoryProvider).loadSettings();
+  AppSettings build() => ref
+      .watch(progressRepositoryProvider)
+      .loadSettings(systemLanguage: PlatformDispatcher.instance.locale.toLanguageTag());
 
   void update(AppSettings Function(AppSettings) change) {
     state = change(state);

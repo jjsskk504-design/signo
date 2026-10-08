@@ -16,6 +16,14 @@ class AppSettings {
 
   /// App languages (FR-SET-01), named in their own language. Scanned signs
   /// are translated into this language.
+  /// The app language for a phone locale such as "ja", "zh-Hant" or
+  /// "vi-VN"; English when it isn't one of [uiLanguages].
+  static String matchLanguage(String? locale) {
+    final code = (locale ?? 'en').toLowerCase().split(RegExp('[-_]')).first;
+    if (code == 'zh') return 'zh-Hans';
+    return uiLanguages.containsKey(code) ? code : 'en';
+  }
+
   static const uiLanguages = {
     'en': 'English',
     'ja': '日本語',

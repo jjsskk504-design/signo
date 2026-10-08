@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/providers.dart';
@@ -14,7 +15,7 @@ class PhotoCreditsPage extends ConsumerWidget {
     final photos = ref.watch(photosProvider);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Photo credits')),
+      appBar: AppBar(title: Text(context.t('Photo credits'))),
       body: photos.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
@@ -28,8 +29,7 @@ class PhotoCreditsPage extends ConsumerWidget {
             itemBuilder: (context, i) {
               if (i == 0) {
                 return Text(
-                  'Real sign photos from Wikimedia Commons, used under the licences below. '
-                  'Photos are always shown whole.',
+                  context.t('Real sign photos from Wikimedia Commons, used under the licences below. Photos are always shown whole.'),
                   style: theme.textTheme.bodyMedium,
                 );
               }

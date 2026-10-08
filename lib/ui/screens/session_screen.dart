@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -78,7 +79,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
     if (session == null) {
-      return const Scaffold(body: Center(child: Text('No session in progress')));
+      return Scaffold(body: Center(child: Text(context.t('No session in progress'))));
     }
     if (session.isFinished) {
       return ResultView(session: session);
@@ -94,14 +95,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'End session',
+            tooltip: context.t('End session'),
             icon: const Icon(Icons.close),
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: _ProgressBar(done: answered, total: total),
           actions: [
             IconButton(
-              tooltip: 'Undo last swipe',
+              tooltip: context.t('Undo last swipe'),
               icon: const Icon(Icons.undo),
               onPressed: session.canUndo ? _undo : null,
             ),
@@ -159,7 +160,7 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '$done of $total cards',
+      label: context.t('{done} of {total} cards', {'done': done, 'total': total}),
       child: Row(
         children: [
           Expanded(
@@ -192,11 +193,11 @@ class _AnswerButtons extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _BigButton(color: unknownColor, icon: Icons.close, label: "Don't know", onPressed: onUnknown),
+            child: _BigButton(color: unknownColor, icon: Icons.close, label: context.t("Don't know"), onPressed: onUnknown),
           ),
           const SizedBox(width: 12),
           IconButton.outlined(
-            tooltip: 'Flip card',
+            tooltip: context.t('Flip card'),
             iconSize: 28,
             padding: const EdgeInsets.all(14),
             icon: const Icon(Icons.flip),
@@ -204,7 +205,7 @@ class _AnswerButtons extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: _BigButton(color: knownColor, icon: Icons.check, label: 'Know it', onPressed: onKnown),
+            child: _BigButton(color: knownColor, icon: Icons.check, label: context.t('Know it'), onPressed: onKnown),
           ),
         ],
       ),

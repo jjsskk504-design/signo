@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/my_signs_repository.dart';
@@ -56,10 +57,13 @@ class DeckPage extends ConsumerWidget {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text('${deck.cards.length} signs', style: theme.textTheme.titleMedium),
+                                Text(context.t('{n} signs', {'n': deck.cards.length}), style: theme.textTheme.titleMedium),
                                 Text(
-                                  '${counts[SignStatus.known] ?? 0} known · ${counts[SignStatus.mastered] ?? 0} mastered · '
-                                  '${counts[SignStatus.fresh] ?? 0} new',
+                                  context.t('{known} known · {mastered} mastered · {fresh} new', {
+                                    'known': counts[SignStatus.known] ?? 0,
+                                    'mastered': counts[SignStatus.mastered] ?? 0,
+                                    'fresh': counts[SignStatus.fresh] ?? 0,
+                                  }),
                                   style: theme.textTheme.bodySmall,
                                 ),
                               ]),
@@ -74,11 +78,11 @@ class DeckPage extends ConsumerWidget {
                           const SizedBox(height: 14),
                           FilledButton.icon(
                             icon: const Icon(Icons.swipe),
-                            label: const Text('Study this deck'),
+                            label: Text(context.t('Study this deck')),
                             onPressed: () => openSession(
                               context,
                               () => session.start(deckIds: {deck.id}) || session.startExtra(deckIds: {deck.id}),
-                              emptyMessage: 'All signs in this deck are scheduled for later.',
+                              emptyMessage: context.t('All signs in this deck are scheduled for later.'),
                             ),
                           ),
                         ]),
@@ -107,18 +111,18 @@ class _EmptyMySigns extends StatelessWidget {
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(Icons.photo_camera_outlined, size: 56, color: theme.colorScheme.primary),
         const SizedBox(height: 12),
-        Text(isMine ? 'No signs saved yet' : 'No signs', style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
+        Text(isMine ? context.t('No signs saved yet') : context.t('No signs'), style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
         if (isMine) ...[
           const SizedBox(height: 6),
           Text(
-            'Scan a sign on the street and save it here to study it like any other card.',
+            context.t('Scan a sign on the street and save it here to study it like any other card.'),
             style: theme.textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 18),
           FilledButton.icon(
             icon: const Icon(Icons.photo_camera_outlined),
-            label: const Text('Scan a sign'),
+            label: Text(context.t('Scan a sign')),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanPage())),
           ),
         ],

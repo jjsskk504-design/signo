@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/romanizer.dart';
@@ -49,14 +50,14 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
         foregroundColor: Colors.white,
         titleTextStyle: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Photo analysis'),
-          Text('${p.areas.length} areas found', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
+          Text(context.t('Photo analysis')),
+          Text(context.tn(p.areas.length, '{n} area found', '{n} areas found'), style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
         ]),
       ),
       body: PhotoExplorer(
         image: PhotoImage(p, fit: BoxFit.fill),
         imageSize: p.size,
-        areas: [for (final a in p.areas) PhotoArea(a.text ?? 'Symbol', a.box)],
+        areas: [for (final a in p.areas) PhotoArea(a.text ?? context.t('Symbol'), a.box)],
         areaBuilder: (context, i) => _AreaResult(
           area: p.areas[i],
           hidden: widget.hideAnswer && CardPhotoPage.isAnswer(p.areas[i], widget.card) && !_revealed.contains(i),
@@ -87,7 +88,7 @@ class _AreaResult extends ConsumerWidget {
         Row(children: [
           Icon(Icons.info_outline, size: 16, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(width: 4),
-          Text('Symbol', style: theme.textTheme.labelMedium),
+          Text(context.t('Symbol'), style: theme.textTheme.labelMedium),
         ]),
         const Divider(height: 16),
         Text(symbol[target] ?? symbol['en'] ?? '', style: theme.textTheme.titleLarge),
@@ -101,9 +102,9 @@ class _AreaResult extends ConsumerWidget {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         title,
         const SizedBox(height: 6),
-        Text('This is the sign on the card. Try reading it first.', style: muted),
+        Text(context.t('This is the sign on the card. Try reading it first.'), style: muted),
         const SizedBox(height: 8),
-        OutlinedButton.icon(onPressed: onReveal, icon: const Icon(Icons.visibility_outlined), label: const Text('Show reading')),
+        OutlinedButton.icon(onPressed: onReveal, icon: const Icon(Icons.visibility_outlined), label: Text(context.t('Show reading'))),
       ]);
     }
     // My Signs photos have no prepared translations: translate on the device.
@@ -112,9 +113,9 @@ class _AreaResult extends ConsumerWidget {
     }
     final String meaning;
     if (lang == null) {
-      meaning = 'Numbers only, nothing to translate';
+      meaning = context.t('Numbers only, nothing to translate');
     } else if (lang == target) {
-      meaning = 'Already in your language';
+      meaning = context.t('Already in your language');
     } else {
       meaning = area.translations[target] ?? area.translations['en'] ?? text;
     }
@@ -131,7 +132,7 @@ class _AreaResult extends ConsumerWidget {
         ),
         if (korean)
           IconButton.filledTonal(
-            tooltip: 'Play pronunciation',
+            tooltip: context.t('Play pronunciation'),
             icon: const Icon(Icons.volume_up),
             onPressed: () => ref.read(pronouncerProvider).speak(text),
           ),
@@ -141,7 +142,7 @@ class _AreaResult extends ConsumerWidget {
         Row(children: [
           Icon(Icons.translate, size: 16, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(width: 4),
-          Text('${languageName(lang)} → ${languageName(target)}', style: theme.textTheme.labelMedium),
+          Text(context.t('{from} → {to}', {'from': languageNameIn(context.lang, lang), 'to': languageNameIn(context.lang, target)}), style: theme.textTheme.labelMedium),
         ]),
       ],
       const Divider(height: 16),

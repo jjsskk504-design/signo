@@ -31,6 +31,8 @@ Future<void> loadFonts() async {
   await family('MaterialIcons', ['$mf/materialicons-regular.otf']);
   await family('Malgun Gothic', ['C:/Windows/Fonts/malgun.ttf', 'C:/Windows/Fonts/malgunbd.ttf']);
   await family('Segoe UI Emoji', ['C:/Windows/Fonts/seguiemj.ttf']);
+  await family('Yu Gothic', ['C:/Windows/Fonts/YuGothR.ttc', 'C:/Windows/Fonts/YuGothB.ttc']);
+  await family('Microsoft YaHei', ['C:/Windows/Fonts/msyh.ttc', 'C:/Windows/Fonts/msyhbd.ttc']);
 }
 
 /// Decodes every image on screen (image codecs need real async).
@@ -130,5 +132,27 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('area-6')));
     await tester.pumpAndSettle();
     await shot(tester, '06_photo_area');
+
+    // Other app languages.
+    final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    Future<void> lang(String code) async {
+      container.read(settingsProvider.notifier).update((s) => s.copyWith(uiLanguage: code));
+      await tester.pumpAndSettle();
+    }
+
+    Navigator.of(tester.element(find.byType(Scaffold).first)).popUntil((r) => r.isFirst);
+    await tester.pumpAndSettle();
+    await lang('ja');
+    await shot(tester, '10_home_ja');
+    await tester.scrollUntilVisible(find.text('メニュー・注文'), 200);
+    await tester.tap(find.text('メニュー・注文'));
+    await tester.pumpAndSettle();
+    await shot(tester, '11_deck_ja');
+    await lang('vi');
+    await tester.tap(find.byType(Card).at(1));
+    await tester.pumpAndSettle();
+    await shot(tester, '12_detail_vi');
+    await lang('zh-Hans');
+    await shot(tester, '13_detail_zh');
   }, skip: !enabled);
 }

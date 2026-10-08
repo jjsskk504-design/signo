@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/card_progress.dart';
@@ -39,7 +40,7 @@ class SignInfo extends ConsumerWidget {
             ),
             const SizedBox(width: 6),
             IconButton.filledTonal(
-              tooltip: 'Play pronunciation',
+              tooltip: context.t('Play pronunciation'),
               icon: const Icon(Icons.volume_up),
               onPressed: () => ref.read(pronouncerProvider).speak(card.textKo),
             ),
@@ -52,7 +53,7 @@ class SignInfo extends ConsumerWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          meaning.isEmpty ? 'No meaning yet' : meaning,
+          meaning.isEmpty ? context.t('No meaning yet') : meaning,
           textAlign: align,
           style: meaning.isEmpty
               ? theme.textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant)
@@ -133,10 +134,10 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final (label, bg, fg) = switch (status) {
-      SignStatus.fresh => ('New', scheme.surfaceContainerHigh, scheme.onSurfaceVariant),
-      SignStatus.learning => ('Learning', const Color(0xFFFFE6D1), const Color(0xFF8A3B00)),
-      SignStatus.known => ('Known', scheme.primaryContainer, scheme.onPrimaryContainer),
-      SignStatus.mastered => ('Mastered', scheme.primary, scheme.onPrimary),
+      SignStatus.fresh => (context.t('New'), scheme.surfaceContainerHigh, scheme.onSurfaceVariant),
+      SignStatus.learning => (context.t('Learning'), const Color(0xFFFFE6D1), const Color(0xFF8A3B00)),
+      SignStatus.known => (context.t('Known'), scheme.primaryContainer, scheme.onPrimaryContainer),
+      SignStatus.mastered => (context.t('Mastered'), scheme.primary, scheme.onPrimary),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

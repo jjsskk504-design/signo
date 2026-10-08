@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/my_signs_repository.dart';
@@ -32,20 +33,20 @@ class CardDetailPage extends ConsumerWidget {
 
     String nextReview() {
       final due = p.dueAt;
-      if (p.isNew || due == null) return 'Not studied yet';
-      if (!due.isAfter(now)) return 'Due for review now';
+      if (p.isNew || due == null) return context.t('Not studied yet');
+      if (!due.isAfter(now)) return context.t('Due for review now');
       final d = due.difference(now);
-      if (d.inDays >= 1) return 'Next review in ${d.inDays} day${d.inDays == 1 ? '' : 's'}';
-      if (d.inHours >= 1) return 'Next review in ${d.inHours} h';
-      return 'Next review in ${d.inMinutes.clamp(1, 59)} min';
+      if (d.inDays >= 1) return context.tn(d.inDays, 'Next review in {n} day', 'Next review in {n} days');
+      if (d.inHours >= 1) return context.t('Next review in {n} h', {'n': d.inHours});
+      return context.t('Next review in {n} min', {'n': d.inMinutes.clamp(1, 59)});
     }
 
     return Scaffold(
       appBar: AppBar(
         actions: [
           if (isMine) ...[
-            IconButton(tooltip: 'Edit', icon: const Icon(Icons.edit_outlined), onPressed: () => _edit(context, ref, card)),
-            IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline), onPressed: () => _delete(context, ref, card)),
+            IconButton(tooltip: context.t('Edit'), icon: const Icon(Icons.edit_outlined), onPressed: () => _edit(context, ref, card)),
+            IconButton(tooltip: context.t('Delete'), icon: const Icon(Icons.delete_outline), onPressed: () => _delete(context, ref, card)),
           ],
         ],
       ),
@@ -64,7 +65,7 @@ class CardDetailPage extends ConsumerWidget {
                 Center(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.zoom_in, size: 18),
-                    label: Text('Explore photo · ${photo.areas.length}'),
+                    label: Text(context.t('Explore photo · {n}', {'n': photo.areas.length})),
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => CardPhotoPage(card: card, photo: photo, hideAnswer: false),
                     )),
@@ -92,7 +93,7 @@ class CardDetailPage extends ConsumerWidget {
       context,
       korean: card.textKo,
       meaning: localized(card.meaning, lang),
-      title: 'Edit sign',
+      title: context.t('Edit sign'),
     );
     if (draft == null) return;
     ref.read(mySignsProvider.notifier).update(card.copyWith(
@@ -106,11 +107,11 @@ class CardDetailPage extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Delete “${card.textKo}”?'),
-        content: const Text('The card, its photo and its review history will be deleted.'),
+        title: Text(context.t('Delete “{text}”?', {'text': card.textKo})),
+        content: Text(context.t('The card, its photo and its review history will be deleted.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.t('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.t('Delete'))),
         ],
       ),
     );

@@ -49,9 +49,11 @@ class ProgressRepository {
         jsonEncode({'day': c.day, 'newCards': c.newCards, 'reviews': c.reviews}),
       );
 
-  AppSettings loadSettings() {
+  /// Saved settings; on first run the app language follows the phone when
+  /// it is one of the app languages.
+  AppSettings loadSettings({String? systemLanguage}) {
     final raw = _prefs.getString(_settingsKey);
-    if (raw == null) return const AppSettings();
+    if (raw == null) return AppSettings(uiLanguage: AppSettings.matchLanguage(systemLanguage));
     return AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   }
 

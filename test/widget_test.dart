@@ -52,8 +52,18 @@ Future<void> pumpApp(WidgetTester tester, {bool onboarded = true}) async {
 void main() {
   testWidgets('onboarding leads to the home screen', (tester) async {
     await pumpApp(tester, onboarded: false);
-    expect(find.text('Read real Korean signs'), findsOneWidget);
+    expect(find.text('Choose your language'), findsOneWidget);
 
+    // Picking a language switches the app at once; switch back to English.
+    await tester.tap(find.byKey(const ValueKey('lang-ja')));
+    await tester.pumpAndSettle();
+    expect(find.text('言語を選んでください'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('lang-en')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Read real Korean signs'), findsOneWidget);
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
