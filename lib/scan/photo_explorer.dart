@@ -286,7 +286,9 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                   IconButton(tooltip: context.t('Back to the whole photo'), onPressed: showWhole, icon: const Icon(Icons.fit_screen)),
                 ]),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 280),
+                  // Room for the reading and its word breakdown, while the
+                  // photo keeps at least about half of the screen.
+                  constraints: BoxConstraints(maxHeight: (MediaQuery.sizeOf(context).height * .42).clamp(220.0, 420.0)),
                   child: SingleChildScrollView(child: widget.areaBuilder(context, i)),
                 ),
               ],

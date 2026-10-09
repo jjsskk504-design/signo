@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/romanizer.dart';
 import '../state/tts.dart';
+import '../ui/widgets/sign_info.dart' show WordBreakdown;
 import 'sign_language.dart';
 import 'sign_translator.dart';
 
@@ -179,6 +180,7 @@ class _TranslationCardState extends ConsumerState<TranslationCard> {
           ],
           const Divider(height: 20),
           body,
+          if (korean) WordBreakdown(widget.text),
         ]),
       ),
     );

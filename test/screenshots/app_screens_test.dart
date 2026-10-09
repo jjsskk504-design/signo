@@ -132,6 +132,16 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('area-6')));
     await tester.pumpAndSettle();
     await shot(tester, '06_photo_area');
+    // The first card of a session varies; step to an area with a word breakdown.
+    await tester.tap(find.byKey(const ValueKey('area-0')));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 12 && find.text('Word by word').evaluate().isEmpty; i++) {
+      final next = find.byTooltip('Next area');
+      if (tester.widget<IconButton>(find.ancestor(of: next, matching: find.byType(IconButton))).onPressed == null) break;
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+    }
+    await shot(tester, '06b_photo_words');
 
     // Other app languages.
     final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));

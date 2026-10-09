@@ -100,6 +100,7 @@ const strings = <String, List<String>>{
   'Search {n} signs by Korean, romanization or meaning.': ['{n}枚の看板を韓国語、ローマ字、意味で検索できます。', '可按韩文、罗马字或意思搜索 {n} 块招牌。', 'Tìm trong {n} biển theo tiếng Hàn, phiên âm hoặc nghĩa.', '간판 {n}개를 한글, 로마자, 뜻으로 검색하세요.'],
   'No signs match “{q}”.': ['「{q}」に一致する看板はありません。', '没有与“{q}”匹配的招牌。', 'Không có biển nào khớp với “{q}”.', '“{q}”에 맞는 간판이 없어요.'],
   // sign info / detail
+  'Word by word': ['単語ごとの意味', '逐词释义', 'Nghĩa từng từ', '단어별 뜻'],
   'Play pronunciation': ['発音を聞く', '播放发音', 'Nghe phát âm', '발음 듣기'],
   'No meaning yet': ['意味はまだありません', '还没有意思', 'Chưa có nghĩa', '아직 뜻이 없어요'],
   'New': ['新規', '新', 'Mới', '새 카드'],

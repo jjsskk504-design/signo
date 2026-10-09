@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/content_repository.dart';
 import '../data/my_signs_repository.dart';
 import '../data/progress_repository.dart';
+import '../domain/glossary.dart';
 import '../domain/leitner_scheduler.dart';
 import '../models/card_progress.dart';
 import '../models/deck.dart';
@@ -84,6 +85,15 @@ final myDeckProvider = Provider<Deck>((ref) => Deck(
       icon: '📷',
       cards: [for (final s in ref.watch(mySignsProvider)) s.card],
     ));
+
+/// Word meanings from the official cards, for photo areas and My Signs.
+final wordsProvider = FutureProvider<Map<String, Map<String, String>>>((ref) => ref.watch(contentRepositoryProvider).loadWords());
+
+final glossaryProvider = Provider<Glossary>((ref) {
+  final decks = ref.watch(decksProvider).valueOrNull ?? const <Deck>[];
+  final words = ref.watch(wordsProvider).valueOrNull ?? const <String, Map<String, String>>{};
+  return Glossary([for (final d in decks) ...d.cards], words: words);
+});
 
 final allCardsProvider = Provider<List<SignCard>>((ref) {
   final decks = ref.watch(decksProvider).valueOrNull ?? const <Deck>[];

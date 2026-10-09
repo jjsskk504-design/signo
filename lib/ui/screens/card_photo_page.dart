@@ -11,6 +11,7 @@ import '../../scan/sign_language.dart';
 import '../../state/providers.dart';
 import '../../state/tts.dart';
 import '../widgets/photo_image.dart';
+import '../widgets/sign_info.dart' show WordBreakdown;
 
 /// SCR-07-3: photo analysis of a study card's real photo (FR-OCR-13). Every
 /// readable or meaningful area is numbered; tapping one zooms to it and shows
@@ -147,6 +148,7 @@ class _AreaResult extends ConsumerWidget {
       ],
       const Divider(height: 16),
       Text(meaning, style: translated ? theme.textTheme.titleLarge : muted),
+      if (korean) WordBreakdown(text),
     ]);
   }
 }

@@ -23,7 +23,9 @@ class SignInfo extends ConsumerWidget {
     final tip = card.tip;
     final align = center ? TextAlign.center : TextAlign.start;
     final meaning = localized(card.meaning, lang);
-    final showParts = card.breakdown.length > 1 || (card.breakdown.isNotEmpty && card.breakdown.first.ko != card.textKo);
+    final glossary = ref.watch(glossaryProvider);
+    final parts = card.breakdown.isNotEmpty || !glossary.explains(card.textKo) ? card.breakdown : glossary.split(card.textKo);
+    final showParts = parts.length > 1 || (parts.isNotEmpty && parts.first.ko != card.textKo.replaceAll(' ', ''));
 
     return Column(
       crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -65,7 +67,7 @@ class SignInfo extends ConsumerWidget {
             alignment: center ? WrapAlignment.center : WrapAlignment.start,
             spacing: 8,
             runSpacing: 8,
-            children: [for (final m in card.breakdown) _MorphemeChip(morpheme: m, lang: lang)],
+            children: [for (final m in parts) MorphemeChip(morpheme: m, lang: lang)],
           ),
         ],
         if (tip != null) ...[
@@ -90,8 +92,9 @@ class SignInfo extends ConsumerWidget {
   }
 }
 
-class _MorphemeChip extends ConsumerWidget {
-  const _MorphemeChip({required this.morpheme, required this.lang});
+/// One word of a sign: Korean, reading and meaning. Tap to hear it.
+class MorphemeChip extends ConsumerWidget {
+  const MorphemeChip({super.key, required this.morpheme, required this.lang});
 
   final Morpheme morpheme;
   final String lang;
@@ -99,17 +102,21 @@ class _MorphemeChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return InkWell(
+    // Its own Material, so the ink stays clipped inside scrolling panels.
+    return Material(
+      color: theme.colorScheme.secondaryContainer,
       borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
       onTap: () => ref.read(pronouncerProvider).speak(morpheme.ko),
-      child: Ink(
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(color: theme.colorScheme.secondaryContainer, borderRadius: BorderRadius.circular(14)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(morpheme.ko, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           Text(morpheme.roman, style: theme.textTheme.labelSmall),
-          Text(localized(morpheme.gloss, lang), style: theme.textTheme.bodySmall),
+          if (morpheme.gloss.isNotEmpty) Text(localized(morpheme.gloss, lang), style: theme.textTheme.bodySmall),
         ]),
+      ),
       ),
     );
   }
@@ -144,5 +151,35 @@ class StatusChip extends StatelessWidget {
       decoration: ShapeDecoration(color: bg, shape: const StadiumBorder()),
       child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w700)),
     );
+  }
+}
+
+/// Word-by-word meanings of any Korean [text] from the glossary, under a
+/// small heading; nothing when no word is known.
+class WordBreakdown extends ConsumerWidget {
+  const WordBreakdown(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final glossary = ref.watch(glossaryProvider);
+    // One word only would just repeat the text and meaning above.
+    final parts = glossary.split(text);
+    if (parts.length < 2 || !glossary.explains(text)) return const SizedBox.shrink();
+    final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
+    final theme = Theme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 10),
+      Text(context.t('Word by word'), style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      const SizedBox(height: 6),
+      // One row that scrolls sideways keeps long notices compact.
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final m in parts) Padding(padding: const EdgeInsets.only(right: 8), child: MorphemeChip(morpheme: m, lang: lang)),
+        ]),
+      ),
+    ]);
   }
 }
