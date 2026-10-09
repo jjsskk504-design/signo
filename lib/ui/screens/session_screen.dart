@@ -68,7 +68,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
     ref.read(swipeSoundProvider).play(known: false);
     if (ref.read(settingsProvider).haptics) HapticFeedback.lightImpact();
-    _undo();
+    // The deck has already slid the previous card into place.
+    ref.read(sessionProvider.notifier).undo();
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -139,6 +140,12 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                         onCommit: _onCommit,
                         onFlip: _onFlip,
                         onBack: _previous,
+                        previousBuilder: session.canUndo
+                            ? (context) {
+                                final card = session.history.last.result.card;
+                                return FlipCard(showBack: false, front: CardFront(card: card), back: CardBack(card: card));
+                              }
+                            : null,
                         cardBuilder: (context, i, showBack) {
                           final card = session.queue[i];
                           return FlipCard(

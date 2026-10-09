@@ -37,6 +37,7 @@ class SwipeDeck extends StatefulWidget {
     this.onCommit,
     this.onFlip,
     this.onBack,
+    this.previousBuilder,
     this.topKey,
   });
 
@@ -56,6 +57,11 @@ class SwipeDeck extends StatefulWidget {
   /// A right swipe: the top card stays and the previous one comes back.
   /// When set, right swipes never answer "don't know".
   final VoidCallback? onBack;
+
+  /// The card before the top one, shown sliding in from the left while the
+  /// user pulls right, like flipping back in a photo album. Null when there
+  /// is none (then a right pull just springs back).
+  final WidgetBuilder? previousBuilder;
 
   /// Changes whenever a different card becomes the top card, so the deck can
   /// reset its flip state.
@@ -85,6 +91,9 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
   Offset _drag = Offset.zero;
   Animation<Offset>? _tween;
   bool _flipped = false;
+
+  /// The previous card was pulled fully in and waits to become the top card.
+  bool _holdPrevious = false;
   bool _busy = false;
   double _width = 1;
 
@@ -105,7 +114,14 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
       old.controller._state = null;
       widget.controller._state = this;
     }
-    if (old.topKey != widget.topKey) _flipped = false;
+    if (old.topKey != widget.topKey) {
+      _flipped = false;
+      // The previous card has become the top card: stop drawing it on top.
+      if (_holdPrevious) {
+        _holdPrevious = false;
+        _drag = Offset.zero;
+      }
+    }
   }
 
   @override
@@ -154,11 +170,33 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     final back = widget.onBack;
     if (back == null) return;
     _busy = true;
-    await _animateTo(Offset.zero, const Duration(milliseconds: 160), Curves.easeOut);
+    if (widget.previousBuilder == null) {
+      // Nothing before this card: spring back and let the owner say so.
+      await _animateTo(Offset.zero, const Duration(milliseconds: 180), Curves.easeOutBack);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      back();
+      return;
+    }
+    // Finish sliding the previous card in, keep it drawn in place until it
+    // becomes the top card, then hand over.
+    await _animateTo(Offset(_pullFull, 0), const Duration(milliseconds: 240), Curves.easeOutCubic);
     if (!mounted) return;
-    setState(() => _busy = false);
+    setState(() {
+      _holdPrevious = true;
+      _busy = false;
+    });
     back();
   }
+
+  /// How far the previous card sits off the left edge before the pull.
+  double get _prevStart => _width + 24;
+
+  /// Pull distance at which the previous card is fully in place.
+  double get _pullFull => _prevStart / _pullRate;
+  static const _pullRate = 1.6;
+
+  bool get _pullingBack => widget.onBack != null && (_drag.dx > 0 || _holdPrevious);
 
   Future<void> _animateIn(bool fromKnown) async {
     _busy = true;
@@ -173,6 +211,16 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
   void _onDragUpdate(DragUpdateDetails d) {
     if (_busy) return;
     setState(() => _drag += Offset(d.delta.dx, d.delta.dx.abs() * -0.05));
+  }
+
+  /// The previous card coming in from the left as the user pulls right.
+  Widget _buildPrevious(BuildContext context) {
+    final x = _holdPrevious ? 0.0 : min(0.0, -_prevStart + _drag.dx * _pullRate);
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Transform.translate(offset: Offset(x, 0), child: widget.previousBuilder!(context)),
+      ),
+    );
   }
 
   void _onDragEnd(DragEndDetails d) {
@@ -195,7 +243,8 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
       _width = constraints.maxWidth;
-      final progress = (_drag.dx.abs() / (_width * SwipeDeck.distanceThreshold)).clamp(0.0, 1.0);
+      final pulling = _pullingBack;
+      final progress = pulling ? 0.0 : (_drag.dx.abs() / (_width * SwipeDeck.distanceThreshold)).clamp(0.0, 1.0);
       final visible = min(widget.itemCount, 3);
 
       return Stack(
@@ -206,26 +255,30 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
               depth: i - progress,
               child: IgnorePointer(child: widget.cardBuilder(context, i, false)),
             ),
-          if (visible > 0) _buildTop(context, progress),
+          if (visible > 0) _buildTop(context, progress, pulling),
+          if (pulling && widget.previousBuilder != null) _buildPrevious(context),
         ],
       );
     });
   }
 
-  Widget _buildTop(BuildContext context, double progress) {
-    final angle = (_drag.dx / _width).clamp(-1.0, 1.0) * SwipeDeck.maxRotation;
-    final fade = SwipeDeck.fadeFor(_drag.dx, _width);
+  Widget _buildTop(BuildContext context, double progress, bool pulling) {
+    // Pulling right brings the previous card in over this one, which stays
+    // put; with no previous card it only gives a little.
+    final drag = !pulling ? _drag : widget.previousBuilder != null ? Offset.zero : Offset(_drag.dx * .25, 0);
+    final angle = (drag.dx / _width).clamp(-1.0, 1.0) * SwipeDeck.maxRotation;
+    final fade = pulling ? 0.0 : SwipeDeck.fadeFor(drag.dx, _width);
     Widget card = Stack(
       fit: StackFit.expand,
       children: [
         widget.cardBuilder(context, 0, _flipped),
-        if (_drag.dx < 0) _Stamp(known: true, opacity: progress),
-        if (_drag.dx > 0) _Stamp(known: false, opacity: progress),
+        if (drag.dx < 0) _Stamp(known: true, opacity: progress),
+        if (drag.dx > 0 && !pulling) _Stamp(known: false, opacity: progress),
       ],
     );
     if (fade > 0) {
       // The leading edge fades first, like a gradient, then the whole card.
-      final toRight = _drag.dx > 0;
+      final toRight = drag.dx > 0;
       card = Opacity(
         opacity: 1 - fade,
         child: ShaderMask(
@@ -248,7 +301,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
         onHorizontalDragUpdate: _onDragUpdate,
         onHorizontalDragEnd: _onDragEnd,
         child: Transform.translate(
-          offset: _drag,
+          offset: drag,
           child: Transform.rotate(
             angle: angle,
             alignment: Alignment.bottomCenter,
