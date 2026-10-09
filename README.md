@@ -70,7 +70,7 @@ flutter run
 flutter test
 ```
 
-웹 빌드를 브라우저로 미리 보려면:
+웹 빌드를 브라우저로 미리 보려면: 프로젝트 폴더의 **open_web_app.bat**를 더블클릭하세요(로컬 서버를 켜고 http://localhost:8765 를 엽니다). `web/index.html`이나 `build/web/index.html`을 직접 열면 Flutter 웹 앱이 `file://`에서 실행되지 않아 빈 화면만 나옵니다. 코드를 바꾼 뒤에는 먼저 다시 빌드하세요:
 
 ```bash
 flutter build web
