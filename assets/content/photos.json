@@ -2143,6 +2143,1116 @@
      ]
     }
    ]
+  },
+  "transit-garataneun": {
+   "asset": "assets/cards/transit/transit-garataneun.jpg",
+   "width": 378,
+   "height": 258,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Arrow: go straight ahead",
+      "ja": "矢印:まっすぐ進む",
+      "zh": "箭头:直行",
+      "vi": "Mũi tên: đi thẳng",
+      "ko": "화살표: 앞으로 직진"
+     },
+     "box": [
+      0.0423,
+      0.2171,
+      0.1323,
+      0.2403
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Line 2 (green): the subway line number",
+      "ja": "2号線(緑):地下鉄の路線番号",
+      "zh": "2号线(绿色):地铁线路编号",
+      "vi": "Tuyến 2 (xanh lá): số tuyến tàu điện ngầm",
+      "ko": "2호선(초록): 지하철 노선 번호"
+     },
+     "box": [
+      0.2169,
+      0.2481,
+      0.127,
+      0.186
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Line 5 (purple): the subway line number",
+      "ja": "5号線(紫):地下鉄の路線番号",
+      "zh": "5号线(紫色):地铁线路编号",
+      "vi": "Tuyến 5 (tím): số tuyến tàu điện ngầm",
+      "ko": "5호선(보라): 지하철 노선 번호"
+     },
+     "box": [
+      0.3651,
+      0.2481,
+      0.127,
+      0.186
+     ]
+    },
+    {
+     "text": "갈아타는 곳",
+     "lang": "ko",
+     "tr": {
+      "en": "Transfer (to another line)",
+      "ja": "乗り換え",
+      "zh": "换乘处",
+      "vi": "Nơi chuyển tuyến"
+     },
+     "box": [
+      0.5291,
+      0.2636,
+      0.3704,
+      0.1318
+     ]
+    },
+    {
+     "text": "Transfer 換乗 のりかえ",
+     "lang": "ja",
+     "tr": {
+      "en": "Transfer",
+      "ja": "乗り換え",
+      "zh": "换乘",
+      "vi": "Chuyển tuyến",
+      "ko": "갈아타는 곳"
+     },
+     "box": [
+      0.5344,
+      0.4031,
+      0.4233,
+      0.0775
+     ]
+    }
+   ]
+  },
+  "transit-gonghang": {
+   "asset": "assets/cards/transit/transit-gonghang.jpg",
+   "width": 377,
+   "height": 258,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Airplane symbol: airport",
+      "ja": "飛行機マーク:空港",
+      "zh": "飞机标志:机场",
+      "vi": "Biểu tượng máy bay: sân bay",
+      "ko": "비행기 표시: 공항"
+     },
+     "box": [
+      0.0584,
+      0.1085,
+      0.1804,
+      0.2713
+     ]
+    },
+    {
+     "text": "공항",
+     "lang": "ko",
+     "tr": {
+      "en": "Airport",
+      "ja": "空港",
+      "zh": "机场",
+      "vi": "Sân bay"
+     },
+     "box": [
+      0.2653,
+      0.1395,
+      0.1857,
+      0.155
+     ]
+    },
+    {
+     "text": "11:05 도쿄",
+     "lang": "ko",
+     "tr": {
+      "en": "11:05 Tokyo",
+      "ja": "11:05 東京",
+      "zh": "11:05 东京",
+      "vi": "11:05 Tokyo"
+     },
+     "box": [
+      0.6844,
+      0.2093,
+      0.244,
+      0.0698
+     ]
+    },
+    {
+     "text": "11:10 오사카",
+     "lang": "ko",
+     "tr": {
+      "en": "11:10 Osaka",
+      "ja": "11:10 大阪",
+      "zh": "11:10 大阪",
+      "vi": "11:10 Osaka"
+     },
+     "box": [
+      0.6844,
+      0.2791,
+      0.244,
+      0.0698
+     ]
+    },
+    {
+     "text": "Airport 空港 空港",
+     "lang": "zh",
+     "tr": {
+      "en": "Airport",
+      "ja": "空港",
+      "zh": "机场",
+      "vi": "Sân bay",
+      "ko": "공항"
+     },
+     "box": [
+      0.2706,
+      0.3101,
+      0.3395,
+      0.0853
+     ]
+    },
+    {
+     "text": "11:20 후쿠오카",
+     "lang": "ko",
+     "tr": {
+      "en": "11:20 Fukuoka",
+      "ja": "11:20 福岡",
+      "zh": "11:20 福冈",
+      "vi": "11:20 Fukuoka"
+     },
+     "box": [
+      0.6844,
+      0.3488,
+      0.244,
+      0.0698
+     ]
+    },
+    {
+     "text": "11:30 홍콩",
+     "lang": "ko",
+     "tr": {
+      "en": "11:30 Hong Kong",
+      "ja": "11:30 香港",
+      "zh": "11:30 香港",
+      "vi": "11:30 Hồng Kông"
+     },
+     "box": [
+      0.6844,
+      0.4186,
+      0.244,
+      0.0698
+     ]
+    },
+    {
+     "text": "11:40 타이베이",
+     "lang": "ko",
+     "tr": {
+      "en": "11:40 Taipei",
+      "ja": "11:40 台北",
+      "zh": "11:40 台北",
+      "vi": "11:40 Đài Bắc"
+     },
+     "box": [
+      0.6844,
+      0.4884,
+      0.244,
+      0.0698
+     ]
+    },
+    {
+     "text": "12:00 상하이",
+     "lang": "ko",
+     "tr": {
+      "en": "12:00 Shanghai",
+      "ja": "12:00 上海",
+      "zh": "12:00 上海",
+      "vi": "12:00 Thượng Hải"
+     },
+     "box": [
+      0.6844,
+      0.5581,
+      0.244,
+      0.0698
+     ]
+    },
+    {
+     "text": "12:10 싱가포르",
+     "lang": "ko",
+     "tr": {
+      "en": "12:10 Singapore",
+      "ja": "12:10 シンガポール",
+      "zh": "12:10 新加坡",
+      "vi": "12:10 Singapore"
+     },
+     "box": [
+      0.6844,
+      0.6279,
+      0.244,
+      0.0698
+     ]
+    }
+   ]
+  },
+  "transit-gyotongkadeu": {
+   "asset": "assets/cards/transit/transit-gyotongkadeu.jpg",
+   "width": 378,
+   "height": 258,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Bus symbol",
+      "ja": "バスのマーク",
+      "zh": "公交车标志",
+      "vi": "Biểu tượng xe buýt",
+      "ko": "버스 표시"
+     },
+     "box": [
+      0.2116,
+      0.2868,
+      0.1164,
+      0.1938
+     ]
+    },
+    {
+     "text": "교통카드",
+     "lang": "ko",
+     "tr": {
+      "en": "Transit card (T-money)",
+      "ja": "交通カード",
+      "zh": "交通卡",
+      "vi": "Thẻ giao thông"
+     },
+     "box": [
+      0.3598,
+      0.3023,
+      0.2751,
+      0.1318
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Card reader: tap your transit card here",
+      "ja": "カードリーダー:交通カードをここにタッチ",
+      "zh": "读卡器:在这里刷交通卡",
+      "vi": "Đầu đọc thẻ: chạm thẻ giao thông vào đây",
+      "ko": "카드 단말기: 교통카드를 여기에 대세요"
+     },
+     "box": [
+      0.3862,
+      0.6899,
+      0.3439,
+      0.1783
+     ]
+    }
+   ]
+  },
+  "transit-geuphaeng": {
+   "asset": "assets/cards/transit/transit-geuphaeng.jpg",
+   "width": 378,
+   "height": 258,
+   "areas": [
+    {
+     "text": "급행",
+     "lang": "ko",
+     "tr": {
+      "en": "Express (skips some stations)",
+      "ja": "急行",
+      "zh": "快车",
+      "vi": "Tàu nhanh"
+     },
+     "box": [
+      0.4656,
+      0.2636,
+      0.1905,
+      0.1085
+     ]
+    },
+    {
+     "text": "3120",
+     "box": [
+      0.545,
+      0.7597,
+      0.0952,
+      0.062
+     ]
+    }
+   ]
+  },
+  "transit-noyakjaseok": {
+   "asset": "assets/cards/transit/transit-noyakjaseok.jpg",
+   "width": 378,
+   "height": 244,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Symbols: older people, injured people and wheelchair users",
+      "ja": "マーク:高齢者・けが人・車いす利用者",
+      "zh": "标志:老人、伤者和轮椅使用者",
+      "vi": "Biểu tượng: người già, người bị thương, người dùng xe lăn",
+      "ko": "표시: 노인, 다친 사람, 휠체어 이용자"
+     },
+     "box": [
+      0.2063,
+      0.1967,
+      0.2698,
+      0.2459
+     ]
+    },
+    {
+     "text": "노약자석",
+     "lang": "ko",
+     "tr": {
+      "en": "Priority seats",
+      "ja": "優先席",
+      "zh": "老弱病残专座",
+      "vi": "Ghế ưu tiên"
+     },
+     "box": [
+      0.4974,
+      0.2131,
+      0.2646,
+      0.1557
+     ]
+    },
+    {
+     "text": "노약자, 임산부, 장애인을 위해 양보해 주세요",
+     "lang": "ko",
+     "tr": {
+      "en": "Please give these seats to older people, pregnant women and people with disabilities.",
+      "ja": "高齢者・妊婦・障がい者に席をお譲りください。",
+      "zh": "请为老人、孕妇和残障人士让座。",
+      "vi": "Xin nhường ghế cho người già, phụ nữ mang thai và người khuyết tật."
+     },
+     "box": [
+      0.4974,
+      0.3852,
+      0.3915,
+      0.0574
+     ]
+    }
+   ]
+  },
+  "transit-makcha": {
+   "asset": "assets/cards/transit/transit-makcha.jpg",
+   "width": 376,
+   "height": 244,
+   "areas": [
+    {
+     "text": "막차",
+     "lang": "ko",
+     "tr": {
+      "en": "Last train",
+      "ja": "終電",
+      "zh": "末班车",
+      "vi": "Chuyến tàu cuối"
+     },
+     "box": [
+      0.2128,
+      0.3607,
+      0.1862,
+      0.1557
+     ]
+    },
+    {
+     "text": "23:58",
+     "box": [
+      0.6702,
+      0.3689,
+      0.2447,
+      0.1393
+     ]
+    },
+    {
+     "text": "종착역 방면",
+     "lang": "ko",
+     "tr": {
+      "en": "Toward the end of the line",
+      "ja": "終着駅方面",
+      "zh": "开往终点站",
+      "vi": "Hướng ga cuối"
+     },
+     "box": [
+      0.4255,
+      0.3852,
+      0.2074,
+      0.0902
+     ]
+    }
+   ]
+  },
+  "transit-maepyoso": {
+   "asset": "assets/cards/transit/transit-maepyoso.jpg",
+   "width": 377,
+   "height": 244,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Bus symbol",
+      "ja": "バスのマーク",
+      "zh": "公交车标志",
+      "vi": "Biểu tượng xe buýt",
+      "ko": "버스 표시"
+     },
+     "box": [
+      0.2016,
+      0.0656,
+      0.122,
+      0.2377
+     ]
+    },
+    {
+     "text": "매표소",
+     "lang": "ko",
+     "tr": {
+      "en": "Ticket office",
+      "ja": "きっぷ売り場",
+      "zh": "售票处",
+      "vi": "Quầy bán vé"
+     },
+     "box": [
+      0.3767,
+      0.082,
+      0.2653,
+      0.1557
+     ]
+    },
+    {
+     "text": "Ticket Office 售票处 きっぷうりば",
+     "lang": "ja",
+     "tr": {
+      "en": "Ticket office",
+      "ja": "きっぷ売り場",
+      "zh": "售票处",
+      "vi": "Quầy bán vé",
+      "ko": "매표소"
+     },
+     "box": [
+      0.3767,
+      0.2459,
+      0.5146,
+      0.0902
+     ]
+    },
+    {
+     "text": "승차권 발매기",
+     "lang": "ko",
+     "tr": {
+      "en": "Ticket machine",
+      "ja": "乗車券発売機",
+      "zh": "售票机",
+      "vi": "Máy bán vé"
+     },
+     "box": [
+      0.1485,
+      0.4508,
+      0.2334,
+      0.0902
+     ]
+    },
+    {
+     "text": "교통카드 충전기",
+     "lang": "ko",
+     "tr": {
+      "en": "Transit card top-up machine",
+      "ja": "交通カードチャージ機",
+      "zh": "交通卡充值机",
+      "vi": "Máy nạp tiền thẻ giao thông"
+     },
+     "box": [
+      0.5305,
+      0.459,
+      0.244,
+      0.0902
+     ]
+    }
+   ]
+  },
+  "transit-bangmyeon": {
+   "asset": "assets/cards/transit/transit-bangmyeon.jpg",
+   "width": 378,
+   "height": 244,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Arrow: go left",
+      "ja": "矢印:左へ",
+      "zh": "箭头:向左走",
+      "vi": "Mũi tên: đi sang trái",
+      "ko": "화살표: 왼쪽으로"
+     },
+     "box": [
+      0.0582,
+      0.1557,
+      0.127,
+      0.1885
+     ]
+    },
+    {
+     "text": "방면",
+     "lang": "ko",
+     "tr": {
+      "en": "Toward (direction)",
+      "ja": "方面",
+      "zh": "方向",
+      "vi": "Hướng"
+     },
+     "box": [
+      0.2063,
+      0.1557,
+      0.1376,
+      0.1311
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Line 2 (green): the subway line number",
+      "ja": "2号線(緑):地下鉄の路線番号",
+      "zh": "2号线(绿色):地铁线路编号",
+      "vi": "Tuyến 2 (xanh lá): số tuyến tàu điện ngầm",
+      "ko": "2호선(초록): 지하철 노선 번호"
+     },
+     "box": [
+      0.4603,
+      0.1639,
+      0.0899,
+      0.1393
+     ]
+    },
+    {
+     "text": "성수·잠실 방면",
+     "lang": "ko",
+     "tr": {
+      "en": "Toward Seongsu and Jamsil",
+      "ja": "ソンス・チャムシル方面",
+      "zh": "往圣水、蚕室方向",
+      "vi": "Hướng Seongsu · Jamsil"
+     },
+     "box": [
+      0.582,
+      0.1803,
+      0.3333,
+      0.0984
+     ]
+    },
+    {
+     "text": "To",
+     "lang": "en",
+     "tr": {
+      "en": "To (toward)",
+      "ja": "方面",
+      "zh": "方向",
+      "vi": "Hướng",
+      "ko": "방면"
+     },
+     "box": [
+      0.2222,
+      0.3033,
+      0.0529,
+      0.0738
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Line 5 (purple): the subway line number",
+      "ja": "5号線(紫):地下鉄の路線番号",
+      "zh": "5号线(紫色):地铁线路编号",
+      "vi": "Tuyến 5 (tím): số tuyến tàu điện ngầm",
+      "ko": "5호선(보라): 지하철 노선 번호"
+     },
+     "box": [
+      0.4603,
+      0.3361,
+      0.0899,
+      0.1393
+     ]
+    },
+    {
+     "text": "여의도·마포 방면",
+     "lang": "ko",
+     "tr": {
+      "en": "Toward Yeouido and Mapo",
+      "ja": "ヨイド・マポ方面",
+      "zh": "往汝矣岛、麻浦方向",
+      "vi": "Hướng Yeouido · Mapo"
+     },
+     "box": [
+      0.582,
+      0.3525,
+      0.3545,
+      0.0984
+     ]
+    }
+   ]
+  },
+  "transit-jeongnyujang": {
+   "asset": "assets/cards/transit/transit-jeongnyujang.jpg",
+   "width": 379,
+   "height": 251,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Bus symbol",
+      "ja": "バスのマーク",
+      "zh": "公交车标志",
+      "vi": "Biểu tượng xe buýt",
+      "ko": "버스 표시"
+     },
+     "box": [
+      0.1741,
+      0.0717,
+      0.1161,
+      0.1753
+     ]
+    },
+    {
+     "text": "버스 정류장",
+     "lang": "ko",
+     "tr": {
+      "en": "Bus stop",
+      "ja": "バス停",
+      "zh": "公交车站",
+      "vi": "Trạm xe buýt"
+     },
+     "box": [
+      0.1372,
+      0.2789,
+      0.1953,
+      0.255
+     ]
+    },
+    {
+     "text": "271 강남역",
+     "lang": "ko",
+     "tr": {
+      "en": "Bus 271 to Gangnam Station",
+      "ja": "バス271 江南駅行き",
+      "zh": "271路 开往江南站",
+      "vi": "Xe buýt 271 đi ga Gangnam"
+     },
+     "box": [
+      0.7124,
+      0.3187,
+      0.2427,
+      0.0717
+     ]
+    }
+   ]
+  },
+  "transit-yeok": {
+   "asset": "assets/cards/transit/transit-yeok.jpg",
+   "width": 377,
+   "height": 251,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Line 2 (green): the subway line number",
+      "ja": "2号線(緑):地下鉄の路線番号",
+      "zh": "2号线(绿色):地铁线路编号",
+      "vi": "Tuyến 2 (xanh lá): số tuyến tàu điện ngầm",
+      "ko": "2호선(초록): 지하철 노선 번호"
+     },
+     "box": [
+      0.2122,
+      0.255,
+      0.0902,
+      0.1355
+     ]
+    },
+    {
+     "text": "역",
+     "lang": "ko",
+     "tr": {
+      "en": "Station",
+      "ja": "駅",
+      "zh": "站",
+      "vi": "Ga"
+     },
+     "box": [
+      0.3289,
+      0.255,
+      0.0796,
+      0.1594
+     ]
+    },
+    {
+     "text": "홍대입구역",
+     "lang": "ko",
+     "tr": {
+      "en": "Hongik University Station",
+      "ja": "弘大入口駅",
+      "zh": "弘大入口站",
+      "vi": "Ga Đại học Hongik"
+     },
+     "box": [
+      0.4562,
+      0.2709,
+      0.244,
+      0.0876
+     ]
+    },
+    {
+     "text": "Hongik Univ. Station",
+     "lang": "en",
+     "tr": {
+      "en": "Hongik Univ. Station",
+      "ja": "弘大入口駅",
+      "zh": "弘大入口站",
+      "vi": "Ga Đại học Hongik",
+      "ko": "홍대입구역"
+     },
+     "box": [
+      0.4562,
+      0.3665,
+      0.3077,
+      0.0797
+     ]
+    },
+    {
+     "text": "弘大入口駅",
+     "lang": "zh",
+     "tr": {
+      "en": "Hongik Univ. Station",
+      "ja": "弘大入口駅",
+      "zh": "弘大入口站",
+      "vi": "Ga Đại học Hongik",
+      "ko": "홍대입구역"
+     },
+     "box": [
+      0.7851,
+      0.3904,
+      0.1432,
+      0.0637
+     ]
+    }
+   ]
+  },
+  "transit-ilbangtonghaeng": {
+   "asset": "assets/cards/transit/transit-ilbangtonghaeng.jpg",
+   "width": 379,
+   "height": 251,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Arrow: traffic goes this way only",
+      "ja": "矢印:この方向のみ通行",
+      "zh": "箭头:只能朝这个方向行驶",
+      "vi": "Mũi tên: chỉ được đi theo hướng này",
+      "ko": "화살표: 이 방향으로만 통행"
+     },
+     "box": [
+      0.4749,
+      0.1833,
+      0.1478,
+      0.3825
+     ]
+    },
+    {
+     "text": "일방통행",
+     "lang": "ko",
+     "tr": {
+      "en": "One way",
+      "ja": "一方通行",
+      "zh": "单行道",
+      "vi": "Đường một chiều"
+     },
+     "box": [
+      0.3958,
+      0.5817,
+      0.2797,
+      0.1434
+     ]
+    }
+   ]
+  },
+  "transit-imsanbu": {
+   "asset": "assets/cards/transit/transit-imsanbu.jpg",
+   "width": 378,
+   "height": 251,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Pregnant woman symbol",
+      "ja": "妊婦のマーク",
+      "zh": "孕妇标志",
+      "vi": "Biểu tượng phụ nữ mang thai",
+      "ko": "임산부 표시"
+     },
+     "box": [
+      0.3757,
+      0.1833,
+      0.1217,
+      0.3347
+     ]
+    },
+    {
+     "text": "임산부 배려석",
+     "lang": "ko",
+     "tr": {
+      "en": "Seat for pregnant women",
+      "ja": "妊婦優先席",
+      "zh": "孕妇专座",
+      "vi": "Ghế dành cho phụ nữ mang thai"
+     },
+     "box": [
+      0.5185,
+      0.1833,
+      0.2063,
+      0.2789
+     ]
+    }
+   ]
+  },
+  "transit-ipgu": {
+   "asset": "assets/cards/transit/transit-ipgu.jpg",
+   "width": 302,
+   "height": 251,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Entrance symbol",
+      "ja": "入口のマーク",
+      "zh": "入口标志",
+      "vi": "Biểu tượng lối vào",
+      "ko": "입구 표시"
+     },
+     "box": [
+      0.2649,
+      0.3665,
+      0.0993,
+      0.1673
+     ]
+    },
+    {
+     "text": "입구",
+     "lang": "ko",
+     "tr": {
+      "en": "Entrance",
+      "ja": "入口",
+      "zh": "入口",
+      "vi": "Lối vào"
+     },
+     "box": [
+      0.3907,
+      0.3825,
+      0.1523,
+      0.1036
+     ]
+    },
+    {
+     "text": "Entrance",
+     "lang": "en",
+     "tr": {
+      "en": "Entrance",
+      "ja": "入口",
+      "zh": "入口",
+      "vi": "Lối vào",
+      "ko": "입구"
+     },
+     "box": [
+      0.3974,
+      0.502,
+      0.1391,
+      0.0637
+     ]
+    }
+   ]
+  },
+  "transit-jihacheol": {
+   "asset": "assets/cards/transit/transit-jihacheol.jpg",
+   "width": 291,
+   "height": 251,
+   "areas": [
+    {
+     "text": "지하철",
+     "lang": "ko",
+     "tr": {
+      "en": "Subway",
+      "ja": "地下鉄",
+      "zh": "地铁",
+      "vi": "Tàu điện ngầm"
+     },
+     "box": [
+      0.3024,
+      0.1673,
+      0.2199,
+      0.1036
+     ]
+    },
+    {
+     "text": "2907",
+     "box": [
+      0.323,
+      0.6295,
+      0.1168,
+      0.0637
+     ]
+    }
+   ]
+  },
+  "transit-taeksi": {
+   "asset": "assets/cards/transit/transit-taeksi.jpg",
+   "width": 311,
+   "height": 251,
+   "areas": [
+    {
+     "text": "택시",
+     "lang": "ko",
+     "tr": {
+      "en": "Taxi",
+      "ja": "タクシー",
+      "zh": "出租车",
+      "vi": "Taxi"
+     },
+     "box": [
+      0.3087,
+      0.3108,
+      0.1994,
+      0.0876
+     ]
+    }
+   ]
+  },
+  "transit-hwanseung": {
+   "asset": "assets/cards/transit/transit-hwanseung.jpg",
+   "width": 293,
+   "height": 251,
+   "areas": [
+    {
+     "text": "환승",
+     "lang": "ko",
+     "tr": {
+      "en": "Transfer",
+      "ja": "乗り換え",
+      "zh": "换乘",
+      "vi": "Chuyển tuyến"
+     },
+     "box": [
+      0.3823,
+      0.1514,
+      0.198,
+      0.1195
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Arrow: go straight ahead",
+      "ja": "矢印:まっすぐ進む",
+      "zh": "箭头:直行",
+      "vi": "Mũi tên: đi thẳng",
+      "ko": "화살표: 앞으로 직진"
+     },
+     "box": [
+      0.1092,
+      0.1673,
+      0.1502,
+      0.2072
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Line 2 (green): the subway line number",
+      "ja": "2号線(緑):地下鉄の路線番号",
+      "zh": "2号线(绿色):地铁线路编号",
+      "vi": "Tuyến 2 (xanh lá): số tuyến tàu điện ngầm",
+      "ko": "2호선(초록): 지하철 노선 번호"
+     },
+     "box": [
+      0.7304,
+      0.2311,
+      0.1229,
+      0.1434
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Line 5 (purple): the subway line number",
+      "ja": "5号線(紫):地下鉄の路線番号",
+      "zh": "5号线(紫色):地铁线路编号",
+      "vi": "Tuyến 5 (tím): số tuyến tàu điện ngầm",
+      "ko": "5호선(보라): 지하철 노선 번호"
+     },
+     "box": [
+      0.8669,
+      0.2311,
+      0.1229,
+      0.1434
+     ]
+    },
+    {
+     "text": "Transfer",
+     "lang": "en",
+     "tr": {
+      "en": "Transfer",
+      "ja": "乗り換え",
+      "zh": "换乘",
+      "vi": "Chuyển tuyến",
+      "ko": "환승"
+     },
+     "box": [
+      0.3891,
+      0.2948,
+      0.1911,
+      0.0637
+     ]
+    },
+    {
+     "text": "갈아타는 곳",
+     "lang": "ko",
+     "tr": {
+      "en": "Transfer (to another line)",
+      "ja": "乗り換え",
+      "zh": "换乘处",
+      "vi": "Nơi chuyển tuyến"
+     },
+     "box": [
+      0.3891,
+      0.3665,
+      0.2116,
+      0.0637
+     ]
+    }
+   ]
+  },
+  "transit-hoengdanbodo": {
+   "asset": "assets/cards/transit/transit-hoengdanbodo.jpg",
+   "width": 304,
+   "height": 251,
+   "areas": [
+    {
+     "text": "횡단보도",
+     "lang": "ko",
+     "tr": {
+      "en": "Crosswalk",
+      "ja": "横断歩道",
+      "zh": "人行横道",
+      "vi": "Vạch qua đường"
+     },
+     "box": [
+      0.5132,
+      0.1673,
+      0.3158,
+      0.1434
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Crosswalk symbol: people crossing",
+      "ja": "横断歩道のマーク",
+      "zh": "人行横道标志",
+      "vi": "Biểu tượng vạch qua đường",
+      "ko": "횡단보도 표시"
+     },
+     "box": [
+      0.3553,
+      0.1753,
+      0.1316,
+      0.1673
+     ]
+    }
+   ]
   }
  }
 }

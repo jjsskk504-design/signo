@@ -9,12 +9,16 @@
 //                                    and each card with a picture in
 //                                    assets/cards/<deck>/<card id>.jpg gets
 //                                    "imageAsset" (shown whole instead of the
-//                                    drawn signboard)
+//                                    drawn signboard). Pictures with marked
+//                                    text in tool/content/card_photos.mjs
+//                                    become photos instead, so they can be
+//                                    explored like the Commons photos.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { AREA_NOTES } from './content/area_notes.mjs';
+import { CARD_PHOTOS, CARD_TR, cardPhotoFile } from './content/card_photos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(root, 'docs', 'prototype.html'), 'utf8');
@@ -108,6 +112,25 @@ for (const key of keys) {
     areas,
   };
 }
+// Supplied study-card pictures with their marked text (no credit: not
+// from Commons, so they stay off the credits list).
+for (const [key, raw] of Object.entries(CARD_PHOTOS)) {
+  const asset = cardPhotoFile(key);
+  const [w, h] = imageSize(join(root, asset));
+  const kana = raw.some(r => r.t && /[぀-ヿ]/.test(r.t));
+  const r4 = v => Math.round(v * 1e4) / 1e4;
+  const areas = raw
+    .map(r => {
+      const box = [r4(r.b[0] / w), r4(r.b[1] / h), r4(r.b[2] / w), r4(r.b[3] / h)];
+      if (r.sym) return { symbol: r.sym, box };
+      const lang = langOf(r.t, kana);
+      const tr = CARD_TR[r.t] ?? SIGN_TR[r.t]?.[1];
+      const note = AREA_NOTES[r.t];
+      return { text: r.t, ...(lang ? { lang } : {}), ...(tr ? { tr } : {}), ...(note ? { note } : {}), box };
+    })
+    .sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
+  photos[key] = { asset, width: w, height: h, areas };
+}
 writeFileSync(join(root, 'assets', 'content', 'photos.json'), JSON.stringify({ version: 1, photos }, null, 1) + '\n');
 
 const decksPath = join(root, 'assets', 'content', 'decks.json');
@@ -131,6 +154,9 @@ const text = readFileSync(decksPath, 'utf8')
     if (CARD_PHOTO[id]) {
       linked++;
       out += `"photo": "${CARD_PHOTO[id].p}", `;
+    } else if (CARD_PHOTOS[id]) {
+      linked++;
+      out += `"photo": "${id}", `;
     } else if (pictures[id]) {
       pictured++;
       out += `"imageAsset": "${pictures[id]}", `;

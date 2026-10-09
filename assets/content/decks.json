@@ -289,7 +289,7 @@
       "category": "transit", "level": 1, "icon": "🚇",
       "cards": [
         {
-          "id": "transit-jihacheol", "imageAsset": "assets/cards/transit/transit-jihacheol.jpg", "textKo": "지하철", "romanization": "jihacheol", "level": 1, "style": "transit",
+          "id": "transit-jihacheol", "photo": "transit-jihacheol", "textKo": "지하철", "romanization": "jihacheol", "level": 1, "style": "transit",
           "meaning": {"en":"Subway, metro","ja":"地下鉄","zh":"地铁","vi":"Tàu điện ngầm"},
           "breakdown": [
             {"ko":"지하","roman":"jiha","gloss":{"en":"underground","ja":"地下","zh":"地下","vi":"dưới đất"}},
@@ -306,7 +306,7 @@
           "tip": {"en":"Subway exits are numbered. Map apps tell you which exit number to use.","ja":"地下鉄の出口には番号があり、地図アプリで何番出口か分かります。","zh":"地铁出口有编号,地图应用会告诉你走几号出口。","vi":"Lối ra tàu điện có đánh số; ứng dụng bản đồ sẽ chỉ số lối ra cần đi."}
         },
         {
-          "id": "transit-ipgu", "imageAsset": "assets/cards/transit/transit-ipgu.jpg", "textKo": "입구", "romanization": "ipgu", "level": 1, "style": "transit",
+          "id": "transit-ipgu", "photo": "transit-ipgu", "textKo": "입구", "romanization": "ipgu", "level": 1, "style": "transit",
           "meaning": {"en":"Entrance","ja":"入口","zh":"入口","vi":"Lối vào"},
           "breakdown": [
             {"ko":"입","roman":"ip","gloss":{"en":"enter","ja":"入る","zh":"入","vi":"vào"}},
@@ -314,7 +314,7 @@
           ]
         },
         {
-          "id": "transit-garataneun", "imageAsset": "assets/cards/transit/transit-garataneun.jpg", "textKo": "갈아타는 곳", "romanization": "garataneun got", "level": 3, "style": "transit",
+          "id": "transit-garataneun", "photo": "transit-garataneun", "textKo": "갈아타는 곳", "romanization": "garataneun got", "level": 3, "style": "transit",
           "meaning": {"en":"Transfer — where to change lines","ja":"乗り換え口","zh":"换乘处","vi":"Nơi chuyển tuyến"},
           "breakdown": [
             {"ko":"갈아타는","roman":"garataneun","gloss":{"en":"changing (vehicles)","ja":"乗り換える","zh":"换乘的","vi":"đổi (xe)"}},
@@ -330,7 +330,7 @@
           ]
         },
         {
-          "id": "transit-jeongnyujang", "imageAsset": "assets/cards/transit/transit-jeongnyujang.jpg", "textKo": "버스 정류장", "romanization": "beoseu jeongnyujang", "level": 2, "style": "transit", "color": "0xFF1E88E5",
+          "id": "transit-jeongnyujang", "photo": "transit-jeongnyujang", "textKo": "버스 정류장", "romanization": "beoseu jeongnyujang", "level": 2, "style": "transit", "color": "0xFF1E88E5",
           "meaning": {"en":"Bus stop","ja":"バス停","zh":"公交车站","vi":"Trạm xe buýt"},
           "breakdown": [
             {"ko":"버스","roman":"beoseu","gloss":{"en":"bus","ja":"バス","zh":"公交车","vi":"xe buýt"}},
@@ -338,14 +338,14 @@
           ]
         },
         {
-          "id": "transit-taeksi", "imageAsset": "assets/cards/transit/transit-taeksi.jpg", "textKo": "택시", "romanization": "taeksi", "level": 1, "style": "transit", "color": "0xFFF57F17",
+          "id": "transit-taeksi", "photo": "transit-taeksi", "textKo": "택시", "romanization": "taeksi", "level": 1, "style": "transit", "color": "0xFFF57F17",
           "meaning": {"en":"Taxi","ja":"タクシー","zh":"出租车","vi":"Taxi"},
           "breakdown": [
             {"ko":"택시","roman":"taeksi","gloss":{"en":"taxi (loanword)","ja":"タクシー(外来語)","zh":"出租车(外来语)","vi":"taxi (từ mượn)"}}
           ]
         },
         {
-          "id": "transit-gyotongkadeu", "imageAsset": "assets/cards/transit/transit-gyotongkadeu.jpg", "textKo": "교통카드", "romanization": "gyotongkadeu", "level": 2, "style": "transit", "color": "0xFF00897B",
+          "id": "transit-gyotongkadeu", "photo": "transit-gyotongkadeu", "textKo": "교통카드", "romanization": "gyotongkadeu", "level": 2, "style": "transit", "color": "0xFF00897B",
           "meaning": {"en":"Transit card (e.g. T-money)","ja":"交通カード(T-moneyなど)","zh":"交通卡(如 T-money)","vi":"Thẻ giao thông (vd. T-money)"},
           "breakdown": [
             {"ko":"교통","roman":"gyotong","gloss":{"en":"transportation","ja":"交通","zh":"交通","vi":"giao thông"}},
@@ -354,7 +354,7 @@
           "tip": {"en":"Buy and top up transit cards at convenience stores.","ja":"交通カードはコンビニで買えて、チャージもできます。","zh":"交通卡可在便利店购买和充值。","vi":"Mua và nạp thẻ giao thông ở cửa hàng tiện lợi."}
         },
         {
-          "id": "transit-maepyoso", "imageAsset": "assets/cards/transit/transit-maepyoso.jpg", "textKo": "매표소", "romanization": "maepyoso", "level": 3, "style": "transit",
+          "id": "transit-maepyoso", "photo": "transit-maepyoso", "textKo": "매표소", "romanization": "maepyoso", "level": 3, "style": "transit",
           "meaning": {"en":"Ticket office","ja":"切符売り場","zh":"售票处","vi":"Quầy bán vé"},
           "breakdown": [
             {"ko":"매","roman":"mae","gloss":{"en":"sell","ja":"売る","zh":"卖","vi":"bán"}},
@@ -363,7 +363,7 @@
           ]
         },
         {
-          "id": "transit-hwanseung", "imageAsset": "assets/cards/transit/transit-hwanseung.jpg", "textKo": "환승", "romanization": "hwanseung", "level": 2, "style": "transit",
+          "id": "transit-hwanseung", "photo": "transit-hwanseung", "textKo": "환승", "romanization": "hwanseung", "level": 2, "style": "transit",
           "meaning": {"en":"Transfer (between lines or buses)","ja":"乗り換え","zh":"换乘","vi":"Chuyển tuyến"},
           "breakdown": [
             {"ko":"환","roman":"hwan","gloss":{"en":"exchange","ja":"換える","zh":"换","vi":"đổi"}},
@@ -372,7 +372,7 @@
           "tip": {"en":"Tap your card when getting off the bus too, or you lose the free transfer.","ja":"バスを降りるときもカードをタッチしないと乗り換え割引になりません。","zh":"下公交车时也要刷卡,否则没有换乘优惠。","vi":"Khi xuống xe buýt cũng phải quẹt thẻ, nếu không sẽ mất ưu đãi chuyển tuyến."}
         },
         {
-          "id": "transit-geuphaeng", "imageAsset": "assets/cards/transit/transit-geuphaeng.jpg", "textKo": "급행", "romanization": "geuphaeng", "level": 2, "style": "transit", "color": "0xFFD32F2F",
+          "id": "transit-geuphaeng", "photo": "transit-geuphaeng", "textKo": "급행", "romanization": "geuphaeng", "level": 2, "style": "transit", "color": "0xFFD32F2F",
           "meaning": {"en":"Express (train or bus)","ja":"急行","zh":"快车","vi":"Tốc hành"},
           "breakdown": [
             {"ko":"급","roman":"geup","gloss":{"en":"rapid","ja":"急","zh":"急","vi":"nhanh"}},
@@ -381,7 +381,7 @@
           "tip": {"en":"Express trains skip many stations; check that yours stops where you need.","ja":"急行は多くの駅を通過するので、降りる駅に止まるか確認を。","zh":"快车会跳过很多站,先确认你要去的站停不停。","vi":"Tàu tốc hành bỏ qua nhiều ga; hãy kiểm tra ga bạn cần có dừng không."}
         },
         {
-          "id": "transit-makcha", "imageAsset": "assets/cards/transit/transit-makcha.jpg", "textKo": "막차", "romanization": "makcha", "level": 2, "style": "transit",
+          "id": "transit-makcha", "photo": "transit-makcha", "textKo": "막차", "romanization": "makcha", "level": 2, "style": "transit",
           "meaning": {"en":"Last train or bus of the day","ja":"終電、終バス","zh":"末班车","vi":"Chuyến cuối trong ngày"},
           "breakdown": [
             {"ko":"막","roman":"mak","gloss":{"en":"last, final","ja":"最後の","zh":"最后","vi":"cuối"}},
@@ -390,7 +390,7 @@
           "tip": {"en":"Seoul subway runs until about midnight; late buses (N) run after.","ja":"ソウルの地下鉄は深夜0時ごろまで。その後は深夜バス(N)が走ります。","zh":"首尔地铁大约运营到午夜,之后有夜班公交(N)。","vi":"Tàu điện Seoul chạy đến khoảng nửa đêm; sau đó có xe buýt đêm (N)."}
         },
         {
-          "id": "transit-bangmyeon", "imageAsset": "assets/cards/transit/transit-bangmyeon.jpg", "textKo": "방면", "romanization": "bangmyeon", "level": 3, "style": "transit",
+          "id": "transit-bangmyeon", "photo": "transit-bangmyeon", "textKo": "방면", "romanization": "bangmyeon", "level": 3, "style": "transit",
           "meaning": {"en":"Bound for, towards","ja":"方面","zh":"方向","vi":"Hướng đi"},
           "breakdown": [
             {"ko":"방","roman":"bang","gloss":{"en":"direction","ja":"方","zh":"方","vi":"phương"}},
@@ -398,14 +398,14 @@
           ]
         },
         {
-          "id": "transit-yeok", "imageAsset": "assets/cards/transit/transit-yeok.jpg", "textKo": "역", "romanization": "yeok", "level": 1, "style": "transit",
+          "id": "transit-yeok", "photo": "transit-yeok", "textKo": "역", "romanization": "yeok", "level": 1, "style": "transit",
           "meaning": {"en":"Station","ja":"駅","zh":"站","vi":"Ga"},
           "breakdown": [
             {"ko":"역","roman":"yeok","gloss":{"en":"station","ja":"駅","zh":"站","vi":"ga"}}
           ]
         },
         {
-          "id": "transit-gonghang", "imageAsset": "assets/cards/transit/transit-gonghang.jpg", "textKo": "공항", "romanization": "gonghang", "level": 1, "style": "transit", "color": "0xFF1565C0",
+          "id": "transit-gonghang", "photo": "transit-gonghang", "textKo": "공항", "romanization": "gonghang", "level": 1, "style": "transit", "color": "0xFF1565C0",
           "meaning": {"en":"Airport","ja":"空港","zh":"机场","vi":"Sân bay"},
           "breakdown": [
             {"ko":"공","roman":"gong","gloss":{"en":"air","ja":"空","zh":"空","vi":"không"}},
@@ -413,7 +413,7 @@
           ]
         },
         {
-          "id": "transit-ilbangtonghaeng", "imageAsset": "assets/cards/transit/transit-ilbangtonghaeng.jpg", "textKo": "일방통행", "romanization": "ilbangtonghaeng", "level": 3, "style": "warning", "color": "0xFF1565C0",
+          "id": "transit-ilbangtonghaeng", "photo": "transit-ilbangtonghaeng", "textKo": "일방통행", "romanization": "ilbangtonghaeng", "level": 3, "style": "warning", "color": "0xFF1565C0",
           "meaning": {"en":"One way (traffic)","ja":"一方通行","zh":"单行道","vi":"Đường một chiều"},
           "breakdown": [
             {"ko":"일방","roman":"ilbang","gloss":{"en":"one direction","ja":"一方","zh":"单方向","vi":"một chiều"}},
@@ -421,7 +421,7 @@
           ]
         },
         {
-          "id": "transit-hoengdanbodo", "imageAsset": "assets/cards/transit/transit-hoengdanbodo.jpg", "textKo": "횡단보도", "romanization": "hoengdanbodo", "level": 2, "style": "transit",
+          "id": "transit-hoengdanbodo", "photo": "transit-hoengdanbodo", "textKo": "횡단보도", "romanization": "hoengdanbodo", "level": 2, "style": "transit",
           "meaning": {"en":"Crosswalk","ja":"横断歩道","zh":"人行横道","vi":"Vạch sang đường"},
           "breakdown": [
             {"ko":"횡단","roman":"hoengdan","gloss":{"en":"crossing","ja":"横断","zh":"横穿","vi":"băng qua"}},
@@ -429,7 +429,7 @@
           ]
         },
         {
-          "id": "transit-imsanbu", "imageAsset": "assets/cards/transit/transit-imsanbu.jpg", "textKo": "임산부 배려석", "romanization": "imsanbu baeryeoseok", "level": 3, "style": "transit", "color": "0xFFEC407A",
+          "id": "transit-imsanbu", "photo": "transit-imsanbu", "textKo": "임산부 배려석", "romanization": "imsanbu baeryeoseok", "level": 3, "style": "transit", "color": "0xFFEC407A",
           "meaning": {"en":"Seat kept for pregnant women","ja":"妊婦さん優先席","zh":"孕妇专座","vi":"Ghế dành cho phụ nữ mang thai"},
           "breakdown": [
             {"ko":"임산부","roman":"imsanbu","gloss":{"en":"pregnant woman","ja":"妊婦","zh":"孕妇","vi":"phụ nữ mang thai"}},
@@ -439,7 +439,7 @@
           "tip": {"en":"Koreans leave the pink subway seat empty even when no pregnant woman is around.","ja":"ピンクの席は妊婦さんがいなくても空けておくのがマナーです。","zh":"地铁粉色座位即使没有孕妇也一般空着。","vi":"Người Hàn để trống ghế hồng trên tàu dù không có phụ nữ mang thai."}
         },
         {
-          "id": "transit-noyakjaseok", "imageAsset": "assets/cards/transit/transit-noyakjaseok.jpg", "textKo": "노약자석", "romanization": "noyakjaseok", "level": 3, "style": "transit", "color": "0xFFF9A825",
+          "id": "transit-noyakjaseok", "photo": "transit-noyakjaseok", "textKo": "노약자석", "romanization": "noyakjaseok", "level": 3, "style": "transit", "color": "0xFFF9A825",
           "meaning": {"en":"Priority seats (elderly, disabled, pregnant)","ja":"優先席","zh":"老弱病残孕专座","vi":"Ghế ưu tiên"},
           "breakdown": [
             {"ko":"노약자","roman":"noyakja","gloss":{"en":"the elderly and infirm","ja":"お年寄りや体の弱い人","zh":"老弱者","vi":"người già yếu"}},
