@@ -60,9 +60,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     switch (event.logicalKey) {
-      case LogicalKeyboardKey.arrowRight:
-        _deck.swipe(known: true);
       case LogicalKeyboardKey.arrowLeft:
+        _deck.swipe(known: true);
+      case LogicalKeyboardKey.arrowRight:
         _deck.swipe(known: false);
       case LogicalKeyboardKey.space:
       case LogicalKeyboardKey.enter:
@@ -193,7 +193,7 @@ class _AnswerButtons extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _BigButton(color: unknownColor, icon: Icons.replay, label: context.t('Again'), onPressed: onUnknown),
+            child: _BigButton(color: knownColor, icon: Icons.check, label: context.t('Got it'), onPressed: onKnown),
           ),
           const SizedBox(width: 12),
           IconButton.outlined(
@@ -205,7 +205,7 @@ class _AnswerButtons extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: _BigButton(color: knownColor, icon: Icons.check, label: context.t('Got it'), onPressed: onKnown),
+            child: _BigButton(color: unknownColor, icon: Icons.replay, label: context.t('Again'), onPressed: onUnknown),
           ),
         ],
       ),

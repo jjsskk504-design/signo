@@ -8,7 +8,7 @@ import '../theme.dart';
 class SwipeDeckController {
   _SwipeDeckState? _state;
 
-  /// Flies the top card out as if swiped. Right = known.
+  /// Flies the top card out as if swiped. Left = known (got it).
   void swipe({required bool known}) => _state?._swipeProgrammatically(known);
 
   /// Toggles the top card between front and back.
@@ -127,7 +127,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     _busy = true;
     final flipped = _flipped;
     widget.onCommit?.call(known);
-    await _animateTo(Offset((known ? 1 : -1) * _width * 1.6, dy), const Duration(milliseconds: 320), Curves.easeOut);
+    await _animateTo(Offset((known ? -1 : 1) * _width * 1.6, dy), const Duration(milliseconds: 320), Curves.easeOut);
     if (!mounted) return;
     setState(() {
       _drag = Offset.zero;
@@ -143,7 +143,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     _busy = true;
     setState(() {
       _flipped = false;
-      _drag = Offset((fromKnown ? 1 : -1) * _width * 1.6, -40);
+      _drag = Offset((fromKnown ? -1 : 1) * _width * 1.6, -40);
     });
     await _animateTo(Offset.zero, const Duration(milliseconds: 300), Curves.easeOutBack);
     if (mounted) setState(() => _busy = false);
@@ -160,7 +160,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     final passedDistance = _drag.dx.abs() > _width * SwipeDeck.distanceThreshold;
     final fling = vx.abs() > SwipeDeck.velocityThreshold && vx.sign == _drag.dx.sign;
     if (passedDistance || fling) {
-      _flyOut(_drag.dx > 0, dy: _drag.dy);
+      _flyOut(_drag.dx < 0, dy: _drag.dy);
     } else {
       _animateTo(Offset.zero, const Duration(milliseconds: 220), Curves.easeOutBack);
     }
@@ -194,8 +194,8 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
       fit: StackFit.expand,
       children: [
         widget.cardBuilder(context, 0, _flipped),
-        if (_drag.dx > 0) _Stamp(known: true, opacity: progress),
-        if (_drag.dx < 0) _Stamp(known: false, opacity: progress),
+        if (_drag.dx < 0) _Stamp(known: true, opacity: progress),
+        if (_drag.dx > 0) _Stamp(known: false, opacity: progress),
       ],
     );
     if (fade > 0) {
@@ -269,11 +269,11 @@ class _Stamp extends StatelessWidget {
     final color = known ? knownColor : unknownColor;
     return IgnorePointer(
       child: Align(
-        alignment: known ? const Alignment(0.8, -0.85) : const Alignment(-0.8, -0.85),
+        alignment: known ? const Alignment(-0.8, -0.85) : const Alignment(0.8, -0.85),
         child: Opacity(
           opacity: opacity,
           child: Transform.rotate(
-            angle: known ? 0.2 : -0.2,
+            angle: known ? -0.2 : 0.2,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(

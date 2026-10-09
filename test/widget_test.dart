@@ -76,7 +76,7 @@ void main() {
     expect(find.text('Food & Cafés'), findsOneWidget);
   });
 
-  testWidgets('full session: flip, swipe right, button left, results', (tester) async {
+  testWidgets('full session: flip, swipe left (got it), Again button, results', (tester) async {
     await pumpApp(tester);
     expect(find.text('0 to review · 2 new'), findsOneWidget);
 
@@ -90,8 +90,8 @@ void main() {
     final topIsGimbap = find.text('gimbap').evaluate().isNotEmpty;
     expect(find.byTooltip('Play pronunciation'), findsOneWidget);
 
-    // Swipe the top card right by dragging.
-    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
+    // Swipe the top card left (got it) by dragging.
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(-300, 0));
     await tester.pumpAndSettle();
     expect(find.text('1 / 2'), findsOneWidget);
 
