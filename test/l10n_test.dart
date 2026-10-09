@@ -61,7 +61,7 @@ void main() {
       for (final b in StudyBadge.all) ...[b.title, b.hint],
       for (final i in PhotoIssue.values) ...[i.message, i.tip],
       for (final s in WordStatus.values) WordStatusChip.label(s),
-      for (final code in ['offline', 'login_required', 'bad_login', 'name_taken', 'name', 'password', 'text', 'image', 'too_large', 'not_yours', 'not_found', 'other'])
+      for (final code in ['offline', 'login_required', 'bad_login', 'name_taken', 'name', 'password', 'text', 'image', 'too_large', 'not_yours', 'not_found', 'bad_recovery', 'bad_password', 'too_many_tries', 'other'])
         CommunityError(code).message,
     };
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {

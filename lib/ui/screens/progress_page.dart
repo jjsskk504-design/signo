@@ -286,7 +286,10 @@ class _WeekChart extends StatelessWidget {
             Text('${StudyLog.missionGoal}', style: theme.textTheme.labelSmall?.copyWith(color: scheme.outline)),
           ]),
         ),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        // Room on the right for the goal line's label.
+        Padding(
+          padding: const EdgeInsets.only(right: 22),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           for (final (day, n) in week)
             Expanded(
               child: Semantics(
@@ -308,7 +311,8 @@ class _WeekChart extends StatelessWidget {
                 ]),
               ),
             ),
-        ]),
+          ]),
+        ),
       ]);
     });
   }

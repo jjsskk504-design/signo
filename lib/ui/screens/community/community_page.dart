@@ -111,10 +111,13 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                   if (mounted) setState(() => _load(force: true));
                 } else if (v == 'server') {
                   await _askServer(context, ref);
+                } else if (v == 'recovery') {
+                  await makeNewRecoveryCode(context, ref);
                 }
               },
               itemBuilder: (_) => [
                 PopupMenuItem(enabled: false, child: Text(context.t('Signed in as {name}', {'name': account.name}))),
+                PopupMenuItem(value: 'recovery', child: Text(context.t('New recovery code'))),
                 if (!kIsWeb) PopupMenuItem(value: 'server', child: Text(context.t('Server address'))),
                 PopupMenuItem(value: 'out', child: Text(context.t('Sign out'))),
               ],

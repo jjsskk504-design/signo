@@ -144,3 +144,47 @@ test('posts: write, like, comment, save, list, delete with owner checks', async 
   assert.equal((await call('GET', `/api/posts/${id}`)).status, 404);
   assert.equal((await call('GET', `/api/posts/${id}/comments`)).status, 404);
 });
+
+test('forgotten password: the recovery code sets a new one, once', async () => {
+  const s = await call('POST', '/api/auth/signup', { body: { name: 'forgetful', password: 'first-pass' } });
+  const code = s.json.recoveryCode;
+  assert.match(code, /^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/);
+  const oldToken = s.json.token;
+
+  // Wrong code: refused; the password stays.
+  const wrong = await call('POST', '/api/auth/reset', { body: { name: 'forgetful', recoveryCode: 'AAAA-AAAA-AAAA-AAAA', password: 'second-pass' } });
+  assert.equal(wrong.status, 401);
+  assert.equal((await call('POST', '/api/auth/login', { body: { name: 'forgetful', password: 'first-pass' } })).status, 200);
+
+  // Right code, typed loosely: new password, old sign-ins end, a new code is given.
+  const r = await call('POST', '/api/auth/reset', {
+    body: { name: 'FORGETFUL', recoveryCode: code.toLowerCase().replaceAll('-', ' '), password: 'second-pass' },
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.user.name, 'forgetful');
+  assert.notEqual(r.json.recoveryCode, code);
+  assert.equal((await call('GET', '/api/me', { token: oldToken })).status, 401);
+  assert.equal((await call('GET', '/api/me', { token: r.json.token })).status, 200);
+  assert.equal((await call('POST', '/api/auth/login', { body: { name: 'forgetful', password: 'first-pass' } })).status, 401);
+  assert.equal((await call('POST', '/api/auth/login', { body: { name: 'forgetful', password: 'second-pass' } })).status, 200);
+
+  // The used code doesn't work again.
+  const again = await call('POST', '/api/auth/reset', { body: { name: 'forgetful', recoveryCode: code, password: 'third-pass' } });
+  assert.equal(again.status, 401);
+
+  // Signed in, a new code needs the current password.
+  assert.equal((await call('POST', '/api/auth/recovery-code', { token: r.json.token, body: { password: 'nope' } })).status, 401);
+  const fresh = await call('POST', '/api/auth/recovery-code', { token: r.json.token, body: { password: 'second-pass' } });
+  assert.equal(fresh.status, 200);
+  assert.equal((await call('POST', '/api/auth/reset', { body: { name: 'forgetful', recoveryCode: r.json.recoveryCode, password: 'x-pass-1' } })).status, 401,
+    'issuing a new code retires the previous one');
+  assert.equal((await call('POST', '/api/auth/reset', { body: { name: 'forgetful', recoveryCode: fresh.json.recoveryCode, password: 'x-pass-1' } })).status, 200);
+});
+
+test('recovery code guessing is limited', async () => {
+  await call('POST', '/api/auth/signup', { body: { name: 'guarded', password: 'guarded-1' } });
+  for (let i = 0; i < 5; i++) {
+    assert.equal((await call('POST', '/api/auth/reset', { body: { name: 'guarded', recoveryCode: `WRONG${i}`, password: 'new-pass-1' } })).status, 401);
+  }
+  assert.equal((await call('POST', '/api/auth/reset', { body: { name: 'guarded', recoveryCode: 'WRONG9', password: 'new-pass-1' } })).status, 429);
+});

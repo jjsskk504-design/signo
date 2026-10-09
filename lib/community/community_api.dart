@@ -101,6 +101,9 @@ class CommunityError implements Exception {
         'offline' => "Can't reach the community server. Check your connection and try again.",
         'login_required' => 'Sign in to do this.',
         'bad_login' => 'Wrong name or password.',
+        'bad_recovery' => 'Wrong name or recovery code.',
+        'bad_password' => 'Wrong password.',
+        'too_many_tries' => 'Too many tries. Wait 15 minutes and try again.',
         'name_taken' => 'That name is already taken.',
         'name' => 'Use 2–20 letters, numbers or _ for your name.',
         'password' => 'Use at least 6 characters for your password.',
@@ -153,8 +156,25 @@ class CommunityApi {
     return Member(id: u['id'] as int, name: u['name'] as String, token: j['token'] as String);
   }
 
-  Future<Member> signUp(String name, String password) async =>
-      _member(await _send('POST', '/api/auth/signup', {'name': name, 'password': password}));
+  /// Creates an account. The recovery code is shown to the user once; it
+  /// is the only way back in if the password is forgotten.
+  Future<({Member member, String recoveryCode})> signUp(String name, String password) async {
+    final j = await _send('POST', '/api/auth/signup', {'name': name, 'password': password});
+    return (member: _member(j), recoveryCode: j['recoveryCode'] as String);
+  }
+
+  /// Forgotten password: sets [password] using the recovery code. Signs in,
+  /// ends every other sign-in, and returns the new recovery code (the used
+  /// one stops working).
+  Future<({Member member, String recoveryCode})> resetPassword(String name, String recoveryCode, String password) async {
+    final j = await _send('POST', '/api/auth/reset', {'name': name, 'recoveryCode': recoveryCode, 'password': password});
+    return (member: _member(j), recoveryCode: j['recoveryCode'] as String);
+  }
+
+  /// A new recovery code for the signed-in member (the old one stops
+  /// working); needs the current password.
+  Future<String> newRecoveryCode(String password) async =>
+      (await _send('POST', '/api/auth/recovery-code', {'password': password}))['recoveryCode'] as String;
 
   Future<Member> logIn(String name, String password) async =>
       _member(await _send('POST', '/api/auth/login', {'name': name, 'password': password}));

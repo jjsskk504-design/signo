@@ -82,6 +82,10 @@ export function openStore(dataDir) {
     CREATE INDEX IF NOT EXISTS posts_created ON posts(created);
     CREATE INDEX IF NOT EXISTS comments_post ON comments(post_id);
   `);
+  // Recovery codes came after the first release: add the columns to older data.
+  const columns = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
+  if (!columns.includes('recovery_salt')) db.exec('ALTER TABLE users ADD COLUMN recovery_salt TEXT');
+  if (!columns.includes('recovery_hash')) db.exec('ALTER TABLE users ADD COLUMN recovery_hash TEXT');
   return db;
 }
 
@@ -96,6 +100,26 @@ function checkPassword(password, salt, hash) {
   const a = scryptSync(password, salt, 64), b = Buffer.from(hash, 'hex');
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+/** Letters and digits that can't be confused (no 0/O, 1/I/L). */
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+/**
+ * A recovery code like "K7QF-2M9X-HR4D-8WPA": 16 random characters (about
+ * 79 bits), shown to the user once; only its hash is stored.
+ */
+export function newRecoveryCode() {
+  const bytes = randomBytes(16);
+  let code = '';
+  for (let i = 0; i < 16; i++) {
+    if (i && i % 4 === 0) code += '-';
+    code += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+  }
+  return code;
+}
+
+/** "k7qf 2m9x-hr4d8wpa" → "K7QF2M9XHR4D8WPA", so typing style doesn't matter. */
+const normalizeCode = c => String(c ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 class HttpError extends Error {
   constructor(status, code, message) {
@@ -122,6 +146,10 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
 
   const q = {
     userByName: db.prepare('SELECT * FROM users WHERE name = ?'),
+    userById: db.prepare('SELECT * FROM users WHERE id = ?'),
+    setPassword: db.prepare('UPDATE users SET salt = ?, hash = ? WHERE id = ?'),
+    setRecovery: db.prepare('UPDATE users SET recovery_salt = ?, recovery_hash = ? WHERE id = ?'),
+    deleteSessionsOf: db.prepare('DELETE FROM sessions WHERE user_id = ?'),
     insertUser: db.prepare('INSERT INTO users (name, salt, hash, created) VALUES (?, ?, ?, ?)'),
     insertSession: db.prepare('INSERT INTO sessions (token_hash, user_id, created) VALUES (?, ?, ?)'),
     deleteSession: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
@@ -176,6 +204,30 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
     return present(row, me);
   }
 
+  /** Gives [userId] a fresh recovery code (the old one stops working). */
+  function issueRecoveryCode(userId) {
+    const code = newRecoveryCode();
+    const { salt, hash } = hashPassword(normalizeCode(code));
+    q.setRecovery.run(salt, hash, userId);
+    return code;
+  }
+
+  // Wrong recovery codes per name: at most 5 tries per 15 minutes.
+  const resetFailures = new Map();
+  function checkResetAllowed(name) {
+    const key = name.toLowerCase();
+    const recent = (resetFailures.get(key) ?? []).filter(t => Date.now() - t < 15 * 60 * 1000);
+    resetFailures.set(key, recent);
+    if (recent.length >= 5) throw new HttpError(429, 'too_many_tries', 'Too many tries; wait 15 minutes');
+    return () => recent.push(Date.now());
+  }
+
+  function checkNewPassword(password) {
+    const p = typeof password === 'string' ? password : '';
+    if (p.length < LIMITS.password[0] || p.length > LIMITS.password[1]) throw bad('password', 'password: 6–72 characters');
+    return p;
+  }
+
   function issueToken(userId) {
     const token = randomBytes(32).toString('hex');
     q.insertSession.run(sha256(token), userId, now());
@@ -216,12 +268,39 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
       const b = await body(req);
       const name = text(b.name, LIMITS.name, 'name');
       if (!/^[\p{L}\p{N}_]+$/u.test(name)) throw bad('name', 'Letters, numbers and _ only');
-      const password = typeof b.password === 'string' ? b.password : '';
-      if (password.length < LIMITS.password[0] || password.length > LIMITS.password[1]) throw bad('password', 'password: 6–72 characters');
+      const password = checkNewPassword(b.password);
       if (q.userByName.get(name)) throw new HttpError(409, 'name_taken', 'That name is taken');
       const { salt, hash } = hashPassword(password);
       const id = Number(q.insertUser.run(name, salt, hash, now()).lastInsertRowid);
-      return [201, { token: issueToken(id), user: { id, name } }];
+      return [201, { token: issueToken(id), user: { id, name }, recoveryCode: issueRecoveryCode(id) }];
+    }],
+    // Forgot the password: the name and the recovery code set a new one. All
+    // old sign-ins end, and the code is replaced by a new one.
+    ['POST', /^\/api\/auth\/reset$/, async (req) => {
+      const b = await body(req, 16 * 1024);
+      const name = typeof b.name === 'string' ? b.name.trim() : '';
+      const failed = checkResetAllowed(name);
+      const password = checkNewPassword(b.password);
+      const u = q.userByName.get(name);
+      const ok = u && u.recovery_hash && checkPassword(normalizeCode(b.recoveryCode), u.recovery_salt, u.recovery_hash);
+      if (!ok) {
+        failed();
+        throw new HttpError(401, 'bad_recovery', 'Wrong name or recovery code');
+      }
+      const id = Number(u.id);
+      const { salt, hash } = hashPassword(password);
+      q.setPassword.run(salt, hash, id);
+      q.deleteSessionsOf.run(id);
+      return [200, { token: issueToken(id), user: { id, name: u.name }, recoveryCode: issueRecoveryCode(id) }];
+    }],
+    // A new recovery code while signed in (lost it, or the account is older
+    // than recovery codes). Needs the current password.
+    ['POST', /^\/api\/auth\/recovery-code$/, async (req) => {
+      const me = requireUser(req);
+      const b = await body(req, 16 * 1024);
+      const u = q.userById.get(me.id);
+      if (!checkPassword(String(b.password ?? ''), u.salt, u.hash)) throw new HttpError(401, 'bad_password', 'Wrong password');
+      return [200, { recoveryCode: issueRecoveryCode(me.id) }];
     }],
     ['POST', /^\/api\/auth\/login$/, async (req) => {
       const b = await body(req);

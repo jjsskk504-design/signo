@@ -3,6 +3,7 @@
 // Output: test/screenshots/shots/*.png (not compared in normal runs).
 // Uses Roboto and Material Icons from the Flutter SDK, and Malgun Gothic and
 // Segoe UI Emoji from Windows for Korean text and emoji.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -13,7 +14,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_swipe/app.dart';
 import 'package:sign_swipe/scan/photo_explorer.dart';
 import 'package:sign_swipe/state/providers.dart';
+import 'package:sign_swipe/data/progress_repository.dart' show dayKey;
+import 'package:sign_swipe/models/word_entry.dart';
+import 'package:sign_swipe/scan/quality/photo_quality.dart';
+import 'package:sign_swipe/state/wordbook.dart';
 import 'package:sign_swipe/ui/screens/card_photo_page.dart';
+import 'package:sign_swipe/ui/screens/community/login_page.dart';
+import 'package:sign_swipe/ui/screens/progress_page.dart';
+import 'package:sign_swipe/ui/screens/wordbook_page.dart';
+import 'package:sign_swipe/ui/screens/wordbook_review_page.dart';
+import 'package:sign_swipe/ui/widgets/photo_quality_sheet.dart';
+import 'package:sign_swipe/ui/widgets/word_widgets.dart';
 
 const enabled = bool.fromEnvironment('SCREENSHOTS');
 const phone = Size(390, 844);
@@ -55,8 +66,20 @@ Future<void> shot(WidgetTester tester, String name) async {
 }
 
 Future<void> pumpRealApp(WidgetTester tester, {bool dark = false, String lang = 'en'}) async {
+  final today = DateTime.now();
+  final days = [for (var i = 6; i >= 1; i--) dayKey(DateTime(today.year, today.month, today.day - i))];
+  const counts = [12, 20, 9, 20, 16, 20];
+  final words = {for (var d = 0; d < 6; d++) days[d]: [for (var i = 0; i < counts[d]; i++) 'example-${days[d]}-$i']};
+  final log = {
+    'words': words,
+    'xp': {for (var d = 0; d < 6; d++) days[d]: counts[d] * 10 + (counts[d] >= 20 ? 50 : 0)},
+    'badges': {'first-word': days[0], 'first-mission': days[1], 'streak-3': days[2], 'words-50': days[4]},
+    'ever': [for (final l in words.values) ...l],
+  };
   SharedPreferences.setMockInitialValues({
     'settings.v1': '{"onboarded":true,"haptics":false,"swipeSound":false,"uiLanguage":"$lang"}',
+    'studyDays.v1': days,
+    'studyLog.v1': jsonEncode(log),
   });
   final prefs = await SharedPreferences.getInstance();
   tester.view.physicalSize = phone * 2;
@@ -102,6 +125,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Getting Around'), 200);
+    await tester.ensureVisible(find.text('Getting Around'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Getting Around'));
     await tester.pumpAndSettle();
     await shot(tester, '08_deck');
@@ -114,6 +139,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Health & Medical'), 200);
+    await tester.ensureVisible(find.text('Health & Medical'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Health & Medical'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Study this deck'));
@@ -180,6 +207,8 @@ void main() {
     await lang('ja');
     await shot(tester, '10_home_ja');
     await tester.scrollUntilVisible(find.text('メニュー・注文'), 200);
+    await tester.ensureVisible(find.text('メニュー・注文'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('メニュー・注文'));
     await tester.pumpAndSettle();
     await shot(tester, '11_deck_ja');
@@ -197,5 +226,86 @@ void main() {
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
     await shot(tester, '15_settings_vi');
+    Navigator.of(tester.element(find.byType(Scaffold).first)).popUntil((r) => r.isFirst);
+    await tester.pumpAndSettle();
+
+    // New features, in Korean.
+    await lang('ko');
+    final nav = Navigator.of(tester.element(find.byType(Scaffold).first));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
+    await tester.pumpAndSettle();
+    await shot(tester, '20_home_mission');
+
+    // Word book: a few signs saved and reviewed.
+    final cards = container.read(allCardsProvider);
+    final wb = container.read(wordbookProvider.notifier);
+    WordEntry card(String ko) => wordFromCard(cards.firstWhere((c) => c.textKo == ko), 'ko', DateTime.now());
+    for (final ko in ['품절', '환불', '출입금지', '영업시간', '할인']) {
+      wb.save(card(ko));
+    }
+    wb.review('card:${cards.firstWhere((c) => c.textKo == '품절').id}', knew: false);
+    wb.review('card:${cards.firstWhere((c) => c.textKo == '품절').id}', knew: false);
+    wb.review('card:${cards.firstWhere((c) => c.textKo == '환불').id}', knew: true);
+    for (var i = 0; i < 3; i++) {
+      wb.review('card:${cards.firstWhere((c) => c.textKo == '영업시간').id}', knew: true);
+    }
+    nav.push(MaterialPageRoute<void>(builder: (_) => const WordbookPage()));
+    await tester.pumpAndSettle();
+    await shot(tester, '21_wordbook');
+    nav.push(MaterialPageRoute<void>(builder: (_) => WordbookReviewPage(words: reviewOrder(container.read(wordbookProvider)))));
+    await tester.pumpAndSettle();
+    await shot(tester, '22_review');
+    await tester.tap(find.text('뜻 보기'));
+    await tester.pumpAndSettle();
+    await shot(tester, '23_review_meaning');
+    nav.popUntil((r) => r.isFirst);
+    await tester.pumpAndSettle();
+
+    // Finishing today's mission.
+    final progress = container.read(progressProvider.notifier);
+    for (var i = 0; container.read(missionStatsProvider).today < 20; i++) {
+      progress.studyWord(cards[i].id);
+    }
+    // Into the confetti, before it has all fallen.
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('shots/24_mission_complete.png'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('계속하기'));
+    await tester.pumpAndSettle();
+    nav.push(MaterialPageRoute<void>(builder: (_) => const ProgressPage()));
+    await tester.pumpAndSettle();
+    await shot(tester, '25_record');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await shot(tester, '25b_record_badges');
+    nav.popUntil((r) => r.isFirst);
+    await tester.pumpAndSettle();
+
+    // Photo check after taking a photo.
+    final homeContext = tester.element(find.byType(Scaffold).first);
+    showPhotoQualitySheet(homeContext, const [PhotoIssue.blurry, PhotoIssue.smallText]);
+    await tester.pumpAndSettle();
+    await shot(tester, '26_photo_check');
+    await tester.tap(find.text('그대로 인식하기'));
+    await tester.pumpAndSettle();
+    showPhotoQualitySheet(homeContext, const [PhotoIssue.dark, PhotoIssue.unreadable]);
+    await tester.pumpAndSettle();
+    await shot(tester, '26b_photo_check_dark');
+    await tester.tap(find.text('그대로 인식하기'));
+    await tester.pumpAndSettle();
+
+    // Forgotten password.
+    showRecoveryCode(homeContext, 'K7QF-2M9X-HR4D-8WPA');
+    await tester.pumpAndSettle();
+    await shot(tester, '27_recovery_code');
+    await tester.tap(find.byKey(const ValueKey('recovery-kept')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('완료'));
+    await tester.pumpAndSettle();
+    nav.push(MaterialPageRoute<void>(builder: (_) => const ResetPasswordPage()));
+    await tester.pumpAndSettle();
+    await shot(tester, '28_reset_password');
   }, skip: !enabled);
 }
