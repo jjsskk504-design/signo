@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import 'providers.dart';
+import 'web_audio_stub.dart' if (dart.library.js_interop) 'web_audio_web.dart';
 
 /// Korean pronunciation via the device TTS engine (FR-CARD-05).
 /// Official cards will switch to recorded audio files in M3.
@@ -28,6 +29,8 @@ class Pronouncer {
   }
 
   Future<void> speak(String text) async {
+    // Web: speak right inside the tap, or phone browsers stay silent.
+    if (kIsWeb && webSpeak(text, _ref.read(settingsProvider).speechRate)) return;
     final tts = await _engine();
     if (tts == null) return;
     // Mobile engines treat 0.5 as normal speed; the web engine uses 1.0.

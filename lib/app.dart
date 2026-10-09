@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'state/providers.dart';
+import 'state/web_audio_stub.dart' if (dart.library.js_interop) 'state/web_audio_web.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/onboarding_screen.dart';
 import 'l10n/strings.dart';
@@ -24,6 +25,8 @@ class SignSwipeApp extends ConsumerWidget {
       supportedLocales: [for (final l in appLanguages) localeFor(l)],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: onboarded ? const HomeScreen() : const OnboardingScreen(),
+      // Web: the first touch unlocks sound on phone browsers.
+      builder: (context, child) => Listener(onPointerDown: (_) => webUnlockAudio(), child: child),
     );
   }
 }
