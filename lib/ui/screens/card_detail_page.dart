@@ -10,6 +10,7 @@ import '../../state/providers.dart';
 import '../widgets/sign_editor_sheet.dart';
 import '../widgets/sign_info.dart';
 import '../widgets/signboard.dart';
+import '../widgets/word_widgets.dart';
 import 'card_photo_page.dart';
 
 /// A sign on its own page (from the dictionary or a deck): the picture
@@ -44,6 +45,10 @@ class CardDetailPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          WordStarButton(
+            id: 'card:${card.id}',
+            entry: () => wordFromCard(card, ref.read(settingsProvider).uiLanguage, ref.read(clockProvider)()),
+          ),
           if (isMine) ...[
             IconButton(tooltip: context.t('Edit'), icon: const Icon(Icons.edit_outlined), onPressed: () => _edit(context, ref, card)),
             IconButton(tooltip: context.t('Delete'), icon: const Icon(Icons.delete_outline), onPressed: () => _delete(context, ref, card)),

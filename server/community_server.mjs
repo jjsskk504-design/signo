@@ -1,0 +1,375 @@
+// SignSwipe community server: accounts, sign photo posts, likes, comments
+// and saved posts, stored in SQLite (node:sqlite, Node 22.5+), plus the web
+// build so the app and its API share one address.
+//
+//   node server/community_server.mjs [port]          (default 8080)
+//
+// Data lives in server/data/ (community.sqlite and uploads/), outside git.
+// Set SIGNSWIPE_DATA to keep it elsewhere (the tests use a temp folder).
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createServer } from 'node:http';
+import { mkdirSync } from 'node:fs';
+import { readFile, unlink, writeFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
+
+const project = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+
+/** Regions users pick from (Korean provinces and metropolitan cities). */
+export const REGIONS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+
+const LIMITS = { name: [2, 20], password: [6, 72], text: [1, 60], meaning: [0, 200], comment: [1, 500], imageBytes: 6 * 1024 * 1024 };
+
+// ---------------------------------------------------------------------------
+// Privacy: photos are stored without metadata.
+
+/**
+ * A JPEG without its metadata: drops APP1–APP15 segments (EXIF with GPS
+ * position, XMP, maker notes…) and comments, keeping APP0 (JFIF) and all
+ * image data. Throws when [buf] is not a JPEG.
+ */
+export function stripJpegMetadata(buf) {
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) throw new Error('not a JPEG');
+  const out = [buf.subarray(0, 2)];
+  let i = 2;
+  while (i + 4 <= buf.length) {
+    if (buf[i] !== 0xff) throw new Error('bad JPEG marker');
+    const marker = buf[i + 1];
+    if (marker === 0xd9) break;
+    if (marker === 0xda) {
+      // Start of scan: the rest is image data.
+      out.push(buf.subarray(i));
+      return Buffer.concat(out);
+    }
+    const len = buf.readUInt16BE(i + 2);
+    const end = i + 2 + len;
+    if (end > buf.length) throw new Error('truncated JPEG');
+    const metadata = (marker >= 0xe1 && marker <= 0xef) || marker === 0xfe;
+    if (!metadata) out.push(buf.subarray(i, end));
+    i = end;
+  }
+  throw new Error('JPEG has no image data');
+}
+
+// ---------------------------------------------------------------------------
+// Storage
+
+export function openStore(dataDir) {
+  mkdirSync(join(dataDir, 'uploads'), { recursive: true });
+  const db = new DatabaseSync(join(dataDir, 'community.sqlite'));
+  db.exec(`
+    PRAGMA foreign_keys = ON;
+    PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      salt TEXT NOT NULL, hash TEXT NOT NULL, created TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS sessions (
+      token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS posts (
+      id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      text TEXT NOT NULL, meaning TEXT NOT NULL, region TEXT, image TEXT NOT NULL, created TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS likes (
+      post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY (post_id, user_id));
+    CREATE TABLE IF NOT EXISTS saves (
+      post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY (post_id, user_id));
+    CREATE TABLE IF NOT EXISTS comments (
+      id INTEGER PRIMARY KEY, post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, created TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS posts_created ON posts(created);
+    CREATE INDEX IF NOT EXISTS comments_post ON comments(post_id);
+  `);
+  return db;
+}
+
+const now = () => new Date().toISOString();
+const sha256 = s => createHash('sha256').update(s).digest('hex');
+
+function hashPassword(password, salt = randomBytes(16).toString('hex')) {
+  return { salt, hash: scryptSync(password, salt, 64).toString('hex') };
+}
+
+function checkPassword(password, salt, hash) {
+  const a = scryptSync(password, salt, 64), b = Buffer.from(hash, 'hex');
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+class HttpError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+const bad = (code, message) => new HttpError(400, code, message);
+
+function text(value, [min, max], code) {
+  const s = typeof value === 'string' ? value.trim() : '';
+  if (s.length < min || s.length > max) throw bad(code, `${code}: ${min}–${max} characters`);
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// API
+
+export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project, 'server', 'data'), webRoot = join(project, 'build', 'web') } = {}) {
+  const db = openStore(dataDir);
+  const uploads = join(dataDir, 'uploads');
+
+  const q = {
+    userByName: db.prepare('SELECT * FROM users WHERE name = ?'),
+    insertUser: db.prepare('INSERT INTO users (name, salt, hash, created) VALUES (?, ?, ?, ?)'),
+    insertSession: db.prepare('INSERT INTO sessions (token_hash, user_id, created) VALUES (?, ?, ?)'),
+    deleteSession: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
+    sessionUser: db.prepare('SELECT u.id, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?'),
+    insertPost: db.prepare('INSERT INTO posts (user_id, text, meaning, region, image, created) VALUES (?, ?, ?, ?, ?, ?)'),
+    post: db.prepare('SELECT * FROM posts WHERE id = ?'),
+    deletePost: db.prepare('DELETE FROM posts WHERE id = ?'),
+    like: db.prepare('INSERT OR IGNORE INTO likes (post_id, user_id) VALUES (?, ?)'),
+    unlike: db.prepare('DELETE FROM likes WHERE post_id = ? AND user_id = ?'),
+    save: db.prepare('INSERT OR IGNORE INTO saves (post_id, user_id) VALUES (?, ?)'),
+    unsave: db.prepare('DELETE FROM saves WHERE post_id = ? AND user_id = ?'),
+    comments: db.prepare(`SELECT c.id, c.body, c.created, c.user_id, u.name AS author FROM comments c
+      JOIN users u ON u.id = c.user_id WHERE c.post_id = ? ORDER BY c.created, c.id`),
+    insertComment: db.prepare('INSERT INTO comments (post_id, user_id, body, created) VALUES (?, ?, ?, ?)'),
+    comment: db.prepare('SELECT * FROM comments WHERE id = ?'),
+    deleteComment: db.prepare('DELETE FROM comments WHERE id = ?'),
+  };
+
+  const postColumns = (me) => `
+    p.id, p.text, p.meaning, p.region, p.image, p.created, p.user_id, u.name AS author,
+    (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS likes,
+    (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comments,
+    EXISTS(SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.user_id = ${me}) AS liked,
+    EXISTS(SELECT 1 FROM saves s WHERE s.post_id = p.id AND s.user_id = ${me}) AS saved`;
+
+  function present(row, me) {
+    return {
+      id: row.id, text: row.text, meaning: row.meaning, region: row.region ?? null,
+      image: `/uploads/${row.image}`, created: row.created, author: row.author,
+      likes: Number(row.likes), comments: Number(row.comments),
+      liked: Boolean(row.liked), saved: Boolean(row.saved), mine: me !== 0 && row.user_id === me,
+    };
+  }
+
+  function listPosts({ sort, region, saved, mine }, me) {
+    const where = [], args = [];
+    if (region) {
+      where.push('p.region = ?');
+      args.push(region);
+    }
+    if (saved) where.push(`EXISTS(SELECT 1 FROM saves s WHERE s.post_id = p.id AND s.user_id = ${me})`);
+    if (mine) where.push(`p.user_id = ${me}`);
+    const order = sort === 'popular' ? '(likes * 2 + comments) DESC, p.created DESC' : 'p.created DESC, p.id DESC';
+    const sql = `SELECT ${postColumns(me)} FROM posts p JOIN users u ON u.id = p.user_id
+      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${order} LIMIT 100`;
+    return db.prepare(sql).all(...args).map(r => present(r, me));
+  }
+
+  function onePost(id, me) {
+    const row = db.prepare(`SELECT ${postColumns(me)} FROM posts p JOIN users u ON u.id = p.user_id WHERE p.id = ?`).get(id);
+    if (!row) throw new HttpError(404, 'not_found', 'No such post');
+    return present(row, me);
+  }
+
+  function issueToken(userId) {
+    const token = randomBytes(32).toString('hex');
+    q.insertSession.run(sha256(token), userId, now());
+    return token;
+  }
+
+  function userOf(req) {
+    const m = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization ?? '');
+    if (!m) return null;
+    const u = q.sessionUser.get(sha256(m[1]));
+    return u ? { id: Number(u.id), name: u.name, token: m[1] } : null;
+  }
+
+  function requireUser(req) {
+    const u = userOf(req);
+    if (!u) throw new HttpError(401, 'login_required', 'Sign in first');
+    return u;
+  }
+
+  async function body(req, max = LIMITS.imageBytes * 1.4 + 4096) {
+    const chunks = [];
+    let size = 0;
+    for await (const c of req) {
+      size += c.length;
+      if (size > max) throw new HttpError(413, 'too_large', 'Request too large');
+      chunks.push(c);
+    }
+    if (!chunks.length) return {};
+    try {
+      return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    } catch {
+      throw bad('bad_json', 'Body must be JSON');
+    }
+  }
+
+  const routes = [
+    ['POST', /^\/api\/auth\/signup$/, async (req) => {
+      const b = await body(req);
+      const name = text(b.name, LIMITS.name, 'name');
+      if (!/^[\p{L}\p{N}_]+$/u.test(name)) throw bad('name', 'Letters, numbers and _ only');
+      const password = typeof b.password === 'string' ? b.password : '';
+      if (password.length < LIMITS.password[0] || password.length > LIMITS.password[1]) throw bad('password', 'password: 6–72 characters');
+      if (q.userByName.get(name)) throw new HttpError(409, 'name_taken', 'That name is taken');
+      const { salt, hash } = hashPassword(password);
+      const id = Number(q.insertUser.run(name, salt, hash, now()).lastInsertRowid);
+      return [201, { token: issueToken(id), user: { id, name } }];
+    }],
+    ['POST', /^\/api\/auth\/login$/, async (req) => {
+      const b = await body(req);
+      const u = q.userByName.get(typeof b.name === 'string' ? b.name.trim() : '');
+      if (!u || !checkPassword(String(b.password ?? ''), u.salt, u.hash)) throw new HttpError(401, 'bad_login', 'Wrong name or password');
+      return [200, { token: issueToken(Number(u.id)), user: { id: Number(u.id), name: u.name } }];
+    }],
+    ['POST', /^\/api\/auth\/logout$/, async (req) => {
+      const u = requireUser(req);
+      q.deleteSession.run(sha256(u.token));
+      return [200, { ok: true }];
+    }],
+    ['GET', /^\/api\/me$/, async (req) => {
+      const u = requireUser(req);
+      return [200, { user: { id: u.id, name: u.name } }];
+    }],
+    ['GET', /^\/api\/regions$/, async () => [200, { regions: REGIONS }]],
+    ['GET', /^\/api\/posts$/, async (req, _m, url) => {
+      const me = userOf(req)?.id ?? 0;
+      const saved = url.searchParams.get('saved') === '1', mine = url.searchParams.get('mine') === '1';
+      if ((saved || mine) && !me) throw new HttpError(401, 'login_required', 'Sign in first');
+      const region = url.searchParams.get('region') || null;
+      if (region && !REGIONS.includes(region)) throw bad('region', 'Unknown region');
+      return [200, { posts: listPosts({ sort: url.searchParams.get('sort'), region, saved, mine }, me) }];
+    }],
+    ['POST', /^\/api\/posts$/, async (req) => {
+      const u = requireUser(req);
+      const b = await body(req);
+      const postText = text(b.text, LIMITS.text, 'text');
+      const meaning = text(b.meaning ?? '', LIMITS.meaning, 'meaning');
+      const region = b.region == null || b.region === '' ? null : String(b.region);
+      if (region && !REGIONS.includes(region)) throw bad('region', 'Unknown region');
+      if (typeof b.image !== 'string') throw bad('image', 'A JPEG photo is required');
+      let jpeg;
+      try {
+        jpeg = stripJpegMetadata(Buffer.from(b.image, 'base64'));
+      } catch {
+        throw bad('image', 'The photo must be a JPEG');
+      }
+      if (jpeg.length > LIMITS.imageBytes) throw new HttpError(413, 'too_large', 'Photo too large');
+      const file = `${randomBytes(12).toString('hex')}.jpg`;
+      await writeFile(join(uploads, file), jpeg);
+      const id = Number(q.insertPost.run(u.id, postText, meaning, region, file, now()).lastInsertRowid);
+      return [201, { post: onePost(id, u.id) }];
+    }],
+    ['GET', /^\/api\/posts\/(\d+)$/, async (req, m) => [200, { post: onePost(Number(m[1]), userOf(req)?.id ?? 0) }]],
+    ['DELETE', /^\/api\/posts\/(\d+)$/, async (req, m) => {
+      const u = requireUser(req);
+      const p = q.post.get(Number(m[1]));
+      if (!p) throw new HttpError(404, 'not_found', 'No such post');
+      if (Number(p.user_id) !== u.id) throw new HttpError(403, 'not_yours', 'Only the author can delete this post');
+      q.deletePost.run(p.id);
+      await unlink(join(uploads, p.image)).catch(() => {});
+      return [200, { ok: true }];
+    }],
+    ['PUT', /^\/api\/posts\/(\d+)\/(like|save)$/, async (req, m) => {
+      const u = requireUser(req);
+      const id = Number(m[1]);
+      onePost(id, u.id);
+      (m[2] === 'like' ? q.like : q.save).run(id, u.id);
+      return [200, { post: onePost(id, u.id) }];
+    }],
+    ['DELETE', /^\/api\/posts\/(\d+)\/(like|save)$/, async (req, m) => {
+      const u = requireUser(req);
+      const id = Number(m[1]);
+      onePost(id, u.id);
+      (m[2] === 'like' ? q.unlike : q.unsave).run(id, u.id);
+      return [200, { post: onePost(id, u.id) }];
+    }],
+    ['GET', /^\/api\/posts\/(\d+)\/comments$/, async (req, m) => {
+      const me = userOf(req)?.id ?? 0;
+      onePost(Number(m[1]), me);
+      const list = q.comments.all(Number(m[1])).map(c => ({
+        id: Number(c.id), body: c.body, created: c.created, author: c.author, mine: me !== 0 && Number(c.user_id) === me,
+      }));
+      return [200, { comments: list }];
+    }],
+    ['POST', /^\/api\/posts\/(\d+)\/comments$/, async (req, m) => {
+      const u = requireUser(req);
+      const id = Number(m[1]);
+      onePost(id, u.id);
+      const b = await body(req, 16 * 1024);
+      const text_ = text(b.body, LIMITS.comment, 'body');
+      const cid = Number(q.insertComment.run(id, u.id, text_, now()).lastInsertRowid);
+      return [201, { comment: { id: cid, body: text_, created: q.comment.get(cid).created, author: u.name, mine: true } }];
+    }],
+    ['DELETE', /^\/api\/comments\/(\d+)$/, async (req, m) => {
+      const u = requireUser(req);
+      const c = q.comment.get(Number(m[1]));
+      if (!c) throw new HttpError(404, 'not_found', 'No such comment');
+      if (Number(c.user_id) !== u.id) throw new HttpError(403, 'not_yours', 'Only the author can delete this comment');
+      q.deleteComment.run(c.id);
+      return [200, { ok: true }];
+    }],
+  ];
+
+  const types = {
+    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
+    '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.otf': 'font/otf',
+    '.ttf': 'font/ttf', '.frag': 'application/octet-stream', '.bin': 'application/octet-stream', '.wav': 'audio/wav', '.mp3': 'audio/mpeg',
+  };
+
+  async function serveFile(res, root, path) {
+    const file = normalize(join(root, path));
+    if (!file.startsWith(normalize(root))) return res.writeHead(403).end();
+    try {
+      const data = await readFile(file);
+      res.writeHead(200, { 'Content-Type': types[extname(file).toLowerCase()] ?? 'application/octet-stream' }).end(data);
+    } catch {
+      res.writeHead(404).end('Not found');
+    }
+  }
+
+  const handler = async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    // The phone app talks to this API from another origin.
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    if (req.method === 'OPTIONS') return res.writeHead(204).end();
+
+    if (url.pathname.startsWith('/api/')) {
+      try {
+        for (const [method, re, fn] of routes) {
+          const m = re.exec(url.pathname);
+          if (m && method === req.method) {
+            const [status, out] = await fn(req, m, url);
+            return res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(out));
+          }
+        }
+        throw new HttpError(404, 'not_found', 'No such endpoint');
+      } catch (e) {
+        const status = e instanceof HttpError ? e.status : 500;
+        if (status === 500) console.error(e);
+        return res.writeHead(status, { 'Content-Type': 'application/json' })
+          .end(JSON.stringify({ error: e instanceof HttpError ? e.code : 'server_error', message: e.message }));
+      }
+    }
+    if (url.pathname.startsWith('/uploads/')) return serveFile(res, uploads, decodeURIComponent(url.pathname.slice(9)));
+    const path = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+    return serveFile(res, webRoot, path || 'index.html');
+  };
+
+  return { handler, db };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === normalize(process.argv[1])) {
+  const port = Number(process.argv[2] ?? 8080);
+  const { handler } = createApp();
+  createServer(handler).listen(port, () => console.log(`SignSwipe (app + community) at http://localhost:${port}`));
+}

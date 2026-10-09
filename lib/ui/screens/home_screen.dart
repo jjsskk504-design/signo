@@ -8,7 +8,12 @@ import '../../scan/scan_page.dart';
 import '../../models/sign_card.dart';
 import '../../state/providers.dart';
 import '../../state/session_controller.dart';
+import '../../state/wordbook.dart';
+import 'community/community_page.dart';
 import 'deck_page.dart';
+import '../../domain/study_log.dart';
+import 'progress_page.dart';
+import 'wordbook_page.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
 import '../theme.dart';
@@ -48,6 +53,10 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
                 const _TodayCard(),
+                const SizedBox(height: 16),
+                const MissionCard(),
+                const SizedBox(height: 10),
+                const _MoreRow(),
                 const SizedBox(height: 24),
                 Text(context.t('Decks'), style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
@@ -59,6 +68,35 @@ class HomeScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// The word book and the community, side by side under today's study.
+class _MoreRow extends ConsumerWidget {
+  const _MoreRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final saved = ref.watch(wordbookProvider.select((l) => l.length));
+    return Row(children: [
+      Expanded(
+        child: OutlinedButton.icon(
+          key: const ValueKey('open-wordbook'),
+          icon: const Icon(Icons.star_outline_rounded),
+          label: FittedBox(child: Text(context.t('My word book · {n}', {'n': saved}))),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WordbookPage())),
+        ),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: OutlinedButton.icon(
+          key: const ValueKey('open-community'),
+          icon: const Icon(Icons.groups_outlined),
+          label: FittedBox(child: Text(context.t('Community'))),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CommunityPage())),
+        ),
+      ),
+    ]);
   }
 }
 
@@ -83,7 +121,8 @@ class _TodayCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(homeStatsProvider);
-    final goal = ref.watch(settingsProvider.select((s) => s.sessionSize));
+    // The same unique-sign count as the daily mission, so the two agree.
+    final mission = ref.watch(missionStatsProvider);
     final photos = ref.watch(photosProvider).valueOrNull ?? const {};
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -155,7 +194,7 @@ class _TodayCard extends ConsumerWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(
-                          value: (stats.reviewsToday / goal).clamp(0.0, 1.0),
+                          value: (mission.today / StudyLog.missionGoal).clamp(0.0, 1.0),
                           minHeight: 6,
                           color: white,
                           backgroundColor: white.withValues(alpha: .3),
@@ -163,7 +202,7 @@ class _TodayCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Text('${stats.reviewsToday}/$goal',
+                    Text('${mission.today.clamp(0, StudyLog.missionGoal)}/${StudyLog.missionGoal}',
                         style: theme.textTheme.labelLarge?.copyWith(color: white, fontSize: 13)),
                   ]),
                 ]),

@@ -1,0 +1,202 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
+
+/// A signed-in community member.
+class Member {
+  const Member({required this.id, required this.name, required this.token});
+
+  final int id;
+  final String name;
+
+  /// Bearer token for the community server.
+  final String token;
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'token': token};
+
+  factory Member.fromJson(Map<String, dynamic> json) =>
+      Member(id: json['id'] as int, name: json['name'] as String, token: json['token'] as String);
+}
+
+/// A shared sign photo with the word on it.
+class Post {
+  const Post({
+    required this.id,
+    required this.text,
+    required this.meaning,
+    required this.region,
+    required this.imageUrl,
+    required this.created,
+    required this.author,
+    required this.likes,
+    required this.comments,
+    required this.liked,
+    required this.saved,
+    required this.mine,
+  });
+
+  final int id;
+
+  /// The text on the sign.
+  final String text;
+  final String meaning;
+  final String? region;
+
+  /// Absolute URL of the photo (stored without location data).
+  final String imageUrl;
+  final DateTime created;
+  final String author;
+  final int likes;
+  final int comments;
+  final bool liked;
+  final bool saved;
+  final bool mine;
+
+  factory Post.fromJson(Map<String, dynamic> j, String base) => Post(
+        id: j['id'] as int,
+        text: j['text'] as String,
+        meaning: j['meaning'] as String,
+        region: j['region'] as String?,
+        imageUrl: '$base${j['image']}',
+        created: DateTime.parse(j['created'] as String).toLocal(),
+        author: j['author'] as String,
+        likes: j['likes'] as int,
+        comments: j['comments'] as int,
+        liked: j['liked'] as bool,
+        saved: j['saved'] as bool,
+        mine: j['mine'] as bool,
+      );
+}
+
+class Comment {
+  const Comment({required this.id, required this.body, required this.created, required this.author, required this.mine});
+
+  final int id;
+  final String body;
+  final DateTime created;
+  final String author;
+  final bool mine;
+
+  factory Comment.fromJson(Map<String, dynamic> j) => Comment(
+        id: j['id'] as int,
+        body: j['body'] as String,
+        created: DateTime.parse(j['created'] as String).toLocal(),
+        author: j['author'] as String,
+        mine: j['mine'] as bool,
+      );
+}
+
+enum PostSort { latest, popular }
+
+/// What went wrong talking to the server, as an l10n key.
+class CommunityError implements Exception {
+  const CommunityError(this.code, [this.status = 0]);
+
+  /// The server's error code, or `offline` when it could not be reached.
+  final String code;
+  final int status;
+
+  String get message => switch (code) {
+        'offline' => "Can't reach the community server. Check your connection and try again.",
+        'login_required' => 'Sign in to do this.',
+        'bad_login' => 'Wrong name or password.',
+        'name_taken' => 'That name is already taken.',
+        'name' => 'Use 2–20 letters, numbers or _ for your name.',
+        'password' => 'Use at least 6 characters for your password.',
+        'text' => 'Enter the text on the sign (up to 60 characters).',
+        'image' => "This photo can't be uploaded. Try another one.",
+        'too_large' => 'The photo is too large.',
+        'not_yours' => 'You can only change your own posts.',
+        'not_found' => 'This post was deleted.',
+        _ => 'Something went wrong. Try again.',
+      };
+
+  @override
+  String toString() => 'CommunityError($code, $status)';
+}
+
+/// The community server's API. [base] is its address, e.g.
+/// `http://10.0.0.5:8080`; [token] signs requests in.
+class CommunityApi {
+  CommunityApi(this.base, {this.token, http.Client? client}) : _client = client ?? http.Client();
+
+  final String base;
+  final String? token;
+  final http.Client _client;
+
+  CommunityApi withToken(String? token) => CommunityApi(base, token: token, client: _client);
+
+  Future<Map<String, dynamic>> _send(String method, String path, [Object? body]) async {
+    final req = http.Request(method, Uri.parse('$base$path'));
+    req.headers['Content-Type'] = 'application/json';
+    if (token != null) req.headers['Authorization'] = 'Bearer $token';
+    if (body != null) req.body = jsonEncode(body);
+    final http.Response res;
+    try {
+      res = await http.Response.fromStream(await _client.send(req)).timeout(const Duration(seconds: 30));
+    } catch (_) {
+      throw const CommunityError('offline');
+    }
+    Map<String, dynamic> json;
+    try {
+      json = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {
+      throw CommunityError('server_error', res.statusCode);
+    }
+    if (res.statusCode >= 400) throw CommunityError(json['error'] as String? ?? 'server_error', res.statusCode);
+    return json;
+  }
+
+  Member _member(Map<String, dynamic> j) {
+    final u = j['user'] as Map<String, dynamic>;
+    return Member(id: u['id'] as int, name: u['name'] as String, token: j['token'] as String);
+  }
+
+  Future<Member> signUp(String name, String password) async =>
+      _member(await _send('POST', '/api/auth/signup', {'name': name, 'password': password}));
+
+  Future<Member> logIn(String name, String password) async =>
+      _member(await _send('POST', '/api/auth/login', {'name': name, 'password': password}));
+
+  Future<void> logOut() => _send('POST', '/api/auth/logout');
+
+  Future<List<String>> regions() async => [for (final r in (await _send('GET', '/api/regions'))['regions'] as List) r as String];
+
+  Future<List<Post>> posts({PostSort sort = PostSort.latest, String? region, bool saved = false, bool mine = false}) async {
+    final q = {
+      if (sort == PostSort.popular) 'sort': 'popular',
+      if (region != null) 'region': region,
+      if (saved) 'saved': '1',
+      if (mine) 'mine': '1',
+    };
+    final query = q.isEmpty ? '' : '?${Uri(queryParameters: q).query}';
+    final j = await _send('GET', '/api/posts$query');
+    return [for (final p in j['posts'] as List) Post.fromJson(p as Map<String, dynamic>, base)];
+  }
+
+  Future<Post> post(int id) async => Post.fromJson((await _send('GET', '/api/posts/$id'))['post'] as Map<String, dynamic>, base);
+
+  /// Shares a photo. [jpeg] must already be stripped of metadata
+  /// ([cleanPhoto]); the server strips it again.
+  Future<Post> createPost({required Uint8List jpeg, required String text, required String meaning, String? region}) async {
+    final j = await _send('POST', '/api/posts', {'text': text, 'meaning': meaning, 'region': region, 'image': base64Encode(jpeg)});
+    return Post.fromJson(j['post'] as Map<String, dynamic>, base);
+  }
+
+  Future<void> deletePost(int id) => _send('DELETE', '/api/posts/$id');
+
+  Future<Post> setLiked(int id, bool liked) async =>
+      Post.fromJson((await _send(liked ? 'PUT' : 'DELETE', '/api/posts/$id/like'))['post'] as Map<String, dynamic>, base);
+
+  Future<Post> setSaved(int id, bool saved) async =>
+      Post.fromJson((await _send(saved ? 'PUT' : 'DELETE', '/api/posts/$id/save'))['post'] as Map<String, dynamic>, base);
+
+  Future<List<Comment>> comments(int postId) async =>
+      [for (final c in (await _send('GET', '/api/posts/$postId/comments'))['comments'] as List) Comment.fromJson(c as Map<String, dynamic>)];
+
+  Future<Comment> addComment(int postId, String body) async =>
+      Comment.fromJson((await _send('POST', '/api/posts/$postId/comments', {'body': body}))['comment'] as Map<String, dynamic>);
+
+  Future<void> deleteComment(int id) => _send('DELETE', '/api/comments/$id');
+}

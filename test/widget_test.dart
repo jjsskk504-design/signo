@@ -38,7 +38,7 @@ Future<void> pumpApp(WidgetTester tester, {bool onboarded = true}) async {
     if (onboarded) 'settings.v1': '{"onboarded":true,"haptics":false}',
   });
   final prefs = await SharedPreferences.getInstance();
-  await tester.binding.setSurfaceSize(const Size(400, 860));
+  await tester.binding.setSurfaceSize(const Size(400, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -135,9 +135,9 @@ void main() {
 
     await tester.tap(find.text('Back to home'));
     await tester.pumpAndSettle();
-    expect(find.text('2/20'), findsOneWidget);
+    expect(find.text('2/20'), findsWidgets);
     // The streak flame is lit once today's study has started.
-    final flame = tester.widget<Icon>(find.byIcon(Icons.local_fire_department));
+    final flame = tester.widget<Icon>(find.byIcon(Icons.local_fire_department).first);
     expect(flame.color, const Color(0xFFFF6A3D));
   });
 

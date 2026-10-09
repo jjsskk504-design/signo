@@ -16,7 +16,13 @@ import '../state/providers.dart';
 import '../ui/widgets/photo_image.dart' show keepLocalFile;
 import '../ui/widgets/sign_editor_sheet.dart';
 import 'area_callout.dart';
+import '../models/word_entry.dart';
+import '../state/wordbook.dart';
+import '../ui/screens/community/login_page.dart';
+import '../ui/screens/community/new_post_page.dart';
+import '../ui/widgets/photo_quality_sheet.dart';
 import 'quality/capture_quality.dart';
+import 'quality/photo_quality.dart';
 import 'quality/frame_analyzer.dart';
 import 'photo_explorer.dart';
 import 'scan_controller.dart';
@@ -80,36 +86,36 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
       await _scan.resume();
       return;
     }
-    if (result.mayBeBlurry) {
-      final keep = await showModalBottomSheet<bool>(
-        context: context,
-        showDragHandle: true,
-        builder: (ctx) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(context.t('The photo may be blurry'), style: Theme.of(ctx).textTheme.titleLarge),
-                const SizedBox(height: 6),
-                Text(context.t('Hold still and try again.')),
-                const SizedBox(height: 16),
-                FilledButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.t('Retake'))),
-                TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.t('Use photo'))),
-              ],
-            ),
-          ),
-        ),
-      );
-      if (!mounted) return;
-      if (keep != true) {
-        await _scan.resume();
-        return;
-      }
+    if (!await _qualityOk(result, retakeLabel: 'Retake')) {
+      if (mounted) await _scan.resume();
+      return;
     }
+    if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ScanResultPage(result: result)));
     if (mounted) await _scan.resume();
+  }
+
+  /// Checks the photo's sharpness, brightness, letter size and whether any
+  /// text was read; when something is off, explains it and lets the user
+  /// retake or go on. True to go on.
+  Future<bool> _qualityOk(CaptureResult result, {required String retakeLabel}) async {
+    PhotoQualityReport? report;
+    try {
+      report = await PhotoQuality.check(
+        await File(result.path).readAsBytes(),
+        textBoxes: [for (final l in result.lines) l.box],
+        photoSize: result.size,
+      );
+    } catch (e) {
+      debugPrint('Photo check failed: $e');
+    }
+    final issues = [
+      ...?report?.issues,
+      // The gyroscope saw the phone move at the moment of the shot.
+      if (result.mayBeBlurry && !(report?.issues.contains(PhotoIssue.blurry) ?? false)) PhotoIssue.blurry,
+    ]..sort((a, b) => a.index.compareTo(b.index));
+    if (issues.isEmpty || !mounted) return true;
+    return showPhotoQualitySheet(context, issues, retakeLabel: retakeLabel);
   }
 
   /// Opens a photo from the gallery and reads it like a capture.
@@ -130,6 +136,7 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t("Couldn't open the photo."))));
       return;
     }
+    if (!await _qualityOk(result, retakeLabel: 'Choose another photo') || !mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ScanResultPage(result: result)));
     if (mounted) await _scan.resume();
   }
@@ -553,6 +560,44 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
     }
   }
 
+  /// Saves line [i] to the word book with the photo (kept in the app's
+  /// files) and the box around the text.
+  Future<void> _saveWord(int i) async {
+    final line = widget.result.lines[i];
+    final id = 'scan:${widget.result.path}:${line.text}';
+    final words = ref.read(wordbookProvider.notifier);
+    if (words.contains(id)) {
+      words.remove(id);
+      _snack('Removed from my word book');
+      return;
+    }
+    final photo = await _keepPhoto();
+    if (!mounted) return;
+    words.save(WordEntry(
+      id: id,
+      text: line.text,
+      meaning: _translations[i] ?? '',
+      savedAt: DateTime.now(),
+      photo: photo,
+      box: line.box,
+    ));
+    _snack('Saved to my word book');
+  }
+
+  /// Opens the community share page with this photo and line.
+  Future<void> _share(int i) async {
+    if (!await ensureSignedIn(context, ref) || !mounted) return;
+    final bytes = await File(widget.result.path).readAsBytes();
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => NewPostPage(photo: bytes, text: widget.result.lines[i].text, meaning: _translations[i]),
+    ));
+  }
+
+  void _snack(String key) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(duration: const Duration(seconds: 2), content: Text(context.t(key))));
+
   Future<void> _save(int i, String target) async {
     final line = widget.result.lines[i];
     final draft = await showSignEditor(context, korean: line.text, meaning: _translations[i] ?? '');
@@ -635,6 +680,29 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
                     }),
                     onTranslated: (t) => setState(() => _translations[i] = t),
                   ),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        icon: Icon(
+                          ref.watch(wordbookProvider.select((l) => l.any((e) => e.id == 'scan:${r.path}:${line.text}')))
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          color: const Color(0xFFF5B400),
+                        ),
+                        label: FittedBox(child: Text(context.t('Word book'))),
+                        onPressed: () => _saveWord(i),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.groups_outlined),
+                        label: FittedBox(child: Text(context.t('Share'))),
+                        onPressed: () => _share(i),
+                      ),
+                    ),
+                  ]),
                   if (lang == 'ko') ...[
                     const SizedBox(height: 8),
                     _saved.contains(i)

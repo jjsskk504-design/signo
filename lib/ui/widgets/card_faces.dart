@@ -7,6 +7,7 @@ import '../../state/providers.dart';
 import '../screens/card_photo_page.dart';
 import 'sign_info.dart';
 import 'signboard.dart';
+import 'word_widgets.dart';
 
 /// Shared rounded card shell.
 class CardShell extends StatelessWidget {
@@ -91,24 +92,39 @@ class CardFront extends ConsumerWidget {
   }
 }
 
-/// Card back: the sign small, then its reading and meaning (FR-CARD-01~06).
-class CardBack extends StatelessWidget {
+/// Card back: the sign small, then its reading and meaning (FR-CARD-01~06),
+/// with a star to keep the word in the word book.
+class CardBack extends ConsumerWidget {
   const CardBack({super.key, required this.card});
 
   final SignCard card;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return CardShell(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: SizedBox(height: 120, child: Signboard(card: card, compact: true)),
-            ),
+            Stack(children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(height: 120, width: double.infinity, child: Signboard(card: card, compact: true)),
+              ),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Material(
+                  color: Theme.of(context).colorScheme.surfaceContainerLowest.withValues(alpha: .9),
+                  shape: const CircleBorder(),
+                  child: WordStarButton(
+                    id: 'card:${card.id}',
+                    entry: () => wordFromCard(card, ref.read(settingsProvider).uiLanguage, ref.read(clockProvider)()),
+                  ),
+                ),
+              ),
+            ]),
             const SizedBox(height: 16),
             SignInfo(card: card),
           ],

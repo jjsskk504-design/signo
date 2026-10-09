@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'state/providers.dart';
 import 'state/web_audio_stub.dart' if (dart.library.js_interop) 'state/web_audio_web.dart';
+import 'ui/screens/celebration_screen.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/onboarding_screen.dart';
 import 'l10n/strings.dart';
@@ -12,12 +13,15 @@ import 'ui/theme.dart';
 class SignSwipeApp extends ConsumerWidget {
   const SignSwipeApp({super.key});
 
+  static final navigatorKey = GlobalKey<NavigatorState>();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final onboarded = ref.watch(settingsProvider.select((s) => s.onboarded));
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     return MaterialApp(
       title: 'SignSwipe',
+      navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(lang),
       darkTheme: AppTheme.dark(lang),
@@ -26,7 +30,10 @@ class SignSwipeApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: onboarded ? const HomeScreen() : const OnboardingScreen(),
       // Web: the first touch unlocks sound on phone browsers.
-      builder: (context, child) => Listener(onPointerDown: (_) => webUnlockAudio(), child: child),
+      builder: (context, child) => Listener(
+        onPointerDown: (_) => webUnlockAudio(),
+        child: CelebrationListener(navigatorKey: navigatorKey, child: child!),
+      ),
     );
   }
 }

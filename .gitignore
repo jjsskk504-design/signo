@@ -52,3 +52,6 @@ app.*.map.json
 
 # design screenshots (flutter test test/screenshots --update-goldens --dart-define=SCREENSHOTS=true)
 test/screenshots/shots/
+
+# Community server data (accounts, posts, uploaded photos)
+/server/data/

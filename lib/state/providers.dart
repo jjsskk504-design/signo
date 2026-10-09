@@ -5,9 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/content_repository.dart';
 import '../data/my_signs_repository.dart';
+import '../community/community_state.dart' show userScopeProvider;
 import '../data/progress_repository.dart';
 import '../domain/glossary.dart';
 import '../domain/leitner_scheduler.dart';
+import '../domain/study_log.dart';
 import '../models/card_progress.dart';
 import '../models/deck.dart';
 import '../models/settings.dart';
@@ -23,8 +25,8 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 /// Injectable clock so tests can control time.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
-final progressRepositoryProvider =
-    Provider<ProgressRepository>((ref) => ProgressRepository(ref.watch(sharedPreferencesProvider)));
+final progressRepositoryProvider = Provider<ProgressRepository>(
+    (ref) => ProgressRepository(ref.watch(sharedPreferencesProvider), scope: ref.watch(userScopeProvider)));
 
 final contentRepositoryProvider = Provider<ContentRepository>((ref) => ContentRepository());
 
@@ -121,21 +123,36 @@ class SettingsNotifier extends Notifier<AppSettings> {
 // Progress
 
 class ProgressState {
-  const ProgressState({required this.cards, required this.studyDays, required this.today});
+  const ProgressState({required this.cards, required this.studyDays, required this.today, this.log = const StudyLog()});
 
   final Map<String, CardProgress> cards;
   final Set<String> studyDays;
   final DailyCounts today;
 
+  /// Daily mission, experience and badges.
+  final StudyLog log;
+
   CardProgress of(String cardId) => cards[cardId] ?? CardProgress(cardId: cardId);
 
-  ProgressState copyWith({Map<String, CardProgress>? cards, Set<String>? studyDays, DailyCounts? today}) =>
+  ProgressState copyWith({Map<String, CardProgress>? cards, Set<String>? studyDays, DailyCounts? today, StudyLog? log}) =>
       ProgressState(
         cards: cards ?? this.cards,
         studyDays: studyDays ?? this.studyDays,
         today: today ?? this.today,
+        log: log ?? this.log,
       );
 }
+
+/// Something worth celebrating that just happened: the day's mission was
+/// completed and/or badges were earned. Shown once, then cleared.
+class Celebration {
+  const Celebration({required this.missionDone, required this.badges});
+
+  final bool missionDone;
+  final List<String> badges;
+}
+
+final celebrationProvider = StateProvider<Celebration?>((ref) => null);
 
 /// What [ProgressNotifier.record] changed, so the swipe can be undone.
 class ReviewUndo {
@@ -158,6 +175,7 @@ class ProgressNotifier extends Notifier<ProgressState> {
       cards: repo.loadProgress(),
       studyDays: repo.loadStudyDays(),
       today: repo.loadDailyCounts(dayKey(_now())),
+      log: repo.loadLog(),
     );
   }
 
@@ -174,15 +192,46 @@ class ProgressNotifier extends Notifier<ProgressState> {
     final p = before.of(card.id);
     final next = known ? _scheduler.onKnown(p, flipped: flipped, now: now) : _scheduler.onUnknown(p, now: now);
 
-    _set(before.copyWith(
-      cards: {...before.cards, card.id: next},
-      studyDays: {...before.studyDays, dayKey(now)},
-      today: before.today.copyWith(
-        newCards: before.today.newCards + (p.isNew ? 1 : 0),
-        reviews: before.today.reviews + 1,
+    _set(_logStudy(
+      before.copyWith(
+        cards: {...before.cards, card.id: next},
+        today: before.today.copyWith(
+          newCards: before.today.newCards + (p.isNew ? 1 : 0),
+          reviews: before.today.reviews + 1,
+        ),
       ),
+      card.id,
+      now,
     ));
+    _celebrate(before, now);
     return ReviewUndo(before);
+  }
+
+  /// A word book review (or another study outside a card session): counts
+  /// toward today's mission and the streak, once per word per day.
+  void studyWord(String wordId) {
+    final now = _now();
+    final before = state;
+    final after = _logStudy(state, wordId, now);
+    if (identical(after.log, before.log) && before.studyDays.contains(dayKey(now))) return;
+    _set(after);
+    _celebrate(before, now);
+  }
+
+  ProgressState _logStudy(ProgressState s, String wordId, DateTime now) {
+    final day = dayKey(now);
+    final days = {...s.studyDays, day};
+    final log = s.log.study(wordId, day).award(streak: computeStreak(days, now), day: day).prune(now);
+    return s.copyWith(studyDays: days, log: log);
+  }
+
+  void _celebrate(ProgressState before, DateTime now) {
+    final day = dayKey(now);
+    final mission = state.log.missionDoneOn(day) && !before.log.missionDoneOn(day);
+    final badges = [for (final b in state.log.badges.keys) if (!before.log.badges.containsKey(b)) b];
+    if (mission || badges.isNotEmpty) {
+      ref.read(celebrationProvider.notifier).state = Celebration(missionDone: mission, badges: badges);
+    }
   }
 
   void undo(ReviewUndo token) => _set(token.before);
@@ -195,7 +244,7 @@ class ProgressNotifier extends Notifier<ProgressState> {
 
   Future<void> resetAll() async {
     await _repo.clearAll();
-    state = ProgressState(cards: const {}, studyDays: const {}, today: DailyCounts(dayKey(_now())));
+    state = ProgressState(cards: const {}, studyDays: const {}, today: DailyCounts(dayKey(_now())), log: const StudyLog());
   }
 
   void _set(ProgressState s) {
@@ -203,7 +252,8 @@ class ProgressNotifier extends Notifier<ProgressState> {
     _repo
       ..saveProgress(s.cards)
       ..saveStudyDays(s.studyDays)
-      ..saveDailyCounts(s.today);
+      ..saveDailyCounts(s.today)
+      ..saveLog(s.log);
   }
 }
 

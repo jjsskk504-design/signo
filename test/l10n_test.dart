@@ -1,6 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sign_swipe/community/community_api.dart';
+import 'package:sign_swipe/domain/study_log.dart';
+import 'package:sign_swipe/models/word_entry.dart';
+import 'package:sign_swipe/scan/quality/photo_quality.dart';
+import 'package:sign_swipe/ui/widgets/word_widgets.dart';
 import 'package:sign_swipe/l10n/strings.dart';
 import 'package:sign_swipe/models/settings.dart';
 
@@ -36,13 +41,38 @@ void main() {
   });
 
   test('keys translated where they are defined: onboarding and camera guidance', () {
-    final src = File('lib/ui/screens/onboarding_screen.dart').readAsStringSync() +
-        File('lib/scan/quality/capture_quality.dart').readAsStringSync();
+    final src = [
+      'lib/ui/screens/onboarding_screen.dart',
+      'lib/scan/quality/capture_quality.dart',
+      'lib/ui/screens/community/new_post_page.dart',
+      'lib/ui/screens/community/community_page.dart',
+    ].map((f) => File(f).readAsStringSync()).join();
     final defined = RegExp(r"""(?:title|body|=>)\s*:?\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")""")
         .allMatches(src)
         .map((m) => unescape(m.group(1)!.substring(1, m.group(1)!.length - 1)))
         .where((s) => RegExp('[A-Za-z]{3}').hasMatch(s));
     final missing = defined.where((k) => !strings.containsKey(k)).toList();
+    expect(missing, isEmpty);
+  });
+
+  test('keys chosen by a condition, and badge names, are translated', () {
+    final either = RegExp(r"""\.t\(\s*[^'"()]+\?\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*:\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")""");
+    final keys = <String>{
+      for (final b in StudyBadge.all) ...[b.title, b.hint],
+      for (final i in PhotoIssue.values) ...[i.message, i.tip],
+      for (final s in WordStatus.values) WordStatusChip.label(s),
+      for (final code in ['offline', 'login_required', 'bad_login', 'name_taken', 'name', 'password', 'text', 'image', 'too_large', 'not_yours', 'not_found', 'other'])
+        CommunityError(code).message,
+    };
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!f.path.endsWith('.dart') || f.path.contains('l10n')) continue;
+      for (final m in either.allMatches(f.readAsStringSync())) {
+        for (final g in [m.group(1)!, m.group(2)!]) {
+          keys.add(unescape(g.substring(1, g.length - 1)));
+        }
+      }
+    }
+    final missing = keys.where((k) => !strings.containsKey(k)).toList()..sort();
     expect(missing, isEmpty);
   });
 

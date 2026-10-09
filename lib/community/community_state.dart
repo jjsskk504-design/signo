@@ -1,0 +1,90 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../state/providers.dart' show sharedPreferencesProvider;
+import 'community_api.dart';
+
+/// The community server's address. The web app is served by that server,
+/// so it uses its own origin; the phone app uses the address saved in the
+/// community screen (or COMMUNITY_URL given at build time).
+final communityServerProvider = NotifierProvider<CommunityServerNotifier, String?>(CommunityServerNotifier.new);
+
+class CommunityServerNotifier extends Notifier<String?> {
+  static const _key = 'community.server';
+  static const _fromBuild = String.fromEnvironment('COMMUNITY_URL');
+
+  @override
+  String? build() {
+    if (kIsWeb) return Uri.base.origin;
+    final saved = ref.watch(sharedPreferencesProvider).getString(_key);
+    if (saved != null && saved.isNotEmpty) return saved;
+    return _fromBuild.isEmpty ? null : _fromBuild;
+  }
+
+  /// Saves an address like "10.0.0.5:8080" or "http://10.0.0.5:8080".
+  /// Returns false when it isn't a usable http address.
+  bool set(String input) {
+    var s = input.trim();
+    if (s.isEmpty) return false;
+    if (!s.startsWith('http://') && !s.startsWith('https://')) s = 'http://$s';
+    final uri = Uri.tryParse(s);
+    if (uri == null || uri.host.isEmpty) return false;
+    final base = uri.replace(path: '', query: null, fragment: null).toString().replaceAll(RegExp(r'/+$'), '');
+    ref.read(sharedPreferencesProvider).setString(_key, base);
+    state = base;
+    return true;
+  }
+}
+
+/// The signed-in member, kept across restarts.
+final accountProvider = NotifierProvider<AccountNotifier, Member?>(AccountNotifier.new);
+
+class AccountNotifier extends Notifier<Member?> {
+  static const _key = 'community.account.v1';
+
+  @override
+  Member? build() {
+    final raw = ref.watch(sharedPreferencesProvider).getString(_key);
+    if (raw == null) return null;
+    try {
+      return Member.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void signedIn(Member m) {
+    ref.read(sharedPreferencesProvider).setString(_key, jsonEncode(m.toJson()));
+    state = m;
+  }
+
+  Future<void> signOut() async {
+    final api = ref.read(communityApiProvider);
+    if (api != null && state != null) {
+      try {
+        await api.logOut();
+      } catch (_) {
+        // Signing out locally is what matters.
+      }
+    }
+    await ref.read(sharedPreferencesProvider).remove(_key);
+    state = null;
+  }
+}
+
+/// The API, signed in when a member is; null until a server is set.
+final communityApiProvider = Provider<CommunityApi?>((ref) {
+  final base = ref.watch(communityServerProvider);
+  if (base == null) return null;
+  return CommunityApi(base, token: ref.watch(accountProvider)?.token);
+});
+
+/// Whose learning data is in use: '' on this device without an account,
+/// or the member's id, so each account keeps its own word book, progress,
+/// experience and badges.
+final userScopeProvider = Provider<String>((ref) {
+  final m = ref.watch(accountProvider);
+  return m == null ? '' : 'member-${m.id}';
+});

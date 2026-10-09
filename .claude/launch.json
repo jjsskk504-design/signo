@@ -5,7 +5,7 @@
       "name": "web-build",
       "runtimeExecutable": "node",
       "runtimeArgs": [
-        "tool/serve_web.mjs",
+        "server/community_server.mjs",
         "8080"
       ],
       "port": 8080

@@ -9,7 +9,9 @@ import '../../scan/photo_explorer.dart';
 import '../../scan/translation_card.dart';
 import '../../scan/sign_language.dart';
 import '../../state/providers.dart';
+import '../../models/word_entry.dart';
 import '../widgets/photo_image.dart';
+import '../widgets/word_widgets.dart';
 import '../widgets/sign_info.dart' show WordBreakdown;
 
 /// SCR-07-3: photo analysis of a study card's real photo (FR-OCR-13). Every
@@ -105,16 +107,32 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
       ]);
     }
     final prepared = area.translations[target] ?? area.translations['en'];
-    return AreaCallout(
-      text: text,
-      lang: area.lang,
-      target: target,
-      translation: prepared ?? _translated[i],
-      english: area.translations['en'],
-      // My Signs photos are translated on the device, in the panel below.
-      pending: context.t('See the translation below.'),
-      note: area.note?[target] ?? area.note?['en'] ?? AreaCallout.tipFor(text, ref.watch(allCardsProvider), target),
-    );
+    final p = widget.photo;
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(
+        child: AreaCallout(
+          text: text,
+          lang: area.lang,
+          target: target,
+          translation: prepared ?? _translated[i],
+          english: area.translations['en'],
+          // My Signs photos are translated on the device, in the panel below.
+          pending: context.t('See the translation below.'),
+          note: area.note?[target] ?? area.note?['en'] ?? AreaCallout.tipFor(text, ref.watch(allCardsProvider), target),
+        ),
+      ),
+      WordStarButton(
+        id: 'photo:${p.key}:$text',
+        entry: () => WordEntry(
+          id: 'photo:${p.key}:$text',
+          text: text,
+          meaning: prepared ?? _translated[i] ?? '',
+          savedAt: ref.read(clockProvider)(),
+          photo: p,
+          box: area.box,
+        ),
+      ),
+    ]);
   }
 }
 

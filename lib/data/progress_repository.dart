@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/study_log.dart';
 import '../models/card_progress.dart';
 import '../models/settings.dart';
 
@@ -9,15 +10,36 @@ import '../models/settings.dart';
 ///
 /// M1/M2 store JSON in SharedPreferences. M3 moves this to Drift (SQLite)
 /// with a sync queue, keeping the same method surface.
+///
+/// Learning data belongs to [scope]: '' for this device without an
+/// account (the original keys), or a community member, so each account
+/// keeps its own progress, streak, experience and badges. Settings are
+/// shared by the device.
 class ProgressRepository {
-  ProgressRepository(this._prefs);
+  ProgressRepository(this._prefs, {this.scope = ''});
 
   final SharedPreferences _prefs;
+  final String scope;
 
-  static const _progressKey = 'progress.v1';
-  static const _studyDaysKey = 'studyDays.v1';
-  static const _dailyKey = 'daily.v1';
+  String _k(String base) => scope.isEmpty ? base : '$base@$scope';
+
+  String get _progressKey => _k('progress.v1');
+  String get _studyDaysKey => _k('studyDays.v1');
+  String get _dailyKey => _k('daily.v1');
+  String get _logKey => _k('studyLog.v1');
   static const _settingsKey = 'settings.v1';
+
+  StudyLog loadLog() {
+    final raw = _prefs.getString(_logKey);
+    if (raw == null) return const StudyLog();
+    try {
+      return StudyLog.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return const StudyLog();
+    }
+  }
+
+  Future<void> saveLog(StudyLog log) => _prefs.setString(_logKey, jsonEncode(log.toJson()));
 
   Map<String, CardProgress> loadProgress() {
     final raw = _prefs.getString(_progressKey);
@@ -61,7 +83,7 @@ class ProgressRepository {
       _prefs.setString(_settingsKey, jsonEncode(settings.toJson()));
 
   Future<void> clearAll() async {
-    for (final k in [_progressKey, _studyDaysKey, _dailyKey]) {
+    for (final k in [_progressKey, _studyDaysKey, _dailyKey, _logKey]) {
       await _prefs.remove(k);
     }
   }
