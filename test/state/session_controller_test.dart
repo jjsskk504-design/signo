@@ -110,7 +110,7 @@ void main() {
     expect(state().canUndo, isFalse);
   });
 
-  test('undo history is capped at five swipes (FR-SWP-07)', () async {
+  test('every swipe of a session can be gone back to (FR-SWP-07)', () async {
     await setUpContainer(decks: [deck('a', 8)]);
     ctrl().start();
     for (var i = 0; i < 7; i++) {
@@ -120,8 +120,8 @@ void main() {
     while (ctrl().undo() != null) {
       undos++;
     }
-    expect(undos, SessionController.maxUndo);
-    expect(state().results.length, 2);
+    expect(undos, 7);
+    expect(state().results.length, 0);
   });
 
   test('daily new limit carries across sessions and resets the next day', () async {

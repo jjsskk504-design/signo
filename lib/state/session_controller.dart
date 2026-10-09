@@ -61,8 +61,8 @@ class SessionState {
 final sessionProvider = NotifierProvider<SessionController, SessionState?>(SessionController.new);
 
 class SessionController extends Notifier<SessionState?> {
-  /// FR-SWP-07: undo up to this many swipes in a row.
-  static const maxUndo = 5;
+  /// FR-SWP-07: how far back "Again" (and undo) can go: the whole session.
+  static const maxUndo = 500;
 
   @override
   SessionState? build() => null;

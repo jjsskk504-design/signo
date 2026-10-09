@@ -8,8 +8,11 @@ import '../theme.dart';
 class SwipeDeckController {
   _SwipeDeckState? _state;
 
-  /// Flies the top card out as if swiped. Left = known (got it).
+  /// Flies the top card out to the left as known (got it).
   void swipe({required bool known}) => _state?._swipeProgrammatically(known);
+
+  /// Asks for the previous card, as a right swipe does.
+  void back() => _state?._goBack();
 
   /// Toggles the top card between front and back.
   void flip() => _state?._toggleFlip();
@@ -33,6 +36,7 @@ class SwipeDeck extends StatefulWidget {
     required this.onSwiped,
     this.onCommit,
     this.onFlip,
+    this.onBack,
     this.topKey,
   });
 
@@ -48,6 +52,10 @@ class SwipeDeck extends StatefulWidget {
   /// the place for feedback such as the page-turn sound and haptics.
   final ValueChanged<bool>? onCommit;
   final ValueChanged<bool>? onFlip;
+
+  /// A right swipe: the top card stays and the previous one comes back.
+  /// When set, right swipes never answer "don't know".
+  final VoidCallback? onBack;
 
   /// Changes whenever a different card becomes the top card, so the deck can
   /// reset its flip state.
@@ -137,7 +145,20 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     widget.onSwiped(known, flipped);
   }
 
-  void _swipeProgrammatically(bool known) => _flyOut(known, dy: -40);
+  void _swipeProgrammatically(bool known) => known || widget.onBack == null ? _flyOut(known, dy: -40) : _goBack();
+
+  /// The top card settles back in place and [SwipeDeck.onBack] brings the
+  /// previous card in over it.
+  Future<void> _goBack() async {
+    if (_busy) return;
+    final back = widget.onBack;
+    if (back == null) return;
+    _busy = true;
+    await _animateTo(Offset.zero, const Duration(milliseconds: 160), Curves.easeOut);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    back();
+  }
 
   Future<void> _animateIn(bool fromKnown) async {
     _busy = true;
@@ -160,6 +181,10 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     final passedDistance = _drag.dx.abs() > _width * SwipeDeck.distanceThreshold;
     final fling = vx.abs() > SwipeDeck.velocityThreshold && vx.sign == _drag.dx.sign;
     if (passedDistance || fling) {
+      if (_drag.dx > 0 && widget.onBack != null) {
+        _goBack();
+        return;
+      }
       _flyOut(_drag.dx < 0, dy: _drag.dy);
     } else {
       _animateTo(Offset.zero, const Duration(milliseconds: 220), Curves.easeOutBack);
@@ -253,8 +278,9 @@ class _BackCard extends StatelessWidget {
   }
 }
 
-/// "✓ GOT IT" / "↺ AGAIN" stamp that fades in while dragging (FR-SWP-04),
-/// on the side the card is heading to, above the matching button.
+/// "✓ GOT IT" / "↺ AGAIN" (back to the previous card) stamp that fades in
+/// while dragging (FR-SWP-04), on the side the card is heading to, above the
+/// matching button.
 class _Stamp extends StatelessWidget {
   const _Stamp({required this.known, required this.opacity});
 

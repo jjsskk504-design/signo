@@ -57,13 +57,27 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
   }
 
+  /// "Again" (right swipe): don't move on; bring back the previous card,
+  /// sliding in from the side it left on, to look at it once more.
+  void _previous() {
+    if (!(ref.read(sessionProvider)?.canUndo ?? false)) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.t('This is the first card.')), duration: const Duration(seconds: 1)));
+      return;
+    }
+    ref.read(swipeSoundProvider).play(known: false);
+    if (ref.read(settingsProvider).haptics) HapticFeedback.lightImpact();
+    _undo();
+  }
+
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowLeft:
         _deck.swipe(known: true);
       case LogicalKeyboardKey.arrowRight:
-        _deck.swipe(known: false);
+        _deck.back();
       case LogicalKeyboardKey.space:
       case LogicalKeyboardKey.enter:
         _deck.flip();
@@ -124,6 +138,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                         onSwiped: _onSwiped,
                         onCommit: _onCommit,
                         onFlip: _onFlip,
+                        onBack: _previous,
                         cardBuilder: (context, i, showBack) {
                           final card = session.queue[i];
                           return FlipCard(
@@ -136,7 +151,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     ),
                   ),
                   _AnswerButtons(
-                    onUnknown: () => _deck.swipe(known: false),
+                    onUnknown: _deck.back,
                     onFlip: _deck.flip,
                     onKnown: () => _deck.swipe(known: true),
                   ),

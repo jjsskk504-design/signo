@@ -32,7 +32,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     (
       icon: Icons.swipe_left_outlined,
       title: 'Swipe left once you know it',
-      body: "Swipe right to see it again. Signs you miss come back at the right time until they stick.",
+      body: "Swipe right to go back to the previous card. Signs you learn come back at the right time until they stick.",
     ),
   ];
 

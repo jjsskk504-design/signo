@@ -6,7 +6,6 @@ import 'package:sign_swipe/app.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/sign_card.dart';
 import 'package:sign_swipe/state/providers.dart';
-import 'package:sign_swipe/ui/widgets/sign_tile.dart';
 import 'package:sign_swipe/ui/widgets/swipe_deck.dart';
 
 final _decks = [
@@ -76,13 +75,21 @@ void main() {
     expect(find.text('Food & Cafés'), findsOneWidget);
   });
 
-  testWidgets('full session: flip, swipe left (got it), Again button, results', (tester) async {
+  testWidgets('full session: flip, swipe left (got it), Again goes back, results', (tester) async {
     await pumpApp(tester);
     expect(find.text('0 to review · 2 new'), findsOneWidget);
 
     await tester.tap(find.text('Start swiping'));
     await tester.pumpAndSettle();
     expect(find.text('0 / 2'), findsOneWidget);
+
+    // Again on the first card has nothing to go back to.
+    await tester.tap(find.text('Again'));
+    await tester.pumpAndSettle();
+    expect(find.text('This is the first card.'), findsOneWidget);
+    expect(find.text('0 / 2'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
 
     // Flip the top card and check the back.
     await tester.tap(find.byTooltip('Flip card'));
@@ -95,22 +102,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1 / 2'), findsOneWidget);
 
-    // Answer the other card with the button.
-    await tester.tap(find.text('Again'));
+    // A right swipe doesn't move on: the previous card comes back.
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
     await tester.pumpAndSettle();
+    expect(find.text('0 / 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Flip card'));
+    await tester.pumpAndSettle();
+    expect(find.text('gimbap').evaluate().isNotEmpty, topIsGimbap);
 
-    // The missed card is shown once more at the end.
-    expect(find.text('2 / 3'), findsOneWidget);
+    // Answer both with the button.
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 2'), findsOneWidget);
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
 
     expect(find.text('Session complete'), findsOneWidget);
-    expect(find.text('Signs to review'), findsOneWidget);
-    expect(find.widgetWithText(SignTile, topIsGimbap ? 'keopi' : 'gimbap'), findsOneWidget);
 
     await tester.tap(find.text('Back to home'));
     await tester.pumpAndSettle();
-    expect(find.text('3/20'), findsOneWidget);
+    expect(find.text('2/20'), findsOneWidget);
     // The streak flame is lit once today's study has started.
     final flame = tester.widget<Icon>(find.byIcon(Icons.local_fire_department));
     expect(flame.color, const Color(0xFFFF6A3D));
