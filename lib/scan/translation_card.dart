@@ -146,7 +146,7 @@ class _TranslationCardState extends ConsumerState<TranslationCard> {
                 if (korean) ...[
                   const SizedBox(height: 4),
                   Text(const Romanizer().romanize(widget.text),
-                      style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.secondary)),
+                      style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
                 ],
               ]),
             ),

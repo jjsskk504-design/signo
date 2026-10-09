@@ -46,7 +46,7 @@ class SignTile extends ConsumerWidget {
                     child: Text(card.romanization,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.secondary)),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
                   ),
                 ]),
                 const SizedBox(height: 2),
