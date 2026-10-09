@@ -180,7 +180,10 @@ const strings = <String, List<String>>{
   // photo analysis
   'Photo analysis': ['写真分析', '照片分析', 'Phân tích ảnh', '사진 분석'],
   'Tap any text in the photo to see what it says.': ['写真の文字をタップすると意味が表示されます。', '点按照片中的文字即可查看意思。', 'Chạm vào chữ trong ảnh để xem nghĩa.', '사진에서 궁금한 글자를 눌러 보세요.'],
-  "There's no recognized text there. Tap right on the letters.": ['そこには認識された文字がありません。文字の上をタップしてください。', '那里没有识别到文字,请直接点按文字。', 'Chỗ đó không có chữ được nhận diện. Hãy chạm ngay vào chữ.', '그곳에는 인식된 글자가 없어요. 글자 위를 눌러 보세요.'],
+  'No text was recognized there. Tap right on the letters, or zoom in for small text.': ['そこでは文字が認識されませんでした。文字の真上をタップするか、小さい文字は拡大してください。', '那里没有识别到文字。请直接点按文字,小字可以先放大。', 'Chỗ đó không nhận ra chữ nào. Hãy chạm ngay vào chữ, hoặc phóng to nếu chữ nhỏ.', '그곳에서는 글자를 찾지 못했어요. 글자 위를 정확히 누르거나, 작은 글씨는 확대해 보세요.'],
+  'See the translation below.': ['翻訳は下に表示されます。', '翻译显示在下方。', 'Bản dịch ở bên dưới.', '번역은 아래에 나와요.'],
+  "Couldn't open the photo.": ['写真を開けませんでした。', '无法打开照片。', 'Không mở được ảnh.', '사진을 열 수 없어요.'],
+  'Choose a photo': ['写真を選ぶ', '选择照片', 'Chọn ảnh', '사진 고르기'],
   'Tap other text to read it.': ['ほかの文字をタップすると読めます。', '点按其他文字即可查看。', 'Chạm vào chữ khác để đọc.', '다른 글자를 누르면 그 글자를 읽어 줘요.'],
   'Tap text in the photo': ['写真の文字をタップ', '点按照片中的文字', 'Chạm vào chữ trong ảnh', '사진 속 글자를 누르세요'],
   'No text found in this photo.': ['この写真に文字は見つかりませんでした。', '这张照片里没有找到文字。', 'Không tìm thấy chữ trong ảnh này.', '이 사진에서 글자를 찾지 못했어요.'],

@@ -9,7 +9,7 @@ const areas = [
   PhotoArea('COEX EXIT 5', NRect(.10, .80, .12, .03)),
 ];
 
-Future<PhotoExplorerState> pumpExplorer(WidgetTester tester, {int? initial}) async {
+Future<PhotoExplorerState> pumpExplorer(WidgetTester tester, {int? initial, bool callout = false}) async {
   tester.view.physicalSize = const Size(400, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -21,6 +21,7 @@ Future<PhotoExplorerState> pumpExplorer(WidgetTester tester, {int? initial}) asy
         areas: areas,
         initial: initial,
         areaBuilder: (context, i) => Text('reading ${areas[i].label}'),
+        calloutBuilder: callout ? (context, i) => Text('means ${areas[i].label}') : null,
       ),
     ),
   ));
@@ -31,7 +32,7 @@ Future<PhotoExplorerState> pumpExplorer(WidgetTester tester, {int? initial}) asy
 double zoomOf(PhotoExplorerState s) => s.transform.value.getMaxScaleOnAxis();
 
 /// Boxes drawn inside an area (none until it is chosen).
-Finder drawnBox(int i) => find.descendant(of: find.byKey(ValueKey('area-$i')), matching: find.byType(Container));
+Finder drawnBox(int i) => find.descendant(of: find.byKey(ValueKey('area-$i')), matching: find.byType(DecoratedBox));
 
 void main() {
   test('zoom frames an area without going past 6x or below the whole photo', () {
@@ -54,7 +55,7 @@ void main() {
 
   testWidgets('tapping text boxes it, zooms to it and reads only that text', (tester) async {
     final s = await pumpExplorer(tester);
-    await tester.tap(find.byKey(const ValueKey('area-0')));
+    await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('area-0'))));
     await tester.pumpAndSettle();
     expect(s.active, 0);
     expect(zoomOf(s), greaterThan(1.5));
@@ -65,7 +66,7 @@ void main() {
     // Another text is read fresh, not the previous one.
     await tester.tap(find.byTooltip('Back to the whole photo'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('area-2')));
+    await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('area-2'))));
     await tester.pumpAndSettle();
     expect(s.active, 2);
     expect(drawnBox(0), findsNothing);
@@ -76,8 +77,8 @@ void main() {
   testWidgets('a tap next to the letters still counts', (tester) async {
     final s = await pumpExplorer(tester);
     final box = tester.getRect(find.byKey(const ValueKey('area-2')));
-    // Just above the text itself, inside the touch margin.
-    await tester.tapAt(Offset(box.center.dx, box.top + 2));
+    // Just above the letters, within a finger's reach.
+    await tester.tapAt(Offset(box.center.dx, box.top - 8));
     await tester.pumpAndSettle();
     expect(s.active, 2);
   });
@@ -88,7 +89,45 @@ void main() {
     await tester.tapAt(stage.center + const Offset(-40, 0));
     await tester.pumpAndSettle();
     expect(s.active, isNull);
-    expect(find.textContaining('no recognized text there'), findsOneWidget);
+    expect(find.textContaining('No text was recognized there'), findsOneWidget);
+  });
+
+  testWidgets('close lines are each reachable: a tap goes to the text under it', (tester) async {
+    final s = await pumpExplorer(tester);
+    final a = tester.getRect(find.byKey(const ValueKey('area-0')));
+    final b = tester.getRect(find.byKey(const ValueKey('area-1')));
+    await tester.tapAt(b.center);
+    await tester.pumpAndSettle();
+    expect(s.active, 1);
+    await tester.tap(find.byTooltip('Back to the whole photo'));
+    await tester.pumpAndSettle();
+    // Between the two lines but nearer the first.
+    await tester.tapAt(Offset(a.center.dx, a.bottom + 3));
+    await tester.pumpAndSettle();
+    expect(s.active, 0);
+    expect(b.top - a.bottom, greaterThan(6));
+  });
+
+  testWidgets('the callout sits next to the chosen text, inside the photo view', (tester) async {
+    final s = await pumpExplorer(tester, callout: true);
+    await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('area-2'))));
+    await tester.pumpAndSettle();
+    expect(s.active, 2);
+    final stage = tester.getRect(find.byType(InteractiveViewer));
+    final text = tester.getRect(find.byKey(const ValueKey('area-2')));
+    final card = tester.getRect(find.byKey(const ValueKey('callout-2')));
+    expect(find.text('means COEX EXIT 5'), findsOneWidget);
+    expect(stage.contains(card.topLeft) && stage.contains(card.bottomRight), isTrue);
+    expect(card.overlaps(text), isFalse);
+    expect(card.top, greaterThan(text.bottom));
+    // Another text moves it there.
+    await tester.tap(find.byTooltip('Back to the whole photo'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('callout-2')), findsNothing);
+    await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('area-0'))));
+    await tester.pumpAndSettle();
+    expect(find.text('means 나가는 곳'), findsOneWidget);
+    expect(tester.getRect(find.byKey(const ValueKey('callout-0'))).overlaps(tester.getRect(find.byKey(const ValueKey('area-0')))), isFalse);
   });
 
   testWidgets('the chosen text ends up in the middle of the photo view', (tester) async {

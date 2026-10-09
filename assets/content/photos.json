@@ -22,6 +22,13 @@
       "zh": "欢迎团体订购",
       "vi": "Hoan nghênh đặt hàng theo nhóm"
      },
+     "note": {
+      "en": "They gladly take big orders, e.g. for an office or a picnic. Call ahead with the number on the sign.",
+      "ja": "会社やピクニック用などの大量注文を歓迎します。看板の番号に前もって電話しましょう。",
+      "zh": "欢迎大量订购,比如公司聚餐或郊游。可提前拨打招牌上的电话。",
+      "vi": "Quán nhận đơn lớn, ví dụ cho công ty hay dã ngoại. Hãy gọi trước theo số trên biển.",
+      "ko": "회사나 소풍 등 많은 양의 주문을 받는다는 뜻이에요."
+     },
      "box": [
       0.6031,
       0.1042,
@@ -37,6 +44,13 @@
       "ja": "チニネ・キンパ(店名)",
       "zh": "Jjini家紫菜包饭(店名)",
       "vi": "Gimbap nhà Jjini (tên quán)"
+     },
+     "note": {
+      "en": "The shop name: “Jjini’s place” + gimbap (seaweed rice rolls). -네 after a name means “that person’s family or shop”.",
+      "ja": "店名です。「チニの家」+キンパ(海苔巻き)。名前の後の -네 は「〜の家・〜の店」という意味です。",
+      "zh": "店名:“Jjini家”+紫菜包饭。名字后面的 -네 表示“某人家的、某人的店”。",
+      "vi": "Tên quán: “nhà Jjini” + gimbap (cơm cuộn rong biển). -네 sau tên người nghĩa là “nhà/quán của người đó”.",
+      "ko": "가게 이름이에요. 이름 뒤의 -네는 “누구네 집·가게”라는 뜻이에요."
      },
      "box": [
       0.2734,
@@ -70,6 +84,13 @@
       "zh": "原州全区快速配送",
       "vi": "Giao nhanh khắp Wonju"
      },
+     "note": {
+      "en": "They deliver quickly anywhere in Wonju, the city where the shop is.",
+      "ja": "この店がある原州市内ならどこでも素早く配達します。",
+      "zh": "店铺所在的原州市内各地都可快速送达。",
+      "vi": "Quán giao nhanh đến mọi nơi trong thành phố Wonju.",
+      "ko": "가게가 있는 원주 어디든 빨리 배달해 준다는 뜻이에요."
+     },
      "box": [
       0.6031,
       0.1938,
@@ -95,11 +116,119 @@
       "zh": "Jjini家紫菜包饭(店名)",
       "vi": "Gimbap nhà Jjini (tên quán)"
      },
+     "note": {
+      "en": "The shop name: “Jjini’s place” + gimbap (seaweed rice rolls). -네 after a name means “that person’s family or shop”.",
+      "ja": "店名です。「チニの家」+キンパ(海苔巻き)。名前の後の -네 は「〜の家・〜の店」という意味です。",
+      "zh": "店名:“Jjini家”+紫菜包饭。名字后面的 -네 表示“某人家的、某人的店”。",
+      "vi": "Tên quán: “nhà Jjini” + gimbap (cơm cuộn rong biển). -네 sau tên người nghĩa là “nhà/quán của người đó”.",
+      "ko": "가게 이름이에요. 이름 뒤의 -네는 “누구네 집·가게”라는 뜻이에요."
+     },
      "box": [
       0.65,
       0.4604,
       0.1031,
       0.1146
+     ]
+    },
+    {
+     "text": "김밥메뉴",
+     "lang": "ko",
+     "tr": {
+      "en": "Gimbap menu",
+      "ja": "キンパのメニュー",
+      "zh": "紫菜包饭菜单",
+      "vi": "Thực đơn gimbap"
+     },
+     "note": {
+      "en": "The menu board for gimbap. Prices below are in won (원).",
+      "ja": "キンパのメニュー表です。下の値段はウォン(원)です。",
+      "zh": "紫菜包饭的菜单,下面的价格单位是韩元(원)。",
+      "vi": "Bảng thực đơn gimbap. Giá bên dưới tính bằng won (원).",
+      "ko": "김밥 메뉴판이에요."
+     },
+     "box": [
+      0.2797,
+      0.4771,
+      0.0438,
+      0.025
+     ]
+    },
+    {
+     "text": "참치김밥 2,500원",
+     "lang": "ko",
+     "tr": {
+      "en": "Tuna gimbap ₩2,500",
+      "ja": "ツナキンパ 2,500ウォン",
+      "zh": "金枪鱼紫菜包饭 2,500韩元",
+      "vi": "Gimbap cá ngừ 2.500 won"
+     },
+     "note": {
+      "en": "Gimbap filled with canned tuna mixed with mayonnaise, one of the most popular kinds.",
+      "ja": "ツナマヨ入りのキンパで、定番の人気メニューです。",
+      "zh": "包金枪鱼蛋黄酱的紫菜包饭,是最受欢迎的口味之一。",
+      "vi": "Gimbap nhân cá ngừ trộn mayonnaise, một trong những loại được ưa chuộng nhất.",
+      "ko": "마요네즈에 버무린 참치가 들어간 인기 김밥이에요."
+     },
+     "box": [
+      0.3375,
+      0.5063,
+      0.0516,
+      0.0521
+     ]
+    },
+    {
+     "text": "(단품) 기본김밥 2,000원",
+     "lang": "ko",
+     "tr": {
+      "en": "Basic gimbap (single item) ₩2,000",
+      "ja": "基本キンパ(単品) 2,000ウォン",
+      "zh": "基本紫菜包饭(单点) 2,000韩元",
+      "vi": "Gimbap cơ bản (món lẻ) 2.000 won"
+     },
+     "note": {
+      "en": "The plain, cheapest gimbap with egg, pickled radish and vegetables. 단품 means it is sold on its own, not in a set.",
+      "ja": "卵・たくあん・野菜が入った一番安い基本のキンパ。단품 は「単品」でセットではありません。",
+      "zh": "包鸡蛋、腌萝卜和蔬菜的最便宜的基本款。단품 指单点,不是套餐。",
+      "vi": "Gimbap cơ bản, rẻ nhất, có trứng, củ cải muối và rau. 단품 nghĩa là bán lẻ, không theo set.",
+      "ko": "가장 기본적인 김밥이에요. 단품은 세트가 아니라 하나만 판다는 뜻이에요."
+     },
+     "box": [
+      0.3906,
+      0.5063,
+      0.0703,
+      0.0521
+     ]
+    },
+    {
+     "text": "찐이김밥",
+     "lang": "ko",
+     "tr": {
+      "en": "Jjini gimbap (house special)",
+      "ja": "チニ・キンパ(看板キンパ)",
+      "zh": "Jjini紫菜包饭(招牌)",
+      "vi": "Gimbap Jjini (món đặc trưng)"
+     },
+     "box": [
+      0.2781,
+      0.5083,
+      0.0453,
+      0.025
+     ]
+    },
+    {
+     "text": "기본샌드위치 2,000원",
+     "lang": "ko",
+     "tr": {
+      "en": "Basic sandwich ₩2,000",
+      "ja": "基本サンドイッチ 2,000ウォン",
+      "zh": "基本三明治 2,000韩元",
+      "vi": "Bánh sandwich cơ bản 2.000 won"
+     },
+     "box": [
+      0.3797,
+      0.625,
+      0.0766,
+      0.0646
      ]
     },
     {
@@ -111,11 +240,66 @@
       "zh": "欢迎团体订购",
       "vi": "Hoan nghênh đặt hàng theo nhóm"
      },
+     "note": {
+      "en": "They gladly take big orders, e.g. for an office or a picnic. Call ahead with the number on the sign.",
+      "ja": "会社やピクニック用などの大量注文を歓迎します。看板の番号に前もって電話しましょう。",
+      "zh": "欢迎大量订购,比如公司聚餐或郊游。可提前拨打招牌上的电话。",
+      "vi": "Quán nhận đơn lớn, ví dụ cho công ty hay dã ngoại. Hãy gọi trước theo số trên biển.",
+      "ko": "회사나 소풍 등 많은 양의 주문을 받는다는 뜻이에요."
+     },
      "box": [
-      0.5078,
-      0.7083,
-      0.1266,
+      0.4969,
+      0.6854,
+      0.1125,
       0.0479
+     ]
+    },
+    {
+     "text": "원주 전지역 신속배달",
+     "lang": "ko",
+     "tr": {
+      "en": "Fast delivery anywhere in Wonju",
+      "ja": "原州全域 スピード配達",
+      "zh": "原州全区快速配送",
+      "vi": "Giao nhanh khắp Wonju"
+     },
+     "note": {
+      "en": "They deliver quickly anywhere in Wonju, the city where the shop is.",
+      "ja": "この店がある原州市内ならどこでも素早く配達します。",
+      "zh": "店铺所在的原州市内各地都可快速送达。",
+      "vi": "Quán giao nhanh đến mọi nơi trong thành phố Wonju.",
+      "ko": "가게가 있는 원주 어디든 빨리 배달해 준다는 뜻이에요."
+     },
+     "box": [
+      0.6172,
+      0.7,
+      0.1328,
+      0.0417
+     ]
+    },
+    {
+     "text": "동호회·각종모임",
+     "lang": "ko",
+     "tr": {
+      "en": "Clubs and all kinds of gatherings",
+      "ja": "同好会・各種集まり",
+      "zh": "社团·各类聚会",
+      "vi": "Câu lạc bộ và các buổi họp mặt"
+     },
+     "box": [
+      0.4969,
+      0.7333,
+      0.1125,
+      0.0521
+     ]
+    },
+    {
+     "text": "010.4082.2347 010.8790.9777",
+     "box": [
+      0.625,
+      0.7417,
+      0.125,
+      0.0771
      ]
     }
    ]
@@ -157,6 +341,13 @@
       "zh": "汤饭 7,000韩元",
       "vi": "Gukbap (cơm canh) 7.000 won"
      },
+     "note": {
+      "en": "Gukbap is rice in a hot soup; this shop’s broth is made from beef head (see the note at the bottom).",
+      "ja": "クッパはご飯入りの熱いスープ。この店は牛の頭でスープを取っています(下の注記参照)。",
+      "zh": "汤饭是把米饭泡在热汤里;这家店用牛头熬汤(见下方说明)。",
+      "vi": "Gukbap là cơm chan canh nóng; nước dùng quán này nấu từ đầu bò (xem ghi chú ở dưới).",
+      "ko": "뜨거운 국물에 밥을 만 음식이에요."
+     },
      "box": [
       0.0898,
       0.5042,
@@ -172,6 +363,13 @@
       "ja": "焼酎 4,000ウォン",
       "zh": "烧酒 4,000韩元",
       "vi": "Soju 4.000 won"
+     },
+     "note": {
+      "en": "Soju, a clear Korean liquor, sold by the bottle.",
+      "ja": "焼酎。韓国の透明なお酒で、瓶で売られます。",
+      "zh": "烧酒,韩国透明的酒,按瓶卖。",
+      "vi": "Soju, rượu trắng của Hàn Quốc, bán theo chai.",
+      "ko": "병으로 파는 소주예요."
      },
      "box": [
       0.5422,
@@ -189,6 +387,13 @@
       "zh": "汤饭分开上 8,000韩元",
       "vi": "Ttaro-gukbap (canh và cơm để riêng) 8.000 won"
      },
+     "note": {
+      "en": "따로 means “separately”: the soup and the rice come in different bowls.",
+      "ja": "따로 は「別々に」。スープとご飯が別の器で出ます。",
+      "zh": "따로 意思是“分开”,汤和饭分两碗上。",
+      "vi": "따로 nghĩa là “riêng”: canh và cơm để ở hai bát khác nhau.",
+      "ko": "국과 밥이 따로 나온다는 뜻이에요."
+     },
      "box": [
       0.0898,
       0.5938,
@@ -204,6 +409,13 @@
       "ja": "ビール 4,000ウォン",
       "zh": "啤酒 4,000韩元",
       "vi": "Bia 4.000 won"
+     },
+     "note": {
+      "en": "Beer, sold by the bottle.",
+      "ja": "ビール。瓶で売られます。",
+      "zh": "啤酒,按瓶卖。",
+      "vi": "Bia, bán theo chai.",
+      "ko": "병으로 파는 맥주예요."
      },
      "box": [
       0.5422,
@@ -221,6 +433,13 @@
       "zh": "汤饭分开上(特) 10,000韩元",
       "vi": "Ttaro-gukbap (đặc biệt) 10.000 won"
      },
+     "note": {
+      "en": "특 (special) means a larger serving with more meat.",
+      "ja": "특(特)は量や肉が多い大盛りです。",
+      "zh": "특(特)表示分量更大、肉更多。",
+      "vi": "특 (đặc biệt) nghĩa là phần lớn hơn, nhiều thịt hơn.",
+      "ko": "특은 양이 더 많은 특별 메뉴라는 뜻이에요."
+     },
      "box": [
       0.0781,
       0.6896,
@@ -236,6 +455,13 @@
       "ja": "ご飯 1,000ウォン",
       "zh": "米饭 1,000韩元",
       "vi": "Bát cơm 1.000 won"
+     },
+     "note": {
+      "en": "An extra bowl of steamed rice, ordered on the side.",
+      "ja": "追加で頼むご飯一杯です。",
+      "zh": "另点的一碗白米饭。",
+      "vi": "Một bát cơm trắng gọi thêm.",
+      "ko": "추가로 시키는 밥 한 그릇이에요."
      },
      "box": [
       0.5422,
@@ -253,11 +479,18 @@
       "zh": "汤饭(外带 7,000韩元)",
       "vi": "Gukbap (mang đi 7.000 won)"
      },
+     "note": {
+      "en": "포장 means takeaway: you can take the gukbap home for the same price.",
+      "ja": "포장 は「持ち帰り」。同じ値段で持ち帰りできます。",
+      "zh": "포장 指打包外带,价格相同。",
+      "vi": "포장 nghĩa là mang về; giá giống như ăn tại quán.",
+      "ko": "포장은 가져갈 수 있다는 뜻이에요."
+     },
      "box": [
       0.0625,
-      0.7771,
+      0.7625,
       0.3906,
-      0.0729
+      0.0604
      ]
     },
     {
@@ -269,11 +502,64 @@
       "zh": "*牛头肉:韩国产",
       "vi": "*Thịt đầu bò: xuất xứ Hàn Quốc"
      },
+     "note": {
+      "en": "Restaurants must show where ingredients come from. 국내산 = produced in Korea; 소머리 = beef head, used for the broth.",
+      "ja": "飲食店は原産地の表示が義務です。국내산=国産、소머리=牛の頭(スープの材料)。",
+      "zh": "餐厅必须标明食材产地。국내산=韩国产,소머리=牛头(熬汤用)。",
+      "vi": "Quán ăn phải ghi rõ xuất xứ nguyên liệu. 국내산 = sản xuất ở Hàn Quốc; 소머리 = đầu bò, dùng nấu nước dùng.",
+      "ko": "식당은 재료의 원산지를 표시해야 해요."
+     },
      "box": [
-      0.0781,
-      0.8521,
-      0.2,
-      0.0479
+      0.075,
+      0.825,
+      0.2156,
+      0.0417
+     ]
+    },
+    {
+     "text": "*고추가루(국내산,중국산)",
+     "lang": "ko",
+     "tr": {
+      "en": "*Chili powder (from Korea and China)",
+      "ja": "*唐辛子粉(国産・中国産)",
+      "zh": "*辣椒粉(韩国产、中国产)",
+      "vi": "*Ớt bột (Hàn Quốc, Trung Quốc)"
+     },
+     "note": {
+      "en": "Origin label: the chili powder is a mix of Korean and Chinese chili.",
+      "ja": "原産地表示:唐辛子粉は国産と中国産を混ぜています。",
+      "zh": "产地标示:辣椒粉混合了韩国产和中国产。",
+      "vi": "Ghi xuất xứ: ớt bột là loại trộn ớt Hàn Quốc và Trung Quốc.",
+      "ko": "원산지 표시: 고춧가루는 국산과 중국산을 섞었다는 뜻이에요."
+     },
+     "box": [
+      0.3125,
+      0.825,
+      0.3094,
+      0.0417
+     ]
+    },
+    {
+     "text": "*배추, 무우(국내산)",
+     "lang": "ko",
+     "tr": {
+      "en": "*Napa cabbage and radish (grown in Korea)",
+      "ja": "*白菜・大根(国産)",
+      "zh": "*白菜、萝卜(韩国产)",
+      "vi": "*Cải thảo, củ cải (trồng ở Hàn Quốc)"
+     },
+     "note": {
+      "en": "Origin label: the cabbage and radish for the kimchi are grown in Korea.",
+      "ja": "原産地表示:キムチの白菜と大根は国産です。",
+      "zh": "产地标示:做泡菜的白菜和萝卜是韩国产。",
+      "vi": "Ghi xuất xứ: cải thảo và củ cải làm kimchi được trồng ở Hàn Quốc.",
+      "ko": "원산지 표시: 김치의 배추와 무가 국산이라는 뜻이에요."
+     },
+     "box": [
+      0.6438,
+      0.825,
+      0.2781,
+      0.0417
      ]
     }
    ]
@@ -377,6 +663,13 @@
       "zh": "咖啡店",
       "vi": "Quán cà phê"
      },
+     "note": {
+      "en": "“Coffee shop” written in Hangul. Many words for new things are English loanwords like this.",
+      "ja": "ハングルで書いた「コーヒーショップ」。新しいものの名前はこうした英語由来の言葉が多いです。",
+      "zh": "用韩文写的“coffee shop”。很多新事物的名称都是这样的英语外来词。",
+      "vi": "“Coffee shop” viết bằng Hangul. Nhiều từ chỉ đồ mới là từ mượn tiếng Anh như vậy.",
+      "ko": "영어 coffee shop을 한글로 쓴 말이에요."
+     },
      "box": [
       0.1391,
       0.09,
@@ -423,11 +716,35 @@
       "zh": "出口",
       "vi": "Lối ra"
      },
+     "note": {
+      "en": "The exit. In Korean stations exits are numbered; follow yellow signs with the exit number you need.",
+      "ja": "出口です。韓国の駅の出口には番号があり、黄色い案内板で目的の番号を探します。",
+      "zh": "出口。韩国车站的出口有编号,跟着黄色指示牌找你要的出口号。",
+      "vi": "Lối ra. Ở ga Hàn Quốc lối ra được đánh số; theo biển vàng có số lối ra bạn cần.",
+      "ko": "역에서 밖으로 나가는 출구예요."
+     },
      "box": [
       0.775,
       0.4815,
       0.1484,
       0.034
+     ]
+    },
+    {
+     "text": "Exit 出口",
+     "lang": "ja",
+     "tr": {
+      "en": "Exit",
+      "ja": "出口",
+      "zh": "出口",
+      "vi": "Lối ra",
+      "ko": "출구"
+     },
+     "box": [
+      0.775,
+      0.512,
+      0.0906,
+      0.0176
      ]
     },
     {
@@ -439,11 +756,35 @@
       "zh": "三成洞方向",
       "vi": "Hướng Samseong-dong"
      },
+     "note": {
+      "en": "방면 means “toward”: this exit leads toward the Samseong-dong neighborhood.",
+      "ja": "방면 は「方面」。この出口はサムソン洞方面に出ます。",
+      "zh": "방면 意思是“方向”,这个出口通往三成洞。",
+      "vi": "방면 nghĩa là “hướng về”: lối này dẫn về phía Samseong-dong.",
+      "ko": "삼성동 쪽으로 나간다는 뜻이에요."
+     },
      "box": [
       0.8188,
       0.5436,
       0.1055,
       0.0211
+     ]
+    },
+    {
+     "text": "To Samseong-dong",
+     "lang": "en",
+     "tr": {
+      "en": "Toward Samseong-dong",
+      "ja": "サムソン洞方面",
+      "zh": "往三成洞方向",
+      "vi": "Hướng Samseong-dong",
+      "ko": "삼성동 방면"
+     },
+     "box": [
+      0.8203,
+      0.5624,
+      0.0891,
+      0.0105
      ]
     },
     {
@@ -460,6 +801,46 @@
       0.577,
       0.1,
       0.0193
+     ]
+    },
+    {
+     "text": "Gangnam Fire Station",
+     "lang": "en",
+     "tr": {
+      "en": "Gangnam Fire Station",
+      "ja": "江南消防署",
+      "zh": "江南消防署",
+      "vi": "Trạm cứu hỏa Gangnam",
+      "ko": "강남소방서"
+     },
+     "box": [
+      0.8203,
+      0.594,
+      0.1,
+      0.0117
+     ]
+    },
+    {
+     "text": "5 나가는 곳",
+     "lang": "ko",
+     "tr": {
+      "en": "Exit 5",
+      "ja": "5番出口",
+      "zh": "5号出口",
+      "vi": "Lối ra số 5"
+     },
+     "note": {
+      "en": "Exit number 5. Station exits are numbered; this one leads to COEX.",
+      "ja": "5番出口。駅の出口は番号で案内され、ここはCOEXに出ます。",
+      "zh": "5号出口。车站出口按编号指引,这个出口通往COEX。",
+      "vi": "Lối ra số 5. Lối ra của ga được đánh số; lối này dẫn đến COEX.",
+      "ko": "5번 출구예요."
+     },
+     "box": [
+      0.7641,
+      0.7627,
+      0.0984,
+      0.0187
      ]
     },
     {
@@ -533,6 +914,13 @@
       "zh": "忘忧、德沼、杨平、龙门方向(站名)",
       "vi": "Hướng Mangu, Deokso, Yangpyeong, Yongmun (tên ga)"
      },
+     "note": {
+      "en": "Stations this way, toward the end of the line at Yongmun.",
+      "ja": "この方向にある駅で、終点は龍門(ヨンムン)です。",
+      "zh": "这个方向的车站,终点是龙门。",
+      "vi": "Các ga theo hướng này, về phía ga cuối Yongmun.",
+      "ko": "이쪽으로 가는 역들이에요."
+     },
      "box": [
       0.3758,
       0.2417,
@@ -549,6 +937,13 @@
       "zh": "乘车处",
       "vi": "Nơi lên tàu"
      },
+     "note": {
+      "en": "Where you get on the train: the platform.",
+      "ja": "電車に乗る場所、つまりホームです。",
+      "zh": "上车的地方,也就是站台。",
+      "vi": "Nơi lên tàu, tức là sân ga.",
+      "ko": "열차를 타는 승강장이에요."
+     },
      "box": [
       0.5297,
       0.25,
@@ -564,6 +959,13 @@
       "ja": "京義・中央線",
       "zh": "京义中央线",
       "vi": "Tuyến Gyeongui–Jungang"
+     },
+     "note": {
+      "en": "The name of a subway/commuter rail line (Gyeongui–Jungang Line). Each line has its own color.",
+      "ja": "電車の路線名(京義・中央線)。路線ごとに色が決まっています。",
+      "zh": "地铁/电铁线路名(京义中央线),每条线都有自己的颜色。",
+      "vi": "Tên tuyến tàu điện (tuyến Gyeongui–Jungang). Mỗi tuyến có một màu riêng.",
+      "ko": "전철 노선 이름이에요."
      },
      "box": [
       0.3313,
@@ -585,6 +987,52 @@
       0.5156,
       0.3083,
       0.1094,
+      0.0306
+     ]
+    },
+    {
+     "text": "타는 곳",
+     "lang": "ko",
+     "tr": {
+      "en": "Boarding area (platforms)",
+      "ja": "乗り場",
+      "zh": "乘车处",
+      "vi": "Nơi lên tàu"
+     },
+     "note": {
+      "en": "Where you get on the train: the platform.",
+      "ja": "電車に乗る場所、つまりホームです。",
+      "zh": "上车的地方,也就是站台。",
+      "vi": "Nơi lên tàu, tức là sân ga.",
+      "ko": "열차를 타는 승강장이에요."
+     },
+     "box": [
+      0.7016,
+      0.5208,
+      0.05,
+      0.0306
+     ]
+    },
+    {
+     "text": "KTX 타는 곳 아님",
+     "lang": "ko",
+     "tr": {
+      "en": "Not the KTX platform",
+      "ja": "KTX乗り場ではありません",
+      "zh": "不是KTX乘车处",
+      "vi": "Không phải chỗ lên tàu KTX"
+     },
+     "note": {
+      "en": "Not for KTX high-speed trains; they leave from another platform. 아님 means “is not”.",
+      "ja": "KTX(高速鉄道)はここではなく別のホームです。아님 は「〜ではない」。",
+      "zh": "KTX高铁不在这里上车,在别的站台。아님 意思是“不是”。",
+      "vi": "Tàu cao tốc KTX không đi từ đây mà từ sân ga khác. 아님 nghĩa là “không phải”.",
+      "ko": "KTX는 여기서 타지 않는다는 뜻이에요."
+     },
+     "box": [
+      0.7031,
+      0.6528,
+      0.05,
       0.0306
      ]
     }
@@ -656,6 +1104,13 @@
       "zh": "北进桥 民间人控制哨所",
       "vi": "Trạm kiểm soát dân sự cầu Bukjin"
      },
+     "note": {
+      "en": "A Civilian Control Line checkpoint near the DMZ at Bukjin Bridge. Soldiers check who may pass.",
+      "ja": "DMZ近くの北進橋にある民間人統制線の検問所。兵士が通行を確認します。",
+      "zh": "北进桥附近DMZ的民间人控制线哨所,士兵会检查谁可以通过。",
+      "vi": "Trạm kiểm soát dân sự gần DMZ ở cầu Bukjin; binh lính kiểm tra ai được đi qua.",
+      "ko": "민간인 통제선 검문소예요."
+     },
      "box": [
       0.1445,
       0.17,
@@ -671,6 +1126,13 @@
       "ja": "許可者以外立入禁止",
       "zh": "非许可人员禁止入内",
       "vi": "Cấm vào, trừ người được phép"
+     },
+     "note": {
+      "en": "No entry unless you have a permit. Do not go past this point.",
+      "ja": "許可のある人以外は立ち入り禁止。ここから先へ進まないでください。",
+      "zh": "除持许可者外禁止入内,请不要越过这里。",
+      "vi": "Cấm vào nếu không có giấy phép. Đừng đi qua điểm này.",
+      "ko": "허가받은 사람만 들어갈 수 있다는 뜻이에요."
      },
      "box": [
       0.1445,
@@ -688,6 +1150,13 @@
       "zh": "出入时间 05:40~19:20",
       "vi": "Giờ ra vào 05:40–19:20"
      },
+     "note": {
+      "en": "The hours when people with permits may pass, in 24-hour time.",
+      "ja": "許可者が通行できる時間(24時間表記)です。",
+      "zh": "持许可者可以通行的时间(24小时制)。",
+      "vi": "Giờ người có giấy phép được đi qua (giờ 24 tiếng).",
+      "ko": "드나들 수 있는 시간이에요."
+     },
      "box": [
       0.1734,
       0.5698,
@@ -703,6 +1172,13 @@
       "ja": "第5978部隊",
       "zh": "第5978部队",
       "vi": "Đơn vị quân đội 5978"
+     },
+     "note": {
+      "en": "The number of the army unit that runs this checkpoint.",
+      "ja": "この検問所を管理する部隊の番号です。",
+      "zh": "管理这个哨所的部队番号。",
+      "vi": "Số hiệu đơn vị quân đội quản lý trạm này.",
+      "ko": "이곳을 맡은 군부대 번호예요."
      },
      "box": [
       0.1484,
@@ -733,6 +1209,13 @@
       "ja": "第102補充隊",
       "zh": "第102补充队",
       "vi": "Tiểu đoàn bổ sung 102"
+     },
+     "note": {
+      "en": "An army reception battalion where new soldiers report for service.",
+      "ja": "新兵が入隊手続きをする陸軍の補充隊です。",
+      "zh": "新兵报到入伍的陆军补充队。",
+      "vi": "Tiểu đoàn tiếp nhận nơi tân binh trình diện nhập ngũ.",
+      "ko": "입대하는 군인이 처음 가는 부대예요."
      },
      "box": [
       0.2602,
@@ -795,6 +1278,13 @@
       "zh": "口罩按星期分五组限购实施通知",
       "vi": "Thông báo: bán khẩu trang theo ngày trong tuần (luân phiên 5 ngày)"
      },
+     "note": {
+      "en": "In 2020, during COVID-19, Korea rationed masks: you could buy them only on the weekday set by the last digit of your birth year.",
+      "ja": "2020年のコロナ禍で、マスクは生まれ年の末尾の数字で決まる曜日にしか買えませんでした。",
+      "zh": "2020年新冠疫情期间,韩国按出生年份尾数规定每人只能在指定的星期几买口罩。",
+      "vi": "Năm 2020, mùa COVID-19, Hàn Quốc chia lượt mua khẩu trang theo số cuối năm sinh.",
+      "ko": "2020년 코로나19 때 출생년도 끝자리에 따라 마스크를 사는 요일을 정한 제도예요."
+     },
      "box": [
       0.1375,
       0.3102,
@@ -811,11 +1301,80 @@
       "zh": "公共口罩(政府供应)",
       "vi": "Khẩu trang công (do nhà nước cung cấp)"
      },
+     "note": {
+      "en": "Masks the government supplied to pharmacies in 2020 and sold at a fixed low price.",
+      "ja": "2020年に政府が薬局へ供給し、安い決まった値段で売ったマスクです。",
+      "zh": "2020年政府供应给药店、以固定低价出售的口罩。",
+      "vi": "Khẩu trang nhà nước cấp cho nhà thuốc năm 2020, bán với giá thấp cố định.",
+      "ko": "정부가 약국에 공급해 정해진 값에 판 마스크예요."
+     },
      "box": [
       0.5586,
       0.3392,
       0.3063,
       0.0343
+     ]
+    },
+    {
+     "text": "시행일 : 2020년 3월 9일(월요일)부터 ~",
+     "lang": "ko",
+     "tr": {
+      "en": "Starts: from Monday, March 9, 2020",
+      "ja": "実施日:2020年3月9日(月)から",
+      "zh": "实施日期:2020年3月9日(星期一)起",
+      "vi": "Áp dụng từ thứ Hai, 9/3/2020"
+     },
+     "note": {
+      "en": "When the rule started. 부터 means “from”.",
+      "ja": "制度が始まった日。부터 は「〜から」。",
+      "zh": "规定开始的日期。부터 意思是“从……起”。",
+      "vi": "Ngày bắt đầu áp dụng. 부터 nghĩa là “từ”.",
+      "ko": "제도를 시작한 날이에요."
+     },
+     "box": [
+      0.1375,
+      0.3409,
+      0.2484,
+      0.0123
+     ]
+    },
+    {
+     "text": "1주일간 구매한도 : 1인 2매 (신분증 지참!)",
+     "lang": "ko",
+     "tr": {
+      "en": "Weekly limit: 2 masks per person (bring your ID!)",
+      "ja": "1週間の購入上限:1人2枚(身分証を持参!)",
+      "zh": "每周限购:每人2个(请携带身份证!)",
+      "vi": "Giới hạn mỗi tuần: 2 chiếc/người (mang theo giấy tờ tùy thân!)"
+     },
+     "note": {
+      "en": "Each person could buy two masks a week and had to show an ID card at the pharmacy.",
+      "ja": "一人一週間に2枚まで。薬局で身分証の提示が必要でした。",
+      "zh": "每人每周限买2个,在药店需出示身份证。",
+      "vi": "Mỗi người được mua 2 chiếc mỗi tuần và phải xuất trình giấy tờ tùy thân.",
+      "ko": "한 사람이 일주일에 두 장까지, 신분증이 필요했어요."
+     },
+     "box": [
+      0.1375,
+      0.3612,
+      0.2797,
+      0.0123
+     ]
+    },
+    {
+     "text": "요일별 구입가능한 사람",
+     "lang": "ko",
+     "tr": {
+      "en": "Who can buy on each day",
+      "ja": "曜日ごとに購入できる人",
+      "zh": "每天可购买的人",
+      "vi": "Ai được mua vào từng ngày"
+     },
+     "box": [
+      0.1375,
+      0.3809,
+      0.1391,
+      0.0123
      ]
     },
     {
@@ -827,11 +1386,89 @@
       "zh": "KF80口罩",
       "vi": "Khẩu trang KF80"
      },
+     "note": {
+      "en": "KF80 is a Korean filter grade: it blocks at least 80 % of fine dust.",
+      "ja": "KF80は韓国のフィルター規格で、微細な粒子を80%以上防ぎます。",
+      "zh": "KF80是韩国口罩过滤等级,可阻挡80%以上的细微颗粒。",
+      "vi": "KF80 là chuẩn lọc của Hàn Quốc: chặn ít nhất 80 % bụi mịn.",
+      "ko": "미세 입자를 80% 이상 막는 마스크예요."
+     },
      "box": [
       0.5586,
       0.3853,
       0.3063,
       0.0316
+     ]
+    },
+    {
+     "text": "구입 요일",
+     "lang": "ko",
+     "tr": {
+      "en": "Day to buy",
+      "ja": "購入曜日",
+      "zh": "购买日",
+      "vi": "Ngày mua"
+     },
+     "box": [
+      0.1266,
+      0.3972,
+      0.075,
+      0.0114
+     ]
+    },
+    {
+     "text": "출생년도 끝자리에 따라 구입가능한 사람",
+     "lang": "ko",
+     "tr": {
+      "en": "Who can buy, by the last digit of the birth year",
+      "ja": "生まれ年の末尾の数字で購入できる人",
+      "zh": "按出生年份尾数可购买的人",
+      "vi": "Người được mua theo số cuối của năm sinh"
+     },
+     "note": {
+      "en": "The table: find your birth year’s last digit to see your day. ○○○ stands for the first three digits.",
+      "ja": "表の見方:生まれ年の末尾の数字で曜日が決まります。○○○ は最初の3桁です。",
+      "zh": "表格看法:按出生年份尾数找到对应的日子,○○○ 代表前三位数字。",
+      "vi": "Cách đọc bảng: tìm số cuối năm sinh để biết ngày được mua. ○○○ là ba chữ số đầu.",
+      "ko": "태어난 해의 끝자리로 살 수 있는 요일을 정했어요."
+     },
+     "box": [
+      0.2031,
+      0.3972,
+      0.2328,
+      0.0114
+     ]
+    },
+    {
+     "text": "월요일 ○○○1년 ○○○6년",
+     "lang": "ko",
+     "tr": {
+      "en": "Monday: birth years ending in 1 or 6",
+      "ja": "月曜日:生まれ年の末尾が1か6",
+      "zh": "星期一:出生年份尾数为1或6",
+      "vi": "Thứ Hai: năm sinh tận cùng là 1 hoặc 6"
+     },
+     "box": [
+      0.125,
+      0.4099,
+      0.3125,
+      0.0132
+     ]
+    },
+    {
+     "text": "화요일 ○○○2년 ○○○7년",
+     "lang": "ko",
+     "tr": {
+      "en": "Tuesday: birth years ending in 2 or 7",
+      "ja": "火曜日:生まれ年の末尾が2か7",
+      "zh": "星期二:出生年份尾数为2或7",
+      "vi": "Thứ Ba: năm sinh tận cùng là 2 hoặc 7"
+     },
+     "box": [
+      0.125,
+      0.4231,
+      0.3125,
+      0.0132
      ]
     },
     {
@@ -843,11 +1480,82 @@
       "zh": "KF94口罩",
       "vi": "Khẩu trang KF94"
      },
+     "note": {
+      "en": "KF94 blocks at least 94 % of fine particles, close to an N95/FFP2 mask.",
+      "ja": "KF94は微細な粒子を94%以上防ぎ、N95やFFP2に近い性能です。",
+      "zh": "KF94可阻挡94%以上的细微颗粒,接近N95/FFP2。",
+      "vi": "KF94 chặn ít nhất 94 % hạt mịn, gần bằng khẩu trang N95/FFP2.",
+      "ko": "미세 입자를 94% 이상 막는 마스크예요."
+     },
      "box": [
       0.5586,
       0.4315,
       0.3063,
       0.0316
+     ]
+    },
+    {
+     "text": "수요일 ○○○3년 ○○○8년",
+     "lang": "ko",
+     "tr": {
+      "en": "Wednesday: birth years ending in 3 or 8",
+      "ja": "水曜日:生まれ年の末尾が3か8",
+      "zh": "星期三:出生年份尾数为3或8",
+      "vi": "Thứ Tư: năm sinh tận cùng là 3 hoặc 8"
+     },
+     "box": [
+      0.125,
+      0.4363,
+      0.3125,
+      0.0132
+     ]
+    },
+    {
+     "text": "목요일 ○○○4년 ○○○9년",
+     "lang": "ko",
+     "tr": {
+      "en": "Thursday: birth years ending in 4 or 9",
+      "ja": "木曜日:生まれ年の末尾が4か9",
+      "zh": "星期四:出生年份尾数为4或9",
+      "vi": "Thứ Năm: năm sinh tận cùng là 4 hoặc 9"
+     },
+     "box": [
+      0.125,
+      0.4495,
+      0.3125,
+      0.0132
+     ]
+    },
+    {
+     "text": "금요일 ○○○5년 ○○○0년",
+     "lang": "ko",
+     "tr": {
+      "en": "Friday: birth years ending in 5 or 0",
+      "ja": "金曜日:生まれ年の末尾が5か0",
+      "zh": "星期五:出生年份尾数为5或0",
+      "vi": "Thứ Sáu: năm sinh tận cùng là 5 hoặc 0"
+     },
+     "box": [
+      0.125,
+      0.4631,
+      0.3125,
+      0.0132
+     ]
+    },
+    {
+     "text": "토요일 월요일~금요일까지 구매하지 못한 사람",
+     "lang": "ko",
+     "tr": {
+      "en": "Saturday: anyone who couldn’t buy Monday–Friday",
+      "ja": "土曜日:月〜金曜日に買えなかった人",
+      "zh": "星期六:周一至周五没买到的人",
+      "vi": "Thứ Bảy: người chưa mua được từ thứ Hai đến thứ Sáu"
+     },
+     "box": [
+      0.125,
+      0.4767,
+      0.3125,
+      0.0136
      ]
     },
     {
@@ -867,6 +1575,45 @@
      ]
     },
     {
+     "text": "일요일 월요일~토요일까지 구매하지 못한 사람",
+     "lang": "ko",
+     "tr": {
+      "en": "Sunday: anyone who couldn’t buy Monday–Saturday",
+      "ja": "日曜日:月〜土曜日に買えなかった人",
+      "zh": "星期日:周一至周六没买到的人",
+      "vi": "Chủ Nhật: người chưa mua được từ thứ Hai đến thứ Bảy"
+     },
+     "box": [
+      0.125,
+      0.4908,
+      0.3125,
+      0.0136
+     ]
+    },
+    {
+     "text": "출처 : 식품의약품안전처 공고 제2020-105호",
+     "lang": "ko",
+     "tr": {
+      "en": "Source: Ministry of Food and Drug Safety, Notice No. 2020-105",
+      "ja": "出典:食品医薬品安全処 公告第2020-105号",
+      "zh": "来源:食品药品安全处 第2020-105号公告",
+      "vi": "Nguồn: Bộ An toàn Thực phẩm và Dược phẩm, thông báo số 2020-105"
+     },
+     "note": {
+      "en": "Where the rule comes from: an official notice of the government food and drug agency.",
+      "ja": "制度の出典:政府の食品医薬品安全処の公告です。",
+      "zh": "规定出处:政府食品药品安全处的公告。",
+      "vi": "Nguồn của quy định: thông báo chính thức của cơ quan an toàn thực phẩm và dược phẩm.",
+      "ko": "이 안내의 근거가 된 정부 공고예요."
+     },
+     "box": [
+      0.1453,
+      0.522,
+      0.2734,
+      0.0114
+     ]
+    },
+    {
      "text": "품절",
      "lang": "ko",
      "tr": {
@@ -874,6 +1621,13 @@
       "ja": "品切れ",
       "zh": "售罄",
       "vi": "Hết hàng"
+     },
+     "note": {
+      "en": "There is no stock left, so you can’t buy it right now. You see it on shop windows, menus and vending machines.",
+      "ja": "在庫がなく今は買えません。店の窓やメニュー、自販機でよく見かけます。",
+      "zh": "没有库存,现在买不到。常见于店铺橱窗、菜单和自动售货机。",
+      "vi": "Không còn hàng nên hiện không mua được. Hay thấy ở cửa kính, thực đơn và máy bán hàng.",
+      "ko": "물건이 다 팔려서 지금은 살 수 없다는 뜻이에요."
      },
      "box": [
       0.6078,
@@ -891,11 +1645,41 @@
       "zh": "Nuri药店",
       "vi": "Nhà thuốc Nuri"
      },
+     "note": {
+      "en": "A pharmacy named Nuri. Pharmacies (약국) sell common medicines; look for the green 약 sign.",
+      "ja": "ヌリという名前の薬局。약국 では一般的な薬が買えます。緑の「약」の看板が目印です。",
+      "zh": "名叫Nuri的药店。药店(약국)可以买常用药,认准绿色的“약”字招牌。",
+      "vi": "Nhà thuốc tên Nuri. 약국 bán thuốc thông dụng; tìm biển chữ 약 màu xanh.",
+      "ko": "누리라는 이름의 약국이에요."
+     },
      "box": [
       0.0266,
       0.6643,
       0.5406,
       0.087
+     ]
+    },
+    {
+     "text": "손조심",
+     "lang": "ko",
+     "tr": {
+      "en": "Watch your fingers",
+      "ja": "手を挟まないよう注意",
+      "zh": "小心夹手",
+      "vi": "Cẩn thận kẹp tay"
+     },
+     "note": {
+      "en": "A door warning: keep your fingers away so they don’t get caught.",
+      "ja": "ドアの注意書き:手を挟まないように気をつけて。",
+      "zh": "门上的提示:小心夹手。",
+      "vi": "Cảnh báo trên cửa: cẩn thận kẹp tay khi đóng mở.",
+      "ko": "문에 손이 끼지 않게 조심하라는 뜻이에요."
+     },
+     "box": [
+      0.8094,
+      0.8392,
+      0.0875,
+      0.0176
      ]
     },
     {
@@ -907,11 +1691,35 @@
       "zh": "请拉",
       "vi": "Kéo"
      },
+     "note": {
+      "en": "Pull the door to open it. Its opposite, 미세요, means push.",
+      "ja": "ドアを引いて開けます。反対の 미세요 は「押してください」。",
+      "zh": "拉门打开。相反的 미세요 是“推”。",
+      "vi": "Kéo cửa để mở. Ngược lại, 미세요 nghĩa là đẩy.",
+      "ko": "문을 당겨서 열라는 뜻이에요. 반대는 미세요예요."
+     },
      "box": [
       0.8875,
       0.8963,
       0.0922,
       0.0826
+     ]
+    },
+    {
+     "text": "PULL",
+     "lang": "en",
+     "tr": {
+      "en": "Pull",
+      "ja": "引く",
+      "zh": "拉",
+      "vi": "Kéo",
+      "ko": "당기세요"
+     },
+     "box": [
+      0.8984,
+      0.9763,
+      0.0578,
+      0.0149
      ]
     }
    ]
@@ -953,6 +1761,13 @@
       "zh": "24小时营业",
       "vi": "Mở cửa 24 giờ"
      },
+     "note": {
+      "en": "Open 24 hours, every day; 시 here means “hour”.",
+      "ja": "毎日24時間営業。ここの 시 は「時」。",
+      "zh": "每天24小时营业;这里的 시 指“小时”。",
+      "vi": "Mở cửa 24 giờ mỗi ngày; 시 ở đây là “giờ”.",
+      "ko": "하루 24시간 연다는 뜻이에요."
+     },
      "box": [
       0.2688,
       0.8553,
@@ -991,6 +1806,23 @@
      ]
     },
     {
+     "text": "SCHOOL OF DENTISTRY",
+     "lang": "en",
+     "tr": {
+      "en": "School of Dentistry",
+      "ja": "歯学大学院",
+      "zh": "牙医学研究生院",
+      "vi": "Trường sau đại học Nha khoa",
+      "ko": "치의학대학원"
+     },
+     "box": [
+      0.2383,
+      0.2999,
+      0.0688,
+      0.0305
+     ]
+    },
+    {
      "text": "간호대학",
      "lang": "ko",
      "tr": {
@@ -1007,6 +1839,23 @@
      ]
     },
     {
+     "text": "COLLEGE OF NURSING",
+     "lang": "en",
+     "tr": {
+      "en": "College of Nursing",
+      "ja": "看護大学",
+      "zh": "护理学院",
+      "vi": "Trường Điều dưỡng",
+      "ko": "간호대학"
+     },
+     "box": [
+      0.2367,
+      0.331,
+      0.075,
+      0.0293
+     ]
+    },
+    {
      "text": "치과병원",
      "lang": "ko",
      "tr": {
@@ -1015,11 +1864,35 @@
       "zh": "牙科医院",
       "vi": "Bệnh viện nha khoa"
      },
+     "note": {
+      "en": "The dental hospital.",
+      "ja": "歯の病院です。",
+      "zh": "牙科医院。",
+      "vi": "Bệnh viện răng hàm mặt.",
+      "ko": "이를 치료하는 병원이에요."
+     },
      "box": [
       0.1047,
       0.3327,
       0.0984,
       0.0316
+     ]
+    },
+    {
+     "text": "DENTAL HOSPITAL",
+     "lang": "en",
+     "tr": {
+      "en": "Dental Hospital",
+      "ja": "歯科病院",
+      "zh": "牙科医院",
+      "vi": "Bệnh viện Nha khoa",
+      "ko": "치과병원"
+     },
+     "box": [
+      0.2344,
+      0.3603,
+      0.0672,
+      0.0269
      ]
     },
     {
@@ -1031,11 +1904,35 @@
       "zh": "儿童医院",
       "vi": "Bệnh viện nhi"
      },
+     "note": {
+      "en": "The hospital for children.",
+      "ja": "子どものための病院です。",
+      "zh": "儿童专科医院。",
+      "vi": "Bệnh viện dành cho trẻ em.",
+      "ko": "어린이를 치료하는 병원이에요."
+     },
      "box": [
       0.1016,
       0.3644,
       0.1188,
       0.0316
+     ]
+    },
+    {
+     "text": "CHILDREN'S HOSPITAL",
+     "lang": "en",
+     "tr": {
+      "en": "Children's Hospital",
+      "ja": "小児病院",
+      "zh": "儿童医院",
+      "vi": "Bệnh viện Nhi",
+      "ko": "어린이병원"
+     },
+     "box": [
+      0.2328,
+      0.3896,
+      0.0875,
+      0.0269
      ]
     },
     {
@@ -1055,6 +1952,23 @@
      ]
     },
     {
+     "text": "CANCER HOSPITAL",
+     "lang": "en",
+     "tr": {
+      "en": "Cancer Hospital",
+      "ja": "がん病院",
+      "zh": "癌症医院",
+      "vi": "Bệnh viện Ung bướu",
+      "ko": "암병원"
+     },
+     "box": [
+      0.232,
+      0.4177,
+      0.0719,
+      0.0281
+     ]
+    },
+    {
      "text": "서울권역 응급의료센터",
      "lang": "ko",
      "tr": {
@@ -1063,11 +1977,42 @@
       "zh": "首尔圈急救医疗中心",
       "vi": "Trung tâm cấp cứu khu vực Seoul"
      },
+     "note": {
+      "en": "The Seoul regional emergency medical center: the big ER for serious cases. In an emergency call 119.",
+      "ja": "ソウル圏域救急医療センター:重症の救急患者を受け入れます。緊急時は119番。",
+      "zh": "首尔区域急救医疗中心,接收重症急诊。紧急情况请拨119。",
+      "vi": "Trung tâm cấp cứu khu vực Seoul, nhận ca nặng. Khẩn cấp hãy gọi 119.",
+      "ko": "심한 응급 환자를 받는 큰 응급실이에요."
+     },
      "box": [
       0.0953,
       0.43,
       0.225,
       0.0387
+     ]
+    },
+    {
+     "text": "EMERGENCY",
+     "lang": "en",
+     "tr": {
+      "en": "Emergency",
+      "ja": "救急",
+      "zh": "急诊",
+      "vi": "Cấp cứu",
+      "ko": "응급"
+     },
+     "note": {
+      "en": "The way to the emergency room (응급실).",
+      "ja": "救急外来(응급실)への案内です。",
+      "zh": "通往急诊室(응급실)的方向。",
+      "vi": "Lối đến phòng cấp cứu (응급실).",
+      "ko": "응급실로 가는 길이에요."
+     },
+     "box": [
+      0.2344,
+      0.4581,
+      0.05,
+      0.0129
      ]
     },
     {
@@ -1079,11 +2024,34 @@
       "zh": "首尔大学医院",
       "vi": "Bệnh viện Đại học Quốc gia Seoul"
      },
+     "note": {
+      "en": "Seoul National University Hospital, one of Korea’s largest hospitals. Its short name is 서울대병원.",
+      "ja": "ソウル大学校病院。韓国最大級の病院で、略して 서울대병원。",
+      "zh": "首尔大学医院,韩国最大的医院之一,简称 서울대병원。",
+      "vi": "Bệnh viện Đại học Quốc gia Seoul, một trong những bệnh viện lớn nhất Hàn Quốc; gọi tắt 서울대병원.",
+      "ko": "줄여서 서울대병원이라고 해요."
+     },
      "box": [
       0.1172,
-      0.4745,
+      0.4733,
       0.1781,
-      0.0422
+      0.0269
+     ]
+    },
+    {
+     "text": "SEOUL NATIONAL UNIVERSITY HOSPITAL",
+     "lang": "en",
+     "tr": {
+      "ko": "서울대학교병원",
+      "ja": "ソウル大学校病院",
+      "zh": "首尔大学医院",
+      "vi": "Bệnh viện Đại học Quốc gia Seoul"
+     },
+     "box": [
+      0.1188,
+      0.4979,
+      0.1797,
+      0.0258
      ]
     },
     {
@@ -1112,10 +2080,27 @@
       "vi": "Đại học Quốc gia Seoul, cơ sở Yeongeon"
      },
      "box": [
-      0.4125,
-      0.6093,
-      0.2719,
-      0.0398
+      0.4031,
+      0.5893,
+      0.2578,
+      0.034
+     ]
+    },
+    {
+     "text": "SEOUL NATIONAL UNIVERSITY YONGON CAMPUS",
+     "lang": "en",
+     "tr": {
+      "en": "Seoul National University, Yeongeon Campus",
+      "ja": "ソウル大学校 蓮建キャンパス",
+      "zh": "首尔大学莲建校区",
+      "vi": "Đại học Quốc gia Seoul, cơ sở Yeongeon",
+      "ko": "서울대학교 연건캠퍼스"
+     },
+     "box": [
+      0.4031,
+      0.6292,
+      0.2594,
+      0.0281
      ]
     },
     {
@@ -1126,6 +2111,13 @@
       "ja": "ソウル大学校病院",
       "zh": "首尔大学医院",
       "vi": "Bệnh viện Đại học Quốc gia Seoul"
+     },
+     "note": {
+      "en": "Seoul National University Hospital, one of Korea’s largest hospitals. Its short name is 서울대병원.",
+      "ja": "ソウル大学校病院。韓国最大級の病院で、略して 서울대병원。",
+      "zh": "首尔大学医院,韩国最大的医院之一,简称 서울대병원。",
+      "vi": "Bệnh viện Đại học Quốc gia Seoul, một trong những bệnh viện lớn nhất Hàn Quốc; gọi tắt 서울대병원.",
+      "ko": "줄여서 서울대병원이라고 해요."
      },
      "box": [
       0.4109,

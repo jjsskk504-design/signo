@@ -16,11 +16,11 @@ class PhotoArea {
   final NRect box;
 }
 
-/// Photo analysis (SCR-07-3, FR-OCR-13): the whole photo with every found area
-/// numbered. Tapping an area (on the photo or in the chip row) zooms to it
-/// and shows [areaBuilder] for just that area; another tap reads another
-/// area. The photo can be pinched, dragged, double-tapped and zoomed with
-/// the buttons, so any part of it can be explored, not only one close-up.
+/// Photo analysis (SCR-07-3, FR-OCR-13): the whole, unmarked photo. Tapping
+/// any text in it outlines that text, zooms to it, shows [calloutBuilder]
+/// right next to it and [areaBuilder] below the photo; tapping other text
+/// reads that instead. The photo can be pinched, dragged, double-tapped and
+/// zoomed with the buttons, so small text anywhere in it can be reached.
 class PhotoExplorer extends StatefulWidget {
   const PhotoExplorer({
     super.key,
@@ -28,6 +28,7 @@ class PhotoExplorer extends StatefulWidget {
     required this.imageSize,
     required this.areas,
     required this.areaBuilder,
+    this.calloutBuilder,
     this.initial,
   });
 
@@ -35,7 +36,13 @@ class PhotoExplorer extends StatefulWidget {
   final Widget image;
   final Size imageSize;
   final List<PhotoArea> areas;
+
+  /// Details of the chosen area, below the photo.
   final Widget Function(BuildContext context, int index) areaBuilder;
+
+  /// A short reading of the chosen area (what it says and means), shown on
+  /// the photo next to it.
+  final Widget Function(BuildContext context, int index)? calloutBuilder;
 
   /// Area chosen when the page opens.
   final int? initial;
@@ -44,11 +51,11 @@ class PhotoExplorer extends StatefulWidget {
   static const _green = Color(0xFF3CD43C);
 
   /// The zoom that frames [box] in [stage] when the whole photo is shown at
-  /// [fitted] size: the area takes up to 70 % of the width or 55 % of the
-  /// height, never less than the whole photo and at most 6×.
-  static double zoomFor(NRect box, Size fitted, Size stage) {
+  /// [fitted] size: the area takes up to 70 % of the width or [height] of
+  /// the height, never less than the whole photo and at most 6×.
+  static double zoomFor(NRect box, Size fitted, Size stage, {double height = .55}) {
     if (box.width <= 0 || box.height <= 0) return 1;
-    return min(stage.width * .7 / (box.width * fitted.width), stage.height * .55 / (box.height * fitted.height))
+    return min(stage.width * .7 / (box.width * fitted.width), stage.height * height / (box.height * fitted.height))
         .clamp(1.0, 6.0);
   }
 
@@ -105,9 +112,13 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
 
   Matrix4 _targetFor(int i) {
     final b = widget.areas[i].box, f = _fitted;
-    final k = PhotoExplorer.zoomFor(b, f, _stage);
+    // With a callout, frame the text in the upper part and leave the rest
+    // of the view for the callout below it.
+    final callout = widget.calloutBuilder != null;
+    final k = PhotoExplorer.zoomFor(b, f, _stage, height: callout ? .22 : .55);
     final c = _origin + Offset((b.left + b.width / 2) * f.width, (b.top + b.height / 2) * f.height);
-    return _matrix(k, Offset(_stage.width / 2 - c.dx * k, _stage.height / 2 - c.dy * k));
+    final y = _stage.height * (callout ? .28 : .5);
+    return _matrix(k, Offset(_stage.width / 2 - c.dx * k, y - c.dy * k));
   }
 
   void _animateTo(Matrix4 m) {
@@ -174,11 +185,53 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
     }
   }
 
+  /// The text under [p] (photo coordinates at the fitted size): the smallest
+  /// area containing it, else the closest one within a finger's reach.
+  /// Deciding here, not with one hit box per area, keeps close or overlapping
+  /// lines (table rows, a title above its subtitle) all reachable.
+  int? areaAt(Offset p) {
+    final f = _fitted;
+    final k = transform.value.getMaxScaleOnAxis();
+    final reach = 14 / k;
+    int? inside, near;
+    var insideSize = double.infinity, nearDist = reach;
+    for (var a = 0; a < widget.areas.length; a++) {
+      final r = _rectOf(a, f);
+      if (r.contains(p)) {
+        final s = r.width * r.height;
+        if (s < insideSize) {
+          insideSize = s;
+          inside = a;
+        }
+      } else {
+        final dx = max(max(r.left - p.dx, 0.0), p.dx - r.right);
+        final dy = max(max(r.top - p.dy, 0.0), p.dy - r.bottom);
+        final d = sqrt(dx * dx + dy * dy);
+        if (d <= nearDist) {
+          nearDist = d;
+          near = a;
+        }
+      }
+    }
+    return inside ?? near;
+  }
+
+  Rect _rectOf(int a, Size f) {
+    final b = widget.areas[a].box;
+    return Rect.fromLTWH(b.left * f.width, b.top * f.height, b.width * f.width, b.height * f.height);
+  }
+
+  void _tapAt(Offset p) {
+    final a = areaAt(p);
+    a == null ? _missed() : select(a);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final n = widget.areas.length;
     final i = _active;
+    final callout = widget.calloutBuilder;
     return Column(children: [
       Expanded(
         child: LayoutBuilder(builder: (context, c) {
@@ -194,9 +247,6 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
             }
           }
           final f = _fitted;
-          // Text is easier to hit than its tight box: grow each touch area a
-          // little (about 8 px on screen at the whole-photo view).
-          const slop = 8.0;
           return ClipRect(
             child: ColoredBox(
               color: const Color(0xFF0B0B0B),
@@ -217,27 +267,27 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                         child: SizedBox.fromSize(
                           size: f,
                           child: Stack(clipBehavior: Clip.none, children: [
-                            // A tap that misses every text area lands here.
                             Positioned.fill(
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
-                                onTap: _missed,
+                                onTapUp: (d) => _tapAt(d.localPosition),
                                 child: widget.image,
                               ),
                             ),
+                            // Where each text is, for screen readers and to
+                            // outline the chosen one; taps are decided above.
                             for (var a = 0; a < n; a++)
-                              Positioned(
-                                left: widget.areas[a].box.left * f.width - slop,
-                                top: widget.areas[a].box.top * f.height - slop,
-                                width: widget.areas[a].box.width * f.width + slop * 2,
-                                height: widget.areas[a].box.height * f.height + slop * 2,
-                                child: _AreaBox(
+                              Positioned.fromRect(
+                                rect: _rectOf(a, f),
+                                child: Semantics(
                                   key: ValueKey('area-$a'),
+                                  button: true,
+                                  selected: a == i,
                                   label: widget.areas[a].label,
-                                  active: a == i,
-                                  inset: slop,
-                                  transform: transform,
                                   onTap: () => select(a),
+                                  child: IgnorePointer(
+                                    child: a == i ? _ChosenBox(transform: transform) : const SizedBox.expand(),
+                                  ),
                                 ),
                               ),
                           ]),
@@ -246,6 +296,17 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                     ),
                   ),
                 ),
+                if (i != null && callout != null)
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: transform,
+                      builder: (context, child) => CustomSingleChildLayout(
+                        delegate: _CalloutLayout(MatrixUtils.transformRect(transform.value, _rectOf(i, f).shift(_origin))),
+                        child: child,
+                      ),
+                      child: _Callout(key: ValueKey('callout-$i'), child: callout(context, i)),
+                    ),
+                  ),
                 Positioned(
                   right: 10,
                   bottom: 10,
@@ -280,7 +341,7 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                         n == 0
                             ? context.t('No text found in this photo.')
                             : _missedAt != null
-                                ? context.t("There's no recognized text there. Tap right on the letters.")
+                                ? context.t('No text was recognized there. Tap right on the letters, or zoom in for small text.')
                                 : context.t('Tap any text in the photo to see what it says.'),
                         style: theme.textTheme.bodyLarge,
                       ),
@@ -298,9 +359,10 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                   IconButton(tooltip: context.t('Back to the whole photo'), onPressed: showWhole, icon: const Icon(Icons.fit_screen)),
                 ]),
                 ConstrainedBox(
-                  // Room for the reading and its word breakdown, while the
-                  // photo keeps at least about half of the screen.
-                  constraints: BoxConstraints(maxHeight: (MediaQuery.sizeOf(context).height * .42).clamp(220.0, 420.0)),
+                  // Room for the details, while the photo and its callout
+                  // keep most of the screen.
+                  constraints: BoxConstraints(
+                      maxHeight: (MediaQuery.sizeOf(context).height * (callout == null ? .42 : .3)).clamp(160.0, 420.0)),
                   child: SingleChildScrollView(child: widget.areaBuilder(context, i)),
                 ),
               ],
@@ -312,56 +374,115 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
   }
 }
 
-/// A text area: invisible until chosen, then a green box around the text.
-/// The touch area is [inset] larger than the text on every side. Line
-/// widths keep the same on-screen size at any zoom.
-class _AreaBox extends StatelessWidget {
-  const _AreaBox({
-    super.key,
-    required this.label,
-    required this.active,
-    required this.inset,
-    required this.transform,
-    required this.onTap,
-  });
+/// The outline around the chosen text, a little larger than the text so the
+/// line doesn't cover it. Line widths keep the same on-screen size at any
+/// zoom.
+class _ChosenBox extends StatelessWidget {
+  const _ChosenBox({required this.transform});
 
-  final String label;
-  final bool active;
-  final double inset;
   final TransformationController transform;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: active,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: !active
-            ? const SizedBox.expand()
-            : AnimatedBuilder(
-                animation: transform,
-                builder: (context, _) {
-                  final k = transform.value.getMaxScaleOnAxis();
-                  return Padding(
-                    padding: EdgeInsets.all(inset - 3 / k),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: PhotoExplorer._green.withValues(alpha: .16),
-                        border: Border.all(color: PhotoExplorer._green, width: 2.5 / k),
-                        borderRadius: BorderRadius.circular(6 / k),
-                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .6), spreadRadius: 1.5 / k)],
-                      ),
-                    ),
-                  );
-                },
+    return AnimatedBuilder(
+      animation: transform,
+      builder: (context, _) {
+        final k = transform.value.getMaxScaleOnAxis();
+        final pad = 5 / k;
+        return Stack(clipBehavior: Clip.none, children: [
+          const SizedBox.expand(),
+          Positioned(
+            left: -pad,
+            top: -pad,
+            right: -pad,
+            bottom: -pad,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: PhotoExplorer._green.withValues(alpha: .16),
+                border: Border.all(color: PhotoExplorer._green, width: 2.5 / k),
+                borderRadius: BorderRadius.circular(6 / k),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .6), spreadRadius: 1.5 / k)],
               ),
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+}
+
+/// The small reading card next to the chosen text.
+class _Callout extends StatelessWidget {
+  const _Callout({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      builder: (context, t, child) => Opacity(opacity: t, child: child),
+      child: Material(
+        color: theme.colorScheme.surface,
+        elevation: 10,
+        shadowColor: Colors.black,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: Container(
+          decoration: const BoxDecoration(border: Border(top: BorderSide(color: PhotoExplorer._green, width: 4))),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+            child: child,
+          ),
+        ),
       ),
     );
   }
+}
+
+/// Puts the callout just below the chosen text, or above it when there is
+/// more room there, kept inside the photo view. It only covers the text
+/// itself when the view is too small for both.
+class _CalloutLayout extends SingleChildLayoutDelegate {
+  _CalloutLayout(this.anchor);
+
+  /// The chosen text on screen.
+  final Rect anchor;
+
+  static const _margin = 10.0, _gap = 12.0;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final roomBelow = constraints.maxHeight - anchor.bottom - _gap - _margin;
+    final roomAbove = anchor.top - _gap - _margin;
+    return BoxConstraints(
+      maxWidth: min(constraints.maxWidth - _margin * 2, 380),
+      maxHeight: max(max(roomBelow, roomAbove), constraints.maxHeight * .4).clamp(0.0, constraints.maxHeight - _margin * 2),
+    );
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size child) {
+    final x = (anchor.center.dx - child.width / 2).clamp(_margin, max(_margin, size.width - child.width - _margin)).toDouble();
+    final below = anchor.bottom + _gap, above = anchor.top - _gap - child.height;
+    final fitsBelow = below + child.height <= size.height - _margin;
+    final fitsAbove = above >= _margin;
+    final double y;
+    if (fitsBelow && (!fitsAbove || size.height - anchor.bottom >= anchor.top)) {
+      y = below;
+    } else if (fitsAbove) {
+      y = above;
+    } else {
+      y = size.height - anchor.bottom >= anchor.top ? size.height - _margin - child.height : _margin;
+    }
+    return Offset(x, y.clamp(_margin, max(_margin, size.height - child.height - _margin)).toDouble());
+  }
+
+  @override
+  bool shouldRelayout(_CalloutLayout oldDelegate) => oldDelegate.anchor != anchor;
 }
 
 class _ToolButton extends StatelessWidget {

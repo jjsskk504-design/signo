@@ -2,13 +2,15 @@
 // same Commons photos, areas and translations:
 //   node tool/build_photo_content.mjs
 // Reads docs/prototype.html (PHOTOS, CARD_PHOTO, PHOTO_REGIONS, EXTRA_REGIONS,
-// SCENES, SIGN_TR) and writes
+// SCENES, SIGN_TR) and tool/content/area_notes.mjs, and writes
 //   assets/photos/<key>.jpg          the card photos
 //   assets/content/photos.json       credits, size and readable areas per photo
 //   assets/content/decks.json        each card with a photo gets "photo": <key>
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { AREA_NOTES } from './content/area_notes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(root, 'docs', 'prototype.html'), 'utf8');
@@ -89,7 +91,8 @@ for (const key of keys) {
       if (r.sym) return { symbol: r.sym, box };
       const lang = langOf(r.t, kana);
       const tr = SIGN_TR[r.t]?.[1];
-      return { text: r.t, ...(lang ? { lang } : {}), ...(tr ? { tr } : {}), box };
+      const note = AREA_NOTES[r.t];
+      return { text: r.t, ...(lang ? { lang } : {}), ...(tr ? { tr } : {}), ...(note ? { note } : {}), box };
     })
     .sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
   const p = PHOTOS[key];

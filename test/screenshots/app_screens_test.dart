@@ -11,7 +11,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_swipe/app.dart';
+import 'package:sign_swipe/scan/photo_explorer.dart';
 import 'package:sign_swipe/state/providers.dart';
+import 'package:sign_swipe/ui/screens/card_photo_page.dart';
 
 const enabled = bool.fromEnvironment('SCREENSHOTS');
 const phone = Size(390, 844);
@@ -129,23 +131,42 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, '05_photo_analysis');
 
-    await tester.tap(find.byKey(const ValueKey('area-6')));
+    await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('area-6'))));
     await tester.pumpAndSettle();
     await shot(tester, '06_photo_area');
     // The first card of a session varies; look for an area with a word breakdown.
     await tester.tap(find.byTooltip('Back to the whole photo'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('area-0')));
+    await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('area-0'))));
     await tester.pumpAndSettle();
     for (var i = 1; i < 12 && find.text('Word by word').evaluate().isEmpty; i++) {
       final area = find.byKey(ValueKey('area-$i'));
       if (area.evaluate().isEmpty) break;
       await tester.tap(find.byTooltip('Back to the whole photo'));
       await tester.pumpAndSettle();
-      await tester.tap(area);
+      await tester.tapAt(tester.getCenter(area));
       await tester.pumpAndSettle();
     }
     await shot(tester, '06b_photo_words');
+
+    // Every line of a dense notice can be read: a table row, then 품절.
+    final explorer = tester.element(find.byType(PhotoExplorer));
+    final scope = ProviderScope.containerOf(explorer);
+    final yak = scope.read(photoProvider('yak9'))!;
+    final yakCard = scope.read(allCardsProvider).firstWhere((c) => c.photo == 'yak9');
+    Navigator.of(explorer).push(MaterialPageRoute<void>(builder: (_) => CardPhotoPage(card: yakCard, photo: yak, hideAnswer: false)));
+    await tester.pumpAndSettle();
+    Future<void> tapLine(String text) async {
+      final i = yak.areas.indexWhere((a) => a.text == text);
+      await tester.tapAt(tester.getCenter(find.byKey(ValueKey('area-$i')).last));
+      await tester.pumpAndSettle();
+    }
+    await tapLine('화요일 ○○○2년 ○○○7년');
+    await shot(tester, '07_notice_row');
+    await tester.tap(find.byTooltip('Back to the whole photo').last);
+    await tester.pumpAndSettle();
+    await tapLine('품절');
+    await shot(tester, '07b_sold_out');
 
     // Other app languages.
     final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));

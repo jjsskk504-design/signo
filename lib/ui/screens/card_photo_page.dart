@@ -2,20 +2,19 @@ import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/romanizer.dart';
 import '../../models/sign_card.dart';
 import '../../models/sign_photo.dart';
+import '../../scan/area_callout.dart';
 import '../../scan/photo_explorer.dart';
 import '../../scan/translation_card.dart';
 import '../../scan/sign_language.dart';
 import '../../state/providers.dart';
-import '../../state/tts.dart';
 import '../widgets/photo_image.dart';
 import '../widgets/sign_info.dart' show WordBreakdown;
 
 /// SCR-07-3: photo analysis of a study card's real photo (FR-OCR-13). Every
-/// readable or meaningful area is numbered; tapping one zooms to it and shows
-/// its text, reading and meaning in the app language. The area holding the
+/// line of text in it can be tapped: it is outlined and zoomed to, with its
+/// reading, meaning and what it is for next to it. The area holding the
 /// card's own answer stays hidden until the learner asks, so the quiz isn't
 /// spoiled.
 class CardPhotoPage extends ConsumerStatefulWidget {
@@ -40,10 +39,17 @@ class CardPhotoPage extends ConsumerStatefulWidget {
 class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
   final _revealed = <int>{};
 
+  /// On-device translations of My Signs areas, by index.
+  final _translated = <int, String>{};
+
+  bool _hidden(int i) =>
+      widget.hideAnswer && CardPhotoPage.isAnswer(widget.photo.areas[i], widget.card) && !_revealed.contains(i);
+
   @override
   Widget build(BuildContext context) {
     final p = widget.photo;
     final theme = Theme.of(context);
+    final target = targetLanguageFor(ref.watch(settingsProvider.select((s) => s.uiLanguage)));
     return Scaffold(
       backgroundColor: const Color(0xFF0B0B0B),
       appBar: AppBar(
@@ -59,96 +65,87 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
         image: PhotoImage(p, fit: BoxFit.fill),
         imageSize: p.size,
         areas: [for (final a in p.areas) PhotoArea(a.text ?? context.t('Symbol'), a.box)],
-        areaBuilder: (context, i) => _AreaResult(
+        calloutBuilder: (context, i) => _callout(context, i, target),
+        areaBuilder: (context, i) => _AreaDetails(
+          key: ValueKey(i),
           area: p.areas[i],
-          hidden: widget.hideAnswer && CardPhotoPage.isAnswer(p.areas[i], widget.card) && !_revealed.contains(i),
-          onReveal: () => setState(() => _revealed.add(i)),
+          hidden: _hidden(i),
+          target: target,
+          onTranslated: (t) => setState(() => _translated[i] = t),
         ),
       ),
     );
   }
-}
 
-/// The reading of one area, from the prepared translations.
-class _AreaResult extends ConsumerWidget {
-  const _AreaResult({required this.area, required this.hidden, required this.onReveal});
-
-  final PhotoAreaInfo area;
-  final bool hidden;
-  final VoidCallback onReveal;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget _callout(BuildContext context, int i, String target) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final ui = ref.watch(settingsProvider.select((s) => s.uiLanguage));
-    final target = targetLanguageFor(ui);
+    final area = widget.photo.areas[i];
     final symbol = area.symbol;
     if (symbol != null) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(Icons.info_outline, size: 16, color: theme.colorScheme.onSurfaceVariant),
-          const SizedBox(width: 4),
-          Text(context.t('Symbol'), style: theme.textTheme.labelMedium),
-        ]),
-        const Divider(height: 16),
-        Text(symbol[target] ?? symbol['en'] ?? '', style: theme.textTheme.titleLarge),
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text(context.t('Symbol'), style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 4),
+        Text(symbol[target] ?? symbol['en'] ?? '', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
       ]);
     }
     final text = area.text ?? '';
-    final lang = area.lang;
-    final korean = lang == 'ko';
-    final title = Text(text, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800));
-    if (hidden) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        title,
-        const SizedBox(height: 6),
-        Text(context.t('This is the sign on the card. Try reading it first.'), style: muted),
+    if (_hidden(i)) {
+      // The card's own answer: the learner tries to read it first.
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text(text, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4),
+        Text(context.t('This is the sign on the card. Try reading it first.'),
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 8),
-        OutlinedButton.icon(onPressed: onReveal, icon: const Icon(Icons.visibility_outlined), label: Text(context.t('Show reading'))),
+        OutlinedButton.icon(
+          onPressed: () => setState(() => _revealed.add(i)),
+          icon: const Icon(Icons.visibility_outlined),
+          label: Text(context.t('Show reading')),
+        ),
       ]);
     }
+    final prepared = area.translations[target] ?? area.translations['en'];
+    return AreaCallout(
+      text: text,
+      lang: area.lang,
+      target: target,
+      translation: prepared ?? _translated[i],
+      english: area.translations['en'],
+      // My Signs photos are translated on the device, in the panel below.
+      pending: context.t('See the translation below.'),
+      note: area.note?[target] ?? area.note?['en'] ?? AreaCallout.tipFor(text, ref.watch(allCardsProvider), target),
+    );
+  }
+}
+
+/// More about the chosen area, below the photo: the language, the word by
+/// word meanings, and the on-device translation for My Signs photos.
+class _AreaDetails extends StatelessWidget {
+  const _AreaDetails({super.key, required this.area, required this.hidden, required this.target, required this.onTranslated});
+
+  final PhotoAreaInfo area;
+  final bool hidden;
+  final String target;
+  final ValueChanged<String> onTranslated;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final lang = area.lang;
+    if (area.isSymbol || hidden || lang == null) return const SizedBox.shrink();
+    final text = area.text ?? '';
     // My Signs photos have no prepared translations: translate on the device.
-    if (lang != null && lang != target && area.translations[target] == null && area.translations['en'] == null) {
-      return TranslationCard(text: text, from: lang, to: target, onLanguage: (_) {});
+    if (lang != target && area.translations[target] == null && area.translations['en'] == null) {
+      return TranslationCard(text: text, from: lang, to: target, showText: false, onLanguage: (_) {}, onTranslated: onTranslated);
     }
-    final String meaning;
-    if (lang == null) {
-      meaning = context.t('Numbers only, nothing to translate');
-    } else if (lang == target) {
-      meaning = context.t('Already in your language');
-    } else {
-      meaning = area.translations[target] ?? area.translations['en'] ?? text;
-    }
-    final translated = lang != null && lang != target;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            title,
-            if (korean)
-              Text(const Romanizer().romanize(text),
-                  style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
-          ]),
-        ),
-        if (korean)
-          IconButton.filledTonal(
-            tooltip: context.t('Play pronunciation'),
-            icon: const Icon(Icons.volume_up),
-            onPressed: () => ref.read(pronouncerProvider).speak(text),
-          ),
+      if (lang != target) Row(children: [
+        Icon(Icons.translate, size: 16, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 4),
+        Text(context.t('{from} → {to}', {'from': languageNameIn(context.lang, lang), 'to': languageNameIn(context.lang, target)}),
+            style: theme.textTheme.labelMedium),
       ]),
-      if (lang != null) ...[
-        const SizedBox(height: 4),
-        Row(children: [
-          Icon(Icons.translate, size: 16, color: theme.colorScheme.onSurfaceVariant),
-          const SizedBox(width: 4),
-          Text(context.t('{from} → {to}', {'from': languageNameIn(context.lang, lang), 'to': languageNameIn(context.lang, target)}), style: theme.textTheme.labelMedium),
-        ]),
-      ],
-      const Divider(height: 16),
-      Text(meaning, style: translated ? theme.textTheme.titleLarge : muted),
-      if (korean) WordBreakdown(text),
+      if (lang == 'ko') WordBreakdown(text),
     ]);
   }
 }

@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SignSwipe opens the photo you choose only to read the text on signs.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>SignSwipe uses the camera only to read the text on signs.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

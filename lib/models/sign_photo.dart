@@ -25,7 +25,7 @@ class PhotoCredit {
 /// text with its language and prepared translations, or a symbol such as a
 /// restroom pictogram with its meaning.
 class PhotoAreaInfo {
-  const PhotoAreaInfo({required this.box, this.text, this.lang, this.translations = const {}, this.symbol});
+  const PhotoAreaInfo({required this.box, this.text, this.lang, this.translations = const {}, this.note, this.symbol});
 
   final NRect box;
   final String? text;
@@ -35,6 +35,9 @@ class PhotoAreaInfo {
 
   /// [text] in other languages, keyed by app language (en, ja, zh, vi, ko).
   final Map<String, String> translations;
+
+  /// What the text is for, in a sentence, keyed by app language.
+  final Map<String, String>? note;
 
   /// Meaning of a symbol area, keyed by app language.
   final Map<String, String>? symbol;
@@ -48,6 +51,7 @@ class PhotoAreaInfo {
       text: json['text'] as String?,
       lang: json['lang'] as String?,
       translations: json['tr'] == null ? const {} : Map<String, String>.from(json['tr'] as Map),
+      note: json['note'] == null ? null : Map<String, String>.from(json['note'] as Map),
       symbol: json['symbol'] == null ? null : Map<String, String>.from(json['symbol'] as Map),
     );
   }
@@ -57,6 +61,7 @@ class PhotoAreaInfo {
         if (text != null) 'text': text,
         if (lang != null) 'lang': lang,
         if (translations.isNotEmpty) 'tr': translations,
+        if (note != null) 'note': note,
         if (symbol != null) 'symbol': symbol,
       };
 }

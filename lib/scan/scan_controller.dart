@@ -301,6 +301,28 @@ class ScanController extends ChangeNotifier {
     }
   }
 
+  /// Reads a photo chosen from the gallery the same way as a capture, so
+  /// every line in it can be tapped and translated. Null when it can't be
+  /// opened.
+  Future<CaptureResult?> readFile(String path) async {
+    if (busy) return null;
+    busy = true;
+    notifyListeners();
+    try {
+      final decoded = await decodeImageFromList(await File(path).readAsBytes());
+      final size = Size(decoded.width.toDouble(), decoded.height.toDouble());
+      decoded.dispose();
+      final lines = await _readPhoto(path, size);
+      return CaptureResult(path: path, size: size, lines: lines, mayBeBlurry: false);
+    } catch (e) {
+      errorText = '$e';
+      return null;
+    } finally {
+      busy = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
   /// Reads the photo with every script's recognizer, keeps the best reading
   /// of each line and works out its language (FR-OCR-12).
   Future<List<RecognizedLine>> _readPhoto(String path, Size size) async {

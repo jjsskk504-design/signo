@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../data/my_signs_repository.dart';
 import '../domain/romanizer.dart';
@@ -14,6 +15,7 @@ import '../models/sign_photo.dart';
 import '../state/providers.dart';
 import '../ui/widgets/photo_image.dart' show keepLocalFile;
 import '../ui/widgets/sign_editor_sheet.dart';
+import 'area_callout.dart';
 import 'quality/capture_quality.dart';
 import 'quality/frame_analyzer.dart';
 import 'photo_explorer.dart';
@@ -110,6 +112,28 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
     if (mounted) await _scan.resume();
   }
 
+  /// Opens a photo from the gallery and reads it like a capture.
+  Future<void> _pick() async {
+    final XFile? file;
+    try {
+      file = await ImagePicker().pickImage(source: ImageSource.gallery);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t("Couldn't open the photo."))));
+      }
+      return;
+    }
+    if (file == null || !mounted) return;
+    final result = await _scan.readFile(file.path);
+    if (!mounted) return;
+    if (result == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t("Couldn't open the photo."))));
+      return;
+    }
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ScanResultPage(result: result)));
+    if (mounted) await _scan.resume();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = _scan.camera;
@@ -123,16 +147,19 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
                 icon: Icons.no_photography_outlined,
                 title: context.t('Camera access is off'),
                 body: context.t('Allow camera access in Settings to scan signs.'),
+                action: _galleryAction(),
               ),
             ScanStatus.noCamera => _Message(
                 icon: Icons.no_photography_outlined,
                 title: context.t('No camera found'),
                 body: context.t('This device has no camera SignSwipe can use.'),
+                action: _galleryAction(),
               ),
             ScanStatus.error => _Message(
                 icon: Icons.error_outline,
                 title: context.t("The camera didn't start"),
                 body: _scan.errorText ?? context.t('Try closing and opening the camera again.'),
+                action: _galleryAction(),
               ),
             _ when c == null || !c.value.isInitialized => const Center(child: CircularProgressIndicator()),
             _ => _cameraView(c),
@@ -141,6 +168,12 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
       ),
     );
   }
+
+  Widget _galleryAction() => FilledButton.tonalIcon(
+        onPressed: _scan.busy ? null : _pick,
+        icon: const Icon(Icons.photo_library_outlined),
+        label: Text(context.t('Choose a photo')),
+      );
 
   Widget _cameraView(CameraController c) {
     final v = _scan.verdict;
@@ -233,6 +266,12 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
               ),
             ),
           ),
+        ),
+        // A photo from the gallery, beside the shutter.
+        Positioned(
+          left: 32,
+          bottom: 49,
+          child: _RoundButton(icon: Icons.photo_library_outlined, label: context.t('Choose a photo'), onTap: _scan.busy ? () {} : _pick),
         ),
         // Shutter: always enabled (FR-CAM-09)
         Positioned(
@@ -417,11 +456,12 @@ class _RoundButton extends StatelessWidget {
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.icon, required this.title, required this.body});
+  const _Message({required this.icon, required this.title, required this.body, this.action});
 
   final IconData icon;
   final String title;
   final String body;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -442,6 +482,7 @@ class _Message extends StatelessWidget {
                 style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text(body, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+            if (action != null) ...[const SizedBox(height: 20), action!],
           ]),
         ),
       ),
@@ -449,9 +490,10 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// SCR-07-1 (phone app): photo analysis of the captured photo. Every line
-/// ML Kit found is a numbered area; tapping one zooms to it and translates
-/// just that area into the app language (FR-OCR-12, FR-OCR-13). Korean
+/// SCR-07-1 (phone app): photo analysis of a captured or chosen photo. Every
+/// line ML Kit found can be tapped on the photo; the tapped line is outlined,
+/// zoomed to and translated into the app language next to it, with details
+/// below (FR-OCR-12, FR-OCR-13). Korean
 /// areas can be saved to My Signs (FR-OCR-10). The photo is shown whole at
 /// first and can be zoomed and moved freely (§2.5).
 class ScanResultPage extends ConsumerStatefulWidget {
@@ -564,6 +606,18 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
               imageSize: r.size,
               areas: [for (final l in r.lines) PhotoArea(l.text, l.box)],
               initial: _largest,
+              calloutBuilder: (context, i) {
+                final line = r.lines[i];
+                final lang = _langFix[i] ?? line.lang;
+                return AreaCallout(
+                  text: line.text,
+                  lang: lang,
+                  target: target,
+                  translation: _translations[i],
+                  pending: context.t('See the translation below.'),
+                  note: lang == 'ko' ? AreaCallout.tipFor(line.text, ref.watch(allCardsProvider), target) : null,
+                );
+              },
               areaBuilder: (context, i) {
                 final line = r.lines[i];
                 final lang = _langFix[i] ?? line.lang;
@@ -574,8 +628,12 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
                     from: lang,
                     to: target,
                     guessed: line.langGuessed && !_langFix.containsKey(i),
-                    onLanguage: (code) => setState(() => _langFix[i] = code),
-                    onTranslated: (t) => _translations[i] = t,
+                    showText: false,
+                    onLanguage: (code) => setState(() {
+                      _langFix[i] = code;
+                      _translations.remove(i);
+                    }),
+                    onTranslated: (t) => setState(() => _translations[i] = t),
                   ),
                   if (lang == 'ko') ...[
                     const SizedBox(height: 8),

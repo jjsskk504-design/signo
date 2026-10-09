@@ -20,6 +20,7 @@ class TranslationCard extends ConsumerStatefulWidget {
     required this.from,
     required this.to,
     this.guessed = false,
+    this.showText = true,
     required this.onLanguage,
     this.onTranslated,
   });
@@ -32,6 +33,9 @@ class TranslationCard extends ConsumerStatefulWidget {
   /// The app language (translation target).
   final String to;
   final bool guessed;
+
+  /// False when the text is already on screen (the photo callout).
+  final bool showText;
   final ValueChanged<String> onLanguage;
 
   /// Receives the translation once it is ready.
@@ -135,7 +139,7 @@ class _TranslationCardState extends ConsumerState<TranslationCard> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
+          if (widget.showText) Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(widget.text, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
@@ -154,7 +158,7 @@ class _TranslationCardState extends ConsumerState<TranslationCard> {
               ),
           ]),
           if (_state != TranslationState.numbers) ...[
-            const SizedBox(height: 6),
+            if (widget.showText) const SizedBox(height: 6),
             PopupMenuButton<String>(
               tooltip: context.t('Change the language'),
               onSelected: widget.onLanguage,
