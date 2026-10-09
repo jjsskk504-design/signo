@@ -208,9 +208,12 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
   }
 
   /// The previous card under the top one while it is pulled right, so the
-  /// card that comes back is the one being uncovered.
-  Widget _buildPrevious(BuildContext context) =>
-      Positioned.fill(child: IgnorePointer(child: widget.previousBuilder!(context)));
+  /// card that comes back is the one being uncovered. Like the next card on
+  /// a left swipe it waits a step back in the stack and grows into place.
+  Widget _buildPrevious(BuildContext context, double progress) => _BackCard(
+        depth: _holdPrevious ? 0 : 1 - progress,
+        child: IgnorePointer(child: widget.previousBuilder!(context)),
+      );
 
   void _onDragEnd(DragEndDetails d) {
     if (_busy) return;
@@ -247,7 +250,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
                 depth: i - progress,
                 child: IgnorePointer(child: widget.cardBuilder(context, i, false)),
               ),
-          if (showPrevious) _buildPrevious(context),
+          if (showPrevious) _buildPrevious(context, progress),
           if (visible > 0 && !_holdPrevious) _buildTop(context, progress, pulling),
         ],
       );
