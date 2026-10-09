@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 /// white cards and pill-shaped controls. Only "what to do now" is green.
 abstract final class AppTheme {
   static const brand = Color(0xFF0A9A00);
-  static const known = Color(0xFF078A00);
-  static const unknown = Color(0xFFF26B00);
+  // Blue and orange: a pair people with colour-blindness still tell apart.
+  // The two answers also differ by icon, word and side.
+  static const known = Color(0xFF1E63D6);
+  static const unknown = Color(0xFFE8590C);
 
   static const _light = ColorScheme(
     brightness: Brightness.light,

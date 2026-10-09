@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
+import '../theme.dart';
 
 /// Lets buttons and keyboard shortcuts drive a [SwipeDeck] (FR-SWP-06).
 class SwipeDeckController {
@@ -252,26 +253,27 @@ class _BackCard extends StatelessWidget {
   }
 }
 
-/// "KNOW ✓" / "DON'T KNOW ✕" stamp that fades in while dragging (FR-SWP-04).
+/// "✓ GOT IT" / "↺ AGAIN" stamp that fades in while dragging (FR-SWP-04),
+/// on the side the card is heading to, above the matching button.
 class _Stamp extends StatelessWidget {
   const _Stamp({required this.known, required this.opacity});
 
   final bool known;
   final double opacity;
 
-  static const knownColor = Color(0xFF078A00);
-  static const unknownColor = Color(0xFFF26B00);
+  static const knownColor = AppTheme.known;
+  static const unknownColor = AppTheme.unknown;
 
   @override
   Widget build(BuildContext context) {
     final color = known ? knownColor : unknownColor;
     return IgnorePointer(
       child: Align(
-        alignment: known ? const Alignment(-0.8, -0.85) : const Alignment(0.8, -0.85),
+        alignment: known ? const Alignment(0.8, -0.85) : const Alignment(-0.8, -0.85),
         child: Opacity(
           opacity: opacity,
           child: Transform.rotate(
-            angle: known ? -0.25 : 0.25,
+            angle: known ? 0.2 : -0.2,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
@@ -282,10 +284,10 @@ class _Stamp extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(known ? Icons.check : Icons.close, color: color, size: 28, weight: 900),
+                  Icon(known ? Icons.check : Icons.replay, color: color, size: 28, weight: 900),
                   const SizedBox(width: 4),
                   Text(
-                    known ? context.t('KNOW') : context.t("DON'T KNOW"),
+                    known ? context.t('GOT IT') : context.t('AGAIN'),
                     style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                   ),
                 ],

@@ -193,7 +193,7 @@ class _AnswerButtons extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _BigButton(color: unknownColor, icon: Icons.close, label: context.t("Don't know"), onPressed: onUnknown),
+            child: _BigButton(color: unknownColor, icon: Icons.replay, label: context.t('Again'), onPressed: onUnknown),
           ),
           const SizedBox(width: 12),
           IconButton.outlined(
@@ -205,7 +205,7 @@ class _AnswerButtons extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: _BigButton(color: knownColor, icon: Icons.check, label: context.t('Know it'), onPressed: onKnown),
+            child: _BigButton(color: knownColor, icon: Icons.check, label: context.t('Got it'), onPressed: onKnown),
           ),
         ],
       ),

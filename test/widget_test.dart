@@ -96,12 +96,12 @@ void main() {
     expect(find.text('1 / 2'), findsOneWidget);
 
     // Answer the other card with the button.
-    await tester.tap(find.text("Don't know"));
+    await tester.tap(find.text('Again'));
     await tester.pumpAndSettle();
 
     // The missed card is shown once more at the end.
     expect(find.text('2 / 3'), findsOneWidget);
-    await tester.tap(find.text('Know it'));
+    await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
 
     expect(find.text('Session complete'), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
     await tester.tap(find.text('Start swiping'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Know it'));
+    await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
     expect(find.text('1 / 2'), findsOneWidget);
 
