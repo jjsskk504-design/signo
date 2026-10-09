@@ -59,10 +59,12 @@ class PhotoExplorer extends StatefulWidget {
 class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderStateMixin {
   final transform = TransformationController();
   late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
-  final _chipScroll = ScrollController();
   Animation<Matrix4>? _tween;
   Size _stage = Size.zero;
   int? _active;
+
+  /// When the last tap hit no text, to say so instead of doing nothing.
+  DateTime? _missedAt;
   bool _userMoved = false;
   // Double-tap is detected from raw pointers so single taps on areas are not
   // held back waiting for a second tap.
@@ -85,7 +87,6 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
   void dispose() {
     _anim.dispose();
     transform.dispose();
-    _chipScroll.dispose();
     super.dispose();
   }
 
@@ -124,10 +125,17 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
   void select(int i) {
     setState(() {
       _active = i;
+      _missedAt = null;
       _userMoved = false;
     });
     _animateTo(_targetFor(i));
-    WidgetsBinding.instance.addPostFrameCallback((_) => _revealChip(i));
+  }
+
+  void _missed() {
+    setState(() {
+      _active = null;
+      _missedAt = DateTime.now();
+    });
   }
 
   void showWhole() {
@@ -166,13 +174,6 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
     }
   }
 
-  final _chipKeys = <int, GlobalKey>{};
-
-  void _revealChip(int i) {
-    final ctx = _chipKeys[i]?.currentContext;
-    if (ctx != null) Scrollable.ensureVisible(ctx, alignment: .5, duration: const Duration(milliseconds: 200));
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -193,6 +194,9 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
             }
           }
           final f = _fitted;
+          // Text is easier to hit than its tight box: grow each touch area a
+          // little (about 8 px on screen at the whole-photo view).
+          const slop = 8.0;
           return ClipRect(
             child: ColoredBox(
               color: const Color(0xFF0B0B0B),
@@ -213,19 +217,25 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                         child: SizedBox.fromSize(
                           size: f,
                           child: Stack(clipBehavior: Clip.none, children: [
-                            Positioned.fill(child: widget.image),
+                            // A tap that misses every text area lands here.
+                            Positioned.fill(
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: _missed,
+                                child: widget.image,
+                              ),
+                            ),
                             for (var a = 0; a < n; a++)
                               Positioned(
-                                left: widget.areas[a].box.left * f.width,
-                                top: widget.areas[a].box.top * f.height,
-                                width: widget.areas[a].box.width * f.width,
-                                height: widget.areas[a].box.height * f.height,
+                                left: widget.areas[a].box.left * f.width - slop,
+                                top: widget.areas[a].box.top * f.height - slop,
+                                width: widget.areas[a].box.width * f.width + slop * 2,
+                                height: widget.areas[a].box.height * f.height + slop * 2,
                                 child: _AreaBox(
                                   key: ValueKey('area-$a'),
-                                  number: a + 1,
                                   label: widget.areas[a].label,
                                   active: a == i,
-                                  dimmed: i != null && a != i,
+                                  inset: slop,
                                   transform: transform,
                                   onTap: () => select(a),
                                 ),
@@ -261,27 +271,29 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (i == null)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Text(
-                    n == 0 ? context.t('No text found in this photo.') : context.t('Tap a numbered area, or pinch and drag to explore the photo.'),
-                    style: theme.textTheme.bodyMedium,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(children: [
+                    Icon(_missedAt == null ? Icons.touch_app_outlined : Icons.info_outline, color: theme.colorScheme.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        n == 0
+                            ? context.t('No text found in this photo.')
+                            : _missedAt != null
+                                ? context.t("There's no recognized text there. Tap right on the letters.")
+                                : context.t('Tap any text in the photo to see what it says.'),
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                  ]),
                 )
               else ...[
                 Row(children: [
-                  _Number(i + 1, active: true),
-                  const SizedBox(width: 8),
-                  Text('${i + 1} / $n', style: theme.textTheme.bodySmall),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: context.t('Previous area'),
-                    onPressed: i > 0 ? () => select(i - 1) : null,
-                    icon: const Icon(Icons.chevron_left),
-                  ),
-                  IconButton(
-                    tooltip: context.t('Next area'),
-                    onPressed: i < n - 1 ? () => select(i + 1) : null,
-                    icon: const Icon(Icons.chevron_right),
+                  Expanded(
+                    child: Text(
+                      context.t('Tap other text to read it.'),
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
                   ),
                   IconButton(tooltip: context.t('Back to the whole photo'), onPressed: showWhole, icon: const Icon(Icons.fit_screen)),
                 ]),
@@ -292,29 +304,6 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                   child: SingleChildScrollView(child: widget.areaBuilder(context, i)),
                 ),
               ],
-              if (n > 0) ...[
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 40,
-                  child: ListView.separated(
-                    controller: _chipScroll,
-                    scrollDirection: Axis.horizontal,
-                    itemCount: n,
-                    separatorBuilder: (context, index) => const SizedBox(width: 6),
-                    itemBuilder: (context, a) => ChoiceChip(
-                      key: _chipKeys.putIfAbsent(a, GlobalKey.new),
-                      avatar: _Number(a + 1, active: a == i, small: true),
-                      label: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 180),
-                        child: Text(widget.areas[a].label, overflow: TextOverflow.ellipsis),
-                      ),
-                      selected: a == i,
-                      showCheckmark: false,
-                      onSelected: (_) => select(a),
-                    ),
-                  ),
-                ),
-              ],
             ]),
           ),
         ),
@@ -323,22 +312,22 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
   }
 }
 
-/// A found area: a box and its number. Line widths and the badge keep the
-/// same on-screen size at any zoom.
+/// A text area: invisible until chosen, then a green box around the text.
+/// The touch area is [inset] larger than the text on every side. Line
+/// widths keep the same on-screen size at any zoom.
 class _AreaBox extends StatelessWidget {
   const _AreaBox({
     super.key,
-    required this.number,
     required this.label,
     required this.active,
-    required this.dimmed,
+    required this.inset,
     required this.transform,
     required this.onTap,
   });
 
-  final int number;
   final String label;
-  final bool active, dimmed;
+  final bool active;
+  final double inset;
   final TransformationController transform;
   final VoidCallback onTap;
 
@@ -347,70 +336,29 @@ class _AreaBox extends StatelessWidget {
     return Semantics(
       button: true,
       selected: active,
-      label: '$number. $label',
+      label: label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedBuilder(
-          animation: transform,
-          builder: (context, _) {
-            final k = transform.value.getMaxScaleOnAxis();
-            return Opacity(
-              opacity: dimmed ? .55 : 1,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: active ? PhotoExplorer._green.withValues(alpha: .16) : Colors.white.withValues(alpha: .06),
-                  border: Border.all(color: active ? PhotoExplorer._green : Colors.white, width: (active ? 2.5 : 2) / k),
-                  borderRadius: BorderRadius.circular(6 / k),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .6), spreadRadius: 1.5 / k)],
-                ),
-                child: Stack(clipBehavior: Clip.none, children: [
-                  Positioned(
-                    left: -9 / k,
-                    top: -9 / k,
-                    child: Transform.scale(
-                      scale: 1 / k,
-                      alignment: Alignment.topLeft,
-                      child: _Number(number, active: active),
+        child: !active
+            ? const SizedBox.expand()
+            : AnimatedBuilder(
+                animation: transform,
+                builder: (context, _) {
+                  final k = transform.value.getMaxScaleOnAxis();
+                  return Padding(
+                    padding: EdgeInsets.all(inset - 3 / k),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: PhotoExplorer._green.withValues(alpha: .16),
+                        border: Border.all(color: PhotoExplorer._green, width: 2.5 / k),
+                        borderRadius: BorderRadius.circular(6 / k),
+                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .6), spreadRadius: 1.5 / k)],
+                      ),
                     ),
-                  ),
-                ]),
+                  );
+                },
               ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _Number extends StatelessWidget {
-  const _Number(this.n, {required this.active, this.small = false});
-
-  final int n;
-  final bool active, small;
-
-  @override
-  Widget build(BuildContext context) {
-    final size = small ? 18.0 : 22.0;
-    return Container(
-      constraints: BoxConstraints(minWidth: size),
-      height: size,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: active ? PhotoExplorer._green : const Color(0xFF111111),
-        borderRadius: BorderRadius.circular(size / 2),
-        border: Border.all(color: active ? const Color(0xFF04210A) : Colors.white, width: 1.5),
-      ),
-      child: Text(
-        '$n',
-        style: TextStyle(
-          color: active ? const Color(0xFF04210A) : Colors.white,
-          fontSize: small ? 10 : 12,
-          fontWeight: FontWeight.w700,
-          height: 1,
-        ),
       ),
     );
   }

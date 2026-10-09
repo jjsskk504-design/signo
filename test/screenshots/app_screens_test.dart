@@ -132,13 +132,17 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('area-6')));
     await tester.pumpAndSettle();
     await shot(tester, '06_photo_area');
-    // The first card of a session varies; step to an area with a word breakdown.
+    // The first card of a session varies; look for an area with a word breakdown.
+    await tester.tap(find.byTooltip('Back to the whole photo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('area-0')));
     await tester.pumpAndSettle();
-    for (var i = 0; i < 12 && find.text('Word by word').evaluate().isEmpty; i++) {
-      final next = find.byTooltip('Next area');
-      if (tester.widget<IconButton>(find.ancestor(of: next, matching: find.byType(IconButton))).onPressed == null) break;
-      await tester.tap(next);
+    for (var i = 1; i < 12 && find.text('Word by word').evaluate().isEmpty; i++) {
+      final area = find.byKey(ValueKey('area-$i'));
+      if (area.evaluate().isEmpty) break;
+      await tester.tap(find.byTooltip('Back to the whole photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(area);
       await tester.pumpAndSettle();
     }
     await shot(tester, '06b_photo_words');

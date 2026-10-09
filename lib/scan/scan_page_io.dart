@@ -543,7 +543,7 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.t('Photo analysis')),
-          if (r.lines.isNotEmpty) Text(context.tn(r.lines.length, '{n} area found', '{n} areas found'), style: theme.textTheme.bodySmall),
+          if (r.lines.isNotEmpty) Text(context.t('Tap text in the photo'), style: theme.textTheme.bodySmall),
         ]),
       ),
       body: r.lines.isEmpty

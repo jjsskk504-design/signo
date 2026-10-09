@@ -52,7 +52,7 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
         titleTextStyle: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.t('Photo analysis')),
-          Text(context.tn(p.areas.length, '{n} area found', '{n} areas found'), style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
+          Text(context.t('Tap text in the photo'), style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
         ]),
       ),
       body: PhotoExplorer(
