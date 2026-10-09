@@ -6,6 +6,7 @@ import 'package:sign_swipe/app.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/sign_card.dart';
 import 'package:sign_swipe/state/providers.dart';
+import 'package:sign_swipe/ui/widgets/card_faces.dart';
 import 'package:sign_swipe/ui/widgets/swipe_deck.dart';
 
 final _decks = [
@@ -101,6 +102,19 @@ void main() {
     await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(-300, 0));
     await tester.pumpAndSettle();
     expect(find.text('1 / 2'), findsOneWidget);
+
+    // Halfway through a right pull the card being uncovered is the
+    // previous one, not the next.
+    final firstCard = topIsGimbap ? 'k1' : 'k2';
+    final secondCard = topIsGimbap ? 'k2' : 'k1';
+    String idOf(Element e) => (e.widget as CardFront).card.id;
+    final pull = await tester.startGesture(tester.getCenter(find.byKey(SwipeDeck.topCardKey)));
+    await pull.moveBy(const Offset(40, 0));
+    await pull.moveBy(const Offset(60, 0));
+    await tester.pump();
+    expect(find.byType(CardFront).evaluate().map(idOf).toSet(), {firstCard, secondCard});
+    await pull.cancel();
+    await tester.pumpAndSettle();
 
     // A right swipe doesn't move on: the previous card comes back.
     await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
