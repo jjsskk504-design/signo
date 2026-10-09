@@ -31,6 +31,82 @@ Color _levelColor(GuidanceLevel l) => switch (l) {
       GuidanceLevel.bad => _bad,
     };
 
+/// The phone app reads photos with ML Kit (camera and gallery).
+const cameraReadingAvailable = true;
+
+/// Home's "Choose a photo": picks a photo, reads its text while saying so,
+/// and opens photo analysis on it, without going through the camera.
+Future<void> readPhotoFromGallery(BuildContext context) async {
+  final scan = ScanController();
+  try {
+    final result = await _pickAndRead(context, scan);
+    if (result == null || !context.mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ScanResultPage(result: result)));
+  } finally {
+    scan.dispose();
+  }
+}
+
+/// Picks a gallery photo and reads it with [scan], showing a "Reading the
+/// text" sheet meanwhile. Null when nothing was picked or it failed (the
+/// user is told).
+Future<CaptureResult?> _pickAndRead(BuildContext context, ScanController scan) async {
+  final XFile? file;
+  try {
+    file = await ImagePicker().pickImage(source: ImageSource.gallery);
+  } catch (_) {
+    if (context.mounted) _say(context, context.t("Couldn't open the photo."));
+    return null;
+  }
+  if (file == null || !context.mounted) return null;
+  final navigator = Navigator.of(context);
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const _ReadingDialog(),
+  );
+  final result = await scan.readFile(file.path);
+  navigator.pop();
+  if (result == null && context.mounted) {
+    _say(context, context.t("Couldn't open the photo. Try another one."));
+  }
+  return result;
+}
+
+void _say(BuildContext context, String message) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(message)));
+
+/// What happens while a photo is read: OCR takes a few seconds.
+class _ReadingDialog extends StatelessWidget {
+  const _ReadingDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return PopScope(
+      canPop: false,
+      child: Dialog(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
+            const SizedBox(width: 16),
+            Flexible(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(context.t('Reading the text…'), style: theme.textTheme.titleMedium),
+                const SizedBox(height: 2),
+                Text(context.t('Finding every line in the photo.'),
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 /// SCR-06: camera with live capture-quality guidance (FR-CAM-01~12).
 class ScanPage extends StatefulWidget {
   const ScanPage({super.key});
@@ -114,22 +190,8 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
 
   /// Opens a photo from the gallery and reads it like a capture.
   Future<void> _pick() async {
-    final XFile? file;
-    try {
-      file = await ImagePicker().pickImage(source: ImageSource.gallery);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t("Couldn't open the photo."))));
-      }
-      return;
-    }
-    if (file == null || !mounted) return;
-    final result = await _scan.readFile(file.path);
-    if (!mounted) return;
-    if (result == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t("Couldn't open the photo."))));
-      return;
-    }
+    final result = await _pickAndRead(context, _scan);
+    if (result == null || !mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ScanResultPage(result: result)));
     if (mounted) await _scan.resume();
   }

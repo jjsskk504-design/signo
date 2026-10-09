@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
+import '../theme.dart';
 
 /// Lets buttons and keyboard shortcuts drive a [SwipeDeck] (FR-SWP-06).
 class SwipeDeckController {
@@ -259,8 +260,8 @@ class _Stamp extends StatelessWidget {
   final bool known;
   final double opacity;
 
-  static const knownColor = Color(0xFF078A00);
-  static const unknownColor = Color(0xFFF26B00);
+  static const knownColor = AppTheme.known;
+  static const unknownColor = AppTheme.unknown;
 
   @override
   Widget build(BuildContext context) {

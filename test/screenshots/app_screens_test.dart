@@ -101,7 +101,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Getting Around'), 200);
+    await tester.scrollUntilVisible(find.text('Getting Around'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Getting Around'));
     await tester.pumpAndSettle();
     await shot(tester, '08_deck');
@@ -113,7 +113,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Health & Medical'), 200);
+    await tester.scrollUntilVisible(find.text('Health & Medical'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Health & Medical'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Study this deck'));
@@ -179,7 +179,7 @@ void main() {
     await tester.pumpAndSettle();
     await lang('ja');
     await shot(tester, '10_home_ja');
-    await tester.scrollUntilVisible(find.text('メニュー・注文'), 200);
+    await tester.scrollUntilVisible(find.text('メニュー・注文'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('メニュー・注文'));
     await tester.pumpAndSettle();
     await shot(tester, '11_deck_ja');
@@ -194,7 +194,7 @@ void main() {
     await tester.pumpAndSettle();
     await lang('vi');
     await shot(tester, '14_home_vi');
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.tap(find.byIcon(Icons.tune));
     await tester.pumpAndSettle();
     await shot(tester, '15_settings_vi');
   }, skip: !enabled);

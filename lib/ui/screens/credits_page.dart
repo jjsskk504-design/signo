@@ -56,7 +56,7 @@ class PhotoCreditsPage extends ConsumerWidget {
                           const SizedBox(height: 2),
                           Text('${credit.artist} · ${credit.license}', style: theme.textTheme.bodySmall),
                           if (credit.page != null)
-                            Text(credit.page!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
+                            Text(credit.page!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.secondary)),
                           if (credit.licenseUrl != null)
                             Text(credit.licenseUrl!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                         ]),

@@ -82,7 +82,7 @@ class _SignEditorState extends State<_SignEditor> {
         const SizedBox(height: 6),
         Text(
           _valid ? const Romanizer().romanize(_ko.text.trim()) : '—',
-          style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary),
+          style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.secondary),
         ),
         const SizedBox(height: 14),
         TextField(

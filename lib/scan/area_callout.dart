@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/romanizer.dart';
 import '../l10n/strings.dart';
 import '../models/sign_card.dart';
 import '../state/tts.dart';
+import '../ui/theme.dart';
 
-/// The short reading shown next to tapped text in photo analysis: the text
-/// as written, how to say it (Korean), what it means in the app language
-/// and, when known, a sentence on what it is for. Details such as the word
-/// breakdown stay in the panel below the photo.
+/// The reading card beside tapped text in photo analysis, in the order a
+/// visitor needs it: what it means (largest), the text as written with how
+/// to say it, then what it is for in context. Only actions that work are
+/// offered: hear it (Korean) and copy it.
 class AreaCallout extends ConsumerWidget {
   const AreaCallout({
     super.key,
@@ -56,7 +58,8 @@ class AreaCallout extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final scheme = theme.colorScheme;
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
     final korean = lang == 'ko';
     final inEnglish = lang != null && lang == target && lang != 'en' ? english : null;
     final meaning = lang != null && lang != target ? translation : inEnglish;
@@ -67,45 +70,71 @@ class AreaCallout extends ConsumerWidget {
             : lang == target
                 ? context.t('Already in your language')
                 : pending;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Flexible(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(text, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2)),
-            if (korean)
-              Text(const Romanizer().romanize(text),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700)),
+    final romanized = korean ? const Romanizer().romanize(text) : null;
+
+    final original = Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      Flexible(
+        child: Text.rich(
+          TextSpan(children: [
+            TextSpan(
+              text: text,
+              style: (meaning == null ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)
+                  ?.copyWith(fontWeight: FontWeight.w800, height: 1.25),
+            ),
+            if (romanized != null) ...[
+              const TextSpan(text: '  '),
+              TextSpan(
+                text: romanized,
+                style: theme.textTheme.bodyMedium?.copyWith(color: scheme.secondary, fontWeight: FontWeight.w600),
+              ),
+            ],
           ]),
         ),
-        if (korean) ...[
-          const SizedBox(width: 6),
-          IconButton.filledTonal(
-            visualDensity: VisualDensity.compact,
-            tooltip: context.t('Play pronunciation'),
-            icon: const Icon(Icons.volume_up, size: 20),
-            onPressed: () => ref.read(pronouncerProvider).speak(text),
-          ),
-        ],
-      ]),
-      const SizedBox(height: 6),
-      if (meaning != null)
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 3, right: 6),
-            child: Icon(Icons.arrow_forward, size: 18, color: theme.colorScheme.primary),
-          ),
-          Flexible(child: Text(meaning, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-          if (inEnglish != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 8, top: 3),
-              child: Text(languageNameIn(context.lang, 'en'),
-                  style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            ),
-        ]),
+      ),
+      if (korean)
+        IconButton(
+          tooltip: context.t('Play pronunciation'),
+          icon: const Icon(Icons.volume_up_outlined, size: 22),
+          onPressed: () => ref.read(pronouncerProvider).speak(text),
+        ),
+    ]);
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      if (meaning != null) ...[
+        if (inEnglish != null) Text(languageNameIn(context.lang, 'en').toUpperCase(), style: AppTheme.kicker(context)),
+        Semantics(
+          liveRegion: true,
+          child: Text(meaning, style: theme.textTheme.headlineSmall?.copyWith(height: 1.15)),
+        ),
+        const SizedBox(height: AppTheme.s1),
+      ],
+      original,
       if (status != null) Text(status, style: muted),
       if (note != null && note!.isNotEmpty) ...[
-        const SizedBox(height: 6),
-        Text(note!, style: theme.textTheme.bodyMedium?.copyWith(height: 1.35)),
+        const SizedBox(height: AppTheme.s2),
+        Text(note!, style: theme.textTheme.bodyMedium),
+      ],
+      if (meaning != null) ...[
+        const SizedBox(height: AppTheme.s1),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(44, 40),
+              foregroundColor: scheme.onSurfaceVariant,
+              textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            icon: const Icon(Icons.copy_rounded, size: 16),
+            label: Text(context.t('Copy')),
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: '$text — $meaning'));
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(context.t('Copied')), duration: const Duration(seconds: 1)));
+            },
+          ),
+        ),
       ],
     ]);
   }

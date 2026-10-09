@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 
+/// The web build can't read photos (no ML Kit in the browser), so home shows
+/// the bundled real photos instead of camera and gallery buttons.
+const cameraReadingAvailable = false;
+
+/// Not available on the web; kept so callers compile on every platform.
+Future<void> readPhotoFromGallery(BuildContext context) async {}
+
 /// Web build: the camera scanner needs the phone app (ML Kit and device
 /// sensors are not available in the browser build).
 class ScanPage extends StatelessWidget {

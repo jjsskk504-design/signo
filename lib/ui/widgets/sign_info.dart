@@ -51,7 +51,7 @@ class SignInfo extends ConsumerWidget {
         Text(
           card.romanization,
           textAlign: align,
-          style: theme.textTheme.titleMedium?.copyWith(color: scheme.primary, letterSpacing: 0.5),
+          style: theme.textTheme.titleMedium?.copyWith(color: scheme.secondary, letterSpacing: 0.5),
         ),
         const SizedBox(height: 14),
         Text(
@@ -142,7 +142,7 @@ class StatusChip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final (label, bg, fg) = switch (status) {
       SignStatus.fresh => (context.t('New'), scheme.surfaceContainerHigh, scheme.onSurfaceVariant),
-      SignStatus.learning => (context.t('Learning'), const Color(0xFFFFE6D1), const Color(0xFF8A3B00)),
+      SignStatus.learning => (context.t('Learning'), scheme.tertiaryContainer, scheme.onTertiaryContainer),
       SignStatus.known => (context.t('Known'), scheme.primaryContainer, scheme.onPrimaryContainer),
       SignStatus.mastered => (context.t('Mastered'), scheme.primary, scheme.onPrimary),
     };

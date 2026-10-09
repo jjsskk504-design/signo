@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.text('Start learning'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Start swiping'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
     expect(find.text('Food & Cafés'), findsOneWidget);
   });
 
@@ -80,7 +80,7 @@ void main() {
     await pumpApp(tester);
     expect(find.text('0 to review · 2 new'), findsOneWidget);
 
-    await tester.tap(find.text('Start swiping'));
+    await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
     expect(find.text('0 / 2'), findsOneWidget);
 
@@ -111,14 +111,13 @@ void main() {
     await tester.tap(find.text('Back to home'));
     await tester.pumpAndSettle();
     expect(find.text('3/20'), findsOneWidget);
-    // The streak flame is lit once today's study has started.
-    final flame = tester.widget<Icon>(find.byIcon(Icons.local_fire_department));
-    expect(flame.color, const Color(0xFFFF6A3D));
+    // The streak starts once today's study has started.
+    expect(find.text('1 day streak'), findsOneWidget);
   });
 
   testWidgets('a short drag snaps back without answering', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('Start swiping'));
+    await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
 
     await tester.timedDrag(find.byKey(SwipeDeck.topCardKey), const Offset(60, 0), const Duration(milliseconds: 600));
@@ -128,7 +127,7 @@ void main() {
 
   testWidgets('undo brings the last card back', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('Start swiping'));
+    await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Know it'));

@@ -66,7 +66,7 @@ class CardFront extends ConsumerWidget {
                 if (showHint)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(card.romanization, style: theme.textTheme.titleMedium),
+                    child: Text(card.romanization, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.secondary)),
                   ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
