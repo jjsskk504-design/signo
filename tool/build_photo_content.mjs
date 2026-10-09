@@ -5,8 +5,12 @@
 // SCENES, SIGN_TR) and tool/content/area_notes.mjs, and writes
 //   assets/photos/<key>.jpg          the card photos
 //   assets/content/photos.json       credits, size and readable areas per photo
-//   assets/content/decks.json        each card with a photo gets "photo": <key>
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+//   assets/content/decks.json        each card with a photo gets "photo": <key>,
+//                                    and each card with a picture in
+//                                    assets/cards/<deck>/<card id>.jpg gets
+//                                    "imageAsset" (shown whole instead of the
+//                                    drawn signboard)
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -108,13 +112,30 @@ writeFileSync(join(root, 'assets', 'content', 'photos.json'), JSON.stringify({ v
 
 const decksPath = join(root, 'assets', 'content', 'decks.json');
 // Edit the text in place so the hand-kept layout of decks.json stays as is.
-let linked = 0;
+const cardsDir = join(root, 'assets', 'cards');
+const pictures = {};
+if (existsSync(cardsDir)) {
+  for (const deck of readdirSync(cardsDir)) {
+    for (const file of readdirSync(join(cardsDir, deck))) {
+      const m = file.match(/^(.+)\.(jpe?g|png|webp)$/i);
+      if (m) pictures[m[1]] = `assets/cards/${deck}/${file}`;
+    }
+  }
+}
+let linked = 0, pictured = 0;
 const text = readFileSync(decksPath, 'utf8')
   .replace(/"photo": "[^"]*", /g, '')
+  .replace(/"imageAsset": "[^"]*", /g, '')
   .replace(/"id": "([^"]+)", /g, (m, id) => {
-    if (!CARD_PHOTO[id]) return m;
-    linked++;
-    return `${m}"photo": "${CARD_PHOTO[id].p}", `;
+    let out = m;
+    if (CARD_PHOTO[id]) {
+      linked++;
+      out += `"photo": "${CARD_PHOTO[id].p}", `;
+    } else if (pictures[id]) {
+      pictured++;
+      out += `"imageAsset": "${pictures[id]}", `;
+    }
+    return out;
   });
 writeFileSync(decksPath, text);
-console.log(`${keys.length} photos, ${linked} cards linked`);
+console.log(`${keys.length} photos, ${linked} cards linked, ${pictured} card pictures`);
