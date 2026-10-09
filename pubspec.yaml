@@ -36,3 +36,10 @@ flutter:
     - assets/sounds/
     - assets/photos/
     - assets/cards/transit/
+    - assets/cards/food/
+    - assets/cards/menu/
+    - assets/cards/notices/
+    - assets/cards/pay/
+    - assets/cards/services/
+    - assets/cards/medical/
+    - assets/cards/travel/

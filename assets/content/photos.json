@@ -3253,6 +3253,4188 @@
      ]
     }
    ]
+  },
+  "svc-noraebang": {
+   "asset": "assets/cards/services/svc-noraebang.jpg",
+   "width": 416,
+   "height": 240,
+   "areas": [
+    {
+     "text": "노래방",
+     "lang": "ko",
+     "tr": {
+      "en": "Karaoke room",
+      "ja": "カラオケ(ノレバン)",
+      "zh": "练歌房、KTV",
+      "vi": "Phòng karaoke"
+     },
+     "box": [
+      0.1875,
+      0.0167,
+      0.0769,
+      0.3333
+     ]
+    },
+    {
+     "text": "노래방",
+     "lang": "ko",
+     "tr": {
+      "en": "Karaoke room",
+      "ja": "カラオケ(ノレバン)",
+      "zh": "练歌房、KTV",
+      "vi": "Phòng karaoke"
+     },
+     "box": [
+      0.4327,
+      0.125,
+      0.4327,
+      0.2292
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Music notes: a singing room",
+      "ja": "音符:カラオケ",
+      "zh": "音符:练歌房",
+      "vi": "Nốt nhạc: phòng hát",
+      "ko": "음표: 노래방"
+     },
+     "box": [
+      0.8462,
+      0.5625,
+      0.0865,
+      0.4167
+     ]
+    },
+    {
+     "text": "노래방",
+     "lang": "ko",
+     "tr": {
+      "en": "Karaoke room",
+      "ja": "カラオケ(ノレバン)",
+      "zh": "练歌房、KTV",
+      "vi": "Phòng karaoke"
+     },
+     "box": [
+      0.3462,
+      0.5833,
+      0.0577,
+      0.3958
+     ]
+    }
+   ]
+  },
+  "svc-mateu": {
+   "asset": "assets/cards/services/svc-mateu.jpg",
+   "width": 416,
+   "height": 240,
+   "areas": [
+    {
+     "text": "마트",
+     "lang": "ko",
+     "tr": {
+      "en": "Supermarket",
+      "ja": "スーパー",
+      "zh": "超市",
+      "vi": "Siêu thị"
+     },
+     "box": [
+      0.3606,
+      0.1667,
+      0.2404,
+      0.2292
+     ]
+    }
+   ]
+  },
+  "svc-mogyoktang": {
+   "asset": "assets/cards/services/svc-mogyoktang.jpg",
+   "width": 417,
+   "height": 240,
+   "areas": [
+    {
+     "text": "목욕탕",
+     "lang": "ko",
+     "tr": {
+      "en": "Public bathhouse",
+      "ja": "銭湯",
+      "zh": "公共澡堂",
+      "vi": "Nhà tắm công cộng"
+     },
+     "box": [
+      0.0911,
+      0,
+      0.0767,
+      0.4667
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Hot spring symbol: bathhouse or sauna",
+      "ja": "温泉マーク:銭湯・サウナ",
+      "zh": "温泉标志:澡堂、桑拿",
+      "vi": "Biểu tượng suối nước nóng: nhà tắm, xông hơi",
+      "ko": "온천 표시: 목욕탕·사우나"
+     },
+     "box": [
+      0.7914,
+      0.1583,
+      0.1151,
+      0.2
+     ]
+    },
+    {
+     "text": "목욕탕",
+     "lang": "ko",
+     "tr": {
+      "en": "Public bathhouse",
+      "ja": "銭湯",
+      "zh": "公共澡堂",
+      "vi": "Nhà tắm công cộng"
+     },
+     "box": [
+      0.3357,
+      0.1667,
+      0.3837,
+      0.25
+     ]
+    },
+    {
+     "text": "목욕탕",
+     "lang": "ko",
+     "tr": {
+      "en": "Public bathhouse",
+      "ja": "銭湯",
+      "zh": "公共澡堂",
+      "vi": "Nhà tắm công cộng"
+     },
+     "box": [
+      0.4748,
+      0.7,
+      0.1727,
+      0.1083
+     ]
+    }
+   ]
+  },
+  "svc-miyongsil": {
+   "asset": "assets/cards/services/svc-miyongsil.jpg",
+   "width": 405,
+   "height": 240,
+   "areas": [
+    {
+     "text": "미용실",
+     "lang": "ko",
+     "tr": {
+      "en": "Hair salon",
+      "ja": "美容院",
+      "zh": "美发店",
+      "vi": "Tiệm làm tóc"
+     },
+     "box": [
+      0.3457,
+      0.1875,
+      0.3457,
+      0.2292
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Scissors: hair salon",
+      "ja": "はさみ:美容室",
+      "zh": "剪刀:美发店",
+      "vi": "Cái kéo: tiệm làm tóc",
+      "ko": "가위: 미용실"
+     },
+     "box": [
+      0.7654,
+      0.2292,
+      0.0691,
+      0.1458
+     ]
+    },
+    {
+     "text": "커트 염색 펌",
+     "lang": "ko",
+     "tr": {
+      "en": "Haircut · hair colouring · perm",
+      "ja": "カット・カラー・パーマ",
+      "zh": "剪发·染发·烫发",
+      "vi": "Cắt · nhuộm · uốn tóc"
+     },
+     "box": [
+      0.158,
+      0.75,
+      0.1136,
+      0.2583
+     ]
+    }
+   ]
+  },
+  "svc-budongsan": {
+   "asset": "assets/cards/services/svc-budongsan.jpg",
+   "width": 415,
+   "height": 226,
+   "areas": [
+    {
+     "text": "부동산",
+     "lang": "ko",
+     "tr": {
+      "en": "Real estate agency",
+      "ja": "不動産屋",
+      "zh": "房地产中介",
+      "vi": "Văn phòng bất động sản"
+     },
+     "box": [
+      0.1325,
+      0.1327,
+      0.0964,
+      0.4646
+     ]
+    },
+    {
+     "text": "부동산",
+     "lang": "ko",
+     "tr": {
+      "en": "Real estate agency",
+      "ja": "不動産屋",
+      "zh": "房地产中介",
+      "vi": "Văn phòng bất động sản"
+     },
+     "box": [
+      0.3614,
+      0.1549,
+      0.3855,
+      0.2434
+     ]
+    },
+    {
+     "text": "매매 전세 월세",
+     "lang": "ko",
+     "tr": {
+      "en": "For sale · jeonse (lump-sum deposit lease) · monthly rent",
+      "ja": "売買・チョンセ(保証金賃貸)・月払い家賃",
+      "zh": "买卖·全租·月租",
+      "vi": "Mua bán · thuê jeonse (đặt cọc lớn) · thuê tháng"
+     },
+     "box": [
+      0.7181,
+      0.531,
+      0.1398,
+      0.4071
+     ]
+    }
+   ]
+  },
+  "svc-seojeom": {
+   "asset": "assets/cards/services/svc-seojeom.jpg",
+   "width": 415,
+   "height": 226,
+   "areas": [
+    {
+     "text": "서점",
+     "lang": "ko",
+     "tr": {
+      "en": "Bookstore",
+      "ja": "書店",
+      "zh": "书店",
+      "vi": "Hiệu sách"
+     },
+     "box": [
+      0.3759,
+      0.115,
+      0.2699,
+      0.2566
+     ]
+    },
+    {
+     "text": "서점",
+     "lang": "ko",
+     "tr": {
+      "en": "Bookstore",
+      "ja": "書店",
+      "zh": "书店",
+      "vi": "Hiệu sách"
+     },
+     "box": [
+      0.7229,
+      0.8319,
+      0.0867,
+      0.1416
+     ]
+    }
+   ]
+  },
+  "svc-setakso": {
+   "asset": "assets/cards/services/svc-setakso.jpg",
+   "width": 417,
+   "height": 226,
+   "areas": [
+    {
+     "text": "세탁소",
+     "lang": "ko",
+     "tr": {
+      "en": "Laundry, dry cleaner",
+      "ja": "クリーニング店",
+      "zh": "洗衣店",
+      "vi": "Tiệm giặt ủi"
+     },
+     "box": [
+      0.3357,
+      0.0973,
+      0.3165,
+      0.2035
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Clothes hanger: laundry",
+      "ja": "ハンガー:クリーニング店",
+      "zh": "衣架:洗衣店",
+      "vi": "Móc áo: tiệm giặt",
+      "ko": "옷걸이: 세탁소"
+     },
+     "box": [
+      0.7146,
+      0.1106,
+      0.1151,
+      0.1593
+     ]
+    },
+    {
+     "text": "세탁소",
+     "lang": "ko",
+     "tr": {
+      "en": "Laundry, dry cleaner",
+      "ja": "クリーニング店",
+      "zh": "洗衣店",
+      "vi": "Tiệm giặt ủi"
+     },
+     "box": [
+      0.0719,
+      0.1681,
+      0.0671,
+      0.3717
+     ]
+    },
+    {
+     "text": "세탁 드라이클리닝 수선",
+     "lang": "ko",
+     "tr": {
+      "en": "Laundry · dry cleaning · alterations",
+      "ja": "洗濯・ドライクリーニング・お直し",
+      "zh": "洗衣·干洗·修改",
+      "vi": "Giặt · giặt khô · sửa đồ"
+     },
+     "box": [
+      0.3549,
+      0.5841,
+      0.2014,
+      0.3982
+     ]
+    }
+   ]
+  },
+  "svc-sijang": {
+   "asset": "assets/cards/services/svc-sijang.jpg",
+   "width": 406,
+   "height": 226,
+   "areas": [
+    {
+     "text": "시장",
+     "lang": "ko",
+     "tr": {
+      "en": "Market",
+      "ja": "市場",
+      "zh": "市场",
+      "vi": "Chợ"
+     },
+     "box": [
+      0.431,
+      0.0885,
+      0.2266,
+      0.2478
+     ]
+    },
+    {
+     "text": "시장",
+     "lang": "ko",
+     "tr": {
+      "en": "Market",
+      "ja": "市場",
+      "zh": "市场",
+      "vi": "Chợ"
+     },
+     "box": [
+      0.1675,
+      0.1239,
+      0.069,
+      0.3186
+     ]
+    }
+   ]
+  },
+  "svc-ucheguk": {
+   "asset": "assets/cards/services/svc-ucheguk.jpg",
+   "width": 416,
+   "height": 233,
+   "areas": [
+    {
+     "text": "KOREA POST",
+     "lang": "en",
+     "tr": {
+      "en": "Korea Post",
+      "ja": "韓国郵便",
+      "zh": "韩国邮政",
+      "vi": "Bưu điện Hàn Quốc",
+      "ko": "우체국"
+     },
+     "box": [
+      0.1635,
+      0.0429,
+      0.2596,
+      0.2661
+     ]
+    },
+    {
+     "text": "우체국",
+     "lang": "ko",
+     "tr": {
+      "en": "Post office",
+      "ja": "郵便局",
+      "zh": "邮局",
+      "vi": "Bưu điện"
+     },
+     "box": [
+      0.4688,
+      0.0429,
+      0.3173,
+      0.2232
+     ]
+    },
+    {
+     "text": "우편",
+     "lang": "ko",
+     "tr": {
+      "en": "Mail (post box)",
+      "ja": "郵便(ポスト)",
+      "zh": "邮件(邮筒)",
+      "vi": "Thư (hòm thư)"
+     },
+     "box": [
+      0.7644,
+      0.6781,
+      0.0817,
+      0.1888
+     ]
+    }
+   ]
+  },
+  "svc-eunhaeng": {
+   "asset": "assets/cards/services/svc-eunhaeng.jpg",
+   "width": 415,
+   "height": 233,
+   "areas": [
+    {
+     "text": "은행",
+     "lang": "ko",
+     "tr": {
+      "en": "Bank",
+      "ja": "銀行",
+      "zh": "银行",
+      "vi": "Ngân hàng"
+     },
+     "box": [
+      0.4337,
+      0.1931,
+      0.241,
+      0.2232
+     ]
+    }
+   ]
+  },
+  "svc-jjimjilbang": {
+   "asset": "assets/cards/services/svc-jjimjilbang.jpg",
+   "width": 417,
+   "height": 233,
+   "areas": [
+    {
+     "text": "찜질방",
+     "lang": "ko",
+     "tr": {
+      "en": "Jjimjilbang — Korean sauna and spa",
+      "ja": "チムジルバン(韓国式サウナ)",
+      "zh": "汗蒸幕(韩式桑拿)",
+      "vi": "Jjimjilbang — phòng xông hơi kiểu Hàn"
+     },
+     "box": [
+      0.4676,
+      0.1202,
+      0.3261,
+      0.2403
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Hot spring symbol: bathhouse or sauna",
+      "ja": "温泉マーク:銭湯・サウナ",
+      "zh": "温泉标志:澡堂、桑拿",
+      "vi": "Biểu tượng suối nước nóng: nhà tắm, xông hơi",
+      "ko": "온천 표시: 목욕탕·사우나"
+     },
+     "box": [
+      0.2782,
+      0.1459,
+      0.1295,
+      0.206
+     ]
+    },
+    {
+     "text": "찜질방",
+     "lang": "ko",
+     "tr": {
+      "en": "Jjimjilbang — Korean sauna and spa",
+      "ja": "チムジルバン(韓国式サウナ)",
+      "zh": "汗蒸幕(韩式桑拿)",
+      "vi": "Jjimjilbang — phòng xông hơi kiểu Hàn"
+     },
+     "box": [
+      0.2206,
+      0.5665,
+      0.1055,
+      0.4292
+     ]
+    },
+    {
+     "text": "24시 사우나 찜질방 헬스",
+     "lang": "ko",
+     "tr": {
+      "en": "24 hours: sauna, jjimjilbang, gym",
+      "ja": "24時間:サウナ・チムジルバン・ジム",
+      "zh": "24小时:桑拿、汗蒸房、健身",
+      "vi": "24 giờ: xông hơi, jjimjilbang, phòng gym"
+     },
+     "box": [
+      0.7722,
+      0.6009,
+      0.1295,
+      0.3948
+     ]
+    }
+   ]
+  },
+  "svc-hwajangpum": {
+   "asset": "assets/cards/services/svc-hwajangpum.jpg",
+   "width": 406,
+   "height": 233,
+   "areas": [
+    {
+     "text": "화장품",
+     "lang": "ko",
+     "tr": {
+      "en": "Cosmetics",
+      "ja": "化粧品",
+      "zh": "化妆品",
+      "vi": "Mỹ phẩm"
+     },
+     "box": [
+      0.4803,
+      0.1202,
+      0.3498,
+      0.2403
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Flower logo of the cosmetics shop",
+      "ja": "コスメ店の花のロゴ",
+      "zh": "化妆品店的花朵标志",
+      "vi": "Logo hoa của tiệm mỹ phẩm",
+      "ko": "화장품 가게의 꽃 로고"
+     },
+     "box": [
+      0.3153,
+      0.1288,
+      0.1133,
+      0.206
+     ]
+    },
+    {
+     "text": "SALE 50%",
+     "lang": "en",
+     "tr": {
+      "en": "50% off sale",
+      "ja": "50%オフ セール",
+      "zh": "五折促销",
+      "vi": "Giảm giá 50%",
+      "ko": "50% 세일"
+     },
+     "box": [
+      0.1823,
+      0.6352,
+      0.0936,
+      0.2232
+     ]
+    },
+    {
+     "text": "SALE 50%",
+     "lang": "en",
+     "tr": {
+      "en": "50% off sale",
+      "ja": "50%オフ セール",
+      "zh": "五折促销",
+      "vi": "Giảm giá 50%",
+      "ko": "50% 세일"
+     },
+     "box": [
+      0.7094,
+      0.6953,
+      0.0936,
+      0.1888
+     ]
+    }
+   ]
+  },
+  "svc-hwanjeon": {
+   "asset": "assets/cards/services/svc-hwanjeon.jpg",
+   "width": 499,
+   "height": 226,
+   "areas": [
+    {
+     "text": "환전",
+     "lang": "ko",
+     "tr": {
+      "en": "Currency exchange",
+      "ja": "両替",
+      "zh": "货币兑换",
+      "vi": "Đổi tiền"
+     },
+     "box": [
+      0.2725,
+      0.0531,
+      0.2244,
+      0.2478
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Dollar, yen and euro signs",
+      "ja": "ドル・円・ユーロの記号",
+      "zh": "美元、日元、欧元符号",
+      "vi": "Ký hiệu đô la, yên, euro",
+      "ko": "달러·엔·유로 기호"
+     },
+     "box": [
+      0.5691,
+      0.0664,
+      0.1683,
+      0.177
+     ]
+    },
+    {
+     "text": "환전",
+     "lang": "ko",
+     "tr": {
+      "en": "Currency exchange",
+      "ja": "両替",
+      "zh": "货币兑换",
+      "vi": "Đổi tiền"
+     },
+     "box": [
+      0.8898,
+      0.177,
+      0.0641,
+      0.4513
+     ]
+    },
+    {
+     "text": "환율안내",
+     "lang": "ko",
+     "tr": {
+      "en": "Exchange rates",
+      "ja": "為替レート案内",
+      "zh": "汇率",
+      "vi": "Tỷ giá"
+     },
+     "box": [
+      0.4449,
+      0.4336,
+      0.1483,
+      0.0973
+     ]
+    },
+    {
+     "text": "USD 1,332",
+     "lang": "en",
+     "tr": {
+      "en": "US dollar: ₩1,332",
+      "ja": "米ドル:1,332ウォン",
+      "zh": "美元:1,332韩元",
+      "vi": "Đô la Mỹ: 1.332 won",
+      "ko": "미국 달러 1,332원"
+     },
+     "box": [
+      0.4248,
+      0.5133,
+      0.1764,
+      0.0973
+     ]
+    },
+    {
+     "text": "환전",
+     "lang": "ko",
+     "tr": {
+      "en": "Currency exchange",
+      "ja": "両替",
+      "zh": "货币兑换",
+      "vi": "Đổi tiền"
+     },
+     "box": [
+      0.6894,
+      0.531,
+      0.0962,
+      0.0973
+     ]
+    },
+    {
+     "text": "MONEY EXCHANGE",
+     "lang": "en",
+     "tr": {
+      "en": "Money exchange",
+      "ja": "両替",
+      "zh": "货币兑换",
+      "vi": "Đổi tiền",
+      "ko": "환전"
+     },
+     "box": [
+      0.1964,
+      0.6106,
+      0.2565,
+      0.0885
+     ]
+    },
+    {
+     "text": "JPY 915",
+     "lang": "en",
+     "tr": {
+      "en": "Japanese yen (per 100): ₩915",
+      "ja": "日本円(100円):915ウォン",
+      "zh": "日元(100日元):915韩元",
+      "vi": "Yên Nhật (100 yên): 915 won",
+      "ko": "일본 엔(100엔) 915원"
+     },
+     "box": [
+      0.4248,
+      0.615,
+      0.1764,
+      0.0973
+     ]
+    },
+    {
+     "text": "해외송금",
+     "lang": "ko",
+     "tr": {
+      "en": "Overseas money transfer",
+      "ja": "海外送金",
+      "zh": "海外汇款",
+      "vi": "Chuyển tiền ra nước ngoài"
+     },
+     "box": [
+      0.6894,
+      0.6327,
+      0.1363,
+      0.0973
+     ]
+    },
+    {
+     "text": "CNY 188",
+     "lang": "en",
+     "tr": {
+      "en": "Chinese yuan: ₩188",
+      "ja": "人民元:188ウォン",
+      "zh": "人民币:188韩元",
+      "vi": "Nhân dân tệ: 188 won",
+      "ko": "중국 위안 188원"
+     },
+     "box": [
+      0.4248,
+      0.7168,
+      0.1764,
+      0.0973
+     ]
+    },
+    {
+     "text": "외화지폐",
+     "lang": "ko",
+     "tr": {
+      "en": "Foreign banknotes",
+      "ja": "外貨紙幣",
+      "zh": "外币纸币",
+      "vi": "Tiền giấy ngoại tệ"
+     },
+     "box": [
+      0.6894,
+      0.7345,
+      0.1363,
+      0.0973
+     ]
+    },
+    {
+     "text": "EUR 1,445",
+     "lang": "en",
+     "tr": {
+      "en": "Euro: ₩1,445",
+      "ja": "ユーロ:1,445ウォン",
+      "zh": "欧元:1,445韩元",
+      "vi": "Euro: 1.445 won",
+      "ko": "유로 1,445원"
+     },
+     "box": [
+      0.4248,
+      0.8186,
+      0.1764,
+      0.0973
+     ]
+    }
+   ]
+  },
+  "pay-myeonse": {
+   "asset": "assets/cards/pay/pay-myeonse.jpg",
+   "width": 354,
+   "height": 268,
+   "areas": [
+    {
+     "text": "면세",
+     "lang": "ko",
+     "tr": {
+      "en": "Tax-free, duty-free",
+      "ja": "免税",
+      "zh": "免税",
+      "vi": "Miễn thuế"
+     },
+     "box": [
+      0.4237,
+      0.2799,
+      0.3729,
+      0.3433
+     ]
+    }
+   ]
+  },
+  "pay-beureikeutaim": {
+   "asset": "assets/cards/pay/pay-beureikeutaim.jpg",
+   "width": 359,
+   "height": 268,
+   "areas": [
+    {
+     "text": "브레이크 타임",
+     "lang": "ko",
+     "tr": {
+      "en": "Break time — closed between lunch and dinner",
+      "ja": "ブレイクタイム(昼と夜の間の休憩)",
+      "zh": "午休时间(午晚餐之间不营业)",
+      "vi": "Giờ nghỉ giữa trưa và tối"
+     },
+     "box": [
+      0.2061,
+      0.4627,
+      0.6518,
+      0.2164
+     ]
+    }
+   ]
+  },
+  "pay-seil": {
+   "asset": "assets/cards/pay/pay-seil.jpg",
+   "width": 359,
+   "height": 268,
+   "areas": [
+    {
+     "text": "세일",
+     "lang": "ko",
+     "tr": {
+      "en": "Sale",
+      "ja": "セール",
+      "zh": "促销",
+      "vi": "Giảm giá (sale)"
+     },
+     "box": [
+      0.3565,
+      0.3507,
+      0.3175,
+      0.3657
+     ]
+    }
+   ]
+  },
+  "pay-yeonjungmuhyu": {
+   "asset": "assets/cards/pay/pay-yeonjungmuhyu.jpg",
+   "width": 354,
+   "height": 268,
+   "areas": [
+    {
+     "text": "연중무휴",
+     "lang": "ko",
+     "tr": {
+      "en": "Open every day of the year",
+      "ja": "年中無休",
+      "zh": "全年无休",
+      "vi": "Mở cửa quanh năm"
+     },
+     "box": [
+      0.2655,
+      0.3545,
+      0.5141,
+      0.3209
+     ]
+    }
+   ]
+  },
+  "pay-yeongsujeung": {
+   "asset": "assets/cards/pay/pay-yeongsujeung.jpg",
+   "width": 354,
+   "height": 259,
+   "areas": [
+    {
+     "text": "영수증",
+     "lang": "ko",
+     "tr": {
+      "en": "Receipt",
+      "ja": "領収書、レシート",
+      "zh": "收据、小票",
+      "vi": "Hóa đơn"
+     },
+     "box": [
+      0.3503,
+      0.4015,
+      0.3898,
+      0.2548
+     ]
+    }
+   ]
+  },
+  "pay-yeongeopsigan": {
+   "asset": "assets/cards/pay/pay-yeongeopsigan.jpg",
+   "width": 359,
+   "height": 259,
+   "areas": [
+    {
+     "text": "영업시간",
+     "lang": "ko",
+     "tr": {
+      "en": "Opening hours",
+      "ja": "営業時間",
+      "zh": "营业时间",
+      "vi": "Giờ mở cửa"
+     },
+     "box": [
+      0.2786,
+      0.3089,
+      0.5348,
+      0.2394
+     ]
+    }
+   ]
+  },
+  "pay-jeonggihyumu": {
+   "asset": "assets/cards/pay/pay-jeonggihyumu.jpg",
+   "width": 358,
+   "height": 259,
+   "areas": [
+    {
+     "text": "정기휴무",
+     "lang": "ko",
+     "tr": {
+      "en": "Regular closing day",
+      "ja": "定休日",
+      "zh": "定期休息日",
+      "vi": "Ngày nghỉ định kỳ"
+     },
+     "box": [
+      0.2737,
+      0.4788,
+      0.4302,
+      0.2239
+     ]
+    }
+   ]
+  },
+  "pay-junbijung": {
+   "asset": "assets/cards/pay/pay-junbijung.jpg",
+   "width": 354,
+   "height": 259,
+   "areas": [
+    {
+     "text": "준비중",
+     "lang": "ko",
+     "tr": {
+      "en": "Preparing — not open right now",
+      "ja": "準備中",
+      "zh": "准备中(暂不营业)",
+      "vi": "Đang chuẩn bị (chưa mở)"
+     },
+     "box": [
+      0.3898,
+      0.4788,
+      0.3616,
+      0.2394
+     ]
+    }
+   ]
+  },
+  "pay-kadeugyeolje": {
+   "asset": "assets/cards/pay/pay-kadeugyeolje.jpg",
+   "width": 354,
+   "height": 257,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Card terminal: pay by card here",
+      "ja": "カード端末:ここでカード払い",
+      "zh": "刷卡机:在这里刷卡付款",
+      "vi": "Máy quẹt thẻ: thanh toán thẻ tại đây",
+      "ko": "카드 단말기: 여기서 카드로 결제"
+     },
+     "box": [
+      0.6667,
+      0.3268,
+      0.2994,
+      0.4747
+     ]
+    },
+    {
+     "text": "카드 결제",
+     "lang": "ko",
+     "tr": {
+      "en": "Card payment",
+      "ja": "カード決済",
+      "zh": "刷卡支付",
+      "vi": "Thanh toán bằng thẻ"
+     },
+     "box": [
+      0.209,
+      0.3658,
+      0.4746,
+      0.2802
+     ]
+    }
+   ]
+  },
+  "pay-pumjeol": {
+   "asset": "assets/cards/pay/pay-pumjeol.jpg",
+   "width": 358,
+   "height": 257,
+   "areas": [
+    {
+     "text": "품절",
+     "lang": "ko",
+     "tr": {
+      "en": "Sold out",
+      "ja": "品切れ",
+      "zh": "售罄",
+      "vi": "Hết hàng"
+     },
+     "note": {
+      "en": "There is no stock left, so you can’t buy it right now. You see it on shop windows, menus and vending machines.",
+      "ja": "在庫がなく今は買えません。店の窓やメニュー、自販機でよく見かけます。",
+      "zh": "没有库存,现在买不到。常见于店铺橱窗、菜单和自动售货机。",
+      "vi": "Không còn hàng nên hiện không mua được. Hay thấy ở cửa kính, thực đơn và máy bán hàng.",
+      "ko": "물건이 다 팔려서 지금은 살 수 없다는 뜻이에요."
+     },
+     "box": [
+      0.3855,
+      0.3424,
+      0.3184,
+      0.3424
+     ]
+    }
+   ]
+  },
+  "pay-harin": {
+   "asset": "assets/cards/pay/pay-harin.jpg",
+   "width": 359,
+   "height": 257,
+   "areas": [
+    {
+     "text": "할인",
+     "lang": "ko",
+     "tr": {
+      "en": "Discount",
+      "ja": "割引",
+      "zh": "打折",
+      "vi": "Giảm giá"
+     },
+     "box": [
+      0.3844,
+      0.1479,
+      0.2618,
+      0.7938
+     ]
+    }
+   ]
+  },
+  "pay-hyeongeum": {
+   "asset": "assets/cards/pay/pay-hyeongeum.jpg",
+   "width": 355,
+   "height": 257,
+   "areas": [
+    {
+     "text": "현금",
+     "lang": "ko",
+     "tr": {
+      "en": "Cash",
+      "ja": "現金",
+      "zh": "现金",
+      "vi": "Tiền mặt"
+     },
+     "box": [
+      0.3493,
+      0.4047,
+      0.3155,
+      0.2802
+     ]
+    }
+   ]
+  },
+  "pay-hwanbul": {
+   "asset": "assets/cards/pay/pay-hwanbul.jpg",
+   "width": 354,
+   "height": 285,
+   "areas": [
+    {
+     "text": "환불",
+     "lang": "ko",
+     "tr": {
+      "en": "Refund",
+      "ja": "返金",
+      "zh": "退款",
+      "vi": "Hoàn tiền"
+     },
+     "box": [
+      0.322,
+      0.2456,
+      0.4294,
+      0.386
+     ]
+    }
+   ]
+  },
+  "med-naegwa": {
+   "asset": "assets/cards/medical/med-naegwa.jpg",
+   "width": 318,
+   "height": 505,
+   "areas": [
+    {
+     "text": "내과",
+     "lang": "ko",
+     "tr": {
+      "en": "Internal medicine — a general doctor for colds and stomach aches",
+      "ja": "内科(風邪や腹痛の一般診療)",
+      "zh": "内科(感冒、胃痛等普通门诊)",
+      "vi": "Nội khoa — bác sĩ chung cho cảm, đau bụng"
+     },
+     "box": [
+      0.3459,
+      0.1149,
+      0.566,
+      0.2218
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Green cross: medical care",
+      "ja": "緑十字:医療",
+      "zh": "绿十字:医疗",
+      "vi": "Chữ thập xanh: y tế",
+      "ko": "초록 십자: 의료"
+     },
+     "box": [
+      0.1258,
+      0.1188,
+      0.1887,
+      0.1228
+     ]
+    },
+    {
+     "text": "내과",
+     "lang": "ko",
+     "tr": {
+      "en": "Internal medicine — a general doctor for colds and stomach aches",
+      "ja": "内科(風邪や腹痛の一般診療)",
+      "zh": "内科(感冒、胃痛等普通门诊)",
+      "vi": "Nội khoa — bác sĩ chung cho cảm, đau bụng"
+     },
+     "box": [
+      0.6855,
+      0.5782,
+      0.1321,
+      0.0515
+     ]
+    },
+    {
+     "text": "건강검진",
+     "lang": "ko",
+     "tr": {
+      "en": "Health check-up",
+      "ja": "健康診断",
+      "zh": "健康体检",
+      "vi": "Khám sức khỏe tổng quát"
+     },
+     "box": [
+      0.6981,
+      0.6337,
+      0.195,
+      0.0436
+     ]
+    },
+    {
+     "text": "고혈압",
+     "lang": "ko",
+     "tr": {
+      "en": "High blood pressure",
+      "ja": "高血圧",
+      "zh": "高血压",
+      "vi": "Huyết áp cao"
+     },
+     "box": [
+      0.6981,
+      0.6812,
+      0.1698,
+      0.0436
+     ]
+    },
+    {
+     "text": "당뇨병",
+     "lang": "ko",
+     "tr": {
+      "en": "Diabetes",
+      "ja": "糖尿病",
+      "zh": "糖尿病",
+      "vi": "Bệnh tiểu đường"
+     },
+     "box": [
+      0.6981,
+      0.7287,
+      0.1698,
+      0.0436
+     ]
+    },
+    {
+     "text": "소화기질환",
+     "lang": "ko",
+     "tr": {
+      "en": "Digestive problems",
+      "ja": "消化器疾患",
+      "zh": "消化系统疾病",
+      "vi": "Bệnh tiêu hóa"
+     },
+     "box": [
+      0.6981,
+      0.7762,
+      0.2264,
+      0.0436
+     ]
+    },
+    {
+     "text": "호흡기질환",
+     "lang": "ko",
+     "tr": {
+      "en": "Breathing problems",
+      "ja": "呼吸器疾患",
+      "zh": "呼吸系统疾病",
+      "vi": "Bệnh hô hấp"
+     },
+     "box": [
+      0.6981,
+      0.8238,
+      0.2264,
+      0.0436
+     ]
+    },
+    {
+     "text": "예방접종",
+     "lang": "ko",
+     "tr": {
+      "en": "Vaccinations",
+      "ja": "予防接種",
+      "zh": "预防接种",
+      "vi": "Tiêm phòng"
+     },
+     "box": [
+      0.6981,
+      0.8713,
+      0.195,
+      0.0436
+     ]
+    }
+   ]
+  },
+  "med-soagwa": {
+   "asset": "assets/cards/medical/med-soagwa.jpg",
+   "width": 296,
+   "height": 505,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Teddy bear: a clinic for children",
+      "ja": "くまのマーク:子どもの病院",
+      "zh": "小熊:儿童诊所",
+      "vi": "Gấu bông: phòng khám trẻ em",
+      "ko": "곰 인형: 어린이 병원"
+     },
+     "box": [
+      0.027,
+      0.1465,
+      0.2838,
+      0.1465
+     ]
+    },
+    {
+     "text": "소아과",
+     "lang": "ko",
+     "tr": {
+      "en": "Paediatrics, children’s clinic",
+      "ja": "小児科",
+      "zh": "儿科",
+      "vi": "Nhi khoa"
+     },
+     "box": [
+      0.3378,
+      0.1822,
+      0.6014,
+      0.1584
+     ]
+    }
+   ]
+  },
+  "med-angwa": {
+   "asset": "assets/cards/medical/med-angwa.jpg",
+   "width": 299,
+   "height": 505,
+   "areas": [
+    {
+     "text": "안과",
+     "lang": "ko",
+     "tr": {
+      "en": "Eye clinic",
+      "ja": "眼科",
+      "zh": "眼科",
+      "vi": "Nhãn khoa"
+     },
+     "box": [
+      0.4682,
+      0.1465,
+      0.4548,
+      0.1822
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Eye symbol: eye clinic",
+      "ja": "目のマーク:眼科",
+      "zh": "眼睛标志:眼科",
+      "vi": "Biểu tượng mắt: khoa mắt",
+      "ko": "눈 표시: 안과"
+     },
+     "box": [
+      0.0468,
+      0.1584,
+      0.3545,
+      0.1228
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Eye chart for vision tests",
+      "ja": "視力検査表",
+      "zh": "视力表",
+      "vi": "Bảng đo thị lực",
+      "ko": "시력 검사표"
+     },
+     "box": [
+      0.7291,
+      0.5307,
+      0.2475,
+      0.2851
+     ]
+    }
+   ]
+  },
+  "med-eunggeupsil": {
+   "asset": "assets/cards/medical/med-eunggeupsil.jpg",
+   "width": 273,
+   "height": 505,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Red cross: emergency medical care",
+      "ja": "赤十字:救急医療",
+      "zh": "红十字:急救",
+      "vi": "Chữ thập đỏ: cấp cứu",
+      "ko": "빨간 십자: 응급 의료"
+     },
+     "box": [
+      0.0513,
+      0.1584,
+      0.2784,
+      0.1426
+     ]
+    },
+    {
+     "text": "응급실",
+     "lang": "ko",
+     "tr": {
+      "en": "Emergency room",
+      "ja": "救急室",
+      "zh": "急诊室",
+      "vi": "Phòng cấp cứu"
+     },
+     "box": [
+      0.381,
+      0.1663,
+      0.5861,
+      0.1228
+     ]
+    },
+    {
+     "text": "Emergency Room",
+     "lang": "en",
+     "tr": {
+      "en": "Emergency room",
+      "ja": "救急室",
+      "zh": "急诊室",
+      "vi": "Phòng cấp cứu",
+      "ko": "응급실"
+     },
+     "box": [
+      0.3956,
+      0.297,
+      0.5495,
+      0.0594
+     ]
+    },
+    {
+     "text": "응급실",
+     "lang": "ko",
+     "tr": {
+      "en": "Emergency room",
+      "ja": "救急室",
+      "zh": "急诊室",
+      "vi": "Phòng cấp cứu"
+     },
+     "box": [
+      0.8132,
+      0.6772,
+      0.1758,
+      0.0436
+     ]
+    },
+    {
+     "text": "응급실",
+     "lang": "ko",
+     "tr": {
+      "en": "Emergency room",
+      "ja": "救急室",
+      "zh": "急诊室",
+      "vi": "Phòng cấp cứu"
+     },
+     "box": [
+      0,
+      0.697,
+      0.1905,
+      0.0436
+     ]
+    }
+   ]
+  },
+  "med-ibiinhugwa": {
+   "asset": "assets/cards/medical/med-ibiinhugwa.jpg",
+   "width": 311,
+   "height": 505,
+   "areas": [
+    {
+     "text": "이비인후과",
+     "lang": "ko",
+     "tr": {
+      "en": "ENT clinic (ear, nose, throat)",
+      "ja": "耳鼻咽喉科",
+      "zh": "耳鼻喉科",
+      "vi": "Tai mũi họng"
+     },
+     "box": [
+      0.3215,
+      0.1545,
+      0.6174,
+      0.1228
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Ear, nose and throat symbol",
+      "ja": "耳・鼻・喉のマーク",
+      "zh": "耳鼻喉标志",
+      "vi": "Biểu tượng tai mũi họng",
+      "ko": "귀·코·목 표시"
+     },
+     "box": [
+      0.0386,
+      0.1584,
+      0.2444,
+      0.1584
+     ]
+    },
+    {
+     "text": "이비인후과",
+     "lang": "ko",
+     "tr": {
+      "en": "ENT clinic (ear, nose, throat)",
+      "ja": "耳鼻咽喉科",
+      "zh": "耳鼻喉科",
+      "vi": "Tai mũi họng"
+     },
+     "box": [
+      0.6045,
+      0.4198,
+      0.283,
+      0.0554
+     ]
+    },
+    {
+     "text": "귀 질환",
+     "lang": "ko",
+     "tr": {
+      "en": "Ear problems",
+      "ja": "耳の病気",
+      "zh": "耳部疾病",
+      "vi": "Bệnh về tai"
+     },
+     "box": [
+      0.6045,
+      0.4911,
+      0.1994,
+      0.0475
+     ]
+    },
+    {
+     "text": "코 질환",
+     "lang": "ko",
+     "tr": {
+      "en": "Nose problems",
+      "ja": "鼻の病気",
+      "zh": "鼻部疾病",
+      "vi": "Bệnh về mũi"
+     },
+     "box": [
+      0.6045,
+      0.5406,
+      0.1994,
+      0.0475
+     ]
+    },
+    {
+     "text": "목 질환",
+     "lang": "ko",
+     "tr": {
+      "en": "Throat problems",
+      "ja": "喉の病気",
+      "zh": "咽喉疾病",
+      "vi": "Bệnh về họng"
+     },
+     "box": [
+      0.6045,
+      0.5901,
+      0.1994,
+      0.0475
+     ]
+    },
+    {
+     "text": "알레르기 클리닉",
+     "lang": "ko",
+     "tr": {
+      "en": "Allergy clinic",
+      "ja": "アレルギー外来",
+      "zh": "过敏门诊",
+      "vi": "Phòng khám dị ứng"
+     },
+     "box": [
+      0.6045,
+      0.6396,
+      0.3601,
+      0.0475
+     ]
+    },
+    {
+     "text": "수면클리닉",
+     "lang": "ko",
+     "tr": {
+      "en": "Sleep clinic",
+      "ja": "睡眠外来",
+      "zh": "睡眠门诊",
+      "vi": "Phòng khám giấc ngủ"
+     },
+     "box": [
+      0.6045,
+      0.6891,
+      0.2508,
+      0.0475
+     ]
+    }
+   ]
+  },
+  "med-jeonghyeongoegwa": {
+   "asset": "assets/cards/medical/med-jeonghyeongoegwa.jpg",
+   "width": 318,
+   "height": 510,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Running person: bones, joints and sports injuries",
+      "ja": "走る人:骨・関節・スポーツ外傷",
+      "zh": "奔跑的人:骨骼、关节和运动损伤",
+      "vi": "Người chạy: xương khớp, chấn thương thể thao",
+      "ko": "달리는 사람: 뼈·관절·스포츠 손상"
+     },
+     "box": [
+      0.1258,
+      0.0745,
+      0.2264,
+      0.1216
+     ]
+    },
+    {
+     "text": "정형외과",
+     "lang": "ko",
+     "tr": {
+      "en": "Orthopaedics (bones and joints)",
+      "ja": "整形外科",
+      "zh": "骨科",
+      "vi": "Chấn thương chỉnh hình"
+     },
+     "box": [
+      0.3899,
+      0.1137,
+      0.5786,
+      0.1529
+     ]
+    },
+    {
+     "text": "정형외과",
+     "lang": "ko",
+     "tr": {
+      "en": "Orthopaedics (bones and joints)",
+      "ja": "整形外科",
+      "zh": "骨科",
+      "vi": "Chấn thương chỉnh hình"
+     },
+     "box": [
+      0.6667,
+      0.4549,
+      0.2327,
+      0.0549
+     ]
+    },
+    {
+     "text": "관절클리닉",
+     "lang": "ko",
+     "tr": {
+      "en": "Joint clinic",
+      "ja": "関節外来",
+      "zh": "关节门诊",
+      "vi": "Phòng khám khớp"
+     },
+     "box": [
+      0.6855,
+      0.5451,
+      0.2013,
+      0.0431
+     ]
+    },
+    {
+     "text": "척추클리닉",
+     "lang": "ko",
+     "tr": {
+      "en": "Spine clinic",
+      "ja": "脊椎外来",
+      "zh": "脊椎门诊",
+      "vi": "Phòng khám cột sống"
+     },
+     "box": [
+      0.6855,
+      0.5922,
+      0.2013,
+      0.0431
+     ]
+    },
+    {
+     "text": "스포츠손상",
+     "lang": "ko",
+     "tr": {
+      "en": "Sports injuries",
+      "ja": "スポーツ外傷",
+      "zh": "运动损伤",
+      "vi": "Chấn thương thể thao"
+     },
+     "box": [
+      0.6855,
+      0.6392,
+      0.2013,
+      0.0431
+     ]
+    },
+    {
+     "text": "골절·외상",
+     "lang": "ko",
+     "tr": {
+      "en": "Fractures and injuries",
+      "ja": "骨折・外傷",
+      "zh": "骨折·外伤",
+      "vi": "Gãy xương · chấn thương"
+     },
+     "box": [
+      0.6855,
+      0.6863,
+      0.1887,
+      0.0431
+     ]
+    },
+    {
+     "text": "도수치료",
+     "lang": "ko",
+     "tr": {
+      "en": "Manual therapy",
+      "ja": "徒手療法",
+      "zh": "手法治疗",
+      "vi": "Trị liệu bằng tay"
+     },
+     "box": [
+      0.6855,
+      0.7333,
+      0.1824,
+      0.0431
+     ]
+    },
+    {
+     "text": "물리치료",
+     "lang": "ko",
+     "tr": {
+      "en": "Physical therapy",
+      "ja": "理学療法",
+      "zh": "物理治疗",
+      "vi": "Vật lý trị liệu"
+     },
+     "box": [
+      0.6855,
+      0.7804,
+      0.1824,
+      0.0431
+     ]
+    }
+   ]
+  },
+  "med-jillyosigan": {
+   "asset": "assets/cards/medical/med-jillyosigan.jpg",
+   "width": 294,
+   "height": 510,
+   "areas": [
+    {
+     "text": "진료시간",
+     "lang": "ko",
+     "tr": {
+      "en": "Consultation hours",
+      "ja": "診療時間",
+      "zh": "门诊时间",
+      "vi": "Giờ khám bệnh"
+     },
+     "box": [
+      0.2721,
+      0.1451,
+      0.4354,
+      0.1137
+     ]
+    },
+    {
+     "text": "월 화 수 목 금",
+     "lang": "ko",
+     "tr": {
+      "en": "Mon · Tue · Wed · Thu · Fri",
+      "ja": "月・火・水・木・金",
+      "zh": "周一至周五",
+      "vi": "Thứ Hai đến thứ Sáu"
+     },
+     "box": [
+      0.3401,
+      0.2902,
+      0.5646,
+      0.0667
+     ]
+    },
+    {
+     "text": "오전 09:00 - 12:30",
+     "lang": "ko",
+     "tr": {
+      "en": "Morning: 9:00–12:30",
+      "ja": "午前 9:00〜12:30",
+      "zh": "上午 9:00–12:30",
+      "vi": "Buổi sáng: 9:00–12:30"
+     },
+     "box": [
+      0.1497,
+      0.3569,
+      0.7211,
+      0.0627
+     ]
+    },
+    {
+     "text": "오후 14:00 - 18:30",
+     "lang": "ko",
+     "tr": {
+      "en": "Afternoon: 14:00–18:30",
+      "ja": "午後 14:00〜18:30",
+      "zh": "下午 14:00–18:30",
+      "vi": "Buổi chiều: 14:00–18:30"
+     },
+     "box": [
+      0.1497,
+      0.4431,
+      0.7211,
+      0.0627
+     ]
+    },
+    {
+     "text": "토요일 09:00 - 13:00",
+     "lang": "ko",
+     "tr": {
+      "en": "Saturday: 9:00–13:00",
+      "ja": "土曜日 9:00〜13:00",
+      "zh": "星期六 9:00–13:00",
+      "vi": "Thứ Bảy: 9:00–13:00"
+     },
+     "box": [
+      0.1497,
+      0.5412,
+      0.7211,
+      0.0627
+     ]
+    },
+    {
+     "text": "일요일·공휴일 휴진",
+     "lang": "ko",
+     "tr": {
+      "en": "Closed on Sundays and public holidays",
+      "ja": "日曜・祝日 休診",
+      "zh": "周日及公共假日停诊",
+      "vi": "Nghỉ Chủ Nhật và ngày lễ"
+     },
+     "box": [
+      0.1633,
+      0.6314,
+      0.6939,
+      0.0627
+     ]
+    }
+   ]
+  },
+  "med-cheobangjeon": {
+   "asset": "assets/cards/medical/med-cheobangjeon.jpg",
+   "width": 298,
+   "height": 510,
+   "areas": [
+    {
+     "text": "처방전",
+     "lang": "ko",
+     "tr": {
+      "en": "Prescription",
+      "ja": "処方箋",
+      "zh": "处方",
+      "vi": "Đơn thuốc"
+     },
+     "box": [
+      0.349,
+      0.1882,
+      0.4966,
+      0.1098
+     ]
+    },
+    {
+     "text": "2024년 10월 8일",
+     "lang": "ko",
+     "tr": {
+      "en": "October 8, 2024",
+      "ja": "2024年10月8日",
+      "zh": "2024年10月8日",
+      "vi": "Ngày 8 tháng 10 năm 2024"
+     },
+     "box": [
+      0.2685,
+      0.6549,
+      0.443,
+      0.0706
+     ]
+    },
+    {
+     "text": "○○내과의원",
+     "lang": "ko",
+     "tr": {
+      "en": "○○ Internal Medicine Clinic",
+      "ja": "○○内科医院",
+      "zh": "○○内科诊所",
+      "vi": "Phòng khám nội khoa ○○"
+     },
+     "box": [
+      0.2349,
+      0.7255,
+      0.4094,
+      0.0588
+     ]
+    },
+    {
+     "text": "의사 김철수 (인)",
+     "lang": "ko",
+     "tr": {
+      "en": "Doctor: Kim Cheol-su (seal)",
+      "ja": "医師 キム・チョルス(印)",
+      "zh": "医生 金哲洙(章)",
+      "vi": "Bác sĩ Kim Cheol-su (con dấu)"
+     },
+     "box": [
+      0.2081,
+      0.7765,
+      0.443,
+      0.0863
+     ]
+    }
+   ]
+  },
+  "med-pibugwa": {
+   "asset": "assets/cards/medical/med-pibugwa.jpg",
+   "width": 273,
+   "height": 510,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Face outline: skin care",
+      "ja": "顔のシルエット:皮膚",
+      "zh": "脸部轮廓:皮肤护理",
+      "vi": "Hình khuôn mặt: chăm sóc da",
+      "ko": "얼굴 그림: 피부 관리"
+     },
+     "box": [
+      0.0879,
+      0.0941,
+      0.1758,
+      0.1961
+     ]
+    },
+    {
+     "text": "피부과",
+     "lang": "ko",
+     "tr": {
+      "en": "Dermatology (skin clinic)",
+      "ja": "皮膚科",
+      "zh": "皮肤科",
+      "vi": "Da liễu"
+     },
+     "box": [
+      0.3443,
+      0.1333,
+      0.5788,
+      0.1569
+     ]
+    },
+    {
+     "text": "피부과",
+     "lang": "ko",
+     "tr": {
+      "en": "Dermatology (skin clinic)",
+      "ja": "皮膚科",
+      "zh": "皮肤科",
+      "vi": "Da liễu"
+     },
+     "box": [
+      0.652,
+      0.4,
+      0.2637,
+      0.0549
+     ]
+    },
+    {
+     "text": "여드름 클리닉",
+     "lang": "ko",
+     "tr": {
+      "en": "Acne clinic",
+      "ja": "にきび外来",
+      "zh": "痤疮门诊",
+      "vi": "Phòng khám mụn"
+     },
+     "box": [
+      0.6667,
+      0.4667,
+      0.293,
+      0.0471
+     ]
+    },
+    {
+     "text": "기미·잡티",
+     "lang": "ko",
+     "tr": {
+      "en": "Freckles and dark spots",
+      "ja": "しみ・くすみ",
+      "zh": "雀斑·色斑",
+      "vi": "Nám · tàn nhang"
+     },
+     "box": [
+      0.6667,
+      0.5137,
+      0.2491,
+      0.0471
+     ]
+    },
+    {
+     "text": "레이저 치료",
+     "lang": "ko",
+     "tr": {
+      "en": "Laser treatment",
+      "ja": "レーザー治療",
+      "zh": "激光治疗",
+      "vi": "Điều trị bằng laser"
+     },
+     "box": [
+      0.6667,
+      0.5608,
+      0.2711,
+      0.0471
+     ]
+    },
+    {
+     "text": "보톡스·필러",
+     "lang": "ko",
+     "tr": {
+      "en": "Botox and fillers",
+      "ja": "ボトックス・フィラー",
+      "zh": "肉毒素·玻尿酸",
+      "vi": "Botox · filler"
+     },
+     "box": [
+      0.6667,
+      0.6078,
+      0.2711,
+      0.0471
+     ]
+    },
+    {
+     "text": "피부질환",
+     "lang": "ko",
+     "tr": {
+      "en": "Skin conditions",
+      "ja": "皮膚疾患",
+      "zh": "皮肤病",
+      "vi": "Bệnh về da"
+     },
+     "box": [
+      0.6667,
+      0.6549,
+      0.2344,
+      0.0471
+     ]
+    }
+   ]
+  },
+  "med-hanuiwon": {
+   "asset": "assets/cards/medical/med-hanuiwon.jpg",
+   "width": 311,
+   "height": 510,
+   "areas": [
+    {
+     "text": "한의원",
+     "lang": "ko",
+     "tr": {
+      "en": "Traditional Korean medicine clinic (acupuncture, herbs)",
+      "ja": "韓医院(鍼や漢方)",
+      "zh": "韩医院(针灸、草药)",
+      "vi": "Phòng khám Đông y Hàn (châm cứu, thuốc bắc)"
+     },
+     "box": [
+      0.3666,
+      0.1216,
+      0.5209,
+      0.1569
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Leaves: herbal (Korean traditional) medicine",
+      "ja": "葉のマーク:漢方",
+      "zh": "叶子:中医(韩医)",
+      "vi": "Chiếc lá: y học cổ truyền",
+      "ko": "잎사귀: 한방"
+     },
+     "box": [
+      0.1093,
+      0.1765,
+      0.1801,
+      0.1373
+     ]
+    },
+    {
+     "text": "한의원",
+     "lang": "ko",
+     "tr": {
+      "en": "Traditional Korean medicine clinic (acupuncture, herbs)",
+      "ja": "韓医院(鍼や漢方)",
+      "zh": "韩医院(针灸、草药)",
+      "vi": "Phòng khám Đông y Hàn (châm cứu, thuốc bắc)"
+     },
+     "box": [
+      0.6881,
+      0.4157,
+      0.2315,
+      0.0667
+     ]
+    },
+    {
+     "text": "침구치료",
+     "lang": "ko",
+     "tr": {
+      "en": "Acupuncture and moxibustion",
+      "ja": "鍼灸治療",
+      "zh": "针灸治疗",
+      "vi": "Châm cứu"
+     },
+     "box": [
+      0.6881,
+      0.498,
+      0.2186,
+      0.0471
+     ]
+    },
+    {
+     "text": "한약처방",
+     "lang": "ko",
+     "tr": {
+      "en": "Herbal medicine prescriptions",
+      "ja": "漢方薬の処方",
+      "zh": "中药处方",
+      "vi": "Kê đơn thuốc Đông y"
+     },
+     "box": [
+      0.6881,
+      0.551,
+      0.2186,
+      0.0471
+     ]
+    },
+    {
+     "text": "추나요법",
+     "lang": "ko",
+     "tr": {
+      "en": "Chuna (Korean spinal manipulation)",
+      "ja": "チュナ療法(韓国式整体)",
+      "zh": "推拿疗法",
+      "vi": "Liệu pháp Chuna (nắn chỉnh)"
+     },
+     "box": [
+      0.6881,
+      0.6059,
+      0.2186,
+      0.0471
+     ]
+    },
+    {
+     "text": "수족냉증",
+     "lang": "ko",
+     "tr": {
+      "en": "Cold hands and feet",
+      "ja": "手足の冷え",
+      "zh": "手脚冰冷",
+      "vi": "Chứng lạnh tay chân"
+     },
+     "box": [
+      0.6881,
+      0.6608,
+      0.2186,
+      0.0471
+     ]
+    },
+    {
+     "text": "교통사고클리닉",
+     "lang": "ko",
+     "tr": {
+      "en": "Car accident injury clinic",
+      "ja": "交通事故外来",
+      "zh": "交通事故门诊",
+      "vi": "Phòng khám tai nạn giao thông"
+     },
+     "box": [
+      0.6688,
+      0.7176,
+      0.2701,
+      0.0471
+     ]
+    }
+   ]
+  },
+  "trv-geseuteuhauseu": {
+   "asset": "assets/cards/travel/trv-geseuteuhauseu.jpg",
+   "width": 355,
+   "height": 264,
+   "areas": [
+    {
+     "text": "게스트하우스",
+     "lang": "ko",
+     "tr": {
+      "en": "Guesthouse",
+      "ja": "ゲストハウス",
+      "zh": "民宿、青年旅舍",
+      "vi": "Nhà khách (guesthouse)"
+     },
+     "box": [
+      0.2085,
+      0.3712,
+      0.6535,
+      0.3106
+     ]
+    }
+   ]
+  },
+  "trv-gyedan": {
+   "asset": "assets/cards/travel/trv-gyedan.jpg",
+   "width": 358,
+   "height": 264,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Stairs going up",
+      "ja": "上りの階段",
+      "zh": "上行楼梯",
+      "vi": "Cầu thang đi lên",
+      "ko": "올라가는 계단"
+     },
+     "box": [
+      0.4749,
+      0.303,
+      0.1844,
+      0.3258
+     ]
+    },
+    {
+     "text": "계단",
+     "lang": "ko",
+     "tr": {
+      "en": "Stairs",
+      "ja": "階段",
+      "zh": "楼梯",
+      "vi": "Cầu thang"
+     },
+     "box": [
+      0.2067,
+      0.3409,
+      0.2682,
+      0.2348
+     ]
+    }
+   ]
+  },
+  "trv-gwangwanganaeso": {
+   "asset": "assets/cards/travel/trv-gwangwanganaeso.jpg",
+   "width": 356,
+   "height": 264,
+   "areas": [
+    {
+     "symbol": {
+      "en": "“i” symbol: information",
+      "ja": "「i」マーク:案内",
+      "zh": "“i”标志:咨询",
+      "vi": "Biểu tượng “i”: thông tin",
+      "ko": "i 표시: 안내"
+     },
+     "box": [
+      0.1517,
+      0.2576,
+      0.2191,
+      0.2955
+     ]
+    },
+    {
+     "text": "관광안내소",
+     "lang": "ko",
+     "tr": {
+      "en": "Tourist information centre",
+      "ja": "観光案内所",
+      "zh": "旅游咨询处",
+      "vi": "Trung tâm thông tin du lịch"
+     },
+     "box": [
+      0.4213,
+      0.3561,
+      0.5393,
+      0.25
+     ]
+    }
+   ]
+  },
+  "trv-motel": {
+   "asset": "assets/cards/travel/trv-motel.jpg",
+   "width": 356,
+   "height": 264,
+   "areas": [
+    {
+     "text": "모텔",
+     "lang": "ko",
+     "tr": {
+      "en": "Motel — cheap private rooms, often in city centres",
+      "ja": "モーテル(街中の安い個室宿)",
+      "zh": "汽车旅馆(市区的便宜单间)",
+      "vi": "Nhà nghỉ — phòng riêng giá rẻ trong phố"
+     },
+     "box": [
+      0.2809,
+      0.2652,
+      0.4831,
+      0.5
+     ]
+    }
+   ]
+  },
+  "trv-eoseooseyo": {
+   "asset": "assets/cards/travel/trv-eoseooseyo.jpg",
+   "width": 355,
+   "height": 260,
+   "areas": [
+    {
+     "text": "어서 오세요",
+     "lang": "ko",
+     "tr": {
+      "en": "Welcome, come in",
+      "ja": "いらっしゃいませ",
+      "zh": "欢迎光临",
+      "vi": "Xin mời vào"
+     },
+     "box": [
+      0.2535,
+      0.3615,
+      0.6085,
+      0.2769
+     ]
+    }
+   ]
+  },
+  "trv-ellibeiteo": {
+   "asset": "assets/cards/travel/trv-ellibeiteo.jpg",
+   "width": 358,
+   "height": 260,
+   "areas": [
+    {
+     "text": "엘리베이터",
+     "lang": "ko",
+     "tr": {
+      "en": "Lift, elevator",
+      "ja": "エレベーター",
+      "zh": "电梯",
+      "vi": "Thang máy"
+     },
+     "box": [
+      0.3017,
+      0.2077,
+      0.5978,
+      0.2231
+     ]
+    }
+   ]
+  },
+  "trv-waipai": {
+   "asset": "assets/cards/travel/trv-waipai.jpg",
+   "width": 358,
+   "height": 260,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Wi-Fi symbol",
+      "ja": "Wi-Fiマーク",
+      "zh": "Wi-Fi标志",
+      "vi": "Biểu tượng Wi-Fi",
+      "ko": "와이파이 표시"
+     },
+     "box": [
+      0.4022,
+      0.2462,
+      0.2011,
+      0.2154
+     ]
+    },
+    {
+     "text": "와이파이",
+     "lang": "ko",
+     "tr": {
+      "en": "Wi-Fi",
+      "ja": "Wi-Fi",
+      "zh": "无线网络",
+      "vi": "Wi-Fi"
+     },
+     "box": [
+      0.2626,
+      0.4769,
+      0.5084,
+      0.2385
+     ]
+    }
+   ]
+  },
+  "trv-ipjangnyo": {
+   "asset": "assets/cards/travel/trv-ipjangnyo.jpg",
+   "width": 356,
+   "height": 260,
+   "areas": [
+    {
+     "text": "입장료",
+     "lang": "ko",
+     "tr": {
+      "en": "Admission fee",
+      "ja": "入場料",
+      "zh": "门票、入场费",
+      "vi": "Phí vào cửa"
+     },
+     "box": [
+      0.3933,
+      0.4538,
+      0.382,
+      0.2385
+     ]
+    }
+   ]
+  },
+  "trv-jimbogwan": {
+   "asset": "assets/cards/travel/trv-jimbogwan.jpg",
+   "width": 355,
+   "height": 260,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Suitcase: luggage",
+      "ja": "スーツケース:荷物",
+      "zh": "行李箱:行李",
+      "vi": "Vali: hành lý",
+      "ko": "여행 가방: 짐"
+     },
+     "box": [
+      0.1915,
+      0.3231,
+      0.1521,
+      0.3154
+     ]
+    },
+    {
+     "text": "짐 보관",
+     "lang": "ko",
+     "tr": {
+      "en": "Luggage storage",
+      "ja": "荷物預かり",
+      "zh": "行李寄存",
+      "vi": "Gửi hành lý"
+     },
+     "box": [
+      0.3606,
+      0.3231,
+      0.3775,
+      0.2769
+     ]
+    }
+   ]
+  },
+  "trv-chekeuin": {
+   "asset": "assets/cards/travel/trv-chekeuin.jpg",
+   "width": 359,
+   "height": 260,
+   "areas": [
+    {
+     "text": "체크인",
+     "lang": "ko",
+     "tr": {
+      "en": "Check-in",
+      "ja": "チェックイン",
+      "zh": "入住登记",
+      "vi": "Nhận phòng"
+     },
+     "box": [
+      0.2897,
+      0.3385,
+      0.4234,
+      0.2615
+     ]
+    }
+   ]
+  },
+  "trv-chungjeon": {
+   "asset": "assets/cards/travel/trv-chungjeon.jpg",
+   "width": 356,
+   "height": 260,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Plug symbol: charging",
+      "ja": "プラグのマーク:充電",
+      "zh": "插头标志:充电",
+      "vi": "Biểu tượng phích cắm: sạc",
+      "ko": "플러그 표시: 충전"
+     },
+     "box": [
+      0.2472,
+      0.2846,
+      0.236,
+      0.3154
+     ]
+    },
+    {
+     "text": "충전",
+     "lang": "ko",
+     "tr": {
+      "en": "Charging (phone battery) or topping up (card)",
+      "ja": "充電・チャージ",
+      "zh": "充电、充值",
+      "vi": "Sạc pin hoặc nạp tiền (thẻ)"
+     },
+     "box": [
+      0.5281,
+      0.3231,
+      0.3146,
+      0.2538
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Power outlets",
+      "ja": "コンセント",
+      "zh": "电源插座",
+      "vi": "Ổ cắm điện",
+      "ko": "전기 콘센트"
+     },
+     "box": [
+      0.5,
+      0.7615,
+      0.4213,
+      0.2308
+     ]
+    }
+   ]
+  },
+  "trv-hotel": {
+   "asset": "assets/cards/travel/trv-hotel.jpg",
+   "width": 356,
+   "height": 260,
+   "areas": [
+    {
+     "text": "호텔",
+     "lang": "ko",
+     "tr": {
+      "en": "Hotel",
+      "ja": "ホテル",
+      "zh": "酒店",
+      "vi": "Khách sạn"
+     },
+     "box": [
+      0.5,
+      0.4154,
+      0.3483,
+      0.3769
+     ]
+    }
+   ]
+  },
+  "trv-hwanyeonghamnida": {
+   "asset": "assets/cards/travel/trv-hwanyeonghamnida.jpg",
+   "width": 355,
+   "height": 282,
+   "areas": [
+    {
+     "text": "환영합니다",
+     "lang": "ko",
+     "tr": {
+      "en": "Welcome",
+      "ja": "ようこそ",
+      "zh": "欢迎光临",
+      "vi": "Chào mừng"
+     },
+     "box": [
+      0.1521,
+      0.2624,
+      0.7155,
+      0.2766
+     ]
+    }
+   ]
+  },
+  "food-galbi": {
+   "asset": "assets/cards/food/food-galbi.jpg",
+   "width": 318,
+   "height": 307,
+   "areas": [
+    {
+     "text": "갈비",
+     "lang": "ko",
+     "tr": {
+      "en": "Galbi — grilled ribs",
+      "ja": "カルビ — 焼いたあばら肉",
+      "zh": "排骨 — 烤排骨",
+      "vi": "Galbi — sườn nướng"
+     },
+     "box": [
+      0.5503,
+      0.0326,
+      0.3836,
+      0.2476
+     ]
+    }
+   ]
+  },
+  "food-naengmyeon": {
+   "asset": "assets/cards/food/food-naengmyeon.jpg",
+   "width": 313,
+   "height": 307,
+   "areas": [
+    {
+     "text": "냉면",
+     "lang": "ko",
+     "tr": {
+      "en": "Naengmyeon — cold noodles, often in icy broth",
+      "ja": "冷麺 — 冷たいスープの麺",
+      "zh": "冷面 — 冰凉的汤面",
+      "vi": "Naengmyeon — mì lạnh, thường trong nước dùng đá"
+     },
+     "box": [
+      0.5272,
+      0.0456,
+      0.3898,
+      0.215
+     ]
+    }
+   ]
+  },
+  "food-tteokbokki": {
+   "asset": "assets/cards/food/food-tteokbokki.jpg",
+   "width": 310,
+   "height": 307,
+   "areas": [
+    {
+     "text": "떡볶이",
+     "lang": "ko",
+     "tr": {
+      "en": "Tteokbokki — rice cakes in spicy red sauce",
+      "ja": "トッポッキ — 餅の甘辛炒め",
+      "zh": "炒年糕 — 辣酱炒年糕",
+      "vi": "Tteokbokki — bánh gạo sốt cay"
+     },
+     "box": [
+      0.1742,
+      0.0586,
+      0.6581,
+      0.2541
+     ]
+    }
+   ]
+  },
+  "food-ramyeon": {
+   "asset": "assets/cards/food/food-ramyeon.jpg",
+   "width": 312,
+   "height": 307,
+   "areas": [
+    {
+     "text": "라면",
+     "lang": "ko",
+     "tr": {
+      "en": "Ramyeon — instant noodles",
+      "ja": "ラミョン(インスタントラーメン)",
+      "zh": "拉面(方便面)",
+      "vi": "Ramyeon — mì gói"
+     },
+     "box": [
+      0.5769,
+      0.0651,
+      0.3718,
+      0.2476
+     ]
+    }
+   ]
+  },
+  "food-matjip": {
+   "asset": "assets/cards/food/food-matjip.jpg",
+   "width": 318,
+   "height": 307,
+   "areas": [
+    {
+     "text": "맛집",
+     "lang": "ko",
+     "tr": {
+      "en": "A restaurant famous for tasty food",
+      "ja": "おいしいと評判の店",
+      "zh": "好吃的名店",
+      "vi": "Quán ăn nổi tiếng ngon"
+     },
+     "box": [
+      0.3774,
+      0.0912,
+      0.3522,
+      0.2866
+     ]
+    }
+   ]
+  },
+  "food-bunsik": {
+   "asset": "assets/cards/food/food-bunsik.jpg",
+   "width": 318,
+   "height": 308,
+   "areas": [
+    {
+     "text": "분식",
+     "lang": "ko",
+     "tr": {
+      "en": "Snack bar — cheap Korean comfort food like tteokbokki, gimbap and ramyeon",
+      "ja": "粉食屋 — トッポッキ、キンパ、ラーメンなどの安い軽食店",
+      "zh": "分食店 — 卖炒年糕、紫菜包饭、拉面等平价小吃",
+      "vi": "Quán ăn vặt — đồ ăn rẻ như tteokbokki, gimbap, mì"
+     },
+     "box": [
+      0.3145,
+      0.0455,
+      0.4151,
+      0.2338
+     ]
+    },
+    {
+     "text": "떡볶이 4,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Tteokbokki ₩4,000",
+      "ja": "トッポッキ 4,000ウォン",
+      "zh": "炒年糕 4,000韩元",
+      "vi": "Tteokbokki 4.000 won"
+     },
+     "box": [
+      0.5409,
+      0.4156,
+      0.3648,
+      0.0714
+     ]
+    },
+    {
+     "text": "순대 4,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Sundae (Korean blood sausage) ₩4,000",
+      "ja": "スンデ(韓国式腸詰め) 4,000ウォン",
+      "zh": "血肠 4,000韩元",
+      "vi": "Sundae (dồi Hàn Quốc) 4.000 won"
+     },
+     "box": [
+      0.5409,
+      0.487,
+      0.3648,
+      0.0714
+     ]
+    },
+    {
+     "text": "오뎅 3,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Fish cakes ₩3,000",
+      "ja": "おでん 3,000ウォン",
+      "zh": "鱼糕 3,000韩元",
+      "vi": "Chả cá 3.000 won"
+     },
+     "box": [
+      0.5409,
+      0.5617,
+      0.3648,
+      0.0714
+     ]
+    },
+    {
+     "text": "튀김 3,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Fritters ₩3,000",
+      "ja": "天ぷら 3,000ウォン",
+      "zh": "炸物 3,000韩元",
+      "vi": "Đồ chiên 3.000 won"
+     },
+     "box": [
+      0.5409,
+      0.6331,
+      0.3648,
+      0.0714
+     ]
+    }
+   ]
+  },
+  "food-bulgogi": {
+   "asset": "assets/cards/food/food-bulgogi.jpg",
+   "width": 313,
+   "height": 308,
+   "areas": [
+    {
+     "text": "불고기",
+     "lang": "ko",
+     "tr": {
+      "en": "Bulgogi — sweet marinated grilled beef",
+      "ja": "プルコギ — 甘いたれに漬けた焼肉",
+      "zh": "烤肉 — 甜酱腌制的烤牛肉",
+      "vi": "Bulgogi — thịt bò ướp ngọt nướng"
+     },
+     "box": [
+      0.4473,
+      0.0455,
+      0.4345,
+      0.2143
+     ]
+    }
+   ]
+  },
+  "food-bibimbap": {
+   "asset": "assets/cards/food/food-bibimbap.jpg",
+   "width": 309,
+   "height": 308,
+   "areas": [
+    {
+     "text": "비빔밥",
+     "lang": "ko",
+     "tr": {
+      "en": "Bibimbap — rice mixed with vegetables and chili paste",
+      "ja": "ビビンバ — 野菜とコチュジャンを混ぜて食べるご飯",
+      "zh": "拌饭 — 拌着蔬菜和辣酱吃的饭",
+      "vi": "Bibimbap — cơm trộn rau và tương ớt"
+     },
+     "box": [
+      0.2589,
+      0.0455,
+      0.3625,
+      0.1818
+     ]
+    }
+   ]
+  },
+  "food-ppangjip": {
+   "asset": "assets/cards/food/food-ppangjip.jpg",
+   "width": 312,
+   "height": 308,
+   "areas": [
+    {
+     "text": "빵집",
+     "lang": "ko",
+     "tr": {
+      "en": "Bakery",
+      "ja": "パン屋",
+      "zh": "面包店",
+      "vi": "Tiệm bánh mì"
+     },
+     "box": [
+      0.2564,
+      0.0455,
+      0.4038,
+      0.2338
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Bread symbol: bakery",
+      "ja": "パンのマーク:パン屋",
+      "zh": "面包标志:面包店",
+      "vi": "Biểu tượng bánh mì: tiệm bánh",
+      "ko": "빵 그림: 빵집"
+     },
+     "box": [
+      0.6859,
+      0.0779,
+      0.1667,
+      0.1364
+     ]
+    }
+   ]
+  },
+  "food-suljip": {
+   "asset": "assets/cards/food/food-suljip.jpg",
+   "width": 318,
+   "height": 308,
+   "areas": [
+    {
+     "text": "술집",
+     "lang": "ko",
+     "tr": {
+      "en": "Bar, pub",
+      "ja": "居酒屋、飲み屋",
+      "zh": "酒馆、酒吧",
+      "vi": "Quán nhậu, quán rượu"
+     },
+     "box": [
+      0.3774,
+      0.1234,
+      0.4465,
+      0.3636
+     ]
+    },
+    {
+     "text": "소주",
+     "lang": "ko",
+     "tr": {
+      "en": "Soju",
+      "ja": "焼酎",
+      "zh": "烧酒",
+      "vi": "Soju"
+     },
+     "box": [
+      0.0566,
+      0.6104,
+      0.1384,
+      0.0909
+     ]
+    },
+    {
+     "text": "맥주",
+     "lang": "ko",
+     "tr": {
+      "en": "Beer",
+      "ja": "ビール",
+      "zh": "啤酒",
+      "vi": "Bia"
+     },
+     "box": [
+      0.0566,
+      0.7078,
+      0.1384,
+      0.0909
+     ]
+    },
+    {
+     "text": "하이볼",
+     "lang": "ko",
+     "tr": {
+      "en": "Highball",
+      "ja": "ハイボール",
+      "zh": "嗨棒(威士忌苏打)",
+      "vi": "Highball"
+     },
+     "box": [
+      0.0566,
+      0.8052,
+      0.1887,
+      0.0909
+     ]
+    }
+   ]
+  },
+  "food-sikdang": {
+   "asset": "assets/cards/food/food-sikdang.jpg",
+   "width": 318,
+   "height": 338,
+   "areas": [
+    {
+     "text": "식당",
+     "lang": "ko",
+     "tr": {
+      "en": "Restaurant, eatery",
+      "ja": "食堂、レストラン",
+      "zh": "餐馆、饭馆",
+      "vi": "Quán ăn, nhà hàng"
+     },
+     "box": [
+      0.4717,
+      0.0828,
+      0.3836,
+      0.2604
+     ]
+    },
+    {
+     "text": "백반 김치찌개 된장찌개 제육볶음",
+     "lang": "ko",
+     "tr": {
+      "en": "Set meal · kimchi stew · soybean paste stew · spicy stir-fried pork",
+      "ja": "定食・キムチチゲ・味噌チゲ・豚肉の辛炒め",
+      "zh": "家常套餐·泡菜汤·大酱汤·辣炒猪肉",
+      "vi": "Cơm suất · canh kimchi · canh tương đậu · thịt heo xào cay"
+     },
+     "box": [
+      0.6667,
+      0.497,
+      0.2327,
+      0.3491
+     ]
+    }
+   ]
+  },
+  "food-yeongeopjung": {
+   "asset": "assets/cards/food/food-yeongeopjung.jpg",
+   "width": 313,
+   "height": 338,
+   "areas": [
+    {
+     "text": "영업중",
+     "lang": "ko",
+     "tr": {
+      "en": "Open — currently doing business",
+      "ja": "営業中",
+      "zh": "营业中",
+      "vi": "Đang mở cửa"
+     },
+     "box": [
+      0.2812,
+      0.3491,
+      0.5687,
+      0.2604
+     ]
+    }
+   ]
+  },
+  "food-chikin": {
+   "asset": "assets/cards/food/food-chikin.jpg",
+   "width": 310,
+   "height": 338,
+   "areas": [
+    {
+     "text": "치킨",
+     "lang": "ko",
+     "tr": {
+      "en": "Fried chicken (from English “chicken”)",
+      "ja": "フライドチキン(英語の chicken から)",
+      "zh": "炸鸡(来自英语 chicken)",
+      "vi": "Gà rán (từ tiếng Anh “chicken”)"
+     },
+     "box": [
+      0.2581,
+      0.0414,
+      0.3806,
+      0.213
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Chicken mascot: fried-chicken shop",
+      "ja": "ニワトリのキャラクター:チキン店",
+      "zh": "小鸡吉祥物:炸鸡店",
+      "vi": "Linh vật gà: tiệm gà rán",
+      "ko": "닭 캐릭터: 치킨집"
+     },
+     "box": [
+      0.6903,
+      0.1183,
+      0.1677,
+      0.2308
+     ]
+    }
+   ]
+  },
+  "food-pojang": {
+   "asset": "assets/cards/food/food-pojang.jpg",
+   "width": 312,
+   "height": 338,
+   "areas": [
+    {
+     "text": "포장 가능",
+     "lang": "ko",
+     "tr": {
+      "en": "Takeout available",
+      "ja": "持ち帰りできます",
+      "zh": "可以打包外带",
+      "vi": "Có bán mang về"
+     },
+     "box": [
+      0.2179,
+      0.1716,
+      0.75,
+      0.2189
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Shopping bag: takeaway",
+      "ja": "買い物袋:持ち帰り",
+      "zh": "购物袋:外带",
+      "vi": "Túi xách: mang về",
+      "ko": "쇼핑백: 포장"
+     },
+     "box": [
+      0.0577,
+      0.2012,
+      0.141,
+      0.2012
+     ]
+    }
+   ]
+  },
+  "food-hoetjip": {
+   "asset": "assets/cards/food/food-hoetjip.jpg",
+   "width": 318,
+   "height": 338,
+   "areas": [
+    {
+     "text": "횟집",
+     "lang": "ko",
+     "tr": {
+      "en": "Raw fish restaurant",
+      "ja": "刺身屋",
+      "zh": "生鱼片店",
+      "vi": "Quán gỏi cá (cá sống)"
+     },
+     "box": [
+      0.2516,
+      0.071,
+      0.478,
+      0.2722
+     ]
+    }
+   ]
+  },
+  "menu-gyesan": {
+   "asset": "assets/cards/menu/menu-gyesan.jpg",
+   "width": 336,
+   "height": 250,
+   "areas": [
+    {
+     "text": "계산",
+     "lang": "ko",
+     "tr": {
+      "en": "Pay — the bill",
+      "ja": "お会計",
+      "zh": "结账",
+      "vi": "Thanh toán"
+     },
+     "box": [
+      0.5298,
+      0.376,
+      0.3095,
+      0.368
+     ]
+    }
+   ]
+  },
+  "menu-gyesandae": {
+   "asset": "assets/cards/menu/menu-gyesandae.jpg",
+   "width": 334,
+   "height": 250,
+   "areas": [
+    {
+     "text": "계산대",
+     "lang": "ko",
+     "tr": {
+      "en": "Checkout counter",
+      "ja": "レジ",
+      "zh": "收银台",
+      "vi": "Quầy thanh toán"
+     },
+     "box": [
+      0.2515,
+      0.496,
+      0.491,
+      0.312
+     ]
+    }
+   ]
+  },
+  "menu-gonggibap": {
+   "asset": "assets/cards/menu/menu-gonggibap.jpg",
+   "width": 334,
+   "height": 250,
+   "areas": [
+    {
+     "text": "공기밥",
+     "lang": "ko",
+     "tr": {
+      "en": "Extra bowl of rice",
+      "ja": "追加のご飯",
+      "zh": "加一碗米饭",
+      "vi": "Thêm một bát cơm"
+     },
+     "box": [
+      0.491,
+      0.096,
+      0.2635,
+      0.144
+     ]
+    },
+    {
+     "text": "1,000원",
+     "lang": "ko",
+     "tr": {
+      "en": "₩1,000",
+      "ja": "1,000ウォン",
+      "zh": "1,000韩元",
+      "vi": "1.000 won"
+     },
+     "box": [
+      0.503,
+      0.24,
+      0.2395,
+      0.104
+     ]
+    }
+   ]
+  },
+  "menu-maeunmat": {
+   "asset": "assets/cards/menu/menu-maeunmat.jpg",
+   "width": 337,
+   "height": 300,
+   "areas": [
+    {
+     "text": "매운맛",
+     "lang": "ko",
+     "tr": {
+      "en": "Spicy (flavour)",
+      "ja": "辛口",
+      "zh": "辣味",
+      "vi": "Vị cay"
+     },
+     "box": [
+      0.1009,
+      0.08,
+      0.4688,
+      0.2067
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Chili peppers: spicy",
+      "ja": "唐辛子:辛い",
+      "zh": "辣椒:辣",
+      "vi": "Ớt: cay",
+      "ko": "고추: 매운맛"
+     },
+     "box": [
+      0.5757,
+      0.0933,
+      0.184,
+      0.18
+     ]
+    },
+    {
+     "text": "매콤한 맛을 원하시면 말씀해주세요!",
+     "lang": "ko",
+     "tr": {
+      "en": "If you want it spicier, just ask!",
+      "ja": "辛めがお好みならお申し付けください!",
+      "zh": "想要更辣请告诉我们!",
+      "vi": "Muốn cay hơn thì cứ nói nhé!"
+     },
+     "box": [
+      0.1009,
+      0.28,
+      0.7537,
+      0.0933
+     ]
+    }
+   ]
+  },
+  "menu-menyu": {
+   "asset": "assets/cards/menu/menu-menyu.jpg",
+   "width": 332,
+   "height": 300,
+   "areas": [
+    {
+     "text": "메뉴",
+     "lang": "ko",
+     "tr": {
+      "en": "Menu",
+      "ja": "メニュー",
+      "zh": "菜单",
+      "vi": "Thực đơn"
+     },
+     "box": [
+      0.3614,
+      0.0467,
+      0.247,
+      0.1533
+     ]
+    },
+    {
+     "text": "돼지갈비 15,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Marinated pork ribs ₩15,000",
+      "ja": "豚カルビ 15,000ウォン",
+      "zh": "猪排骨 15,000韩元",
+      "vi": "Sườn heo ướp 15.000 won"
+     },
+     "box": [
+      0.3373,
+      0.2333,
+      0.6205,
+      0.0933
+     ]
+    },
+    {
+     "text": "소갈비살 17,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Beef rib meat ₩17,000",
+      "ja": "牛カルビ肉 17,000ウォン",
+      "zh": "牛肋条肉 17,000韩元",
+      "vi": "Thịt sườn bò 17.000 won"
+     },
+     "box": [
+      0.3373,
+      0.36,
+      0.6205,
+      0.0933
+     ]
+    },
+    {
+     "text": "삼겹살 15,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Pork belly ₩15,000",
+      "ja": "サムギョプサル 15,000ウォン",
+      "zh": "五花肉 15,000韩元",
+      "vi": "Ba chỉ heo 15.000 won"
+     },
+     "box": [
+      0.3373,
+      0.4867,
+      0.6205,
+      0.0933
+     ]
+    },
+    {
+     "text": "항정살 16,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Pork jowl ₩16,000",
+      "ja": "豚トロ 16,000ウォン",
+      "zh": "猪颈肉 16,000韩元",
+      "vi": "Thịt cổ heo 16.000 won"
+     },
+     "box": [
+      0.3373,
+      0.61,
+      0.6205,
+      0.0933
+     ]
+    },
+    {
+     "text": "냉면 8,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Cold noodles ₩8,000",
+      "ja": "冷麺 8,000ウォン",
+      "zh": "冷面 8,000韩元",
+      "vi": "Mì lạnh 8.000 won"
+     },
+     "box": [
+      0.3373,
+      0.7333,
+      0.6205,
+      0.0933
+     ]
+    },
+    {
+     "text": "된장찌개 7,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Soybean paste stew ₩7,000",
+      "ja": "味噌チゲ 7,000ウォン",
+      "zh": "大酱汤 7,000韩元",
+      "vi": "Canh tương đậu 7.000 won"
+     },
+     "box": [
+      0.3373,
+      0.86,
+      0.6205,
+      0.0933
+     ]
+    }
+   ]
+  },
+  "menu-muhanripil": {
+   "asset": "assets/cards/menu/menu-muhanripil.jpg",
+   "width": 334,
+   "height": 300,
+   "areas": [
+    {
+     "text": "무한리필",
+     "lang": "ko",
+     "tr": {
+      "en": "All-you-can-eat (unlimited refills)",
+      "ja": "食べ放題(おかわり自由)",
+      "zh": "无限续、自助吃到饱",
+      "vi": "Ăn thả ga (thêm không giới hạn)"
+     },
+     "box": [
+      0.1737,
+      0.08,
+      0.6886,
+      0.24
+     ]
+    },
+    {
+     "text": "셀프바를 이용해 주세요",
+     "lang": "ko",
+     "tr": {
+      "en": "Please use the self-service bar",
+      "ja": "セルフバーをご利用ください",
+      "zh": "请使用自助区",
+      "vi": "Xin dùng quầy tự phục vụ"
+     },
+     "box": [
+      0.2635,
+      0.3267,
+      0.4611,
+      0.0933
+     ]
+    }
+   ]
+  },
+  "menu-mureunselpeu": {
+   "asset": "assets/cards/menu/menu-mureunselpeu.jpg",
+   "width": 336,
+   "height": 284,
+   "areas": [
+    {
+     "text": "물은 셀프",
+     "lang": "ko",
+     "tr": {
+      "en": "Water is self-service",
+      "ja": "お水はセルフです",
+      "zh": "水请自取",
+      "vi": "Nước tự lấy"
+     },
+     "box": [
+      0.2798,
+      0.0845,
+      0.5774,
+      0.2394
+     ]
+    }
+   ]
+  },
+  "menu-banchan": {
+   "asset": "assets/cards/menu/menu-banchan.jpg",
+   "width": 333,
+   "height": 284,
+   "areas": [
+    {
+     "text": "반찬",
+     "lang": "ko",
+     "tr": {
+      "en": "Side dishes (refills are usually free)",
+      "ja": "おかず(おかわりは普通無料)",
+      "zh": "小菜(通常可免费续)",
+      "vi": "Món ăn kèm (thường được thêm miễn phí)"
+     },
+     "box": [
+      0.4444,
+      0.0986,
+      0.2823,
+      0.2042
+     ]
+    },
+    {
+     "text": "드실만큼만 담아주세요",
+     "lang": "ko",
+     "tr": {
+      "en": "Take only as much as you will eat",
+      "ja": "食べる分だけお取りください",
+      "zh": "请适量取用",
+      "vi": "Chỉ lấy vừa đủ ăn"
+     },
+     "box": [
+      0.4144,
+      0.3028,
+      0.4024,
+      0.0915
+     ]
+    }
+   ]
+  },
+  "menu-baedal": {
+   "asset": "assets/cards/menu/menu-baedal.jpg",
+   "width": 334,
+   "height": 284,
+   "areas": [
+    {
+     "text": "배달",
+     "lang": "ko",
+     "tr": {
+      "en": "Delivery",
+      "ja": "出前、デリバリー",
+      "zh": "外卖配送",
+      "vi": "Giao hàng"
+     },
+     "box": [
+      0.4311,
+      0.1197,
+      0.3234,
+      0.2183
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Delivery scooter",
+      "ja": "配達バイク",
+      "zh": "外卖摩托车",
+      "vi": "Xe máy giao hàng",
+      "ko": "배달 오토바이"
+     },
+     "box": [
+      0.7485,
+      0.1549,
+      0.1437,
+      0.169
+     ]
+    }
+   ]
+  },
+  "menu-selpeu": {
+   "asset": "assets/cards/menu/menu-selpeu.jpg",
+   "width": 337,
+   "height": 293,
+   "areas": [
+    {
+     "text": "셀프",
+     "lang": "ko",
+     "tr": {
+      "en": "Self-service",
+      "ja": "セルフサービス",
+      "zh": "自助",
+      "vi": "Tự phục vụ"
+     },
+     "box": [
+      0.3205,
+      0.0819,
+      0.368,
+      0.2457
+     ]
+    },
+    {
+     "text": "추가 반찬은 셀프입니다",
+     "lang": "ko",
+     "tr": {
+      "en": "Extra side dishes are self-service",
+      "ja": "おかわりのおかずはセルフです",
+      "zh": "加小菜请自取",
+      "vi": "Thêm món phụ thì tự lấy"
+     },
+     "box": [
+      0.2789,
+      0.3857,
+      0.5104,
+      0.0956
+     ]
+    }
+   ]
+  },
+  "menu-sunhanmat": {
+   "asset": "assets/cards/menu/menu-sunhanmat.jpg",
+   "width": 333,
+   "height": 293,
+   "areas": [
+    {
+     "text": "순한맛",
+     "lang": "ko",
+     "tr": {
+      "en": "Mild (flavour)",
+      "ja": "マイルド、甘口",
+      "zh": "微辣、清淡",
+      "vi": "Vị nhẹ (ít cay)"
+     },
+     "box": [
+      0.5826,
+      0.0956,
+      0.2943,
+      0.1638
+     ]
+    }
+   ]
+  },
+  "menu-ingi": {
+   "asset": "assets/cards/menu/menu-ingi.jpg",
+   "width": 335,
+   "height": 293,
+   "areas": [
+    {
+     "text": "인기 메뉴",
+     "lang": "ko",
+     "tr": {
+      "en": "Popular dishes",
+      "ja": "人気メニュー",
+      "zh": "人气菜品",
+      "vi": "Món được ưa chuộng"
+     },
+     "box": [
+      0.203,
+      0.1297,
+      0.5194,
+      0.198
+     ]
+    },
+    {
+     "text": "김치찌개 9,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Kimchi stew ₩9,000",
+      "ja": "キムチチゲ 9,000ウォン",
+      "zh": "泡菜汤 9,000韩元",
+      "vi": "Canh kimchi 9.000 won"
+     },
+     "box": [
+      0.0537,
+      0.7235,
+      0.2507,
+      0.2048
+     ]
+    },
+    {
+     "text": "제육볶음 10,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Spicy stir-fried pork ₩10,000",
+      "ja": "豚肉の辛炒め 10,000ウォン",
+      "zh": "辣炒猪肉 10,000韩元",
+      "vi": "Thịt heo xào cay 10.000 won"
+     },
+     "box": [
+      0.3343,
+      0.7235,
+      0.2866,
+      0.2048
+     ]
+    },
+    {
+     "text": "불고기 11,000",
+     "lang": "ko",
+     "tr": {
+      "en": "Bulgogi ₩11,000",
+      "ja": "プルコギ 11,000ウォン",
+      "zh": "烤肉 11,000韩元",
+      "vi": "Bulgogi 11.000 won"
+     },
+     "box": [
+      0.6627,
+      0.7235,
+      0.2567,
+      0.2048
+     ]
+    }
+   ]
+  },
+  "menu-jumun": {
+   "asset": "assets/cards/menu/menu-jumun.jpg",
+   "width": 508,
+   "height": 372,
+   "areas": [
+    {
+     "text": "주문",
+     "lang": "ko",
+     "tr": {
+      "en": "Order",
+      "ja": "注文",
+      "zh": "点餐、订购",
+      "vi": "Gọi món, đặt hàng"
+     },
+     "box": [
+      0.5276,
+      0.1613,
+      0.2283,
+      0.2473
+     ]
+    }
+   ]
+  },
+  "menu-kioseukeu": {
+   "asset": "assets/cards/menu/menu-kioseukeu.jpg",
+   "width": 507,
+   "height": 372,
+   "areas": [
+    {
+     "text": "키오스크",
+     "lang": "ko",
+     "tr": {
+      "en": "Ordering kiosk",
+      "ja": "注文用キオスク",
+      "zh": "自助点餐机",
+      "vi": "Máy gọi món"
+     },
+     "box": [
+      0.3116,
+      0.0645,
+      0.2959,
+      0.172
+     ]
+    },
+    {
+     "text": "메인메뉴",
+     "lang": "ko",
+     "tr": {
+      "en": "Main dishes",
+      "ja": "メインメニュー",
+      "zh": "主菜单",
+      "vi": "Món chính"
+     },
+     "box": [
+      0.2446,
+      0.4247,
+      0.1262,
+      0.0645
+     ]
+    }
+   ]
+  },
+  "notice-gojang": {
+   "asset": "assets/cards/notices/notice-gojang.jpg",
+   "width": 357,
+   "height": 266,
+   "areas": [
+    {
+     "text": "고장",
+     "lang": "ko",
+     "tr": {
+      "en": "Out of order",
+      "ja": "故障",
+      "zh": "故障",
+      "vi": "Hỏng"
+     },
+     "box": [
+      0.4426,
+      0.3534,
+      0.4202,
+      0.2707
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Red “no” mark: something is not allowed or not working",
+      "ja": "赤い禁止マーク",
+      "zh": "红色禁止标志",
+      "vi": "Dấu cấm màu đỏ",
+      "ko": "빨간 금지 표시"
+     },
+     "box": [
+      0.1625,
+      0.391,
+      0.1625,
+      0.2331
+     ]
+    }
+   ]
+  },
+  "notice-gongsajung": {
+   "asset": "assets/cards/notices/notice-gongsajung.jpg",
+   "width": 356,
+   "height": 266,
+   "areas": [
+    {
+     "text": "공사중",
+     "lang": "ko",
+     "tr": {
+      "en": "Under construction",
+      "ja": "工事中",
+      "zh": "施工中",
+      "vi": "Đang thi công"
+     },
+     "box": [
+      0.4888,
+      0.391,
+      0.4157,
+      0.2331
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Red “no” mark: something is not allowed or not working",
+      "ja": "赤い禁止マーク",
+      "zh": "红色禁止标志",
+      "vi": "Dấu cấm màu đỏ",
+      "ko": "빨간 금지 표시"
+     },
+     "box": [
+      0.2079,
+      0.406,
+      0.1629,
+      0.218
+     ]
+    }
+   ]
+  },
+  "notice-gwangyeja": {
+   "asset": "assets/cards/notices/notice-gwangyeja.jpg",
+   "width": 356,
+   "height": 266,
+   "areas": [
+    {
+     "text": "관계자 외 출입금지",
+     "lang": "ko",
+     "tr": {
+      "en": "Staff only — no entry for others",
+      "ja": "関係者以外立入禁止",
+      "zh": "非工作人员禁止入内",
+      "vi": "Chỉ dành cho nhân viên"
+     },
+     "box": [
+      0.3876,
+      0.391,
+      0.4045,
+      0.3308
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Red “no” mark: something is not allowed or not working",
+      "ja": "赤い禁止マーク",
+      "zh": "红色禁止标志",
+      "vi": "Dấu cấm màu đỏ",
+      "ko": "빨간 금지 표시"
+     },
+     "box": [
+      0.2079,
+      0.4286,
+      0.1629,
+      0.218
+     ]
+    }
+   ]
+  },
+  "notice-geumyeon": {
+   "asset": "assets/cards/notices/notice-geumyeon.jpg",
+   "width": 356,
+   "height": 266,
+   "areas": [
+    {
+     "text": "금연",
+     "lang": "ko",
+     "tr": {
+      "en": "No smoking",
+      "ja": "禁煙",
+      "zh": "禁止吸烟",
+      "vi": "Cấm hút thuốc"
+     },
+     "box": [
+      0.4438,
+      0.391,
+      0.3876,
+      0.2707
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Red “no” mark: something is not allowed or not working",
+      "ja": "赤い禁止マーク",
+      "zh": "红色禁止标志",
+      "vi": "Dấu cấm màu đỏ",
+      "ko": "빨간 금지 표시"
+     },
+     "box": [
+      0.236,
+      0.4436,
+      0.1629,
+      0.218
+     ]
+    }
+   ]
+  },
+  "notice-miseyo": {
+   "asset": "assets/cards/notices/notice-miseyo.jpg",
+   "width": 356,
+   "height": 261,
+   "areas": [
+    {
+     "text": "미세요",
+     "lang": "ko",
+     "tr": {
+      "en": "Push (on doors)",
+      "ja": "押してください(ドア)",
+      "zh": "推(门)",
+      "vi": "Đẩy (cửa)"
+     },
+     "box": [
+      0.3876,
+      0.4368,
+      0.4607,
+      0.2605
+     ]
+    }
+   ]
+  },
+  "notice-bullisugeo": {
+   "asset": "assets/cards/notices/notice-bullisugeo.jpg",
+   "width": 356,
+   "height": 261,
+   "areas": [
+    {
+     "text": "분리수거",
+     "lang": "ko",
+     "tr": {
+      "en": "Recycling — sort your rubbish",
+      "ja": "分別収集",
+      "zh": "垃圾分类回收",
+      "vi": "Phân loại rác"
+     },
+     "box": [
+      0.2191,
+      0.2069,
+      0.573,
+      0.2375
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Recycling symbol",
+      "ja": "リサイクルマーク",
+      "zh": "回收标志",
+      "vi": "Biểu tượng tái chế",
+      "ko": "재활용 표시"
+     },
+     "box": [
+      0.3596,
+      0.4751,
+      0.2753,
+      0.3372
+     ]
+    }
+   ]
+  },
+  "notice-bisanggu": {
+   "asset": "assets/cards/notices/notice-bisanggu.jpg",
+   "width": 356,
+   "height": 261,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Running figure: emergency exit",
+      "ja": "走る人:非常口",
+      "zh": "奔跑的人:紧急出口",
+      "vi": "Người chạy: lối thoát hiểm",
+      "ko": "달리는 사람: 비상구"
+     },
+     "box": [
+      0.2191,
+      0.2605,
+      0.236,
+      0.4751
+     ]
+    },
+    {
+     "text": "비상구",
+     "lang": "ko",
+     "tr": {
+      "en": "Emergency exit",
+      "ja": "非常口",
+      "zh": "紧急出口",
+      "vi": "Lối thoát hiểm"
+     },
+     "box": [
+      0.4607,
+      0.3985,
+      0.3989,
+      0.2989
+     ]
+    }
+   ]
+  },
+  "notice-annae": {
+   "asset": "assets/cards/notices/notice-annae.jpg",
+   "width": 356,
+   "height": 261,
+   "areas": [
+    {
+     "text": "안내",
+     "lang": "ko",
+     "tr": {
+      "en": "Information, guidance",
+      "ja": "案内",
+      "zh": "指南、咨询",
+      "vi": "Hướng dẫn, thông tin"
+     },
+     "box": [
+      0.3483,
+      0.2222,
+      0.2865,
+      0.2375
+     ]
+    },
+    {
+     "symbol": {
+      "en": "“i” symbol: information",
+      "ja": "「i」マーク:案内",
+      "zh": "“i”标志:咨询",
+      "vi": "Biểu tượng “i”: thông tin",
+      "ko": "i 표시: 안내"
+     },
+     "box": [
+      0.3876,
+      0.5134,
+      0.2022,
+      0.2605
+     ]
+    }
+   ]
+  },
+  "notice-yeoseongjeonyong": {
+   "asset": "assets/cards/notices/notice-yeoseongjeonyong.jpg",
+   "width": 356,
+   "height": 273,
+   "areas": [
+    {
+     "text": "여성 전용",
+     "lang": "ko",
+     "tr": {
+      "en": "Women only",
+      "ja": "女性専用",
+      "zh": "女性专用",
+      "vi": "Chỉ dành cho nữ"
+     },
+     "box": [
+      0.3876,
+      0.2491,
+      0.4326,
+      0.2125
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Woman symbol",
+      "ja": "女性のマーク",
+      "zh": "女性标志",
+      "vi": "Biểu tượng nữ",
+      "ko": "여자 표시"
+     },
+     "box": [
+      0.5281,
+      0.4908,
+      0.1236,
+      0.359
+     ]
+    }
+   ]
+  },
+  "notice-wiheom": {
+   "asset": "assets/cards/notices/notice-wiheom.jpg",
+   "width": 356,
+   "height": 273,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Red “no” mark: something is not allowed or not working",
+      "ja": "赤い禁止マーク",
+      "zh": "红色禁止标志",
+      "vi": "Dấu cấm màu đỏ",
+      "ko": "빨간 금지 표시"
+     },
+     "box": [
+      0.2191,
+      0.3956,
+      0.1742,
+      0.2491
+     ]
+    },
+    {
+     "text": "위험",
+     "lang": "ko",
+     "tr": {
+      "en": "Danger",
+      "ja": "危険",
+      "zh": "危险",
+      "vi": "Nguy hiểm"
+     },
+     "box": [
+      0.4438,
+      0.3956,
+      0.4045,
+      0.2857
+     ]
+    }
+   ]
+  },
+  "notice-juui": {
+   "asset": "assets/cards/notices/notice-juui.jpg",
+   "width": 357,
+   "height": 273,
+   "areas": [
+    {
+     "text": "주의",
+     "lang": "ko",
+     "tr": {
+      "en": "Caution",
+      "ja": "注意",
+      "zh": "注意",
+      "vi": "Chú ý"
+     },
+     "box": [
+      0.4426,
+      0.359,
+      0.3866,
+      0.2857
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Red “no” mark: something is not allowed or not working",
+      "ja": "赤い禁止マーク",
+      "zh": "红色禁止标志",
+      "vi": "Dấu cấm màu đỏ",
+      "ko": "빨간 금지 표시"
+     },
+     "box": [
+      0.2465,
+      0.381,
+      0.1737,
+      0.2491
+     ]
+    }
+   ]
+  },
+  "notice-chwaryeonggeumji": {
+   "asset": "assets/cards/notices/notice-chwaryeonggeumji.jpg",
+   "width": 356,
+   "height": 273,
+   "areas": [
+    {
+     "text": "촬영금지",
+     "lang": "ko",
+     "tr": {
+      "en": "No photography",
+      "ja": "撮影禁止",
+      "zh": "禁止拍照",
+      "vi": "Cấm chụp ảnh"
+     },
+     "box": [
+      0.4607,
+      0.2271,
+      0.3483,
+      0.1758
+     ]
+    },
+    {
+     "symbol": {
+      "en": "No cameras: photos are not allowed",
+      "ja": "カメラ禁止:撮影禁止",
+      "zh": "禁止相机:禁止拍照",
+      "vi": "Cấm máy ảnh: không được chụp ảnh",
+      "ko": "카메라 금지: 촬영 금지"
+     },
+     "box": [
+      0.4551,
+      0.4542,
+      0.236,
+      0.3223
+     ]
+    }
+   ]
+  },
+  "notice-hyumu": {
+   "asset": "assets/cards/notices/notice-hyumu.jpg",
+   "width": 356,
+   "height": 266,
+   "areas": [
+    {
+     "text": "휴무",
+     "lang": "ko",
+     "tr": {
+      "en": "Closed (day off)",
+      "ja": "休み(休業)",
+      "zh": "休息、不营业",
+      "vi": "Nghỉ (đóng cửa)"
+     },
+     "box": [
+      0.3876,
+      0.2932,
+      0.3764,
+      0.406
+     ]
+    }
+   ]
   }
  }
 }

@@ -2,7 +2,10 @@
 // they carry no credit), with every readable line and symbol marked for
 // photo analysis. Boxes are [left, top, width, height] in pixels of the
 // picture. Read by tool/build_photo_content.mjs, which adds them to
-// assets/content/photos.json and links each card to its picture.
+// assets/content/photos.json and links each card to its picture. The other
+// decks' pictures are in card_photos_streets.mjs.
+
+import { MORE_PHOTOS, MORE_TR } from './card_photos_streets.mjs';
 
 // [en, ja, zh, vi] (+ ko for text that isn't Korean)
 const TR = {
@@ -52,8 +55,10 @@ const TR = {
   '횡단보도': ['Crosswalk', '横断歩道', '人行横道', 'Vạch qua đường'],
 };
 
-export const CARD_TR = Object.fromEntries(Object.entries(TR).map(([t, [en, ja, zh, vi, ko]]) =>
-  [t, { en, ja, zh, vi, ...(ko ? { ko } : {}) }]));
+export const CARD_TR = {
+  ...Object.fromEntries(Object.entries(TR).map(([t, [en, ja, zh, vi, ko]]) => [t, { en, ja, zh, vi, ...(ko ? { ko } : {}) }])),
+  ...MORE_TR,
+};
 
 // Symbols: { en, ja, zh, vi, ko }
 const S = (en, ja, zh, vi, ko) => ({ en, ja, zh, vi, ko });
@@ -63,11 +68,10 @@ const ahead = S('Arrow: go straight ahead', '矢印:まっすぐ進む', '箭头
 const left = S('Arrow: go left', '矢印:左へ', '箭头:向左走', 'Mũi tên: đi sang trái', '화살표: 왼쪽으로');
 const bus = S('Bus symbol', 'バスのマーク', '公交车标志', 'Biểu tượng xe buýt', '버스 표시');
 
-const deck = 'assets/cards/transit';
 const t = (text, l, top, w, h) => ({ t: text, b: [l, top, w, h] });
 const sym = (meaning, l, top, w, h) => ({ sym: meaning, b: [l, top, w, h] });
 
-export const CARD_PHOTOS = {
+const TRANSIT_PHOTOS = {
   'transit-garataneun': [
     sym(ahead, 16, 56, 50, 62), sym(line2, 82, 64, 48, 48), sym(line5, 138, 64, 48, 48),
     t('갈아타는 곳', 200, 68, 140, 34), t('Transfer 換乗 のりかえ', 202, 104, 160, 20),
@@ -127,4 +131,8 @@ export const CARD_PHOTOS = {
   ],
 };
 
-export const cardPhotoFile = id => `${deck}/${id}.jpg`;
+export const CARD_PHOTOS = { ...TRANSIT_PHOTOS, ...MORE_PHOTOS };
+
+/** The deck folder of a card id: transit-…, food-…, svc-… and so on. */
+const DECK_DIR = { transit: 'transit', food: 'food', menu: 'menu', notice: 'notices', pay: 'pay', svc: 'services', med: 'medical', trv: 'travel' };
+export const cardPhotoFile = id => `assets/cards/${DECK_DIR[id.split('-')[0]]}/${id}.jpg`;

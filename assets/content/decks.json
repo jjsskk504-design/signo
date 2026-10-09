@@ -6,7 +6,7 @@
       "category": "food", "level": 1, "icon": "🍜",
       "cards": [
         {
-          "id": "food-bunsik", "textKo": "분식", "romanization": "bunsik", "level": 1, "style": "shop", "color": "0xFFE5532D",
+          "id": "food-bunsik", "photo": "food-bunsik", "textKo": "분식", "romanization": "bunsik", "level": 1, "style": "shop", "color": "0xFFE5532D",
           "meaning": {"en":"Snack bar — cheap Korean comfort food like tteokbokki, gimbap and ramyeon","ja":"粉食屋 — トッポッキ、キンパ、ラーメンなどの安い軽食店","zh":"分食店 — 卖炒年糕、紫菜包饭、拉面等平价小吃","vi":"Quán ăn vặt — đồ ăn rẻ như tteokbokki, gimbap, mì"},
           "breakdown": [
             {"ko":"분","roman":"bun","gloss":{"en":"flour","ja":"粉","zh":"粉","vi":"bột"}},
@@ -42,7 +42,7 @@
           "tip": {"en":"BBQ restaurants usually require an order of at least two servings.","ja":"焼肉店はふつう2人前から注文できます。","zh":"烤肉店通常至少要点两人份。","vi":"Quán nướng thường yêu cầu gọi tối thiểu hai phần."}
         },
         {
-          "id": "food-tteokbokki", "textKo": "떡볶이", "romanization": "tteokbokki", "level": 2, "style": "shop", "color": "0xFFD84315",
+          "id": "food-tteokbokki", "photo": "food-tteokbokki", "textKo": "떡볶이", "romanization": "tteokbokki", "level": 2, "style": "shop", "color": "0xFFD84315",
           "meaning": {"en":"Tteokbokki — rice cakes in spicy red sauce","ja":"トッポッキ — 餅の甘辛炒め","zh":"炒年糕 — 辣酱炒年糕","vi":"Tteokbokki — bánh gạo sốt cay"},
           "breakdown": [
             {"ko":"떡","roman":"tteok","gloss":{"en":"rice cake","ja":"餅","zh":"年糕","vi":"bánh gạo"}},
@@ -50,7 +50,7 @@
           ]
         },
         {
-          "id": "food-chikin", "textKo": "치킨", "romanization": "chikin", "level": 1, "style": "shop", "color": "0xFFF9A825",
+          "id": "food-chikin", "photo": "food-chikin", "textKo": "치킨", "romanization": "chikin", "level": 1, "style": "shop", "color": "0xFFF9A825",
           "meaning": {"en":"Fried chicken (from English “chicken”)","ja":"フライドチキン(英語の chicken から)","zh":"炸鸡(来自英语 chicken)","vi":"Gà rán (từ tiếng Anh “chicken”)"},
           "breakdown": [
             {"ko":"치킨","roman":"chikin","gloss":{"en":"chicken (loanword)","ja":"チキン(外来語)","zh":"炸鸡(外来语)","vi":"gà (từ mượn)"}}
@@ -66,7 +66,7 @@
           "tip": {"en":"Korean has no “f” sound, so English f becomes ㅍ (p).","ja":"韓国語には f の音がないので、英語の f は ㅍ(p)になります。","zh":"韩语没有 f 音,所以英语的 f 变成 ㅍ(p)。","vi":"Tiếng Hàn không có âm “f”, nên f trong tiếng Anh thành ㅍ (p)."}
         },
         {
-          "id": "food-matjip", "textKo": "맛집", "romanization": "matjip", "level": 2, "style": "shop", "color": "0xFFAD1457",
+          "id": "food-matjip", "photo": "food-matjip", "textKo": "맛집", "romanization": "matjip", "level": 2, "style": "shop", "color": "0xFFAD1457",
           "meaning": {"en":"A restaurant famous for tasty food","ja":"おいしいと評判の店","zh":"好吃的名店","vi":"Quán ăn nổi tiếng ngon"},
           "breakdown": [
             {"ko":"맛","roman":"mat","gloss":{"en":"taste, flavour","ja":"味","zh":"味道","vi":"vị"}},
@@ -74,7 +74,7 @@
           ]
         },
         {
-          "id": "food-yeongeopjung", "textKo": "영업중", "romanization": "yeongeopjung", "level": 2, "style": "notice", "color": "0xFF1565C0",
+          "id": "food-yeongeopjung", "photo": "food-yeongeopjung", "textKo": "영업중", "romanization": "yeongeopjung", "level": 2, "style": "notice", "color": "0xFF1565C0",
           "meaning": {"en":"Open — currently doing business","ja":"営業中","zh":"营业中","vi":"Đang mở cửa"},
           "breakdown": [
             {"ko":"영업","roman":"yeongeop","gloss":{"en":"business","ja":"営業","zh":"营业","vi":"kinh doanh"}},
@@ -83,7 +83,7 @@
           "tip": {"en":"Look for 준비중 (junbijung, “preparing”) when a shop is closed for a break.","ja":"休憩で閉まっているときは 준비중(準備中)と出ています。","zh":"店休息时会挂 준비중(准备中)。","vi":"Khi quán nghỉ giữa giờ sẽ treo 준비중 (đang chuẩn bị)."}
         },
         {
-          "id": "food-pojang", "textKo": "포장 가능", "romanization": "pojang ganeung", "level": 3, "style": "notice", "color": "0xFF00695C",
+          "id": "food-pojang", "photo": "food-pojang", "textKo": "포장 가능", "romanization": "pojang ganeung", "level": 3, "style": "notice", "color": "0xFF00695C",
           "meaning": {"en":"Takeout available","ja":"持ち帰りできます","zh":"可以打包外带","vi":"Có bán mang về"},
           "breakdown": [
             {"ko":"포장","roman":"pojang","gloss":{"en":"packing, takeout","ja":"包装、持ち帰り","zh":"打包","vi":"gói mang về"}},
@@ -91,7 +91,7 @@
           ]
         },
         {
-          "id": "food-sikdang", "textKo": "식당", "romanization": "sikdang", "level": 1, "style": "shop", "color": "0xFF5D4037",
+          "id": "food-sikdang", "photo": "food-sikdang", "textKo": "식당", "romanization": "sikdang", "level": 1, "style": "shop", "color": "0xFF5D4037",
           "meaning": {"en":"Restaurant, eatery","ja":"食堂、レストラン","zh":"餐馆、饭馆","vi":"Quán ăn, nhà hàng"},
           "breakdown": [
             {"ko":"식","roman":"sik","gloss":{"en":"eating","ja":"食事","zh":"吃","vi":"ăn"}},
@@ -99,7 +99,7 @@
           ]
         },
         {
-          "id": "food-naengmyeon", "textKo": "냉면", "romanization": "naengmyeon", "level": 2, "style": "shop", "color": "0xFF0277BD",
+          "id": "food-naengmyeon", "photo": "food-naengmyeon", "textKo": "냉면", "romanization": "naengmyeon", "level": 2, "style": "shop", "color": "0xFF0277BD",
           "meaning": {"en":"Naengmyeon — cold noodles, often in icy broth","ja":"冷麺 — 冷たいスープの麺","zh":"冷面 — 冰凉的汤面","vi":"Naengmyeon — mì lạnh, thường trong nước dùng đá"},
           "breakdown": [
             {"ko":"냉","roman":"naeng","gloss":{"en":"cold","ja":"冷たい","zh":"冷","vi":"lạnh"}},
@@ -108,7 +108,7 @@
           "tip": {"en":"물냉면 comes in broth; 비빔냉면 is mixed with spicy sauce.","ja":"물냉면 はスープ入り、비빔냉면 は辛いたれで混ぜて食べます。","zh":"물냉면 是汤冷面,비빔냉면 是拌辣酱的冷面。","vi":"물냉면 có nước dùng; 비빔냉면 trộn sốt cay."}
         },
         {
-          "id": "food-bibimbap", "textKo": "비빔밥", "romanization": "bibimbap", "level": 1, "style": "shop", "color": "0xFFEF6C00",
+          "id": "food-bibimbap", "photo": "food-bibimbap", "textKo": "비빔밥", "romanization": "bibimbap", "level": 1, "style": "shop", "color": "0xFFEF6C00",
           "meaning": {"en":"Bibimbap — rice mixed with vegetables and chili paste","ja":"ビビンバ — 野菜とコチュジャンを混ぜて食べるご飯","zh":"拌饭 — 拌着蔬菜和辣酱吃的饭","vi":"Bibimbap — cơm trộn rau và tương ớt"},
           "breakdown": [
             {"ko":"비빔","roman":"bibim","gloss":{"en":"mixed","ja":"混ぜた","zh":"拌","vi":"trộn"}},
@@ -116,7 +116,7 @@
           ]
         },
         {
-          "id": "food-bulgogi", "textKo": "불고기", "romanization": "bulgogi", "level": 1, "style": "shop", "color": "0xFF8D6E63",
+          "id": "food-bulgogi", "photo": "food-bulgogi", "textKo": "불고기", "romanization": "bulgogi", "level": 1, "style": "shop", "color": "0xFF8D6E63",
           "meaning": {"en":"Bulgogi — sweet marinated grilled beef","ja":"プルコギ — 甘いたれに漬けた焼肉","zh":"烤肉 — 甜酱腌制的烤牛肉","vi":"Bulgogi — thịt bò ướp ngọt nướng"},
           "breakdown": [
             {"ko":"불","roman":"bul","gloss":{"en":"fire","ja":"火","zh":"火","vi":"lửa"}},
@@ -124,7 +124,7 @@
           ]
         },
         {
-          "id": "food-galbi", "textKo": "갈비", "romanization": "galbi", "level": 2, "style": "shop", "color": "0xFF6D4C41",
+          "id": "food-galbi", "photo": "food-galbi", "textKo": "갈비", "romanization": "galbi", "level": 2, "style": "shop", "color": "0xFF6D4C41",
           "meaning": {"en":"Galbi — grilled ribs","ja":"カルビ — 焼いたあばら肉","zh":"排骨 — 烤排骨","vi":"Galbi — sườn nướng"},
           "breakdown": [
             {"ko":"갈비","roman":"galbi","gloss":{"en":"ribs","ja":"あばら骨","zh":"肋排","vi":"sườn"}}
@@ -132,7 +132,7 @@
           "tip": {"en":"돼지갈비 is pork ribs, 소갈비 beef ribs (pricier).","ja":"돼지갈비 は豚、소갈비 は牛(高め)のカルビです。","zh":"돼지갈비 是猪排骨,소갈비 是牛排骨(更贵)。","vi":"돼지갈비 là sườn heo, 소갈비 là sườn bò (đắt hơn)."}
         },
         {
-          "id": "food-ramyeon", "textKo": "라면", "romanization": "ramyeon", "level": 1, "style": "shop", "color": "0xFFC62828",
+          "id": "food-ramyeon", "photo": "food-ramyeon", "textKo": "라면", "romanization": "ramyeon", "level": 1, "style": "shop", "color": "0xFFC62828",
           "meaning": {"en":"Ramyeon — instant noodles","ja":"ラミョン(インスタントラーメン)","zh":"拉面(方便面)","vi":"Ramyeon — mì gói"},
           "breakdown": [
             {"ko":"라면","roman":"ramyeon","gloss":{"en":"instant noodles","ja":"インスタント麺","zh":"方便面","vi":"mì gói"}}
@@ -140,7 +140,7 @@
           "tip": {"en":"Snack bars cook it to order, often with egg or cheese.","ja":"粉食屋では卵やチーズ入りで作ってくれます。","zh":"小吃店会现煮,常加鸡蛋或芝士。","vi":"Quán ăn vặt nấu tại chỗ, thường thêm trứng hoặc phô mai."}
         },
         {
-          "id": "food-ppangjip", "textKo": "빵집", "romanization": "ppangjip", "level": 1, "style": "shop", "color": "0xFFA1887F",
+          "id": "food-ppangjip", "photo": "food-ppangjip", "textKo": "빵집", "romanization": "ppangjip", "level": 1, "style": "shop", "color": "0xFFA1887F",
           "meaning": {"en":"Bakery","ja":"パン屋","zh":"面包店","vi":"Tiệm bánh mì"},
           "breakdown": [
             {"ko":"빵","roman":"ppang","gloss":{"en":"bread","ja":"パン","zh":"面包","vi":"bánh mì"}},
@@ -148,7 +148,7 @@
           ]
         },
         {
-          "id": "food-suljip", "textKo": "술집", "romanization": "suljip", "level": 2, "style": "shop", "color": "0xFF4A148C",
+          "id": "food-suljip", "photo": "food-suljip", "textKo": "술집", "romanization": "suljip", "level": 2, "style": "shop", "color": "0xFF4A148C",
           "meaning": {"en":"Bar, pub","ja":"居酒屋、飲み屋","zh":"酒馆、酒吧","vi":"Quán nhậu, quán rượu"},
           "breakdown": [
             {"ko":"술","roman":"sul","gloss":{"en":"alcohol","ja":"酒","zh":"酒","vi":"rượu"}},
@@ -157,7 +157,7 @@
           "tip": {"en":"Most bars expect you to order food (안주) with your drinks.","ja":"ほとんどの店でお酒と一緒におつまみ(안주)を頼みます。","zh":"大多数酒馆要求点下酒菜(안주)。","vi":"Hầu hết quán yêu cầu gọi đồ nhắm (안주) kèm đồ uống."}
         },
         {
-          "id": "food-hoetjip", "textKo": "횟집", "romanization": "hoetjip", "level": 2, "style": "shop", "color": "0xFF00838F",
+          "id": "food-hoetjip", "photo": "food-hoetjip", "textKo": "횟집", "romanization": "hoetjip", "level": 2, "style": "shop", "color": "0xFF00838F",
           "meaning": {"en":"Raw fish restaurant","ja":"刺身屋","zh":"生鱼片店","vi":"Quán gỏi cá (cá sống)"},
           "breakdown": [
             {"ko":"횟","roman":"hoet","gloss":{"en":"raw fish (회)","ja":"刺身(회)","zh":"生鱼片(회)","vi":"gỏi cá (회)"}},
@@ -171,14 +171,14 @@
       "category": "menu", "level": 2, "icon": "🧾",
       "cards": [
         {
-          "id": "menu-menyu", "textKo": "메뉴", "romanization": "menyu", "level": 1, "style": "notice", "color": "0xFF37474F",
+          "id": "menu-menyu", "photo": "menu-menyu", "textKo": "메뉴", "romanization": "menyu", "level": 1, "style": "notice", "color": "0xFF37474F",
           "meaning": {"en":"Menu","ja":"メニュー","zh":"菜单","vi":"Thực đơn"},
           "breakdown": [
             {"ko":"메뉴","roman":"menyu","gloss":{"en":"menu (loanword)","ja":"メニュー(外来語)","zh":"菜单(外来语)","vi":"thực đơn (từ mượn)"}}
           ]
         },
         {
-          "id": "menu-jumun", "textKo": "주문", "romanization": "jumun", "level": 1, "style": "notice", "color": "0xFF1565C0",
+          "id": "menu-jumun", "photo": "menu-jumun", "textKo": "주문", "romanization": "jumun", "level": 1, "style": "notice", "color": "0xFF1565C0",
           "meaning": {"en":"Order","ja":"注文","zh":"点餐、订购","vi":"Gọi món, đặt hàng"},
           "breakdown": [
             {"ko":"주문","roman":"jumun","gloss":{"en":"order","ja":"注文","zh":"订单","vi":"đơn gọi"}}
@@ -186,7 +186,7 @@
           "tip": {"en":"Call staff with “저기요!” (jeogiyo) or the bell button on the table.","ja":"店員さんは「저기요!(チョギヨ)」かテーブルのベルで呼びます。","zh":"喊“저기요!”或按桌上的呼叫铃叫服务员。","vi":"Gọi nhân viên bằng “저기요!” hoặc nút chuông trên bàn."}
         },
         {
-          "id": "menu-gyesan", "textKo": "계산", "romanization": "gyesan", "level": 1, "style": "notice", "color": "0xFF2E7D32",
+          "id": "menu-gyesan", "photo": "menu-gyesan", "textKo": "계산", "romanization": "gyesan", "level": 1, "style": "notice", "color": "0xFF2E7D32",
           "meaning": {"en":"Pay — the bill","ja":"お会計","zh":"结账","vi":"Thanh toán"},
           "breakdown": [
             {"ko":"계산","roman":"gyesan","gloss":{"en":"calculation, bill","ja":"計算、勘定","zh":"计算、结账","vi":"tính tiền"}}
@@ -194,7 +194,7 @@
           "tip": {"en":"In most restaurants you pay at the counter on your way out, not at the table.","ja":"多くの店では席ではなく、帰りにレジで払います。","zh":"多数餐厅不在桌边结账,离开时去柜台付钱。","vi":"Ở hầu hết quán, bạn trả tiền tại quầy khi ra về, không phải tại bàn."}
         },
         {
-          "id": "menu-gyesandae", "textKo": "계산대", "romanization": "gyesandae", "level": 2, "style": "notice", "color": "0xFF2E7D32",
+          "id": "menu-gyesandae", "photo": "menu-gyesandae", "textKo": "계산대", "romanization": "gyesandae", "level": 2, "style": "notice", "color": "0xFF2E7D32",
           "meaning": {"en":"Checkout counter","ja":"レジ","zh":"收银台","vi":"Quầy thanh toán"},
           "breakdown": [
             {"ko":"계산","roman":"gyesan","gloss":{"en":"payment","ja":"会計","zh":"结账","vi":"thanh toán"}},
@@ -202,7 +202,7 @@
           ]
         },
         {
-          "id": "menu-selpeu", "textKo": "셀프", "romanization": "selpeu", "level": 2, "style": "notice", "color": "0xFF00897B",
+          "id": "menu-selpeu", "photo": "menu-selpeu", "textKo": "셀프", "romanization": "selpeu", "level": 2, "style": "notice", "color": "0xFF00897B",
           "meaning": {"en":"Self-service","ja":"セルフサービス","zh":"自助","vi":"Tự phục vụ"},
           "breakdown": [
             {"ko":"셀프","roman":"selpeu","gloss":{"en":"self (loanword)","ja":"セルフ(外来語)","zh":"自助(外来语)","vi":"tự (từ mượn)"}}
@@ -210,7 +210,7 @@
           "tip": {"en":"Water, side dishes or napkins marked 셀프 are yours to fetch.","ja":"셀프 と書かれた水やおかずは自分で取りに行きます。","zh":"标着 셀프 的水、小菜要自己去拿。","vi":"Nước, món kèm có chữ 셀프 thì tự đi lấy."}
         },
         {
-          "id": "menu-mureunselpeu", "textKo": "물은 셀프", "romanization": "mureun selpeu", "level": 2, "style": "notice", "color": "0xFF00897B",
+          "id": "menu-mureunselpeu", "photo": "menu-mureunselpeu", "textKo": "물은 셀프", "romanization": "mureun selpeu", "level": 2, "style": "notice", "color": "0xFF00897B",
           "meaning": {"en":"Water is self-service","ja":"お水はセルフです","zh":"水请自取","vi":"Nước tự lấy"},
           "breakdown": [
             {"ko":"물","roman":"mul","gloss":{"en":"water","ja":"水","zh":"水","vi":"nước"}},
@@ -219,7 +219,7 @@
           ]
         },
         {
-          "id": "menu-gonggibap", "textKo": "공기밥", "romanization": "gonggibap", "level": 2, "style": "notice", "color": "0xFF6D4C41",
+          "id": "menu-gonggibap", "photo": "menu-gonggibap", "textKo": "공기밥", "romanization": "gonggibap", "level": 2, "style": "notice", "color": "0xFF6D4C41",
           "meaning": {"en":"Extra bowl of rice","ja":"追加のご飯","zh":"加一碗米饭","vi":"Thêm một bát cơm"},
           "breakdown": [
             {"ko":"공기","roman":"gonggi","gloss":{"en":"bowl","ja":"茶碗","zh":"碗","vi":"bát"}},
@@ -228,14 +228,14 @@
           "tip": {"en":"Often not included with stews or BBQ — about ₩1,000 extra.","ja":"鍋や焼肉には付かないことが多く、1,000ウォンほどです。","zh":"汤锅或烤肉通常不含米饭,加一碗约1000韩元。","vi":"Thường không kèm theo lẩu hay đồ nướng — thêm khoảng 1.000 won."}
         },
         {
-          "id": "menu-banchan", "textKo": "반찬", "romanization": "banchan", "level": 2, "style": "notice", "color": "0xFF558B2F",
+          "id": "menu-banchan", "photo": "menu-banchan", "textKo": "반찬", "romanization": "banchan", "level": 2, "style": "notice", "color": "0xFF558B2F",
           "meaning": {"en":"Side dishes (refills are usually free)","ja":"おかず(おかわりは普通無料)","zh":"小菜(通常可免费续)","vi":"Món ăn kèm (thường được thêm miễn phí)"},
           "breakdown": [
             {"ko":"반찬","roman":"banchan","gloss":{"en":"side dishes","ja":"おかず","zh":"小菜","vi":"món ăn kèm"}}
           ]
         },
         {
-          "id": "menu-maeunmat", "textKo": "매운맛", "romanization": "maeunmat", "level": 2, "style": "notice", "color": "0xFFD32F2F",
+          "id": "menu-maeunmat", "photo": "menu-maeunmat", "textKo": "매운맛", "romanization": "maeunmat", "level": 2, "style": "notice", "color": "0xFFD32F2F",
           "meaning": {"en":"Spicy (flavour)","ja":"辛口","zh":"辣味","vi":"Vị cay"},
           "breakdown": [
             {"ko":"매운","roman":"maeun","gloss":{"en":"spicy","ja":"辛い","zh":"辣的","vi":"cay"}},
@@ -243,7 +243,7 @@
           ]
         },
         {
-          "id": "menu-sunhanmat", "textKo": "순한맛", "romanization": "sunhanmat", "level": 2, "style": "notice", "color": "0xFF7CB342",
+          "id": "menu-sunhanmat", "photo": "menu-sunhanmat", "textKo": "순한맛", "romanization": "sunhanmat", "level": 2, "style": "notice", "color": "0xFF7CB342",
           "meaning": {"en":"Mild (flavour)","ja":"マイルド、甘口","zh":"微辣、清淡","vi":"Vị nhẹ (ít cay)"},
           "breakdown": [
             {"ko":"순한","roman":"sunhan","gloss":{"en":"mild, gentle","ja":"穏やかな","zh":"温和的","vi":"nhẹ"}},
@@ -251,7 +251,7 @@
           ]
         },
         {
-          "id": "menu-muhanripil", "textKo": "무한리필", "romanization": "muhallipil", "level": 2, "style": "shop", "color": "0xFFE65100",
+          "id": "menu-muhanripil", "photo": "menu-muhanripil", "textKo": "무한리필", "romanization": "muhallipil", "level": 2, "style": "shop", "color": "0xFFE65100",
           "meaning": {"en":"All-you-can-eat (unlimited refills)","ja":"食べ放題(おかわり自由)","zh":"无限续、自助吃到饱","vi":"Ăn thả ga (thêm không giới hạn)"},
           "breakdown": [
             {"ko":"무한","roman":"muhan","gloss":{"en":"unlimited","ja":"無限","zh":"无限","vi":"không giới hạn"}},
@@ -260,14 +260,14 @@
           "tip": {"en":"There is often a time limit (e.g. 90 minutes) and a charge for leftovers.","ja":"時間制限(例:90分)や食べ残し料金があることも。","zh":"常有时间限制(如90分钟),剩太多可能要罚款。","vi":"Thường có giới hạn thời gian (vd. 90 phút) và phí nếu để thừa."}
         },
         {
-          "id": "menu-baedal", "textKo": "배달", "romanization": "baedal", "level": 2, "style": "notice", "color": "0xFF0277BD",
+          "id": "menu-baedal", "photo": "menu-baedal", "textKo": "배달", "romanization": "baedal", "level": 2, "style": "notice", "color": "0xFF0277BD",
           "meaning": {"en":"Delivery","ja":"出前、デリバリー","zh":"外卖配送","vi":"Giao hàng"},
           "breakdown": [
             {"ko":"배달","roman":"baedal","gloss":{"en":"delivery","ja":"配達","zh":"配送","vi":"giao hàng"}}
           ]
         },
         {
-          "id": "menu-kioseukeu", "textKo": "키오스크", "romanization": "kioseukeu", "level": 2, "style": "notice", "color": "0xFF455A64",
+          "id": "menu-kioseukeu", "photo": "menu-kioseukeu", "textKo": "키오스크", "romanization": "kioseukeu", "level": 2, "style": "notice", "color": "0xFF455A64",
           "meaning": {"en":"Ordering kiosk","ja":"注文用キオスク","zh":"自助点餐机","vi":"Máy gọi món"},
           "breakdown": [
             {"ko":"키오스크","roman":"kioseukeu","gloss":{"en":"kiosk (loanword)","ja":"キオスク(外来語)","zh":"自助机(外来语)","vi":"ki-ốt (từ mượn)"}}
@@ -275,7 +275,7 @@
           "tip": {"en":"Look for an English or language button in a corner of the screen.","ja":"画面の隅に English などの言語ボタンがあることが多いです。","zh":"屏幕角落常有 English 等语言按钮。","vi":"Hãy tìm nút English hoặc chọn ngôn ngữ ở góc màn hình."}
         },
         {
-          "id": "menu-ingi", "textKo": "인기 메뉴", "romanization": "ingi menyu", "level": 2, "style": "notice", "color": "0xFFAD1457",
+          "id": "menu-ingi", "photo": "menu-ingi", "textKo": "인기 메뉴", "romanization": "ingi menyu", "level": 2, "style": "notice", "color": "0xFFAD1457",
           "meaning": {"en":"Popular dishes","ja":"人気メニュー","zh":"人气菜品","vi":"Món được ưa chuộng"},
           "breakdown": [
             {"ko":"인기","roman":"ingi","gloss":{"en":"popularity","ja":"人気","zh":"人气","vi":"được ưa chuộng"}},
@@ -453,7 +453,7 @@
       "category": "notices", "level": 1, "icon": "⚠️",
       "cards": [
         {
-          "id": "notice-miseyo", "textKo": "미세요", "romanization": "miseyo", "level": 1, "style": "notice",
+          "id": "notice-miseyo", "photo": "notice-miseyo", "textKo": "미세요", "romanization": "miseyo", "level": 1, "style": "notice",
           "meaning": {"en":"Push (on doors)","ja":"押してください(ドア)","zh":"推(门)","vi":"Đẩy (cửa)"},
           "breakdown": [
             {"ko":"미","roman":"mi","gloss":{"en":"push (from 밀다)","ja":"押す(밀다)","zh":"推(밀다)","vi":"đẩy (밀다)"}},
@@ -478,7 +478,7 @@
           "tip": {"en":"Subway stations have free public restrooms.","ja":"地下鉄の駅には無料のトイレがあります。","zh":"地铁站有免费公共卫生间。","vi":"Ga tàu điện có nhà vệ sinh công cộng miễn phí."}
         },
         {
-          "id": "notice-geumyeon", "textKo": "금연", "romanization": "geumyeon", "level": 1, "style": "warning",
+          "id": "notice-geumyeon", "photo": "notice-geumyeon", "textKo": "금연", "romanization": "geumyeon", "level": 1, "style": "warning",
           "meaning": {"en":"No smoking","ja":"禁煙","zh":"禁止吸烟","vi":"Cấm hút thuốc"},
           "breakdown": [
             {"ko":"금","roman":"geum","gloss":{"en":"forbid","ja":"禁じる","zh":"禁","vi":"cấm"}},
@@ -495,7 +495,7 @@
           ]
         },
         {
-          "id": "notice-bisanggu", "textKo": "비상구", "romanization": "bisanggu", "level": 2, "style": "warning", "color": "0xFF2E7D32",
+          "id": "notice-bisanggu", "photo": "notice-bisanggu", "textKo": "비상구", "romanization": "bisanggu", "level": 2, "style": "warning", "color": "0xFF2E7D32",
           "meaning": {"en":"Emergency exit","ja":"非常口","zh":"紧急出口","vi":"Lối thoát hiểm"},
           "breakdown": [
             {"ko":"비상","roman":"bisang","gloss":{"en":"emergency","ja":"非常","zh":"紧急","vi":"khẩn cấp"}},
@@ -511,7 +511,7 @@
           ]
         },
         {
-          "id": "notice-hyumu", "textKo": "휴무", "romanization": "hyumu", "level": 2, "style": "notice",
+          "id": "notice-hyumu", "photo": "notice-hyumu", "textKo": "휴무", "romanization": "hyumu", "level": 2, "style": "notice",
           "meaning": {"en":"Closed (day off)","ja":"休み(休業)","zh":"休息、不营业","vi":"Nghỉ (đóng cửa)"},
           "breakdown": [
             {"ko":"휴","roman":"hyu","gloss":{"en":"rest","ja":"休む","zh":"休","vi":"nghỉ"}},
@@ -520,7 +520,7 @@
           "tip": {"en":"정기휴무 = regular closing day.","ja":"정기휴무 = 定休日。","zh":"정기휴무 = 定期休息日。","vi":"정기휴무 = ngày nghỉ định kỳ."}
         },
         {
-          "id": "notice-gongsajung", "textKo": "공사중", "romanization": "gongsajung", "level": 3, "style": "warning",
+          "id": "notice-gongsajung", "photo": "notice-gongsajung", "textKo": "공사중", "romanization": "gongsajung", "level": 3, "style": "warning",
           "meaning": {"en":"Under construction","ja":"工事中","zh":"施工中","vi":"Đang thi công"},
           "breakdown": [
             {"ko":"공사","roman":"gongsa","gloss":{"en":"construction work","ja":"工事","zh":"施工","vi":"thi công"}},
@@ -528,14 +528,14 @@
           ]
         },
         {
-          "id": "notice-wiheom", "textKo": "위험", "romanization": "wiheom", "level": 1, "style": "warning",
+          "id": "notice-wiheom", "photo": "notice-wiheom", "textKo": "위험", "romanization": "wiheom", "level": 1, "style": "warning",
           "meaning": {"en":"Danger","ja":"危険","zh":"危险","vi":"Nguy hiểm"},
           "breakdown": [
             {"ko":"위험","roman":"wiheom","gloss":{"en":"danger","ja":"危険","zh":"危险","vi":"nguy hiểm"}}
           ]
         },
         {
-          "id": "notice-juui", "textKo": "주의", "romanization": "juui", "level": 1, "style": "warning",
+          "id": "notice-juui", "photo": "notice-juui", "textKo": "주의", "romanization": "juui", "level": 1, "style": "warning",
           "meaning": {"en":"Caution","ja":"注意","zh":"注意","vi":"Chú ý"},
           "breakdown": [
             {"ko":"주의","roman":"juui","gloss":{"en":"caution","ja":"注意","zh":"注意","vi":"chú ý"}}
@@ -543,7 +543,7 @@
           "tip": {"en":"Often paired: 미끄럼 주의 = slippery, 머리 조심 = mind your head.","ja":"미끄럼 주의 = 滑りやすい、머리 조심 = 頭上注意 などと使います。","zh":"常见搭配:미끄럼 주의 = 小心地滑,머리 조심 = 小心碰头。","vi":"Hay gặp: 미끄럼 주의 = trơn trượt, 머리 조심 = cẩn thận đầu."}
         },
         {
-          "id": "notice-chwaryeonggeumji", "textKo": "촬영금지", "romanization": "chwaryeonggeumji", "level": 2, "style": "warning",
+          "id": "notice-chwaryeonggeumji", "photo": "notice-chwaryeonggeumji", "textKo": "촬영금지", "romanization": "chwaryeonggeumji", "level": 2, "style": "warning",
           "meaning": {"en":"No photography","ja":"撮影禁止","zh":"禁止拍照","vi":"Cấm chụp ảnh"},
           "breakdown": [
             {"ko":"촬영","roman":"chwaryeong","gloss":{"en":"filming, photographing","ja":"撮影","zh":"拍摄","vi":"quay chụp"}},
@@ -551,7 +551,7 @@
           ]
         },
         {
-          "id": "notice-bullisugeo", "textKo": "분리수거", "romanization": "bullisugeo", "level": 2, "style": "notice", "color": "0xFF2E7D32",
+          "id": "notice-bullisugeo", "photo": "notice-bullisugeo", "textKo": "분리수거", "romanization": "bullisugeo", "level": 2, "style": "notice", "color": "0xFF2E7D32",
           "meaning": {"en":"Recycling — sort your rubbish","ja":"分別収集","zh":"垃圾分类回收","vi":"Phân loại rác"},
           "breakdown": [
             {"ko":"분리","roman":"bulli","gloss":{"en":"separating","ja":"分ける","zh":"分开","vi":"tách riêng"}},
@@ -560,14 +560,14 @@
           "tip": {"en":"Bins are split into general rubbish, plastic, cans, paper and food waste.","ja":"ゴミは一般、プラ、缶、紙、生ゴミに分けて捨てます。","zh":"垃圾分为一般垃圾、塑料、易拉罐、纸类和厨余。","vi":"Rác chia thành rác thường, nhựa, lon, giấy và rác thức ăn."}
         },
         {
-          "id": "notice-annae", "textKo": "안내", "romanization": "annae", "level": 1, "style": "notice", "color": "0xFF1565C0",
+          "id": "notice-annae", "photo": "notice-annae", "textKo": "안내", "romanization": "annae", "level": 1, "style": "notice", "color": "0xFF1565C0",
           "meaning": {"en":"Information, guidance","ja":"案内","zh":"指南、咨询","vi":"Hướng dẫn, thông tin"},
           "breakdown": [
             {"ko":"안내","roman":"annae","gloss":{"en":"guidance","ja":"案内","zh":"向导","vi":"hướng dẫn"}}
           ]
         },
         {
-          "id": "notice-gojang", "textKo": "고장", "romanization": "gojang", "level": 2, "style": "warning",
+          "id": "notice-gojang", "photo": "notice-gojang", "textKo": "고장", "romanization": "gojang", "level": 2, "style": "warning",
           "meaning": {"en":"Out of order","ja":"故障","zh":"故障","vi":"Hỏng"},
           "breakdown": [
             {"ko":"고장","roman":"gojang","gloss":{"en":"breakdown","ja":"故障","zh":"故障","vi":"hỏng hóc"}}
@@ -575,7 +575,7 @@
           "tip": {"en":"Seen on vending machines, toilets and lifts.","ja":"自販機、トイレ、エレベーターなどで見かけます。","zh":"常见于自动售货机、厕所和电梯上。","vi":"Hay thấy trên máy bán hàng, nhà vệ sinh và thang máy."}
         },
         {
-          "id": "notice-yeoseongjeonyong", "textKo": "여성 전용", "romanization": "yeoseong jeonyong", "level": 3, "style": "notice", "color": "0xFFC2185B",
+          "id": "notice-yeoseongjeonyong", "photo": "notice-yeoseongjeonyong", "textKo": "여성 전용", "romanization": "yeoseong jeonyong", "level": 3, "style": "notice", "color": "0xFFC2185B",
           "meaning": {"en":"Women only","ja":"女性専用","zh":"女性专用","vi":"Chỉ dành cho nữ"},
           "breakdown": [
             {"ko":"여성","roman":"yeoseong","gloss":{"en":"woman","ja":"女性","zh":"女性","vi":"phụ nữ"}},
@@ -583,7 +583,7 @@
           ]
         },
         {
-          "id": "notice-gwangyeja", "textKo": "관계자 외 출입금지", "romanization": "gwangyeja oe churipgeumji", "level": 3, "style": "warning",
+          "id": "notice-gwangyeja", "photo": "notice-gwangyeja", "textKo": "관계자 외 출입금지", "romanization": "gwangyeja oe churipgeumji", "level": 3, "style": "warning",
           "meaning": {"en":"Staff only — no entry for others","ja":"関係者以外立入禁止","zh":"非工作人员禁止入内","vi":"Chỉ dành cho nhân viên"},
           "breakdown": [
             {"ko":"관계자","roman":"gwangyeja","gloss":{"en":"person concerned, staff","ja":"関係者","zh":"相关人员","vi":"người liên quan"}},
@@ -599,7 +599,7 @@
       "category": "pay", "level": 2, "icon": "💳",
       "cards": [
         {
-          "id": "pay-yeongeopsigan", "textKo": "영업시간", "romanization": "yeongeopsigan", "level": 2, "style": "notice", "color": "0xFF1565C0",
+          "id": "pay-yeongeopsigan", "photo": "pay-yeongeopsigan", "textKo": "영업시간", "romanization": "yeongeopsigan", "level": 2, "style": "notice", "color": "0xFF1565C0",
           "meaning": {"en":"Opening hours","ja":"営業時間","zh":"营业时间","vi":"Giờ mở cửa"},
           "breakdown": [
             {"ko":"영업","roman":"yeongeop","gloss":{"en":"business","ja":"営業","zh":"营业","vi":"kinh doanh"}},
@@ -607,7 +607,7 @@
           ]
         },
         {
-          "id": "pay-junbijung", "textKo": "준비중", "romanization": "junbijung", "level": 2, "style": "notice", "color": "0xFF757575",
+          "id": "pay-junbijung", "photo": "pay-junbijung", "textKo": "준비중", "romanization": "junbijung", "level": 2, "style": "notice", "color": "0xFF757575",
           "meaning": {"en":"Preparing — not open right now","ja":"準備中","zh":"准备中(暂不营业)","vi":"Đang chuẩn bị (chưa mở)"},
           "breakdown": [
             {"ko":"준비","roman":"junbi","gloss":{"en":"preparation","ja":"準備","zh":"准备","vi":"chuẩn bị"}},
@@ -615,7 +615,7 @@
           ]
         },
         {
-          "id": "pay-beureikeutaim", "textKo": "브레이크 타임", "romanization": "beureikeu taim", "level": 2, "style": "notice", "color": "0xFF6D4C41",
+          "id": "pay-beureikeutaim", "photo": "pay-beureikeutaim", "textKo": "브레이크 타임", "romanization": "beureikeu taim", "level": 2, "style": "notice", "color": "0xFF6D4C41",
           "meaning": {"en":"Break time — closed between lunch and dinner","ja":"ブレイクタイム(昼と夜の間の休憩)","zh":"午休时间(午晚餐之间不营业)","vi":"Giờ nghỉ giữa trưa và tối"},
           "breakdown": [
             {"ko":"브레이크","roman":"beureikeu","gloss":{"en":"break (loanword)","ja":"ブレイク(外来語)","zh":"休息(外来语)","vi":"nghỉ (từ mượn)"}},
@@ -624,7 +624,7 @@
           "tip": {"en":"Typically about 3–5 pm. Check the sign before you queue.","ja":"だいたい15〜17時ごろ。並ぶ前に確認を。","zh":"一般在下午3–5点左右,排队前先看清楚。","vi":"Thường khoảng 3–5 giờ chiều. Xem biển trước khi xếp hàng."}
         },
         {
-          "id": "pay-jeonggihyumu", "textKo": "정기휴무", "romanization": "jeonggihyumu", "level": 3, "style": "notice",
+          "id": "pay-jeonggihyumu", "photo": "pay-jeonggihyumu", "textKo": "정기휴무", "romanization": "jeonggihyumu", "level": 3, "style": "notice",
           "meaning": {"en":"Regular closing day","ja":"定休日","zh":"定期休息日","vi":"Ngày nghỉ định kỳ"},
           "breakdown": [
             {"ko":"정기","roman":"jeonggi","gloss":{"en":"regular","ja":"定期","zh":"定期","vi":"định kỳ"}},
@@ -632,7 +632,7 @@
           ]
         },
         {
-          "id": "pay-yeonjungmuhyu", "textKo": "연중무휴", "romanization": "yeonjungmuhyu", "level": 3, "style": "notice", "color": "0xFF2E7D32",
+          "id": "pay-yeonjungmuhyu", "photo": "pay-yeonjungmuhyu", "textKo": "연중무휴", "romanization": "yeonjungmuhyu", "level": 3, "style": "notice", "color": "0xFF2E7D32",
           "meaning": {"en":"Open every day of the year","ja":"年中無休","zh":"全年无休","vi":"Mở cửa quanh năm"},
           "breakdown": [
             {"ko":"연중","roman":"yeonjung","gloss":{"en":"all year","ja":"年中","zh":"全年","vi":"cả năm"}},
@@ -640,7 +640,7 @@
           ]
         },
         {
-          "id": "pay-kadeugyeolje", "textKo": "카드 결제", "romanization": "kadeu gyeolje", "level": 2, "style": "notice", "color": "0xFF283593",
+          "id": "pay-kadeugyeolje", "photo": "pay-kadeugyeolje", "textKo": "카드 결제", "romanization": "kadeu gyeolje", "level": 2, "style": "notice", "color": "0xFF283593",
           "meaning": {"en":"Card payment","ja":"カード決済","zh":"刷卡支付","vi":"Thanh toán bằng thẻ"},
           "breakdown": [
             {"ko":"카드","roman":"kadeu","gloss":{"en":"card","ja":"カード","zh":"卡","vi":"thẻ"}},
@@ -649,7 +649,7 @@
           "tip": {"en":"Cards work almost everywhere, even for small amounts.","ja":"少額でもほとんどの店でカードが使えます。","zh":"几乎所有地方都能刷卡,小额也行。","vi":"Hầu như mọi nơi đều nhận thẻ, kể cả số tiền nhỏ."}
         },
         {
-          "id": "pay-hyeongeum", "textKo": "현금", "romanization": "hyeongeum", "level": 2, "style": "notice", "color": "0xFF2E7D32",
+          "id": "pay-hyeongeum", "photo": "pay-hyeongeum", "textKo": "현금", "romanization": "hyeongeum", "level": 2, "style": "notice", "color": "0xFF2E7D32",
           "meaning": {"en":"Cash","ja":"現金","zh":"现金","vi":"Tiền mặt"},
           "breakdown": [
             {"ko":"현","roman":"hyeon","gloss":{"en":"present, actual","ja":"現","zh":"现","vi":"hiện"}},
@@ -658,7 +658,7 @@
           "tip": {"en":"현금만 = cash only (still common at street stalls and markets).","ja":"현금만 = 現金のみ(屋台や市場ではまだ多い)。","zh":"현금만 = 只收现金(路边摊和市场还很常见)。","vi":"현금만 = chỉ nhận tiền mặt (vẫn phổ biến ở chợ, quầy hàng)."}
         },
         {
-          "id": "pay-harin", "textKo": "할인", "romanization": "harin", "level": 2, "style": "notice", "color": "0xFFD32F2F",
+          "id": "pay-harin", "photo": "pay-harin", "textKo": "할인", "romanization": "harin", "level": 2, "style": "notice", "color": "0xFFD32F2F",
           "meaning": {"en":"Discount","ja":"割引","zh":"打折","vi":"Giảm giá"},
           "breakdown": [
             {"ko":"할","roman":"hal","gloss":{"en":"divide, cut","ja":"割る","zh":"割","vi":"cắt"}},
@@ -666,7 +666,7 @@
           ]
         },
         {
-          "id": "pay-pumjeol", "textKo": "품절", "romanization": "pumjeol", "level": 2, "style": "warning",
+          "id": "pay-pumjeol", "photo": "pay-pumjeol", "textKo": "품절", "romanization": "pumjeol", "level": 2, "style": "warning",
           "meaning": {"en":"Sold out","ja":"品切れ","zh":"售罄","vi":"Hết hàng"},
           "breakdown": [
             {"ko":"품","roman":"pum","gloss":{"en":"goods","ja":"品","zh":"品","vi":"hàng"}},
@@ -674,14 +674,14 @@
           ]
         },
         {
-          "id": "pay-seil", "textKo": "세일", "romanization": "seil", "level": 1, "style": "shop", "color": "0xFFD32F2F",
+          "id": "pay-seil", "photo": "pay-seil", "textKo": "세일", "romanization": "seil", "level": 1, "style": "shop", "color": "0xFFD32F2F",
           "meaning": {"en":"Sale","ja":"セール","zh":"促销","vi":"Giảm giá (sale)"},
           "breakdown": [
             {"ko":"세일","roman":"seil","gloss":{"en":"sale (loanword)","ja":"セール(外来語)","zh":"促销(外来语)","vi":"giảm giá (từ mượn)"}}
           ]
         },
         {
-          "id": "pay-yeongsujeung", "textKo": "영수증", "romanization": "yeongsujeung", "level": 2, "style": "notice",
+          "id": "pay-yeongsujeung", "photo": "pay-yeongsujeung", "textKo": "영수증", "romanization": "yeongsujeung", "level": 2, "style": "notice",
           "meaning": {"en":"Receipt","ja":"領収書、レシート","zh":"收据、小票","vi":"Hóa đơn"},
           "breakdown": [
             {"ko":"영수","roman":"yeongsu","gloss":{"en":"receiving payment","ja":"領収","zh":"收款","vi":"nhận tiền"}},
@@ -689,7 +689,7 @@
           ]
         },
         {
-          "id": "pay-hwanbul", "textKo": "환불", "romanization": "hwanbul", "level": 3, "style": "notice",
+          "id": "pay-hwanbul", "photo": "pay-hwanbul", "textKo": "환불", "romanization": "hwanbul", "level": 3, "style": "notice",
           "meaning": {"en":"Refund","ja":"返金","zh":"退款","vi":"Hoàn tiền"},
           "breakdown": [
             {"ko":"환","roman":"hwan","gloss":{"en":"return","ja":"返す","zh":"还","vi":"trả lại"}},
@@ -697,7 +697,7 @@
           ]
         },
         {
-          "id": "pay-myeonse", "textKo": "면세", "romanization": "myeonse", "level": 2, "style": "shop", "color": "0xFF00838F",
+          "id": "pay-myeonse", "photo": "pay-myeonse", "textKo": "면세", "romanization": "myeonse", "level": 2, "style": "shop", "color": "0xFF00838F",
           "meaning": {"en":"Tax-free, duty-free","ja":"免税","zh":"免税","vi":"Miễn thuế"},
           "breakdown": [
             {"ko":"면","roman":"myeon","gloss":{"en":"exempt","ja":"免れる","zh":"免","vi":"miễn"}},
@@ -721,7 +721,7 @@
           "tip": {"en":"점 (store) is a common ending: 서점 = bookstore, 본점 = main branch.","ja":"점(店)はよく使われます:서점 = 書店、본점 = 本店。","zh":"점(店)很常见:서점 = 书店,본점 = 总店。","vi":"점 (cửa hàng) rất hay gặp: 서점 = hiệu sách, 본점 = cửa hàng chính."}
         },
         {
-          "id": "svc-eunhaeng", "textKo": "은행", "romanization": "eunhaeng", "level": 1, "style": "shop", "color": "0xFF283593",
+          "id": "svc-eunhaeng", "photo": "svc-eunhaeng", "textKo": "은행", "romanization": "eunhaeng", "level": 1, "style": "shop", "color": "0xFF283593",
           "meaning": {"en":"Bank","ja":"銀行","zh":"银行","vi":"Ngân hàng"},
           "breakdown": [
             {"ko":"은","roman":"eun","gloss":{"en":"silver","ja":"銀","zh":"银","vi":"bạc"}},
@@ -729,7 +729,7 @@
           ]
         },
         {
-          "id": "svc-noraebang", "textKo": "노래방", "romanization": "noraebang", "level": 1, "style": "shop", "color": "0xFF6A1B9A",
+          "id": "svc-noraebang", "photo": "svc-noraebang", "textKo": "노래방", "romanization": "noraebang", "level": 1, "style": "shop", "color": "0xFF6A1B9A",
           "meaning": {"en":"Karaoke room","ja":"カラオケ(ノレバン)","zh":"练歌房、KTV","vi":"Phòng karaoke"},
           "breakdown": [
             {"ko":"노래","roman":"norae","gloss":{"en":"song","ja":"歌","zh":"歌","vi":"bài hát"}},
@@ -738,7 +738,7 @@
           "tip": {"en":"방 (room) shows up everywhere: PC방 = internet café.","ja":"방(部屋)はあちこちで使われます:PC방 = ネットカフェ。","zh":"방(房)到处可见:PC방 = 网吧。","vi":"방 (phòng) có ở khắp nơi: PC방 = quán net."}
         },
         {
-          "id": "svc-setakso", "textKo": "세탁소", "romanization": "setakso", "level": 2, "style": "shop", "color": "0xFF0277BD",
+          "id": "svc-setakso", "photo": "svc-setakso", "textKo": "세탁소", "romanization": "setakso", "level": 2, "style": "shop", "color": "0xFF0277BD",
           "meaning": {"en":"Laundry, dry cleaner","ja":"クリーニング店","zh":"洗衣店","vi":"Tiệm giặt ủi"},
           "breakdown": [
             {"ko":"세탁","roman":"setak","gloss":{"en":"laundry","ja":"洗濯","zh":"洗衣","vi":"giặt"}},
@@ -746,7 +746,7 @@
           ]
         },
         {
-          "id": "svc-budongsan", "textKo": "부동산", "romanization": "budongsan", "level": 3, "style": "shop", "color": "0xFF37474F",
+          "id": "svc-budongsan", "photo": "svc-budongsan", "textKo": "부동산", "romanization": "budongsan", "level": 3, "style": "shop", "color": "0xFF37474F",
           "meaning": {"en":"Real estate agency","ja":"不動産屋","zh":"房地产中介","vi":"Văn phòng bất động sản"},
           "breakdown": [
             {"ko":"부동","roman":"budong","gloss":{"en":"immovable","ja":"不動","zh":"不动","vi":"bất động"}},
@@ -754,7 +754,7 @@
           ]
         },
         {
-          "id": "svc-miyongsil", "textKo": "미용실", "romanization": "miyongsil", "level": 2, "style": "shop", "color": "0xFFC2185B",
+          "id": "svc-miyongsil", "photo": "svc-miyongsil", "textKo": "미용실", "romanization": "miyongsil", "level": 2, "style": "shop", "color": "0xFFC2185B",
           "meaning": {"en":"Hair salon","ja":"美容院","zh":"美发店","vi":"Tiệm làm tóc"},
           "breakdown": [
             {"ko":"미용","roman":"miyong","gloss":{"en":"beauty","ja":"美容","zh":"美容","vi":"làm đẹp"}},
@@ -762,7 +762,7 @@
           ]
         },
         {
-          "id": "svc-ucheguk", "textKo": "우체국", "romanization": "ucheguk", "level": 2, "style": "shop", "color": "0xFFD32F2F",
+          "id": "svc-ucheguk", "photo": "svc-ucheguk", "textKo": "우체국", "romanization": "ucheguk", "level": 2, "style": "shop", "color": "0xFFD32F2F",
           "meaning": {"en":"Post office","ja":"郵便局","zh":"邮局","vi":"Bưu điện"},
           "breakdown": [
             {"ko":"우체","roman":"uche","gloss":{"en":"postal","ja":"郵便","zh":"邮政","vi":"bưu"}},
@@ -770,7 +770,7 @@
           ]
         },
         {
-          "id": "svc-seojeom", "textKo": "서점", "romanization": "seojeom", "level": 2, "style": "shop", "color": "0xFF5D4037",
+          "id": "svc-seojeom", "photo": "svc-seojeom", "textKo": "서점", "romanization": "seojeom", "level": 2, "style": "shop", "color": "0xFF5D4037",
           "meaning": {"en":"Bookstore","ja":"書店","zh":"书店","vi":"Hiệu sách"},
           "breakdown": [
             {"ko":"서","roman":"seo","gloss":{"en":"book","ja":"書","zh":"书","vi":"sách"}},
@@ -778,7 +778,7 @@
           ]
         },
         {
-          "id": "svc-hwanjeon", "textKo": "환전", "romanization": "hwanjeon", "level": 2, "style": "shop", "color": "0xFF2E7D32",
+          "id": "svc-hwanjeon", "photo": "svc-hwanjeon", "textKo": "환전", "romanization": "hwanjeon", "level": 2, "style": "shop", "color": "0xFF2E7D32",
           "meaning": {"en":"Currency exchange","ja":"両替","zh":"货币兑换","vi":"Đổi tiền"},
           "breakdown": [
             {"ko":"환","roman":"hwan","gloss":{"en":"exchange","ja":"換える","zh":"换","vi":"đổi"}},
@@ -787,7 +787,7 @@
           "tip": {"en":"Rates are usually better at exchange shops in Myeongdong than at the airport.","ja":"両替レートは空港より明洞の両替所のほうが良いことが多いです。","zh":"明洞兑换所的汇率通常比机场好。","vi":"Tỷ giá ở tiệm đổi tiền Myeongdong thường tốt hơn sân bay."}
         },
         {
-          "id": "svc-mogyoktang", "textKo": "목욕탕", "romanization": "mogyoktang", "level": 2, "style": "shop", "color": "0xFF0288D1",
+          "id": "svc-mogyoktang", "photo": "svc-mogyoktang", "textKo": "목욕탕", "romanization": "mogyoktang", "level": 2, "style": "shop", "color": "0xFF0288D1",
           "meaning": {"en":"Public bathhouse","ja":"銭湯","zh":"公共澡堂","vi":"Nhà tắm công cộng"},
           "breakdown": [
             {"ko":"목욕","roman":"mogyok","gloss":{"en":"bathing","ja":"入浴","zh":"洗澡","vi":"tắm"}},
@@ -795,7 +795,7 @@
           ]
         },
         {
-          "id": "svc-jjimjilbang", "textKo": "찜질방", "romanization": "jjimjilbang", "level": 2, "style": "shop", "color": "0xFFE64A19",
+          "id": "svc-jjimjilbang", "photo": "svc-jjimjilbang", "textKo": "찜질방", "romanization": "jjimjilbang", "level": 2, "style": "shop", "color": "0xFFE64A19",
           "meaning": {"en":"Jjimjilbang — Korean sauna and spa","ja":"チムジルバン(韓国式サウナ)","zh":"汗蒸幕(韩式桑拿)","vi":"Jjimjilbang — phòng xông hơi kiểu Hàn"},
           "breakdown": [
             {"ko":"찜질","roman":"jjimjil","gloss":{"en":"heat therapy","ja":"温熱浴","zh":"热敷","vi":"xông nóng"}},
@@ -804,21 +804,21 @@
           "tip": {"en":"Open 24 hours and cheap — some travellers stay the night.","ja":"24時間営業で安く、泊まる旅行者もいます。","zh":"24小时营业且便宜,有些游客会在里面过夜。","vi":"Mở 24 giờ và rẻ — có du khách ngủ qua đêm ở đây."}
         },
         {
-          "id": "svc-sijang", "textKo": "시장", "romanization": "sijang", "level": 1, "style": "shop", "color": "0xFFEF6C00",
+          "id": "svc-sijang", "photo": "svc-sijang", "textKo": "시장", "romanization": "sijang", "level": 1, "style": "shop", "color": "0xFFEF6C00",
           "meaning": {"en":"Market","ja":"市場","zh":"市场","vi":"Chợ"},
           "breakdown": [
             {"ko":"시장","roman":"sijang","gloss":{"en":"market","ja":"市場","zh":"市场","vi":"chợ"}}
           ]
         },
         {
-          "id": "svc-mateu", "textKo": "마트", "romanization": "mateu", "level": 1, "style": "shop", "color": "0xFFD32F2F",
+          "id": "svc-mateu", "photo": "svc-mateu", "textKo": "마트", "romanization": "mateu", "level": 1, "style": "shop", "color": "0xFFD32F2F",
           "meaning": {"en":"Supermarket","ja":"スーパー","zh":"超市","vi":"Siêu thị"},
           "breakdown": [
             {"ko":"마트","roman":"mateu","gloss":{"en":"mart (loanword)","ja":"マート(外来語)","zh":"超市(外来语)","vi":"siêu thị (từ mượn)"}}
           ]
         },
         {
-          "id": "svc-hwajangpum", "textKo": "화장품", "romanization": "hwajangpum", "level": 1, "style": "shop", "color": "0xFFEC407A",
+          "id": "svc-hwajangpum", "photo": "svc-hwajangpum", "textKo": "화장품", "romanization": "hwajangpum", "level": 1, "style": "shop", "color": "0xFFEC407A",
           "meaning": {"en":"Cosmetics","ja":"化粧品","zh":"化妆品","vi":"Mỹ phẩm"},
           "breakdown": [
             {"ko":"화장","roman":"hwajang","gloss":{"en":"makeup","ja":"化粧","zh":"化妆","vi":"trang điểm"}},
@@ -849,7 +849,7 @@
           ]
         },
         {
-          "id": "med-eunggeupsil", "textKo": "응급실", "romanization": "eunggeupsil", "level": 2, "style": "warning", "color": "0xFFC62828",
+          "id": "med-eunggeupsil", "photo": "med-eunggeupsil", "textKo": "응급실", "romanization": "eunggeupsil", "level": 2, "style": "warning", "color": "0xFFC62828",
           "meaning": {"en":"Emergency room","ja":"救急室","zh":"急诊室","vi":"Phòng cấp cứu"},
           "breakdown": [
             {"ko":"응급","roman":"eunggeup","gloss":{"en":"emergency","ja":"応急","zh":"急救","vi":"cấp cứu"}},
@@ -866,7 +866,7 @@
           ]
         },
         {
-          "id": "med-naegwa", "textKo": "내과", "romanization": "naegwa", "level": 2, "style": "medical",
+          "id": "med-naegwa", "photo": "med-naegwa", "textKo": "내과", "romanization": "naegwa", "level": 2, "style": "medical",
           "meaning": {"en":"Internal medicine — a general doctor for colds and stomach aches","ja":"内科(風邪や腹痛の一般診療)","zh":"内科(感冒、胃痛等普通门诊)","vi":"Nội khoa — bác sĩ chung cho cảm, đau bụng"},
           "breakdown": [
             {"ko":"내","roman":"nae","gloss":{"en":"inside","ja":"内","zh":"内","vi":"trong"}},
@@ -874,7 +874,7 @@
           ]
         },
         {
-          "id": "med-soagwa", "textKo": "소아과", "romanization": "soagwa", "level": 3, "style": "medical",
+          "id": "med-soagwa", "photo": "med-soagwa", "textKo": "소아과", "romanization": "soagwa", "level": 3, "style": "medical",
           "meaning": {"en":"Paediatrics, children’s clinic","ja":"小児科","zh":"儿科","vi":"Nhi khoa"},
           "breakdown": [
             {"ko":"소아","roman":"soa","gloss":{"en":"child","ja":"小児","zh":"小儿","vi":"trẻ em"}},
@@ -882,7 +882,7 @@
           ]
         },
         {
-          "id": "med-hanuiwon", "textKo": "한의원", "romanization": "hanuiwon", "level": 3, "style": "medical", "color": "0xFF5D4037",
+          "id": "med-hanuiwon", "photo": "med-hanuiwon", "textKo": "한의원", "romanization": "hanuiwon", "level": 3, "style": "medical", "color": "0xFF5D4037",
           "meaning": {"en":"Traditional Korean medicine clinic (acupuncture, herbs)","ja":"韓医院(鍼や漢方)","zh":"韩医院(针灸、草药)","vi":"Phòng khám Đông y Hàn (châm cứu, thuốc bắc)"},
           "breakdown": [
             {"ko":"한의","roman":"hanui","gloss":{"en":"Korean medicine","ja":"韓医学","zh":"韩医","vi":"y học Hàn"}},
@@ -890,7 +890,7 @@
           ]
         },
         {
-          "id": "med-ibiinhugwa", "textKo": "이비인후과", "romanization": "ibiinhugwa", "level": 3, "style": "medical",
+          "id": "med-ibiinhugwa", "photo": "med-ibiinhugwa", "textKo": "이비인후과", "romanization": "ibiinhugwa", "level": 3, "style": "medical",
           "meaning": {"en":"ENT clinic (ear, nose, throat)","ja":"耳鼻咽喉科","zh":"耳鼻喉科","vi":"Tai mũi họng"},
           "breakdown": [
             {"ko":"이비인후","roman":"ibiinhu","gloss":{"en":"ear, nose and throat","ja":"耳・鼻・咽喉","zh":"耳鼻喉","vi":"tai mũi họng"}},
@@ -898,7 +898,7 @@
           ]
         },
         {
-          "id": "med-pibugwa", "textKo": "피부과", "romanization": "pibugwa", "level": 2, "style": "medical",
+          "id": "med-pibugwa", "photo": "med-pibugwa", "textKo": "피부과", "romanization": "pibugwa", "level": 2, "style": "medical",
           "meaning": {"en":"Dermatology (skin clinic)","ja":"皮膚科","zh":"皮肤科","vi":"Da liễu"},
           "breakdown": [
             {"ko":"피부","roman":"pibu","gloss":{"en":"skin","ja":"皮膚","zh":"皮肤","vi":"da"}},
@@ -906,7 +906,7 @@
           ]
         },
         {
-          "id": "med-angwa", "textKo": "안과", "romanization": "angwa", "level": 2, "style": "medical",
+          "id": "med-angwa", "photo": "med-angwa", "textKo": "안과", "romanization": "angwa", "level": 2, "style": "medical",
           "meaning": {"en":"Eye clinic","ja":"眼科","zh":"眼科","vi":"Nhãn khoa"},
           "breakdown": [
             {"ko":"안","roman":"an","gloss":{"en":"eye","ja":"眼","zh":"眼","vi":"mắt"}},
@@ -914,7 +914,7 @@
           ]
         },
         {
-          "id": "med-jeonghyeongoegwa", "textKo": "정형외과", "romanization": "jeonghyeongoegwa", "level": 3, "style": "medical",
+          "id": "med-jeonghyeongoegwa", "photo": "med-jeonghyeongoegwa", "textKo": "정형외과", "romanization": "jeonghyeongoegwa", "level": 3, "style": "medical",
           "meaning": {"en":"Orthopaedics (bones and joints)","ja":"整形外科","zh":"骨科","vi":"Chấn thương chỉnh hình"},
           "breakdown": [
             {"ko":"정형","roman":"jeonghyeong","gloss":{"en":"orthopaedic","ja":"整形","zh":"矫形","vi":"chỉnh hình"}},
@@ -923,7 +923,7 @@
           "tip": {"en":"Here 정형외과 treats sprains and back pain — it is not cosmetic surgery (성형외과).","ja":"정형외과 は捻挫や腰痛を診ます。美容整形(성형외과)とは別です。","zh":"정형외과 看扭伤、腰痛,不是整容(성형외과)。","vi":"정형외과 chữa bong gân, đau lưng — không phải phẫu thuật thẩm mỹ (성형외과)."}
         },
         {
-          "id": "med-cheobangjeon", "textKo": "처방전", "romanization": "cheobangjeon", "level": 3, "style": "medical",
+          "id": "med-cheobangjeon", "photo": "med-cheobangjeon", "textKo": "처방전", "romanization": "cheobangjeon", "level": 3, "style": "medical",
           "meaning": {"en":"Prescription","ja":"処方箋","zh":"处方","vi":"Đơn thuốc"},
           "breakdown": [
             {"ko":"처방","roman":"cheobang","gloss":{"en":"prescription","ja":"処方","zh":"处方","vi":"kê đơn"}},
@@ -931,7 +931,7 @@
           ]
         },
         {
-          "id": "med-jillyosigan", "textKo": "진료시간", "romanization": "jillyosigan", "level": 2, "style": "medical",
+          "id": "med-jillyosigan", "photo": "med-jillyosigan", "textKo": "진료시간", "romanization": "jillyosigan", "level": 2, "style": "medical",
           "meaning": {"en":"Consultation hours","ja":"診療時間","zh":"门诊时间","vi":"Giờ khám bệnh"},
           "breakdown": [
             {"ko":"진료","roman":"jillyo","gloss":{"en":"medical care","ja":"診療","zh":"诊疗","vi":"khám chữa"}},
@@ -945,7 +945,7 @@
       "category": "travel", "level": 2, "icon": "🧳",
       "cards": [
         {
-          "id": "trv-gwangwanganaeso", "textKo": "관광안내소", "romanization": "gwangwangannaeso", "level": 2, "style": "notice", "color": "0xFF1565C0",
+          "id": "trv-gwangwanganaeso", "photo": "trv-gwangwanganaeso", "textKo": "관광안내소", "romanization": "gwangwangannaeso", "level": 2, "style": "notice", "color": "0xFF1565C0",
           "meaning": {"en":"Tourist information centre","ja":"観光案内所","zh":"旅游咨询处","vi":"Trung tâm thông tin du lịch"},
           "breakdown": [
             {"ko":"관광","roman":"gwangwang","gloss":{"en":"sightseeing","ja":"観光","zh":"观光","vi":"tham quan"}},
@@ -955,21 +955,21 @@
           "tip": {"en":"Staff often speak English, Japanese and Chinese, and maps are free.","ja":"英語・日本語・中国語が話せるスタッフが多く、地図は無料です。","zh":"工作人员多会说英语、日语和中文,地图免费。","vi":"Nhân viên thường nói tiếng Anh, Nhật, Trung; bản đồ miễn phí."}
         },
         {
-          "id": "trv-hotel", "textKo": "호텔", "romanization": "hotel", "level": 1, "style": "shop", "color": "0xFF37474F",
+          "id": "trv-hotel", "photo": "trv-hotel", "textKo": "호텔", "romanization": "hotel", "level": 1, "style": "shop", "color": "0xFF37474F",
           "meaning": {"en":"Hotel","ja":"ホテル","zh":"酒店","vi":"Khách sạn"},
           "breakdown": [
             {"ko":"호텔","roman":"hotel","gloss":{"en":"hotel (loanword)","ja":"ホテル(外来語)","zh":"酒店(外来语)","vi":"khách sạn (từ mượn)"}}
           ]
         },
         {
-          "id": "trv-motel", "textKo": "모텔", "romanization": "motel", "level": 2, "style": "shop", "color": "0xFFAD1457",
+          "id": "trv-motel", "photo": "trv-motel", "textKo": "모텔", "romanization": "motel", "level": 2, "style": "shop", "color": "0xFFAD1457",
           "meaning": {"en":"Motel — cheap private rooms, often in city centres","ja":"モーテル(街中の安い個室宿)","zh":"汽车旅馆(市区的便宜单间)","vi":"Nhà nghỉ — phòng riêng giá rẻ trong phố"},
           "breakdown": [
             {"ko":"모텔","roman":"motel","gloss":{"en":"motel (loanword)","ja":"モーテル(外来語)","zh":"汽车旅馆(外来语)","vi":"nhà nghỉ (từ mượn)"}}
           ]
         },
         {
-          "id": "trv-geseuteuhauseu", "textKo": "게스트하우스", "romanization": "geseuteuhauseu", "level": 2, "style": "shop", "color": "0xFF6D4C41",
+          "id": "trv-geseuteuhauseu", "photo": "trv-geseuteuhauseu", "textKo": "게스트하우스", "romanization": "geseuteuhauseu", "level": 2, "style": "shop", "color": "0xFF6D4C41",
           "meaning": {"en":"Guesthouse","ja":"ゲストハウス","zh":"民宿、青年旅舍","vi":"Nhà khách (guesthouse)"},
           "breakdown": [
             {"ko":"게스트","roman":"geseuteu","gloss":{"en":"guest (loanword)","ja":"ゲスト(外来語)","zh":"客人(外来语)","vi":"khách (từ mượn)"}},
@@ -977,14 +977,14 @@
           ]
         },
         {
-          "id": "trv-chekeuin", "textKo": "체크인", "romanization": "chekeuin", "level": 2, "style": "notice",
+          "id": "trv-chekeuin", "photo": "trv-chekeuin", "textKo": "체크인", "romanization": "chekeuin", "level": 2, "style": "notice",
           "meaning": {"en":"Check-in","ja":"チェックイン","zh":"入住登记","vi":"Nhận phòng"},
           "breakdown": [
             {"ko":"체크인","roman":"chekeuin","gloss":{"en":"check-in (loanword)","ja":"チェックイン(外来語)","zh":"入住(外来语)","vi":"nhận phòng (từ mượn)"}}
           ]
         },
         {
-          "id": "trv-jimbogwan", "textKo": "짐 보관", "romanization": "jim bogwan", "level": 2, "style": "notice", "color": "0xFF00897B",
+          "id": "trv-jimbogwan", "photo": "trv-jimbogwan", "textKo": "짐 보관", "romanization": "jim bogwan", "level": 2, "style": "notice", "color": "0xFF00897B",
           "meaning": {"en":"Luggage storage","ja":"荷物預かり","zh":"行李寄存","vi":"Gửi hành lý"},
           "breakdown": [
             {"ko":"짐","roman":"jim","gloss":{"en":"luggage","ja":"荷物","zh":"行李","vi":"hành lý"}},
@@ -993,21 +993,21 @@
           "tip": {"en":"Big subway stations have coin lockers; pay by card at the screen.","ja":"大きな駅にはコインロッカーがあり、画面でカード払いできます。","zh":"大地铁站有储物柜,可在屏幕上刷卡付款。","vi":"Ga lớn có tủ khóa; trả bằng thẻ tại màn hình."}
         },
         {
-          "id": "trv-ellibeiteo", "textKo": "엘리베이터", "romanization": "ellibeiteo", "level": 1, "style": "notice",
+          "id": "trv-ellibeiteo", "photo": "trv-ellibeiteo", "textKo": "엘리베이터", "romanization": "ellibeiteo", "level": 1, "style": "notice",
           "meaning": {"en":"Lift, elevator","ja":"エレベーター","zh":"电梯","vi":"Thang máy"},
           "breakdown": [
             {"ko":"엘리베이터","roman":"ellibeiteo","gloss":{"en":"elevator (loanword)","ja":"エレベーター(外来語)","zh":"电梯(外来语)","vi":"thang máy (từ mượn)"}}
           ]
         },
         {
-          "id": "trv-gyedan", "textKo": "계단", "romanization": "gyedan", "level": 1, "style": "notice",
+          "id": "trv-gyedan", "photo": "trv-gyedan", "textKo": "계단", "romanization": "gyedan", "level": 1, "style": "notice",
           "meaning": {"en":"Stairs","ja":"階段","zh":"楼梯","vi":"Cầu thang"},
           "breakdown": [
             {"ko":"계단","roman":"gyedan","gloss":{"en":"stairs","ja":"階段","zh":"台阶","vi":"bậc thang"}}
           ]
         },
         {
-          "id": "trv-ipjangnyo", "textKo": "입장료", "romanization": "ipjangnyo", "level": 3, "style": "notice",
+          "id": "trv-ipjangnyo", "photo": "trv-ipjangnyo", "textKo": "입장료", "romanization": "ipjangnyo", "level": 3, "style": "notice",
           "meaning": {"en":"Admission fee","ja":"入場料","zh":"门票、入场费","vi":"Phí vào cửa"},
           "breakdown": [
             {"ko":"입장","roman":"ipjang","gloss":{"en":"entrance","ja":"入場","zh":"入场","vi":"vào cửa"}},
@@ -1016,14 +1016,14 @@
           "tip": {"en":"무료 = free of charge.","ja":"무료 = 無料。","zh":"무료 = 免费。","vi":"무료 = miễn phí."}
         },
         {
-          "id": "trv-waipai", "textKo": "와이파이", "romanization": "waipai", "level": 1, "style": "notice", "color": "0xFF0277BD",
+          "id": "trv-waipai", "photo": "trv-waipai", "textKo": "와이파이", "romanization": "waipai", "level": 1, "style": "notice", "color": "0xFF0277BD",
           "meaning": {"en":"Wi-Fi","ja":"Wi-Fi","zh":"无线网络","vi":"Wi-Fi"},
           "breakdown": [
             {"ko":"와이파이","roman":"waipai","gloss":{"en":"Wi-Fi (loanword)","ja":"ワイファイ(外来語)","zh":"无线网(外来语)","vi":"Wi-Fi (từ mượn)"}}
           ]
         },
         {
-          "id": "trv-chungjeon", "textKo": "충전", "romanization": "chungjeon", "level": 2, "style": "notice", "color": "0xFF2E7D32",
+          "id": "trv-chungjeon", "photo": "trv-chungjeon", "textKo": "충전", "romanization": "chungjeon", "level": 2, "style": "notice", "color": "0xFF2E7D32",
           "meaning": {"en":"Charging (phone battery) or topping up (card)","ja":"充電・チャージ","zh":"充电、充值","vi":"Sạc pin hoặc nạp tiền (thẻ)"},
           "breakdown": [
             {"ko":"충","roman":"chung","gloss":{"en":"fill","ja":"充たす","zh":"充","vi":"nạp"}},
@@ -1031,7 +1031,7 @@
           ]
         },
         {
-          "id": "trv-hwanyeonghamnida", "textKo": "환영합니다", "romanization": "hwanyeonghamnida", "level": 2, "style": "shop", "color": "0xFF2E7D32",
+          "id": "trv-hwanyeonghamnida", "photo": "trv-hwanyeonghamnida", "textKo": "환영합니다", "romanization": "hwanyeonghamnida", "level": 2, "style": "shop", "color": "0xFF2E7D32",
           "meaning": {"en":"Welcome","ja":"ようこそ","zh":"欢迎光临","vi":"Chào mừng"},
           "breakdown": [
             {"ko":"환영","roman":"hwanyeong","gloss":{"en":"welcome","ja":"歓迎","zh":"欢迎","vi":"hoan nghênh"}},
@@ -1039,7 +1039,7 @@
           ]
         },
         {
-          "id": "trv-eoseooseyo", "textKo": "어서 오세요", "romanization": "eoseo oseyo", "level": 2, "style": "shop", "color": "0xFFEF6C00",
+          "id": "trv-eoseooseyo", "photo": "trv-eoseooseyo", "textKo": "어서 오세요", "romanization": "eoseo oseyo", "level": 2, "style": "shop", "color": "0xFFEF6C00",
           "meaning": {"en":"Welcome, come in","ja":"いらっしゃいませ","zh":"欢迎光临","vi":"Xin mời vào"},
           "breakdown": [
             {"ko":"어서","roman":"eoseo","gloss":{"en":"quickly, please do","ja":"さあ","zh":"快","vi":"nào"}},

@@ -113,7 +113,12 @@ for (const key of keys) {
   };
 }
 // Supplied study-card pictures with their marked text (no credit: not
-// from Commons, so they stay off the credits list).
+// from Commons, so they stay off the credits list). A line that is exactly
+// a card's sign takes that card's meaning as its translation.
+const cardMeaning = {};
+for (const d of JSON.parse(readFileSync(join(root, 'assets', 'content', 'decks.json'), 'utf8')).decks) {
+  for (const c of d.cards) cardMeaning[c.textKo.replace(/ /g, '')] = c.meaning;
+}
 for (const [key, raw] of Object.entries(CARD_PHOTOS)) {
   const asset = cardPhotoFile(key);
   const [w, h] = imageSize(join(root, asset));
@@ -124,7 +129,7 @@ for (const [key, raw] of Object.entries(CARD_PHOTOS)) {
       const box = [r4(r.b[0] / w), r4(r.b[1] / h), r4(r.b[2] / w), r4(r.b[3] / h)];
       if (r.sym) return { symbol: r.sym, box };
       const lang = langOf(r.t, kana);
-      const tr = CARD_TR[r.t] ?? SIGN_TR[r.t]?.[1];
+      const tr = CARD_TR[r.t] ?? SIGN_TR[r.t]?.[1] ?? cardMeaning[r.t.replace(/ /g, '')];
       const note = AREA_NOTES[r.t];
       return { text: r.t, ...(lang ? { lang } : {}), ...(tr ? { tr } : {}), ...(note ? { note } : {}), box };
     })
