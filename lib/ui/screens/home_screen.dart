@@ -2,21 +2,18 @@ import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/my_signs_repository.dart';
-import '../../models/deck.dart';
 import '../../scan/scan_page.dart';
-import '../../models/sign_card.dart';
 import '../../state/providers.dart';
 import '../../state/session_controller.dart';
 import '../../state/wordbook.dart';
 import 'community/community_page.dart';
-import 'deck_page.dart';
 import '../../domain/study_log.dart';
 import 'progress_page.dart';
 import 'wordbook_page.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
 import '../widgets/photo_image.dart';
+import '../widgets/sign_collection.dart';
 import 'settings_sheet.dart';
 
 /// SCR-02: today's study, streak and deck list (FR-PRG-01, FR-DECK-03).
@@ -26,8 +23,12 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final decks = ref.watch(decksProvider);
+    // The sign collection's near-black page in dark mode.
+    final page = Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0B0E0C) : null;
     return Scaffold(
+      backgroundColor: page,
       appBar: AppBar(
+        backgroundColor: page,
         title: const Text('SignSwipe', style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
@@ -56,11 +57,8 @@ class HomeScreen extends ConsumerWidget {
                 const MissionCard(),
                 const SizedBox(height: 10),
                 const _MoreRow(),
-                const SizedBox(height: 24),
-                Text(context.t('Decks'), style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
-                _DeckTile(deck: ref.watch(myDeckProvider)),
-                for (final deck in decks) _DeckTile(deck: deck),
+                const SizedBox(height: 32),
+                SignCollection(decks: decks),
               ],
             ),
           ),
@@ -237,59 +235,6 @@ class _TodayCard extends ConsumerWidget {
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanPage())),
         ),
       ],
-    );
-  }
-}
-
-class _DeckTile extends ConsumerWidget {
-  const _DeckTile({required this.deck});
-
-  final Deck deck;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mastery = ref.watch(deckMasteryProvider(deck.id));
-    final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
-    final theme = Theme.of(context);
-    final mine = deck.id == MySignsRepository.deckId;
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DeckPage(deckId: deck.id))),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Text(deck.icon, style: const TextStyle(fontSize: 34)),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(localized(deck.title, lang), style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(
-                      mine
-                          ? (deck.cards.isEmpty ? context.t('Scan a sign to add your own') : context.tn(deck.cards.length, '{n} sign you saved', '{n} signs you saved'))
-                          : '${context.t('{n} signs', {'n': deck.cards.length})} · ${'●' * deck.level}${'○' * (3 - deck.level)}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(value: mastery, minHeight: 6),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text('${(mastery * 100).round()}%', style: theme.textTheme.labelLarge),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

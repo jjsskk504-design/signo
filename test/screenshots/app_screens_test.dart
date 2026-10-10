@@ -138,6 +138,13 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    // The last categories show after "See all".
+    final seeAll = find.byKey(const ValueKey('collection-all'));
+    await tester.scrollUntilVisible(seeAll, 200);
+    await tester.ensureVisible(seeAll);
+    await tester.pumpAndSettle();
+    await tester.tap(seeAll);
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Health & Medical'), 200);
     await tester.ensureVisible(find.text('Health & Medical'));
     await tester.pumpAndSettle();
@@ -235,6 +242,14 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
     await tester.pumpAndSettle();
     await shot(tester, '20_home_mission');
+    await Scrollable.ensureVisible(tester.element(find.text('나의 간판 도감')), alignment: 0);
+    await tester.pumpAndSettle();
+    await shot(tester, '29_collection');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -560));
+    await tester.pumpAndSettle();
+    await shot(tester, '29b_collection_list');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
+    await tester.pumpAndSettle();
 
     // Word book: a few signs saved and reviewed.
     final cards = container.read(allCardsProvider);
