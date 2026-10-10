@@ -104,7 +104,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final total = answered + session.queue.length;
     final stats = ref.watch(homeStatsProvider);
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
-    final short = MediaQuery.sizeOf(context).height < 700;
+    final screen = MediaQuery.sizeOf(context);
+    final short = screen.height < 700;
+    // Side margins: 16 px on small phones, 20 px on larger screens.
+    final side = screen.width >= 400 ? 20.0 : 16.0;
     // Each card shows the count it will have once it is the top card.
     Widget header(int done) => _CardHeader(done: done, total: total, streak: stats.streak, lit: stats.studiedToday);
 
@@ -117,6 +120,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         child: Scaffold(
           appBar: AppBar(
             toolbarHeight: short ? 48 : 56,
+            centerTitle: true,
+            // This context is outside the study theme: size only, colour from the app bar.
+            title: Text(context.t('Sign study'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             leading: IconButton(
               tooltip: context.t('End session'),
               icon: const Icon(Icons.close),
@@ -134,12 +140,12 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
             top: false,
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
+                constraints: const BoxConstraints(maxWidth: 480),
                 child: Column(
                   children: [
                     Expanded(
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(short ? 12 : 16, 0, short ? 12 : 16, short ? 12 : 16),
+                        padding: EdgeInsets.fromLTRB(side, short ? 4 : 8, side, 0),
                         child: SwipeDeck(
                           controller: _deck,
                           itemCount: session.queue.length,
@@ -169,8 +175,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                         ),
                       ),
                     ),
+                    SizedBox(height: short ? 16 : 24),
                     _AnswerButtons(
                       short: short,
+                      side: side,
                       onUnknown: _deck.back,
                       onFlip: _deck.flip,
                       onKnown: () => _deck.swipe(known: true),
@@ -248,10 +256,13 @@ class _CardHeader extends StatelessWidget {
 /// FR-SWP-06 / NFR-UX-01: every swipe is also a button. NFR-UX-04: colour
 /// plus icon plus text.
 class _AnswerButtons extends StatelessWidget {
-  const _AnswerButtons({required this.short, required this.onUnknown, required this.onFlip, required this.onKnown});
+  const _AnswerButtons({required this.short, required this.side, required this.onUnknown, required this.onFlip, required this.onKnown});
 
   /// A short screen: slightly smaller buttons.
   final bool short;
+
+  /// Left and right margin, the same as the card's.
+  final double side;
   final VoidCallback onUnknown;
   final VoidCallback onFlip;
   final VoidCallback onKnown;
@@ -263,7 +274,7 @@ class _AnswerButtons extends StatelessWidget {
     // The flip button is a step smaller than the two answers.
     final flip = height - 8;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: short ? 12 : 16),
+      padding: EdgeInsets.symmetric(horizontal: side),
       child: Row(
         children: [
           Expanded(

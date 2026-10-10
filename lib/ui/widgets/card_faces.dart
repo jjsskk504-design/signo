@@ -1,8 +1,11 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/sign_card.dart';
+import '../../models/sign_photo.dart';
 import '../../state/providers.dart';
 import '../screens/card_photo_page.dart';
 import 'photo_image.dart';
@@ -13,15 +16,12 @@ import 'word_widgets.dart';
 /// Phones shorter than this get tighter spacing so the photo stays large.
 bool _short(BuildContext context) => MediaQuery.sizeOf(context).height < 700;
 
-/// Shared rounded card shell. It is as tall as its content (up to the space
-/// it is given) and sits centred there, so a wide photo leaves no empty
-/// band inside the card. [header] runs along the top edge.
+/// Shared rounded card shell, filling the space it is given. [header] runs
+/// along the top edge; [child] takes the rest.
 class CardShell extends StatelessWidget {
   const CardShell({super.key, this.header, required this.child});
 
   final Widget? header;
-
-  /// The card's body; it may take the room left under the header.
   final Widget child;
 
   @override
@@ -29,31 +29,28 @@ class CardShell extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final short = _short(context);
     final radius = BorderRadius.circular(24);
-    return Center(
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerLowest,
-          borderRadius: radius,
-          boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 24, offset: Offset(0, 10))],
-        ),
-        foregroundDecoration: BoxDecoration(borderRadius: radius, border: Border.all(color: scheme.outlineVariant)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (header != null) Padding(padding: EdgeInsets.fromLTRB(16, short ? 12 : 14, 16, short ? 10 : 12), child: header),
-            Flexible(child: child),
-          ],
-        ),
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        borderRadius: radius,
+        boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 24, offset: Offset(0, 10))],
+      ),
+      foregroundDecoration: BoxDecoration(borderRadius: radius, border: Border.all(color: scheme.outlineVariant)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (header != null) Padding(padding: EdgeInsets.fromLTRB(16, short ? 12 : 14, 16, short ? 10 : 12), child: header),
+          Expanded(child: child),
+        ],
       ),
     );
   }
 }
 
 /// Card front: just the sign, so the learner tries to read it (FR-SWP-01).
-/// The photo is as wide as the card and keeps its own shape, never cropped;
-/// on a short screen it shrinks to fit rather than pushing the rest out.
+/// The photo frame fills the card down to the photo analysis button and
+/// hint; the photo itself is shown whole in it.
 class CardFront extends ConsumerWidget {
   const CardFront({super.key, required this.card, this.header});
 
@@ -70,19 +67,22 @@ class CardFront extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final short = _short(context);
-    final picture = photo != null
-        ? AspectRatio(aspectRatio: photo.width / photo.height, child: PhotoImage(photo, semanticLabel: 'Korean sign photo'))
-        : AspectRatio(aspectRatio: 4 / 3, child: Signboard(card: card));
     return CardShell(
       header: header,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Flexible(
+          Expanded(
             child: Padding(
               padding: EdgeInsets.fromLTRB(8, header == null ? 8 : 0, 8, 0),
-              child: Align(heightFactor: 1, child: ClipRRect(borderRadius: BorderRadius.circular(18), child: picture)),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: photo != null
+                    ? _PhotoFrame(photo: photo)
+                    : ColoredBox(
+                        color: scheme.surfaceContainerHigh,
+                        child: Center(child: AspectRatio(aspectRatio: 4 / 3, child: Signboard(card: card)))),
+              ),
             ),
           ),
           Padding(
@@ -141,8 +141,41 @@ class CardFront extends ConsumerWidget {
   }
 }
 
-/// Card back: the sign small, then its reading and meaning (FR-CARD-01~06),
-/// with a star to keep the word in the word book.
+/// A sign photo filling a frame of any shape without being cropped: the
+/// whole photo, sharp, in the middle, and around it a soft dark blur of the
+/// same photo instead of empty bars.
+class _PhotoFrame extends StatelessWidget {
+  const _PhotoFrame({required this.photo});
+
+  final SignPhoto photo;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(fit: StackFit.expand, children: [
+      ExcludeSemantics(
+        child: ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          child: PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 96),
+        ),
+      ),
+      const ColoredBox(color: Color(0x73000000)),
+      Center(
+        child: AspectRatio(
+          aspectRatio: photo.width / photo.height,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(boxShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 18)]),
+            child: ClipRRect(borderRadius: BorderRadius.circular(10), child: PhotoImage(photo, semanticLabel: 'Korean sign photo')),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Card back: the sign, then its reading and meaning (FR-CARD-01~06), with a
+/// star to keep the word in the word book. The photo takes about two fifths
+/// of the card, so a short entry doesn't leave the card half empty; a long
+/// one scrolls.
 class CardBack extends ConsumerWidget {
   const CardBack({super.key, required this.card, this.header});
 
@@ -153,34 +186,42 @@ class CardBack extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final key = card.photo;
+    final photo = key == null ? null : ref.watch(photoProvider(key));
     return CardShell(
       header: header,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, header == null ? 16 : 0, 20, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Stack(children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: SizedBox(height: 120, width: double.infinity, child: Signboard(card: card, compact: true)),
-              ),
-              Positioned(
-                top: 4,
-                right: 4,
-                child: Material(
-                  color: Theme.of(context).colorScheme.surfaceContainerLowest.withValues(alpha: .9),
-                  shape: const CircleBorder(),
-                  child: WordStarButton(
-                    id: 'card:${card.id}',
-                    entry: () => wordFromCard(card, ref.read(settingsProvider).uiLanguage, ref.read(clockProvider)()),
+      child: LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(8, header == null ? 8 : 0, 8, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Stack(children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: SizedBox(
+                    height: (box.maxHeight * .42).clamp(120.0, 340.0),
+                    width: double.infinity,
+                    child: photo != null ? _PhotoFrame(photo: photo) : Signboard(card: card, compact: true),
                   ),
                 ),
-              ),
-            ]),
-            const SizedBox(height: 16),
-            SignInfo(card: card),
-          ],
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: Material(
+                    color: Theme.of(context).colorScheme.surfaceContainerLowest.withValues(alpha: .9),
+                    shape: const CircleBorder(),
+                    child: WordStarButton(
+                      id: 'card:${card.id}',
+                      entry: () => wordFromCard(card, ref.read(settingsProvider).uiLanguage, ref.read(clockProvider)()),
+                    ),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 16),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: SignInfo(card: card)),
+            ],
+          ),
         ),
       ),
     );

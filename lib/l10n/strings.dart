@@ -124,6 +124,7 @@ const strings = <String, List<String>>{
   'Can you read it? Tap to check': ['読めますか?タップして確認', '你能读出来吗?点一下查看', 'Bạn đọc được không? Chạm để xem', '읽을 수 있나요? 눌러서 확인'],
   'No session in progress': ['進行中の学習はありません', '没有进行中的学习', 'Không có phiên học nào', '진행 중인 학습이 없어요'],
   'End session': ['学習を終える', '结束学习', 'Kết thúc phiên học', '학습 끝내기'],
+  'Sign study': ['看板の学習', '招牌学习', 'Học biển hiệu', '간판 학습'],
   'Undo last swipe': ['直前のスワイプを取り消す', '撤销上一次滑动', 'Hoàn tác lần vuốt trước', '마지막 스와이프 되돌리기'],
   '{done} of {total} cards': ['{total}枚中{done}枚', '第 {done} / {total} 张', '{done} / {total} thẻ', '{total}장 중 {done}장'],
   'Flip card': ['カードをめくる', '翻转卡片', 'Lật thẻ', '카드 뒤집기'],

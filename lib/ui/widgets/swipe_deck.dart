@@ -309,8 +309,8 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
 }
 
 /// A card further down the stack, scaled and shifted by [depth] (PRD §8.1).
-/// It shows only as it comes forward (depth 1 → 0), so cards of other
-/// heights never peek out around the top card.
+/// It shows only as it comes forward (depth 1 → 0): at rest the screen shows
+/// just the top card, with no stack edges below it.
 class _BackCard extends StatelessWidget {
   const _BackCard({required this.depth, required this.child});
 
