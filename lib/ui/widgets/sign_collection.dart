@@ -8,11 +8,61 @@ import '../../models/sign_card.dart';
 import '../../models/sign_photo.dart';
 import '../../scan/scan_page.dart';
 import '../../state/providers.dart';
+import '../screens/collected_page.dart';
 import '../screens/deck_page.dart';
 import 'photo_image.dart';
 
-/// What the learner has collected. A sign counts as collected once it has
-/// been studied, and every sign the learner photographed counts too.
+/// One collected sign: studied at least once, or photographed (My Signs).
+class CollectedSign {
+  const CollectedSign({required this.card, required this.deckId, this.collectedOn, this.lastStudied});
+
+  final SignCard card;
+
+  /// The sign's deck; [MySignsRepository.deckId] for photographed signs.
+  final String deckId;
+
+  /// The day it was first studied, or when it was photographed. Null when
+  /// the first study is older than the kept study history.
+  final DateTime? collectedOn;
+  final DateTime? lastStudied;
+
+  bool get mine => deckId == MySignsRepository.deckId;
+
+  /// For sorting by date: when collected, else when last studied.
+  DateTime? get when => collectedOn ?? lastStudied;
+}
+
+/// Every collected sign: the learner's photographed signs, then the deck
+/// signs studied at least once.
+final collectedSignsProvider = Provider<List<CollectedSign>>((ref) {
+  final decks = ref.watch(decksProvider).valueOrNull ?? const <Deck>[];
+  final progress = ref.watch(progressProvider);
+  final log = progress.log;
+  // The first day each sign appears in the study history.
+  final first = <String, String>{};
+  for (final e in log.words.entries) {
+    for (final id in e.value) {
+      final seen = first[id];
+      if (seen == null || e.key.compareTo(seen) < 0) first[id] = e.key;
+    }
+  }
+  return [
+    for (final s in ref.watch(mySignsProvider))
+      CollectedSign(
+          card: s.card, deckId: MySignsRepository.deckId, collectedOn: s.created, lastStudied: progress.of(s.card.id).lastReviewedAt),
+    for (final d in decks)
+      for (final c in d.cards)
+        if (!progress.of(c.id).isNew || log.everStudied.contains(c.id))
+          CollectedSign(
+            card: c,
+            deckId: d.id,
+            collectedOn: first[c.id] == null ? null : DateTime.parse(first[c.id]!),
+            lastStudied: progress.of(c.id).lastReviewedAt,
+          ),
+  ];
+});
+
+/// The totals of [collectedSignsProvider].
 class Collection {
   const Collection({
     required this.collected,
@@ -40,33 +90,27 @@ class Collection {
 
 final collectionProvider = Provider<Collection>((ref) {
   final decks = ref.watch(decksProvider).valueOrNull ?? const <Deck>[];
-  final progress = ref.watch(progressProvider);
-  final mine = ref.watch(mySignsProvider);
+  final list = ref.watch(collectedSignsProvider);
   final now = ref.watch(clockProvider)();
-  final log = progress.log;
-  bool studied(String id) => !progress.of(id).isNew || log.everStudied.contains(id);
-  final perDeck = {for (final d in decks) d.id: d.cards.where((c) => studied(c.id)).length};
-  final official = {for (final d in decks) ...d.cards.map((c) => c.id)};
-  // New this week: in the last seven days' study lists and in none before.
   final weekStart = DateTime(now.year, now.month, now.day - 6);
-  final week = <String>{}, before = <String>{};
-  log.words.forEach((day, ids) => (DateTime.parse(day).isBefore(weekStart) ? before : week).addAll(ids));
-  final newStudied = week.difference(before).intersection(official).length;
-  final newMine = mine.where((s) => !s.created.isBefore(weekStart)).length;
-  final officialCollected = perDeck.values.fold(0, (a, b) => a + b);
+  final perDeck = {for (final d in decks) d.id: 0};
+  for (final s in list) {
+    if (!s.mine) perDeck[s.deckId] = (perDeck[s.deckId] ?? 0) + 1;
+  }
+  final officialCollected = list.where((s) => !s.mine).length;
   return Collection(
-    collected: officialCollected + mine.length,
-    thisWeek: newStudied + newMine,
+    collected: list.length,
+    thisWeek: list.where((s) => s.collectedOn != null && !s.collectedOn!.isBefore(weekStart)).length,
     perDeck: perDeck,
-    officialTotal: official.length,
+    officialTotal: decks.fold(0, (n, d) => n + d.cards.length),
     officialCollected: officialCollected,
   );
 });
 
 /// Colours of the collection: the given dark palette, with a light
 /// counterpart when the phone is in light mode.
-class _Palette {
-  const _Palette({
+class CollectionPalette {
+  const CollectionPalette({
     required this.dark,
     required this.card,
     required this.border,
@@ -84,8 +128,8 @@ class _Palette {
   final Color muted;
   final Color track;
 
-  static _Palette of(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-      ? const _Palette(
+  static CollectionPalette of(BuildContext context) => Theme.of(context).brightness == Brightness.dark
+      ? const CollectionPalette(
           dark: true,
           card: Color(0xFF171C19),
           border: Color(0xFF29332D),
@@ -94,7 +138,7 @@ class _Palette {
           muted: Color(0xFF9BA59E),
           track: Color(0xFF2A332D),
         )
-      : const _Palette(
+      : const CollectionPalette(
           dark: false,
           card: Colors.white,
           border: Color(0xFFDCE4DE),
@@ -106,7 +150,7 @@ class _Palette {
 }
 
 /// Icon, colour and the card whose photo stands for each category.
-const _look = <String, (IconData, Color, String)>{
+const categoryLook = <String, (IconData, Color, String)>{
   'food': (Icons.restaurant, Color(0xFFF2994A), 'food-keopi'),
   'menu': (Icons.receipt_long, Color(0xFF5B9CF6), 'menu-menyu'),
   'transit': (Icons.directions_subway_filled, Color(0xFFF2615B), 'transit-jihacheol'),
@@ -136,7 +180,7 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
 
   @override
   Widget build(BuildContext context) {
-    final p = _Palette.of(context);
+    final p = CollectionPalette.of(context);
     final theme = Theme.of(context);
     final c = ref.watch(collectionProvider);
     final decks = widget.decks;
@@ -206,13 +250,14 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
 }
 
 /// The totals: signs collected (with this week's new ones) above a thin
-/// rule, then the categories started and the overall share.
+/// rule, then the categories started and the overall share. The upper half
+/// opens the list of collected signs, the lower half the categories.
 class _Summary extends ConsumerWidget {
   const _Summary({required this.collection, required this.decks, required this.p});
 
   final Collection collection;
   final List<Deck> decks;
-  final _Palette p;
+  final CollectionPalette p;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -238,49 +283,81 @@ class _Summary extends ConsumerWidget {
       TextSpan(text: ' / ${decks.length}', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: p.muted, height: 1.1)),
     ]));
 
+    final more = Icon(Icons.chevron_right, size: 24, color: p.muted);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: p.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          const _PhotoStack(size: 80),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              label(Icons.inventory_2_outlined, context.t('Signs collected so far')),
-              const SizedBox(height: 2),
-              Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                Text('${c.collected}',
-                    style: TextStyle(
-                        fontSize: 42,
-                        fontWeight: FontWeight.w800,
-                        color: p.text,
-                        height: 1.1,
-                        fontFeatures: const [FontFeature.tabularFigures()])),
-                const SizedBox(width: 6),
-                Flexible(child: Text(context.t('signs'), style: theme.textTheme.titleMedium?.copyWith(color: p.muted))),
+        _Tap(
+          key: const ValueKey('collected-open'),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CollectedPage())),
+          child: Row(children: [
+            const _PhotoStack(size: 80),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                label(Icons.inventory_2_outlined, context.t('Signs collected so far')),
+                const SizedBox(height: 2),
+                Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                  Text('${c.collected}',
+                      style: TextStyle(
+                          fontSize: 42,
+                          fontWeight: FontWeight.w800,
+                          color: p.text,
+                          height: 1.1,
+                          fontFeatures: const [FontFeature.tabularFigures()])),
+                  const SizedBox(width: 6),
+                  Flexible(child: Text(context.t('signs'), style: theme.textTheme.titleMedium?.copyWith(color: p.muted))),
+                ]),
+                const SizedBox(height: 2),
+                Row(children: [
+                  Icon(Icons.arrow_upward_rounded, size: 17, color: p.accent),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(context.t('This week +{n}', {'n': c.thisWeek}),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: p.accent, fontWeight: FontWeight.w700)),
+                  ),
+                ]),
               ]),
-              const SizedBox(height: 2),
-              Row(children: [
-                Icon(Icons.arrow_upward_rounded, size: 17, color: p.accent),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(context.t('This week +{n}', {'n': c.thisWeek}),
-                      style: theme.textTheme.bodyMedium?.copyWith(color: p.accent, fontWeight: FontWeight.w700)),
-                ),
-              ]),
+            ),
+            more,
+          ]),
+        ),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Divider(height: 12, thickness: 1, color: p.border)),
+        _Tap(
+          key: const ValueKey('categories-open'),
+          onTap: () => showCategoryProgress(context),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [Expanded(child: label(Icons.track_changes, context.t('Categories collected'))), more]),
+            const SizedBox(height: 6),
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              count,
+              const SizedBox(width: 18),
+              Expanded(child: Column(children: [overallRow, const SizedBox(height: 8), bar])),
             ]),
-          ),
-        ]),
-        Divider(height: 28, thickness: 1, color: p.border),
-        label(Icons.track_changes, context.t('Categories collected')),
-        const SizedBox(height: 6),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          count,
-          const SizedBox(width: 18),
-          Expanded(child: Column(children: [overallRow, const SizedBox(height: 8), bar])),
-        ]),
+          ]),
+        ),
       ]),
+    );
+  }
+}
+
+/// A part of a card that opens something: a ripple and a roomy touch area.
+class _Tap extends StatelessWidget {
+  const _Tap({super.key, required this.onTap, required this.child});
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(padding: const EdgeInsets.all(8), child: child),
+      ),
     );
   }
 }
@@ -303,7 +380,7 @@ class _PhotoStack extends ConsumerWidget {
       for (final d in decks)
         for (final card in d.cards)
           if (card.photo != null && !progress.of(card.id).isNew) card.photo!,
-      for (final look in _look.values)
+      for (final look in categoryLook.values)
         if (_photoKeyOf(decks, look.$3) case final key?) key,
     ];
     final photos = <SignPhoto>[];
@@ -371,13 +448,13 @@ class _CategoryCard extends ConsumerWidget {
 
   final Deck deck;
   final int collected;
-  final _Palette p;
+  final CollectionPalette p;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
-    final look = _look[deck.id];
+    final look = categoryLook[deck.id];
     final cardId = look?.$3;
     final photoCard =
         deck.cards.where((c) => c.id == cardId && c.photo != null).firstOrNull ?? deck.cards.where((c) => c.photo != null).firstOrNull;
@@ -420,7 +497,7 @@ class _CategoryCard extends ConsumerWidget {
 class _MySignsCard extends ConsumerWidget {
   const _MySignsCard({required this.p});
 
-  final _Palette p;
+  final CollectionPalette p;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -462,7 +539,7 @@ class _Tile extends StatelessWidget {
       required this.body,
       this.trailing});
 
-  final _Palette p;
+  final CollectionPalette p;
   final SignPhoto? photo;
   final VoidCallback onTap;
   final IconData icon;
@@ -546,7 +623,7 @@ class _Tile extends StatelessWidget {
 class _AddBox extends StatelessWidget {
   const _AddBox({required this.p, required this.onTap});
 
-  final _Palette p;
+  final CollectionPalette p;
   final VoidCallback onTap;
 
   @override
