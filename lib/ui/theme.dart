@@ -68,6 +68,19 @@ abstract final class AppTheme {
   static ThemeData light([String lang = 'en']) => _build(_light, lang);
   static ThemeData dark([String lang = 'en']) => _build(_dark, lang);
 
+  /// The swipe study screen's own dark look, whatever the phone is set to:
+  /// a charcoal page, slightly lighter cards and quiet borders.
+  static ThemeData study([String lang = 'en']) => _build(
+        _dark.copyWith(
+          surface: const Color(0xFF0D0F11),
+          surfaceContainerLowest: const Color(0xFF16191C),
+          surfaceContainerHigh: const Color(0xFF22262B),
+          surfaceContainerHighest: const Color(0xFF2B3036),
+          outlineVariant: const Color(0xFF2A2E34),
+        ),
+        lang,
+      );
+
   /// Han characters look different in Japanese, Chinese and Korean, so the
   /// app language decides which CJK fonts come first. Names that aren't
   /// installed are skipped; the system fills in the rest.

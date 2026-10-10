@@ -102,68 +102,82 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
     final answered = session.results.length;
     final total = answered + session.queue.length;
+    final stats = ref.watch(homeStatsProvider);
+    final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
+    final short = MediaQuery.sizeOf(context).height < 700;
+    // Each card shows the count it will have once it is the top card.
+    Widget header(int done) => _CardHeader(done: done, total: total, streak: stats.streak, lit: stats.studiedToday);
 
-    return Focus(
-      focusNode: _focus,
-      autofocus: true,
-      onKeyEvent: _onKey,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            tooltip: context.t('End session'),
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          title: _ProgressBar(done: answered, total: total),
-          actions: [
-            IconButton(
-              tooltip: context.t('Undo last swipe'),
-              icon: const Icon(Icons.undo),
-              onPressed: session.canUndo ? _undo : null,
+    return Theme(
+      data: AppTheme.study(lang),
+      child: Focus(
+        focusNode: _focus,
+        autofocus: true,
+        onKeyEvent: _onKey,
+        child: Scaffold(
+          appBar: AppBar(
+            toolbarHeight: short ? 48 : 56,
+            leading: IconButton(
+              tooltip: context.t('End session'),
+              icon: const Icon(Icons.close),
+              onPressed: () => Navigator.of(context).pop(),
             ),
-          ],
-        ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                      child: SwipeDeck(
-                        controller: _deck,
-                        itemCount: session.queue.length,
-                        topKey: answered,
-                        onSwiped: _onSwiped,
-                        onCommit: _onCommit,
-                        onFlip: _onFlip,
-                        onBack: _previous,
-                        previousBuilder: session.canUndo
-                            ? (context) {
-                                final card = session.history.last.result.card;
-                                return FlipCard(showBack: false, front: CardFront(card: card), back: CardBack(card: card));
-                              }
-                            : null,
-                        cardBuilder: (context, i, showBack) {
-                          final card = session.queue[i];
-                          return FlipCard(
-                            showBack: showBack,
-                            front: CardFront(card: card),
-                            back: CardBack(card: card),
-                          );
-                        },
+            actions: [
+              IconButton(
+                tooltip: context.t('Undo last swipe'),
+                icon: const Icon(Icons.undo),
+                onPressed: session.canUndo ? _undo : null,
+              ),
+            ],
+          ),
+          body: SafeArea(
+            top: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(short ? 12 : 16, 0, short ? 12 : 16, short ? 12 : 16),
+                        child: SwipeDeck(
+                          controller: _deck,
+                          itemCount: session.queue.length,
+                          topKey: answered,
+                          onSwiped: _onSwiped,
+                          onCommit: _onCommit,
+                          onFlip: _onFlip,
+                          onBack: _previous,
+                          previousBuilder: session.canUndo
+                              ? (context) {
+                                  final card = session.history.last.result.card;
+                                  return FlipCard(
+                                    showBack: false,
+                                    front: CardFront(card: card, header: header(answered - 1)),
+                                    back: CardBack(card: card, header: header(answered - 1)),
+                                  );
+                                }
+                              : null,
+                          cardBuilder: (context, i, showBack) {
+                            final card = session.queue[i];
+                            return FlipCard(
+                              showBack: showBack,
+                              front: CardFront(card: card, header: header(answered + i)),
+                              back: CardBack(card: card, header: header(answered + i)),
+                            );
+                          },
+                        ),
                       ),
                     ),
-                  ),
-                  _AnswerButtons(
-                    onUnknown: _deck.back,
-                    onFlip: _deck.flip,
-                    onKnown: () => _deck.swipe(known: true),
-                  ),
-                  const SizedBox(height: 16),
-                ],
+                    _AnswerButtons(
+                      short: short,
+                      onUnknown: _deck.back,
+                      onFlip: _deck.flip,
+                      onKnown: () => _deck.swipe(known: true),
+                    ),
+                    SizedBox(height: short ? 10 : 16),
+                  ],
+                ),
               ),
             ),
           ),
@@ -173,28 +187,60 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   }
 }
 
-class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.done, required this.total});
+/// Along the top of the card: the count and a bar for how far the session
+/// has come, and the day streak.
+class _CardHeader extends StatelessWidget {
+  const _CardHeader({required this.done, required this.total, required this.streak, required this.lit});
 
   final int done;
   final int total;
+  final int streak;
+
+  /// Studied today: the flame is lit.
+  final bool lit;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: context.t('{done} of {total} cards', {'done': done, 'total': total}),
-      child: Row(
-        children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(value: total == 0 ? 0 : done / total, minHeight: 8),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Row(
+      children: [
+        Semantics(
+          label: context.t('{done} of {total} cards', {'done': done, 'total': total}),
+          excludeSemantics: true,
+          child: Text('$done / $total',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              )),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: total == 0 ? 0 : (done / total).clamp(0.0, 1.0),
+              minHeight: 6,
+              color: scheme.primary,
+              backgroundColor: scheme.surfaceContainerHighest,
             ),
           ),
-          const SizedBox(width: 12),
-          Text('$done / $total', style: Theme.of(context).textTheme.labelLarge),
-        ],
-      ),
+        ),
+        const SizedBox(width: 12),
+        Semantics(
+          label: context.t('{n} day streak', {'n': streak}),
+          excludeSemantics: true,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: ShapeDecoration(color: scheme.surfaceContainerHigh, shape: const StadiumBorder()),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.local_fire_department, size: 18, color: lit ? const Color(0xFFFF6A3D) : scheme.outline),
+              const SizedBox(width: 3),
+              Text('$streak', style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+            ]),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -202,32 +248,45 @@ class _ProgressBar extends StatelessWidget {
 /// FR-SWP-06 / NFR-UX-01: every swipe is also a button. NFR-UX-04: colour
 /// plus icon plus text.
 class _AnswerButtons extends StatelessWidget {
-  const _AnswerButtons({required this.onUnknown, required this.onFlip, required this.onKnown});
+  const _AnswerButtons({required this.short, required this.onUnknown, required this.onFlip, required this.onKnown});
 
+  /// A short screen: slightly smaller buttons.
+  final bool short;
   final VoidCallback onUnknown;
   final VoidCallback onFlip;
   final VoidCallback onKnown;
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final height = short ? 52.0 : 58.0;
+    // The flip button is a step smaller than the two answers.
+    final flip = height - 8;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(horizontal: short ? 12 : 16),
       child: Row(
         children: [
           Expanded(
-            child: _BigButton(color: unknownColor, icon: Icons.replay, label: context.t('Again'), onPressed: onUnknown),
+            child: _BigButton(color: unknownColor, height: height, icon: Icons.replay, label: context.t('Again'), onPressed: onUnknown),
           ),
-          const SizedBox(width: 12),
-          IconButton.outlined(
-            tooltip: context.t('Flip card'),
-            iconSize: 28,
-            padding: const EdgeInsets.all(14),
-            icon: const Icon(Icons.flip),
-            onPressed: onFlip,
+          SizedBox(width: short ? 10 : 12),
+          SizedBox.square(
+            dimension: flip,
+            child: IconButton.outlined(
+              tooltip: context.t('Flip card'),
+              iconSize: 24,
+              padding: EdgeInsets.zero,
+              style: IconButton.styleFrom(
+                foregroundColor: scheme.onSurface,
+                side: BorderSide(color: scheme.outline.withValues(alpha: .7), width: 1.2),
+              ),
+              icon: const Icon(Icons.flip),
+              onPressed: onFlip,
+            ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: short ? 10 : 12),
           Expanded(
-            child: _BigButton(color: knownColor, icon: Icons.check, label: context.t('Got it'), onPressed: onKnown),
+            child: _BigButton(color: knownColor, height: height, icon: Icons.check, label: context.t('Got it'), onPressed: onKnown),
           ),
         ],
       ),
@@ -236,9 +295,10 @@ class _AnswerButtons extends StatelessWidget {
 }
 
 class _BigButton extends StatelessWidget {
-  const _BigButton({required this.color, required this.icon, required this.label, required this.onPressed});
+  const _BigButton({required this.color, required this.height, required this.icon, required this.label, required this.onPressed});
 
   final Color color;
+  final double height;
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
@@ -249,7 +309,7 @@ class _BigButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: color,
         foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(56),
+        minimumSize: Size.fromHeight(height),
         shape: const StadiumBorder(),
         textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
       ),

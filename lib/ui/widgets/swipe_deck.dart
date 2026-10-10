@@ -309,6 +309,8 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
 }
 
 /// A card further down the stack, scaled and shifted by [depth] (PRD §8.1).
+/// It shows only as it comes forward (depth 1 → 0), so cards of other
+/// heights never peek out around the top card.
 class _BackCard extends StatelessWidget {
   const _BackCard({required this.depth, required this.child});
 
@@ -320,7 +322,11 @@ class _BackCard extends StatelessWidget {
     return Positioned.fill(
       child: Transform.translate(
         offset: Offset(0, 14 * depth),
-        child: Transform.scale(scale: 1 - 0.05 * depth, alignment: Alignment.bottomCenter, child: child),
+        child: Transform.scale(
+          scale: 1 - 0.05 * depth,
+          alignment: Alignment.bottomCenter,
+          child: Opacity(opacity: (1 - depth).clamp(0.0, 1.0), child: child),
+        ),
       ),
     );
   }
@@ -343,7 +349,9 @@ class _Stamp extends StatelessWidget {
     final color = known ? knownColor : unknownColor;
     return IgnorePointer(
       child: Align(
-        alignment: known ? const Alignment(-0.8, -0.85) : const Alignment(0.8, -0.85),
+        // High enough to sit on the photo, low enough to stay on a short
+        // card, which is centred in the deck.
+        alignment: known ? const Alignment(-0.75, -0.4) : const Alignment(0.75, -0.4),
         child: Opacity(
           opacity: opacity,
           child: Transform.rotate(
