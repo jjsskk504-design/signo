@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../scan/scan_page.dart';
 import '../../state/providers.dart';
+import '../../models/sign_card.dart';
 import '../../state/session_controller.dart';
 import '../../state/wordbook.dart';
 import 'community/community_page.dart';
@@ -12,7 +13,7 @@ import 'progress_page.dart';
 import 'wordbook_page.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
-import '../widgets/photo_image.dart';
+import '../widgets/signboard.dart';
 import '../widgets/sign_collection.dart';
 import 'settings_sheet.dart';
 
@@ -109,9 +110,10 @@ void openSession(BuildContext context, bool Function() start, {required String e
   }
 }
 
-/// Today's study (C-25) as one rounded card: a real sign photo on top,
-/// whole and in its own colours, then the count, review/new split, mission
-/// progress and bar; the main actions follow below the card.
+/// Today's study (C-25) as one rounded card: on top the sign to read next,
+/// as a scene of someone looking at it when there is one
+/// (assets/content/scenes.json), else as the sign's own photo; then the
+/// count, review/new split, mission progress and bar. The actions follow.
 class _TodayCard extends ConsumerWidget {
   const _TodayCard();
 
@@ -120,14 +122,11 @@ class _TodayCard extends ConsumerWidget {
     final stats = ref.watch(homeStatsProvider);
     // The same unique-sign count as the daily mission, so the two agree.
     final mission = ref.watch(missionStatsProvider);
-    final photos = ref.watch(photosProvider).valueOrNull ?? const {};
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final hasWork = stats.dueCount > 0 || stats.newRemainingToday > 0;
     final session = ref.read(sessionProvider.notifier);
-    final keys = photos.keys.toList()..sort();
-    final now = ref.watch(clockProvider)();
-    final photo = keys.isEmpty ? null : photos[keys[now.difference(DateTime(now.year)).inDays % keys.length]];
+    final next = ref.watch(nextCardProvider);
     final todo = stats.dueCount + stats.newRemainingToday;
 
     return Column(
@@ -143,16 +142,18 @@ class _TodayCard extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              // The whole photo, never cropped or stretched: the frame takes
-              // the photo's own shape (4:3 to 16:9), and a photo of any other
-              // shape sits inside it with soft margins.
+              // A fixed 4:3 frame, so the card keeps its size as the sign
+              // changes; the picture is shown whole inside it.
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: AspectRatio(
-                  aspectRatio: photo == null ? 4 / 3 : (photo.width / photo.height).clamp(4 / 3, 16 / 9),
+                  aspectRatio: 4 / 3,
                   child: Stack(fit: StackFit.expand, children: [
                     ColoredBox(color: scheme.surfaceContainerHigh),
-                    if (photo != null) PhotoImage(photo),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 350),
+                      child: _NextSignPicture(key: ValueKey(next?.id), card: next),
+                    ),
                     Positioned(
                       top: 10,
                       right: 10,
@@ -235,6 +236,29 @@ class _TodayCard extends ConsumerWidget {
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanPage())),
         ),
       ],
+    );
+  }
+}
+
+/// The picture of the sign to read next: its scene when there is one, else
+/// the sign itself (its photo, whole). Nothing to study: just the frame.
+class _NextSignPicture extends ConsumerWidget {
+  const _NextSignPicture({super.key, required this.card});
+
+  final SignCard? card;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final card = this.card;
+    if (card == null) return const SizedBox.expand();
+    final scene = ref.watch(scenesProvider).valueOrNull?[card.id];
+    if (scene == null) return Signboard(card: card);
+    return Image.asset(
+      scene,
+      fit: BoxFit.contain,
+      semanticLabel: context.t('Someone looking at the sign {text}', {'text': card.textKo}),
+      // A scene that fails to load falls back to the sign itself.
+      errorBuilder: (context, error, stack) => Signboard(card: card),
     );
   }
 }

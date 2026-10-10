@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "note": "Scenes for the home 'today's signs' card: the same woman looking at the card's sign where it hangs. Keyed by card id. A card without a scene shows its own sign photo. Prompts for missing scenes: docs/SCENES.md and node tool/scene_prompts.mjs.",
+  "character": "The same woman in every scene: early 20s, brown hair tied in a loose messy bun with a few strands loose, dark charcoal knit sweater, black backpack over one shoulder, a smartphone in one hand, the other hand at her chin, looking up at the sign with a curious, slightly puzzled face; a small white question mark drawn beside her head.",
+  "scenes": {
+    "food-samgyeopsal": {
+      "asset": "assets/scenes/food-samgyeopsal.webp",
+      "setting": "Outside a pork-belly BBQ restaurant on a sunny city street, looking up at the 삼겹살 sign, with a 삼겹살 · 목살 · 항정살 menu board by the door."
+    }
+  }
+}

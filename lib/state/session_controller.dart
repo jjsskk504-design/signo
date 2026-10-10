@@ -1,8 +1,55 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/progress_repository.dart';
 import '../domain/session_builder.dart';
+import '../models/settings.dart';
 import '../models/sign_card.dart';
 import 'providers.dart';
+
+/// A seed that stays the same all day: new signs are shuffled once a day,
+/// so the sign home shows as next is the one a session starts with.
+int daySeed(DateTime now) {
+  var h = 0x811c9dc5;
+  for (final c in dayKey(now).codeUnits) {
+    h = ((h ^ c) * 0x01000193) & 0xffffffff;
+  }
+  return h;
+}
+
+/// The queue a session started now would study. [extra] ignores today's
+/// new-sign limit ("Learn more signs").
+List<SignCard> plannedQueue({
+  required List<SignCard> cards,
+  required ProgressState progress,
+  required AppSettings settings,
+  required DateTime now,
+  bool extra = false,
+}) {
+  final day = dayKey(now);
+  final newToday = progress.today.day == day ? progress.today.newCards : 0;
+  return const SessionBuilder().build(
+    cards: cards,
+    progress: progress.cards,
+    now: now,
+    sessionSize: settings.sessionSize,
+    newLimit: extra ? settings.sessionSize : (settings.dailyNewLimit - newToday).clamp(0, settings.dailyNewLimit),
+    random: Random(daySeed(now)),
+  );
+}
+
+/// The sign to read next: the first of today's session, or of an extra one
+/// once today's study is done. Null when there is nothing left to study.
+final nextCardProvider = Provider<SignCard?>((ref) {
+  final cards = ref.watch(allCardsProvider);
+  final progress = ref.watch(progressProvider);
+  final settings = ref.watch(settingsProvider);
+  final now = ref.watch(clockProvider)();
+  List<SignCard> plan({bool extra = false}) =>
+      plannedQueue(cards: cards, progress: progress, settings: settings, now: now, extra: extra);
+  return plan().firstOrNull ?? plan(extra: true).firstOrNull;
+});
 
 /// One answered card in the current session.
 class SwipeResult {
@@ -70,18 +117,12 @@ class SessionController extends Notifier<SessionState?> {
   /// Starts a session over [deckIds], or every deck when null.
   /// Returns false when there is nothing to study right now.
   bool start({Set<String>? deckIds}) {
-    final settings = ref.read(settingsProvider);
-    final progressNotifier = ref.read(progressProvider.notifier);
-    final today = progressNotifier.todayCounts();
-    final progress = ref.read(progressProvider);
-    final cards = ref.read(allCardsProvider).where((c) => deckIds == null || deckIds.contains(c.deckId)).toList();
-
-    final queue = const SessionBuilder().build(
-      cards: cards,
-      progress: progress.cards,
+    ref.read(progressProvider.notifier).todayCounts(); // rolls the day over
+    final queue = plannedQueue(
+      cards: ref.read(allCardsProvider).where((c) => deckIds == null || deckIds.contains(c.deckId)).toList(),
+      progress: ref.read(progressProvider),
+      settings: ref.read(settingsProvider),
       now: ref.read(clockProvider)(),
-      sessionSize: settings.sessionSize,
-      newLimit: (settings.dailyNewLimit - today.newCards).clamp(0, settings.dailyNewLimit),
     );
     if (queue.isEmpty) {
       state = null;
@@ -94,15 +135,12 @@ class SessionController extends Notifier<SessionState?> {
   /// Starts an extra session with new cards, ignoring today's new-card limit
   /// ("더 학습하기" on the done screen).
   bool startExtra({Set<String>? deckIds}) {
-    final settings = ref.read(settingsProvider);
-    final progress = ref.read(progressProvider);
-    final cards = ref.read(allCardsProvider).where((c) => deckIds == null || deckIds.contains(c.deckId)).toList();
-    final queue = const SessionBuilder().build(
-      cards: cards,
-      progress: progress.cards,
+    final queue = plannedQueue(
+      cards: ref.read(allCardsProvider).where((c) => deckIds == null || deckIds.contains(c.deckId)).toList(),
+      progress: ref.read(progressProvider),
+      settings: ref.read(settingsProvider),
       now: ref.read(clockProvider)(),
-      sessionSize: settings.sessionSize,
-      newLimit: settings.sessionSize,
+      extra: true,
     );
     if (queue.isEmpty) return false;
     state = SessionState(queue: queue, results: const [], plannedCount: queue.length, requeuedIds: const {});

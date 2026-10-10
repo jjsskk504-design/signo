@@ -38,6 +38,7 @@ flutter:
     - assets/content/
     - assets/sounds/
     - assets/photos/
+    - assets/scenes/
     - assets/cards/transit/
     - assets/cards/food/
     - assets/cards/menu/

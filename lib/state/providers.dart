@@ -34,6 +34,10 @@ final decksProvider = FutureProvider<List<Deck>>((ref) => ref.watch(contentRepos
 
 final photosProvider = FutureProvider<Map<String, SignPhoto>>((ref) => ref.watch(contentRepositoryProvider).loadPhotos());
 
+/// Card id → a scene of the learner's companion looking at that sign, for
+/// the home card. Cards without one show their own sign photo.
+final scenesProvider = FutureProvider<Map<String, String>>((ref) => ref.watch(contentRepositoryProvider).loadScenes());
+
 /// The photo with this key, bundled or from My Signs, once loaded.
 final photoProvider = Provider.family<SignPhoto?, String>((ref, key) {
   final bundled = ref.watch(photosProvider).valueOrNull?[key];

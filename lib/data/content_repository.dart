@@ -13,6 +13,7 @@ class ContentRepository {
   static const assetPath = 'assets/content/decks.json';
   static const photosPath = 'assets/content/photos.json';
   static const wordsPath = 'assets/content/words.json';
+  static const scenesPath = 'assets/content/scenes.json';
 
   final AssetBundle _bundle;
 
@@ -26,6 +27,14 @@ class ContentRepository {
 
   /// Everyday sign words with meanings per app language.
   Future<Map<String, Map<String, String>>> loadWords() async => parseWords(await _bundle.loadString(wordsPath));
+
+  /// Card id → its scene image (assets/content/scenes.json).
+  Future<Map<String, String>> loadScenes() async => parseScenes(await _bundle.loadString(scenesPath));
+
+  static Map<String, String> parseScenes(String raw) {
+    final scenes = (jsonDecode(raw) as Map<String, dynamic>)['scenes'] as Map<String, dynamic>;
+    return {for (final e in scenes.entries) e.key: (e.value as Map<String, dynamic>)['asset'] as String};
+  }
 
   static Map<String, Map<String, String>> parseWords(String raw) {
     final words = (jsonDecode(raw) as Map<String, dynamic>)['words'] as Map<String, dynamic>;
