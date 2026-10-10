@@ -9,10 +9,11 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdirSync } from 'node:fs';
-import { readFile, unlink, writeFile } from 'node:fs/promises';
+import { readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const project = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -403,12 +404,29 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
     '.ttf': 'font/ttf', '.frag': 'application/octet-stream', '.bin': 'application/octet-stream', '.wav': 'audio/wav', '.mp3': 'audio/mpeg',
   };
 
-  async function serveFile(res, root, path) {
+  // Text and code shrink a lot when gzipped (main.dart.js 4.3 MB → about
+  // 1.2 MB), which matters on slow links; photos are already compressed.
+  const compressible = new Set(['.html', '.js', '.mjs', '.json', '.wasm', '.otf', '.ttf', '.frag']);
+  const gzipped = new Map();
+
+  async function serveFile(req, res, root, path) {
     const file = normalize(join(root, path));
     if (!file.startsWith(normalize(root))) return res.writeHead(403).end();
     try {
+      const ext = extname(file).toLowerCase();
+      const headers = { 'Content-Type': types[ext] ?? 'application/octet-stream' };
+      if (compressible.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
+        const { mtimeMs } = await stat(file);
+        let cached = gzipped.get(file);
+        if (cached?.mtimeMs !== mtimeMs) {
+          cached = { mtimeMs, data: gzipSync(await readFile(file)) };
+          gzipped.set(file, cached);
+        }
+        return res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' }).end(cached.data);
+      }
+      // Read first: a missing file must still get its 404.
       const data = await readFile(file);
-      res.writeHead(200, { 'Content-Type': types[extname(file).toLowerCase()] ?? 'application/octet-stream' }).end(data);
+      res.writeHead(200, headers).end(data);
     } catch {
       res.writeHead(404).end('Not found');
     }
@@ -439,9 +457,9 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
           .end(JSON.stringify({ error: e instanceof HttpError ? e.code : 'server_error', message: e.message }));
       }
     }
-    if (url.pathname.startsWith('/uploads/')) return serveFile(res, uploads, decodeURIComponent(url.pathname.slice(9)));
+    if (url.pathname.startsWith('/uploads/')) return serveFile(req, res, uploads, decodeURIComponent(url.pathname.slice(9)));
     const path = decodeURIComponent(url.pathname).replace(/^\/+/, '');
-    return serveFile(res, webRoot, path || 'index.html');
+    return serveFile(req, res, webRoot, path || 'index.html');
   };
 
   return { handler, db };

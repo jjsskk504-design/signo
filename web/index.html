@@ -31,8 +31,28 @@
 
   <title>SignSwipe</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    /* Shown until the app draws its first frame: on a slow link the app
+       takes a while to download, and a blank page looks broken. */
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; background: #0B0E0C; color: #F2F4F1; font-family: system-ui, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; text-align: center; }
+    #loading img { width: 72px; height: 72px; border-radius: 18px; }
+    #loading b { font-size: 20px; }
+    #loading span { color: #9BA59E; font-size: 14px; line-height: 1.5; }
+    #loading i { width: 28px; height: 28px; border: 3px solid #29332D; border-top-color: #4EDB68; border-radius: 50%; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
+  <div id="loading">
+    <img src="icons/Icon-192.png" alt="">
+    <b>SignSwipe</b>
+    <i></i>
+    <span>앱을 불러오는 중이에요.<br>처음 열 때는 1분쯤 걸릴 수 있어요.<br>Loading… the first visit can take about a minute.</span>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

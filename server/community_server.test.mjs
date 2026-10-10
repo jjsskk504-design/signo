@@ -1,7 +1,7 @@
 // node --test server/
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -187,4 +187,19 @@ test('recovery code guessing is limited', async () => {
     assert.equal((await call('POST', '/api/auth/reset', { body: { name: 'guarded', recoveryCode: `WRONG${i}`, password: 'new-pass-1' } })).status, 401);
   }
   assert.equal((await call('POST', '/api/auth/reset', { body: { name: 'guarded', recoveryCode: 'WRONG9', password: 'new-pass-1' } })).status, 429);
+});
+
+test('app files go out gzipped when the browser accepts it', async () => {
+  const code = 'console.log("sign");\n'.repeat(2000);
+  writeFileSync(join(dir, 'app.js'), code);
+  const zipped = await fetch(base + '/app.js');
+  assert.equal(zipped.headers.get('content-encoding'), 'gzip');
+  assert.equal(await zipped.text(), code);
+  const plain = await fetch(base + '/app.js', { headers: { 'Accept-Encoding': 'identity' } });
+  assert.equal(plain.headers.get('content-encoding'), null);
+  assert.equal(await plain.text(), code);
+  // A missing file is a 404 either way, and the server keeps running.
+  assert.equal((await fetch(base + '/nope.png')).status, 404);
+  assert.equal((await fetch(base + '/nope.js')).status, 404);
+  assert.equal((await fetch(base + '/app.js')).status, 200);
 });
