@@ -145,4 +145,15 @@ export const AREA_NOTES = {
   '서울대학교병원': N('Seoul National University Hospital, one of Korea’s largest hospitals. Its short name is 서울대병원.', 'ソウル大学校病院。韓国最大級の病院で、略して 서울대병원。', '首尔大学医院,韩国最大的医院之一,简称 서울대병원。', 'Bệnh viện Đại học Quốc gia Seoul, một trong những bệnh viện lớn nhất Hàn Quốc; gọi tắt 서울대병원.', '줄여서 서울대병원이라고 해요.'),
   '어린이병원': N('The hospital for children.', '子どものための病院です。', '儿童专科医院。', 'Bệnh viện dành cho trẻ em.', '어린이를 치료하는 병원이에요.'),
   '치과병원': N('The dental hospital.', '歯の病院です。', '牙科医院。', 'Bệnh viện răng hàm mặt.', '이를 치료하는 병원이에요.'),
+  // Dental clinic
+  '서울미소치과': N('The clinic name: Seoul + 미소 (“smile”) + 치과 (dentist). Clinics often end their name with what they treat.',
+    '医院名です。ソウル+미소(笑顔)+치과(歯科)。医院名の最後に診療科が付くことが多いです。',
+    '诊所名:首尔+미소(微笑)+치과(牙科)。很多诊所会把科别放在名字最后。',
+    'Tên phòng khám: Seoul + 미소 (“nụ cười”) + 치과 (nha khoa). Phòng khám thường đặt chuyên khoa ở cuối tên.',
+    '서울 + 미소 + 치과. 병원 이름 끝에 진료 과목이 붙는 경우가 많아요.'),
+  '치과의원': N('의원 is a small clinic with one or a few doctors; a bigger one is a 병원 (hospital).',
+    '의원は医師が一人か数人の小さな医院で、大きいところは병원(病院)です。',
+    '의원是只有一两位医生的小诊所,规模大的叫병원(医院)。',
+    '의원 là phòng khám nhỏ có một vài bác sĩ; nơi lớn hơn là 병원 (bệnh viện).',
+    '의원은 의사가 한두 명인 작은 병원이고, 큰 곳은 병원이라고 해요.'),
 };

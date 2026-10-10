@@ -11,6 +11,7 @@ const sym = (meaning, l, top, w, h) => ({ sym: meaning, b: [l, top, w, h] });
 
 const noSign = S('Red “no” mark: something is not allowed or not working', '赤い禁止マーク', '红色禁止标志', 'Dấu cấm màu đỏ', '빨간 금지 표시');
 const hotSpring = S('Hot spring symbol: bathhouse or sauna', '温泉マーク:銭湯・サウナ', '温泉标志:澡堂、桑拿', 'Biểu tượng suối nước nóng: nhà tắm, xông hơi', '온천 표시: 목욕탕·사우나');
+const tooth = S('Tooth symbol: dental clinic', '歯のマーク:歯科', '牙齿标志:牙科', 'Biểu tượng răng: nha khoa', '치아 표시: 치과');
 const info = S('“i” symbol: information', '「i」マーク:案内', '“i”标志:咨询', 'Biểu tượng “i”: thông tin', 'i 표시: 안내');
 
 // [en, ja, zh, vi] (+ ko for text that isn't Korean)
@@ -58,6 +59,15 @@ const TR = {
   '일요일·공휴일 휴진': ['Closed on Sundays and public holidays', '日曜・祝日 休診', '周日及公共假日停诊', 'Nghỉ Chủ Nhật và ngày lễ'],
   '2024년 10월 8일': ['October 8, 2024', '2024年10月8日', '2024年10月8日', 'Ngày 8 tháng 10 năm 2024'],
   '○○내과의원': ['○○ Internal Medicine Clinic', '○○内科医院', '○○内科诊所', 'Phòng khám nội khoa ○○'],
+  '서울미소치과': ['Seoul Miso Dental Clinic (clinic name)', 'ソウルミソ歯科(医院名)', '首尔微笑牙科(诊所名)', 'Nha khoa Seoul Miso (tên phòng khám)'],
+  '치과의원': ['Dental clinic', '歯科医院', '牙科诊所', 'Phòng khám nha khoa'],
+  '일반진료': ['General dental care', '一般診療', '一般诊疗', 'Khám chữa răng tổng quát'],
+  '임플란트': ['Dental implants', 'インプラント', '种植牙', 'Cấy ghép implant'],
+  '교정치료': ['Orthodontic treatment (braces)', '矯正治療', '正畸治疗(牙套)', 'Niềng răng (chỉnh nha)'],
+  '심미치료': ['Cosmetic dentistry (whitening, veneers)', '審美治療(ホワイトニングなど)', '美容牙科(美白、贴面等)', 'Nha khoa thẩm mỹ (tẩy trắng, dán sứ)'],
+  '소아치과': ["Children's dentistry", '小児歯科', '儿童牙科', 'Nha khoa trẻ em'],
+  '3F': ['3rd floor', '3階', '3楼', 'Tầng 3', '3층'],
+  '커피볶는집': ['Coffee roastery (a café that roasts its own beans)', '自家焙煎のコーヒー店', '自家烘焙咖啡店', 'Quán cà phê tự rang hạt'],
   '의사 김철수 (인)': ['Doctor: Kim Cheol-su (seal)', '医師 キム・チョルス(印)', '医生 金哲洙(章)', 'Bác sĩ Kim Cheol-su (con dấu)'],
   '여드름 클리닉': ['Acne clinic', 'にきび外来', '痤疮门诊', 'Phòng khám mụn'],
   '기미·잡티': ['Freckles and dark spots', 'しみ・くすみ', '雀斑·色斑', 'Nám · tàn nhang'],
@@ -167,6 +177,18 @@ export const MORE_PHOTOS = {
   'med-hanuiwon': [t('한의원', 114, 62, 162, 80), sym(S('Leaves: herbal (Korean traditional) medicine', '葉のマーク:漢方', '叶子:中医(韩医)', 'Chiếc lá: y học cổ truyền', '잎사귀: 한방'), 34, 90, 56, 70),
     t('한의원', 214, 212, 72, 34), t('침구치료', 214, 254, 68, 24), t('한약처방', 214, 281, 68, 24), t('추나요법', 214, 309, 68, 24),
     t('수족냉증', 214, 337, 68, 24), t('교통사고클리닉', 208, 366, 84, 24)],
+  'med-chigwa': [
+    sym(tooth, 438, 270, 70, 88), t('서울미소치과', 512, 296, 250, 84), t('치과의원', 760, 358, 86, 40),
+    sym(tooth, 432, 144, 34, 36), t('일반진료', 418, 182, 58, 30),
+    sym(S('Implant symbol: an artificial tooth set on a screw', 'インプラントのマーク:ねじで固定する人工歯', '种植牙标志:用螺钉固定的假牙', 'Biểu tượng implant: răng giả gắn trên trụ vít', '임플란트 표시: 나사로 심는 인공 치아'), 548, 170, 22, 40),
+    t('임플란트', 532, 216, 52, 25),
+    sym(S('Braces symbol: straightening teeth', '矯正装置のマーク:歯並びの矯正', '牙套标志:矫正牙齿', 'Biểu tượng mắc cài: niềng răng', '교정 장치 표시: 치아 교정'), 626, 200, 38, 28),
+    t('교정치료', 622, 236, 48, 26), sym(tooth, 709, 224, 24, 32), t('심미치료', 700, 262, 42, 20),
+    t('서울미소치과', 768, 248, 72, 24), t('치과의원', 785, 274, 40, 20),
+    sym(tooth, 872, 102, 26, 30), t('서울미소치과', 872, 128, 30, 134), t('3F', 878, 262, 22, 16),
+    t('임플란트', 794, 464, 38, 18), t('교정치료', 794, 494, 38, 18), t('일반진료', 794, 523, 38, 18),
+    t('심미치료', 794, 553, 38, 18), t('소아치과', 794, 582, 38, 18),
+    t('서울미소치과', 393, 485, 80, 20), t('커피볶는집', 958, 400, 84, 40), t('부동산', 0, 346, 36, 54)],
 
   // travel
   'trv-geseuteuhauseu': [t('게스트하우스', 74, 98, 232, 82)],

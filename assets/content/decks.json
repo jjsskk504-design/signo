@@ -858,7 +858,7 @@
           "tip": {"en":"Call 119 for an ambulance. 1330 is the tourist help line with interpreters.","ja":"救急車は119。1330は通訳付きの観光案内ダイヤルです。","zh":"叫救护车打119;1330是有翻译的旅游咨询热线。","vi":"Gọi 119 để gọi xe cứu thương. 1330 là đường dây hỗ trợ du khách có phiên dịch."}
         },
         {
-          "id": "med-chigwa", "photo": "byeong5", "textKo": "치과", "romanization": "chigwa", "level": 2, "style": "medical",
+          "id": "med-chigwa", "photo": "med-chigwa", "textKo": "치과", "romanization": "chigwa", "level": 2, "style": "medical",
           "meaning": {"en":"Dentist","ja":"歯科","zh":"牙科","vi":"Nha khoa"},
           "breakdown": [
             {"ko":"치","roman":"chi","gloss":{"en":"tooth","ja":"歯","zh":"齿","vi":"răng"}},

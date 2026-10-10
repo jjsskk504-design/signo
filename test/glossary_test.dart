@@ -47,4 +47,13 @@ void main() {
     expect(words('국제우편 스마트접수'), ['국제', '우편', '스마트', '접수']);
     expect(g.explains('서울대학교병원'), isTrue);
   });
+
+  test('a known two-syllable word is not cut into single syllables', () {
+    // 미 alone is "push" (미세요); inside 미소 it must stay "smile".
+    expect(words('서울미소치과'), ['서울', '미소', '치과']);
+    expect(en('서울미소치과', '미소'), 'smile');
+    expect(words('치과의원'), ['치과', '의원']);
+    expect(words('소아치과'), ['소아', '치과']);
+    expect(words('교정치료'), ['교정', '치료']);
+  });
 }

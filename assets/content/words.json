@@ -122,6 +122,15 @@
     "무우": {"en": "radish", "ja": "大根", "zh": "萝卜", "vi": "củ cải"},
     "아님": {"en": "is not", "ja": "ではない", "zh": "不是", "vi": "không phải"},
     "방면": {"en": "toward", "ja": "方面", "zh": "方向", "vi": "hướng"},
-    "출구": {"en": "exit", "ja": "出口", "zh": "出口", "vi": "lối ra"}
+    "출구": {"en": "exit", "ja": "出口", "zh": "出口", "vi": "lối ra"},
+    "미소": {"en": "smile", "ja": "笑顔", "zh": "微笑", "vi": "nụ cười"},
+    "의원": {"en": "clinic (small)", "ja": "医院", "zh": "诊所", "vi": "phòng khám"},
+    "일반": {"en": "general", "ja": "一般", "zh": "一般", "vi": "tổng quát"},
+    "진료": {"en": "medical care", "ja": "診療", "zh": "诊疗", "vi": "khám chữa bệnh"},
+    "치료": {"en": "treatment", "ja": "治療", "zh": "治疗", "vi": "điều trị"},
+    "교정": {"en": "straightening (orthodontics)", "ja": "矯正", "zh": "矫正", "vi": "chỉnh (nha)"},
+    "심미": {"en": "looks, aesthetics", "ja": "審美", "zh": "美观", "vi": "thẩm mỹ"},
+    "임플란트": {"en": "dental implant", "ja": "インプラント", "zh": "种植牙", "vi": "cấy ghép implant"},
+    "볶는": {"en": "roasting", "ja": "焙煎する", "zh": "烘焙的", "vi": "rang"}
   }
 }

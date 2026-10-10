@@ -5473,6 +5473,434 @@
     }
    ]
   },
+  "med-chigwa": {
+   "asset": "assets/cards/medical/med-chigwa.jpg",
+   "width": 1200,
+   "height": 800,
+   "areas": [
+    {
+     "symbol": {
+      "en": "Tooth symbol: dental clinic",
+      "ja": "歯のマーク:歯科",
+      "zh": "牙齿标志:牙科",
+      "vi": "Biểu tượng răng: nha khoa",
+      "ko": "치아 표시: 치과"
+     },
+     "box": [
+      0.7267,
+      0.1275,
+      0.0217,
+      0.0375
+     ]
+    },
+    {
+     "text": "서울미소치과",
+     "lang": "ko",
+     "tr": {
+      "en": "Seoul Miso Dental Clinic (clinic name)",
+      "ja": "ソウルミソ歯科(医院名)",
+      "zh": "首尔微笑牙科(诊所名)",
+      "vi": "Nha khoa Seoul Miso (tên phòng khám)"
+     },
+     "note": {
+      "en": "The clinic name: Seoul + 미소 (“smile”) + 치과 (dentist). Clinics often end their name with what they treat.",
+      "ja": "医院名です。ソウル+미소(笑顔)+치과(歯科)。医院名の最後に診療科が付くことが多いです。",
+      "zh": "诊所名:首尔+미소(微笑)+치과(牙科)。很多诊所会把科别放在名字最后。",
+      "vi": "Tên phòng khám: Seoul + 미소 (“nụ cười”) + 치과 (nha khoa). Phòng khám thường đặt chuyên khoa ở cuối tên.",
+      "ko": "서울 + 미소 + 치과. 병원 이름 끝에 진료 과목이 붙는 경우가 많아요."
+     },
+     "box": [
+      0.7267,
+      0.16,
+      0.025,
+      0.1675
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Tooth symbol: dental clinic",
+      "ja": "歯のマーク:歯科",
+      "zh": "牙齿标志:牙科",
+      "vi": "Biểu tượng răng: nha khoa",
+      "ko": "치아 표시: 치과"
+     },
+     "box": [
+      0.36,
+      0.18,
+      0.0283,
+      0.045
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Implant symbol: an artificial tooth set on a screw",
+      "ja": "インプラントのマーク:ねじで固定する人工歯",
+      "zh": "种植牙标志:用螺钉固定的假牙",
+      "vi": "Biểu tượng implant: răng giả gắn trên trụ vít",
+      "ko": "임플란트 표시: 나사로 심는 인공 치아"
+     },
+     "box": [
+      0.4567,
+      0.2125,
+      0.0183,
+      0.05
+     ]
+    },
+    {
+     "text": "일반진료",
+     "lang": "ko",
+     "tr": {
+      "en": "General dental care",
+      "ja": "一般診療",
+      "zh": "一般诊疗",
+      "vi": "Khám chữa răng tổng quát"
+     },
+     "box": [
+      0.3483,
+      0.2275,
+      0.0483,
+      0.0375
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Braces symbol: straightening teeth",
+      "ja": "矯正装置のマーク:歯並びの矯正",
+      "zh": "牙套标志:矫正牙齿",
+      "vi": "Biểu tượng mắc cài: niềng răng",
+      "ko": "교정 장치 표시: 치아 교정"
+     },
+     "box": [
+      0.5217,
+      0.25,
+      0.0317,
+      0.035
+     ]
+    },
+    {
+     "text": "임플란트",
+     "lang": "ko",
+     "tr": {
+      "en": "Dental implants",
+      "ja": "インプラント",
+      "zh": "种植牙",
+      "vi": "Cấy ghép implant"
+     },
+     "box": [
+      0.4433,
+      0.27,
+      0.0433,
+      0.0313
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Tooth symbol: dental clinic",
+      "ja": "歯のマーク:歯科",
+      "zh": "牙齿标志:牙科",
+      "vi": "Biểu tượng răng: nha khoa",
+      "ko": "치아 표시: 치과"
+     },
+     "box": [
+      0.5908,
+      0.28,
+      0.02,
+      0.04
+     ]
+    },
+    {
+     "text": "교정치료",
+     "lang": "ko",
+     "tr": {
+      "en": "Orthodontic treatment (braces)",
+      "ja": "矯正治療",
+      "zh": "正畸治疗(牙套)",
+      "vi": "Niềng răng (chỉnh nha)"
+     },
+     "box": [
+      0.5183,
+      0.295,
+      0.04,
+      0.0325
+     ]
+    },
+    {
+     "text": "서울미소치과",
+     "lang": "ko",
+     "tr": {
+      "en": "Seoul Miso Dental Clinic (clinic name)",
+      "ja": "ソウルミソ歯科(医院名)",
+      "zh": "首尔微笑牙科(诊所名)",
+      "vi": "Nha khoa Seoul Miso (tên phòng khám)"
+     },
+     "note": {
+      "en": "The clinic name: Seoul + 미소 (“smile”) + 치과 (dentist). Clinics often end their name with what they treat.",
+      "ja": "医院名です。ソウル+미소(笑顔)+치과(歯科)。医院名の最後に診療科が付くことが多いです。",
+      "zh": "诊所名:首尔+미소(微笑)+치과(牙科)。很多诊所会把科别放在名字最后。",
+      "vi": "Tên phòng khám: Seoul + 미소 (“nụ cười”) + 치과 (nha khoa). Phòng khám thường đặt chuyên khoa ở cuối tên.",
+      "ko": "서울 + 미소 + 치과. 병원 이름 끝에 진료 과목이 붙는 경우가 많아요."
+     },
+     "box": [
+      0.64,
+      0.31,
+      0.06,
+      0.03
+     ]
+    },
+    {
+     "text": "심미치료",
+     "lang": "ko",
+     "tr": {
+      "en": "Cosmetic dentistry (whitening, veneers)",
+      "ja": "審美治療(ホワイトニングなど)",
+      "zh": "美容牙科(美白、贴面等)",
+      "vi": "Nha khoa thẩm mỹ (tẩy trắng, dán sứ)"
+     },
+     "box": [
+      0.5833,
+      0.3275,
+      0.035,
+      0.025
+     ]
+    },
+    {
+     "text": "3F",
+     "lang": "en",
+     "tr": {
+      "en": "3rd floor",
+      "ja": "3階",
+      "zh": "3楼",
+      "vi": "Tầng 3",
+      "ko": "3층"
+     },
+     "box": [
+      0.7317,
+      0.3275,
+      0.0183,
+      0.02
+     ]
+    },
+    {
+     "symbol": {
+      "en": "Tooth symbol: dental clinic",
+      "ja": "歯のマーク:歯科",
+      "zh": "牙齿标志:牙科",
+      "vi": "Biểu tượng răng: nha khoa",
+      "ko": "치아 표시: 치과"
+     },
+     "box": [
+      0.365,
+      0.3375,
+      0.0583,
+      0.11
+     ]
+    },
+    {
+     "text": "치과의원",
+     "lang": "ko",
+     "tr": {
+      "en": "Dental clinic",
+      "ja": "歯科医院",
+      "zh": "牙科诊所",
+      "vi": "Phòng khám nha khoa"
+     },
+     "note": {
+      "en": "의원 is a small clinic with one or a few doctors; a bigger one is a 병원 (hospital).",
+      "ja": "의원は医師が一人か数人の小さな医院で、大きいところは병원(病院)です。",
+      "zh": "의원是只有一两位医生的小诊所,规模大的叫병원(医院)。",
+      "vi": "의원 là phòng khám nhỏ có một vài bác sĩ; nơi lớn hơn là 병원 (bệnh viện).",
+      "ko": "의원은 의사가 한두 명인 작은 병원이고, 큰 곳은 병원이라고 해요."
+     },
+     "box": [
+      0.6542,
+      0.3425,
+      0.0333,
+      0.025
+     ]
+    },
+    {
+     "text": "서울미소치과",
+     "lang": "ko",
+     "tr": {
+      "en": "Seoul Miso Dental Clinic (clinic name)",
+      "ja": "ソウルミソ歯科(医院名)",
+      "zh": "首尔微笑牙科(诊所名)",
+      "vi": "Nha khoa Seoul Miso (tên phòng khám)"
+     },
+     "note": {
+      "en": "The clinic name: Seoul + 미소 (“smile”) + 치과 (dentist). Clinics often end their name with what they treat.",
+      "ja": "医院名です。ソウル+미소(笑顔)+치과(歯科)。医院名の最後に診療科が付くことが多いです。",
+      "zh": "诊所名:首尔+미소(微笑)+치과(牙科)。很多诊所会把科别放在名字最后。",
+      "vi": "Tên phòng khám: Seoul + 미소 (“nụ cười”) + 치과 (nha khoa). Phòng khám thường đặt chuyên khoa ở cuối tên.",
+      "ko": "서울 + 미소 + 치과. 병원 이름 끝에 진료 과목이 붙는 경우가 많아요."
+     },
+     "box": [
+      0.4267,
+      0.37,
+      0.2083,
+      0.105
+     ]
+    },
+    {
+     "text": "부동산",
+     "lang": "ko",
+     "tr": {
+      "en": "Real estate agency",
+      "ja": "不動産屋",
+      "zh": "房地产中介",
+      "vi": "Văn phòng bất động sản"
+     },
+     "box": [
+      0,
+      0.4325,
+      0.03,
+      0.0675
+     ]
+    },
+    {
+     "text": "치과의원",
+     "lang": "ko",
+     "tr": {
+      "en": "Dental clinic",
+      "ja": "歯科医院",
+      "zh": "牙科诊所",
+      "vi": "Phòng khám nha khoa"
+     },
+     "note": {
+      "en": "의원 is a small clinic with one or a few doctors; a bigger one is a 병원 (hospital).",
+      "ja": "의원は医師が一人か数人の小さな医院で、大きいところは병원(病院)です。",
+      "zh": "의원是只有一两位医生的小诊所,规模大的叫병원(医院)。",
+      "vi": "의원 là phòng khám nhỏ có một vài bác sĩ; nơi lớn hơn là 병원 (bệnh viện).",
+      "ko": "의원은 의사가 한두 명인 작은 병원이고, 큰 곳은 병원이라고 해요."
+     },
+     "box": [
+      0.6333,
+      0.4475,
+      0.0717,
+      0.05
+     ]
+    },
+    {
+     "text": "커피볶는집",
+     "lang": "ko",
+     "tr": {
+      "en": "Coffee roastery (a café that roasts its own beans)",
+      "ja": "自家焙煎のコーヒー店",
+      "zh": "自家烘焙咖啡店",
+      "vi": "Quán cà phê tự rang hạt"
+     },
+     "box": [
+      0.7983,
+      0.5,
+      0.07,
+      0.05
+     ]
+    },
+    {
+     "text": "임플란트",
+     "lang": "ko",
+     "tr": {
+      "en": "Dental implants",
+      "ja": "インプラント",
+      "zh": "种植牙",
+      "vi": "Cấy ghép implant"
+     },
+     "box": [
+      0.6617,
+      0.58,
+      0.0317,
+      0.0225
+     ]
+    },
+    {
+     "text": "서울미소치과",
+     "lang": "ko",
+     "tr": {
+      "en": "Seoul Miso Dental Clinic (clinic name)",
+      "ja": "ソウルミソ歯科(医院名)",
+      "zh": "首尔微笑牙科(诊所名)",
+      "vi": "Nha khoa Seoul Miso (tên phòng khám)"
+     },
+     "note": {
+      "en": "The clinic name: Seoul + 미소 (“smile”) + 치과 (dentist). Clinics often end their name with what they treat.",
+      "ja": "医院名です。ソウル+미소(笑顔)+치과(歯科)。医院名の最後に診療科が付くことが多いです。",
+      "zh": "诊所名:首尔+미소(微笑)+치과(牙科)。很多诊所会把科别放在名字最后。",
+      "vi": "Tên phòng khám: Seoul + 미소 (“nụ cười”) + 치과 (nha khoa). Phòng khám thường đặt chuyên khoa ở cuối tên.",
+      "ko": "서울 + 미소 + 치과. 병원 이름 끝에 진료 과목이 붙는 경우가 많아요."
+     },
+     "box": [
+      0.3275,
+      0.6063,
+      0.0667,
+      0.025
+     ]
+    },
+    {
+     "text": "교정치료",
+     "lang": "ko",
+     "tr": {
+      "en": "Orthodontic treatment (braces)",
+      "ja": "矯正治療",
+      "zh": "正畸治疗(牙套)",
+      "vi": "Niềng răng (chỉnh nha)"
+     },
+     "box": [
+      0.6617,
+      0.6175,
+      0.0317,
+      0.0225
+     ]
+    },
+    {
+     "text": "일반진료",
+     "lang": "ko",
+     "tr": {
+      "en": "General dental care",
+      "ja": "一般診療",
+      "zh": "一般诊疗",
+      "vi": "Khám chữa răng tổng quát"
+     },
+     "box": [
+      0.6617,
+      0.6538,
+      0.0317,
+      0.0225
+     ]
+    },
+    {
+     "text": "심미치료",
+     "lang": "ko",
+     "tr": {
+      "en": "Cosmetic dentistry (whitening, veneers)",
+      "ja": "審美治療(ホワイトニングなど)",
+      "zh": "美容牙科(美白、贴面等)",
+      "vi": "Nha khoa thẩm mỹ (tẩy trắng, dán sứ)"
+     },
+     "box": [
+      0.6617,
+      0.6913,
+      0.0317,
+      0.0225
+     ]
+    },
+    {
+     "text": "소아치과",
+     "lang": "ko",
+     "tr": {
+      "en": "Children's dentistry",
+      "ja": "小児歯科",
+      "zh": "儿童牙科",
+      "vi": "Nha khoa trẻ em"
+     },
+     "box": [
+      0.6617,
+      0.7275,
+      0.0317,
+      0.0225
+     ]
+    }
+   ]
+  },
   "trv-geseuteuhauseu": {
    "asset": "assets/cards/travel/trv-geseuteuhauseu.jpg",
    "width": 355,

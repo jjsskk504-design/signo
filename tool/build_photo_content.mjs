@@ -156,12 +156,12 @@ const text = readFileSync(decksPath, 'utf8')
   .replace(/"imageAsset": "[^"]*", /g, '')
   .replace(/"id": "([^"]+)", /g, (m, id) => {
     let out = m;
-    if (CARD_PHOTO[id]) {
-      linked++;
-      out += `"photo": "${CARD_PHOTO[id].p}", `;
-    } else if (CARD_PHOTOS[id]) {
+    if (CARD_PHOTOS[id]) {
       linked++;
       out += `"photo": "${id}", `;
+    } else if (CARD_PHOTO[id]) {
+      linked++;
+      out += `"photo": "${CARD_PHOTO[id].p}", `;
     } else if (pictures[id]) {
       pictured++;
       out += `"imageAsset": "${pictures[id]}", `;
