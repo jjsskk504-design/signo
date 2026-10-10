@@ -16,7 +16,6 @@ import 'progress_page.dart';
 import 'wordbook_page.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
-import '../theme.dart';
 import '../widgets/photo_image.dart';
 import 'settings_sheet.dart';
 
@@ -112,9 +111,9 @@ void openSession(BuildContext context, bool Function() start, {required String e
   }
 }
 
-/// Today's study as a hero banner (C-25): a real sign photo in its original
-/// colours with a neutral dark gradient so the white text stays readable,
-/// then the main actions on a white sheet.
+/// Today's study (C-25) as one rounded card: a real sign photo on top,
+/// whole and in its own colours, then the count, review/new split, mission
+/// progress and bar; the main actions follow below the card.
 class _TodayCard extends ConsumerWidget {
   const _TodayCard();
 
@@ -132,83 +131,87 @@ class _TodayCard extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     final photo = keys.isEmpty ? null : photos[keys[now.difference(DateTime(now.year)).inDays % keys.length]];
     final todo = stats.dueCount + stats.newRemainingToday;
-    const white = Colors.white;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(26),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // The photo whole, in its own colours; the text sits on the green
-            // panel below so busy signs never fight with the headline.
-            SizedBox(
-              height: 190,
-              child: Stack(fit: StackFit.expand, children: [
-                const ColoredBox(color: Color(0xFF111111)),
-                if (photo != null) PhotoImage(photo),
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: Semantics(
-                    label: context.t('{n} day streak', {'n': stats.streak}),
-                    excludeSemantics: true,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: ShapeDecoration(color: scheme.surfaceContainerLowest, shape: const StadiumBorder()),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.local_fire_department,
-                            size: 18, color: stats.studiedToday ? const Color(0xFFFF6A3D) : scheme.outline),
-                        const SizedBox(width: 4),
-                        Text('${stats.streak}', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                      ]),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-            ColoredBox(
-              color: AppTheme.brand,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                  Text(
-                    hasWork ? context.tn(todo, '{n} sign to read today', '{n} signs to read today') : context.t("Today's study is done!"),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: white,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    hasWork
-                        ? context.t('{due} to review · {fresh} new', {'due': stats.dueCount, 'fresh': stats.newRemainingToday})
-                        : context.t('Come back tomorrow, or learn a few more.'),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(color: white, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: (mission.today / StudyLog.missionGoal).clamp(0.0, 1.0),
-                          minHeight: 6,
-                          color: white,
-                          backgroundColor: white.withValues(alpha: .3),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: scheme.outlineVariant.withValues(alpha: .7)),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .07), blurRadius: 20, offset: const Offset(0, 6))],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              // The whole photo, never cropped or stretched: the frame takes
+              // the photo's own shape (4:3 to 16:9), and a photo of any other
+              // shape sits inside it with soft margins.
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: AspectRatio(
+                  aspectRatio: photo == null ? 4 / 3 : (photo.width / photo.height).clamp(4 / 3, 16 / 9),
+                  child: Stack(fit: StackFit.expand, children: [
+                    ColoredBox(color: scheme.surfaceContainerHigh),
+                    if (photo != null) PhotoImage(photo),
+                    Positioned(
+                      top: 10,
+                      right: 10,
+                      child: Semantics(
+                        label: context.t('{n} day streak', {'n': stats.streak}),
+                        excludeSemantics: true,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: ShapeDecoration(color: Colors.black.withValues(alpha: .45), shape: const StadiumBorder()),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(Icons.local_fire_department,
+                                size: 16, color: stats.studiedToday ? const Color(0xFFFF6A3D) : Colors.white70),
+                            const SizedBox(width: 4),
+                            Text('${stats.streak}',
+                                style: theme.textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                          ]),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Text('${mission.today.clamp(0, StudyLog.missionGoal)}/${StudyLog.missionGoal}',
-                        style: theme.textTheme.labelLarge?.copyWith(color: white, fontSize: 13)),
                   ]),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(
+                    hasWork ? context.tn(todo, '{n} sign to read today', '{n} signs to read today') : context.t("Today's study is done!"),
+                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Expanded(
+                      child: Text(
+                        hasWork
+                            ? context.t('{due} to review · {fresh} new', {'due': stats.dueCount, 'fresh': stats.newRemainingToday})
+                            : context.t('Come back tomorrow, or learn a few more.'),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text('${mission.today.clamp(0, StudyLog.missionGoal)}/${StudyLog.missionGoal}',
+                        style: theme.textTheme.titleMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800)),
+                  ]),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: (mission.today / StudyLog.missionGoal).clamp(0.0, 1.0),
+                      minHeight: 8,
+                      color: scheme.primary,
+                      backgroundColor: scheme.surfaceContainerHighest,
+                    ),
+                  ),
                 ]),
               ),
-            ),
-          ]),
+            ]),
+          ),
         ),
         const SizedBox(height: 14),
         if (hasWork)
