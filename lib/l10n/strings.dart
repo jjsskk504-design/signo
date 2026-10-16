@@ -148,8 +148,7 @@ const strings = <String, List<String>>{
   'Delete “{text}”?': ['「{text}」を削除しますか?', '删除“{text}”?', 'Xóa “{text}”?', '“{text}”을(를) 삭제할까요?'],
   'The card, its photo and its review history will be deleted.': ['カード、写真、復習の記録が削除されます。', '卡片、照片和复习记录都会被删除。', 'Thẻ, ảnh và lịch sử ôn tập sẽ bị xóa.', '카드와 사진, 복습 기록이 삭제돼요.'],
   'Edit sign': ['看板を編集', '编辑招牌', 'Sửa biển', '간판 편집'],
-  // Korean keeps the English the design asks for, here and in 'Photo analysis'.
-  'Explore photo · {n}': ['写真を分析 · {n}', '分析照片 · {n}', 'Phân tích ảnh · {n}', 'Explore photo · {n}'],
+  'Explore photo · {n}': ['写真を分析 · {n}', '分析照片 · {n}', 'Phân tích ảnh · {n}', '사진 분석 · {n}'],
   // study session
   'Can you read it? Tap to check': ['読めますか?タップして確認', '你能读出来吗?点一下查看', 'Bạn đọc được không? Chạm để xem', '읽을 수 있나요? 눌러서 확인'],
   'No session in progress': ['進行中の学習はありません', '没有进行中的学习', 'Không có phiên học nào', '진행 중인 학습이 없어요'],
@@ -159,12 +158,11 @@ const strings = <String, List<String>>{
   '{done} of {total} cards': ['{total}枚中{done}枚', '第 {done} / {total} 张', '{done} / {total} thẻ', '{total}장 중 {done}장'],
   'Flip card': ['カードをめくる', '翻转卡片', 'Lật thẻ', '카드 뒤집기'],
   'This is the first card.': ['最初のカードです。', '这是第一张卡片。', 'Đây là thẻ đầu tiên.', '첫 번째 카드예요.'],
-  // The study screen's answers, on its buttons and swipe stamps; Korean
-  // keeps the English the design asks for.
-  'Replay': ['もう一度', '再看一次', 'Xem lại', 'Replay'],
-  'Know it': ['分かる', '认识', 'Biết rồi', 'Know it'],
-  'Replay: {n}': ['もう一度: {n}', '再看一次: {n}', 'Xem lại: {n}', '다시 보기: {n}'],
-  'Know it: {n}': ['分かる: {n}', '认识: {n}', 'Biết rồi: {n}', '알아요: {n}'],
+  // The study screen's answers, on its buttons and swipe stamps.
+  'Replay': ['もう一度', '再看一次', 'Xem lại', '다시 볼게요'],
+  'Know it': ['覚えた', '记住了', 'Nhớ rồi', '외웠어요'],
+  'Replay: {n}': ['もう一度: {n}', '再看一次: {n}', 'Xem lại: {n}', '다시 볼게요: {n}'],
+  'Know it: {n}': ['覚えた: {n}', '记住了: {n}', 'Nhớ rồi: {n}', '외웠어요: {n}'],
   // results
   'Perfect!': ['パーフェクト!', '全对!', 'Hoàn hảo!', '완벽해요!'],
   'Nice work!': ['よくできました!', '做得好!', 'Làm tốt lắm!', '잘했어요!'],
@@ -212,7 +210,7 @@ const strings = <String, List<String>>{
   'Reset': ['リセット', '重置', 'Đặt lại', '초기화'],
   'Real sign photos from Wikimedia Commons, used under the licences below. Photos are always shown whole.': ['Wikimedia Commons の実際の看板写真を、以下のライセンスで使用しています。写真は常に全体を表示します。', '真实招牌照片来自 Wikimedia Commons,按以下许可使用。照片始终完整显示。', 'Ảnh biển hiệu thật từ Wikimedia Commons, dùng theo các giấy phép dưới đây. Ảnh luôn hiển thị đầy đủ.', '실제 간판 사진은 Wikimedia Commons에서 아래 라이선스로 가져왔어요. 사진은 항상 전체를 보여줘요.'],
   // photo analysis
-  'Photo analysis': ['写真分析', '照片分析', 'Phân tích ảnh', 'Photo analysis'],
+  'Photo analysis': ['写真分析', '照片分析', 'Phân tích ảnh', '사진 분석'],
   'Tap any text in the photo to see what it says.': ['写真の文字をタップすると意味が表示されます。', '点按照片中的文字即可查看意思。', 'Chạm vào chữ trong ảnh để xem nghĩa.', '사진에서 궁금한 글자를 눌러 보세요.'],
   'No text was recognized there. Tap right on the letters, or zoom in for small text.': ['そこでは文字が認識されませんでした。文字の真上をタップするか、小さい文字は拡大してください。', '那里没有识别到文字。请直接点按文字,小字可以先放大。', 'Chỗ đó không nhận ra chữ nào. Hãy chạm ngay vào chữ, hoặc phóng to nếu chữ nhỏ.', '그곳에서는 글자를 찾지 못했어요. 글자 위를 정확히 누르거나, 작은 글씨는 확대해 보세요.'],
   'See the translation below.': ['翻訳は下に表示されます。', '翻译显示在下方。', 'Bản dịch ở bên dưới.', '번역은 아래에 나와요.'],

@@ -95,6 +95,13 @@ void main() {
     expect(languageNameIn('en', 'xx'), 'XX');
   });
 
+  test('the study screen speaks the chosen language: English words only in English', () {
+    for (final (en, ko) in [('Replay', '다시 볼게요'), ('Know it', '외웠어요'), ('Explore photo · {n}', '사진 분석 · {n}'), ('Photo analysis', '사진 분석')]) {
+      expect(tr('en', en), en);
+      expect(tr('ko', en), ko);
+    }
+  });
+
   test('first run picks the phone language when the app has it', () {
     expect(AppSettings.matchLanguage('ja-JP'), 'ja');
     expect(AppSettings.matchLanguage('zh-Hant-TW'), 'zh-Hans');
