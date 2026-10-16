@@ -14,6 +14,9 @@ import 'package:sign_swipe/models/sign_photo.dart';
 import 'package:sign_swipe/models/sign_scene.dart';
 import 'package:sign_swipe/state/providers.dart';
 import 'package:sign_swipe/state/session_controller.dart';
+import 'package:sign_swipe/scan/quality/frame_analyzer.dart' show NRect;
+import 'package:sign_swipe/ui/screens/home_screen.dart' show companionLayout;
+import 'package:sign_swipe/ui/widgets/card_faces.dart' show signAreas;
 import 'package:sign_swipe/ui/widgets/photo_fill.dart';
 import 'package:sign_swipe/ui/widgets/photo_image.dart';
 import 'package:sign_swipe/ui/widgets/signboard.dart';
@@ -90,17 +93,20 @@ void main() {
   });
 
   // The home card for one bundled sign without a scene: the frame, the
-  // sharp photo, her, and the photo's readable areas as drawn.
-  Future<({Rect frame, Rect photo, Rect her, List<Rect> areas})> homeCard(WidgetTester tester, String id) async {
+  // sharp photo, her, and the photo's readable areas as drawn (those showing
+  // the sign's own text in [own]).
+  Future<({Rect frame, Rect photo, Rect her, List<Rect> areas, List<Rect> own})> homeCard(WidgetTester tester, String id) async {
     SharedPreferences.setMockInitialValues({'settings.v1': '{"onboarded":true,"haptics":false}'});
     final prefs = await SharedPreferences.getInstance();
     final photos = ContentRepository.parsePhotos(File(ContentRepository.photosPath).readAsStringSync());
+    final real = ContentRepository.parseDecks(File(ContentRepository.assetPath).readAsStringSync())
+        .expand((d) => d.cards)
+        .firstWhere((c) => c.id == id);
+    final sign = SignCard(id: id, deckId: 'd', textKo: real.textKo, romanization: real.romanization, meaning: real.meaning, photo: real.photo);
     final c = ProviderContainer(overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       decksProvider.overrideWith((ref) async => [
-            Deck(id: 'd', title: const {'en': 'Signs'}, category: 'transit', level: 1, icon: '🚇', cards: [
-              SignCard(id: id, deckId: 'd', textKo: '간판', romanization: 'ganpan', meaning: const {'en': 'Sign'}, photo: id),
-            ]),
+            Deck(id: 'd', title: const {'en': 'Signs'}, category: 'transit', level: 1, icon: '🚇', cards: [sign]),
           ]),
       scenesProvider.overrideWith((ref) async => const {}),
       companionProvider.overrideWith((ref) async => _bundledCompanion()),
@@ -113,17 +119,20 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const SignSwipeApp()));
     await tester.pumpAndSettle();
     final photo = tester.getRect(find.byWidgetPredicate((w) => w is PhotoImage && w.semanticLabel != null));
+    Rect drawn(NRect box) =>
+        Rect.fromLTWH(photo.left + box.left * photo.width, photo.top + box.top * photo.height, box.width * photo.width, box.height * photo.height);
     return (
       frame: tester.getRect(find.byWidgetPredicate((w) => w is AspectRatio && w.aspectRatio == 4 / 3).first),
       photo: photo,
       her: tester.getRect(find.byKey(_companion)),
-      areas: [
-        for (final a in photos[id]!.areas)
-          Rect.fromLTWH(photo.left + a.box.left * photo.width, photo.top + a.box.top * photo.height, a.box.width * photo.width,
-              a.box.height * photo.height),
-      ],
+      areas: [for (final a in photos[sign.photo]!.areas) drawn(a.box)],
+      own: [for (final box in signAreas(sign, photos[sign.photo]!)) drawn(box)],
     );
   }
+
+  bool inside(Rect frame, Rect area) => frame.inflate(1).contains(area.topLeft) && frame.inflate(1).contains(area.bottomRight);
+  bool fills(Rect frame, Rect photo) =>
+      photo.left <= frame.left + 1 && photo.top <= frame.top + 1 && photo.right >= frame.right - 1 && photo.bottom >= frame.bottom - 1;
 
   testWidgets('a wide sign photo fills the card, every readable area in view, and she stands smaller in front', (tester) async {
     final companion = _bundledCompanion();
@@ -162,31 +171,46 @@ void main() {
     expect(card.areas.any(card.her.overlaps), isFalse);
   });
 
-  testWidgets('a photo too wide to fill the card grows as far as its text allows, at the top with her below', (tester) async {
-    // 환전: 499 x 226, with text from side to side and down to its bottom-left.
+  testWidgets('a photo with text from side to side fills the card around its own sign, the rest of its text may go', (tester) async {
+    // 환전: 499 x 226; the big 환전 sign is kept, the window list need not be.
     final card = await homeCard(tester, 'svc-hwanjeon');
-    expect(card.photo.top, closeTo(card.frame.top, 1));
-    expect(card.photo.width, greaterThan(card.frame.width + 10), reason: 'larger than the whole photo would be');
-    expect(card.photo.height, lessThan(card.frame.height));
-    for (final area in card.areas) {
-      expect(card.frame.inflate(1).contains(area.topLeft) && card.frame.inflate(1).contains(area.bottomRight), isTrue);
-    }
-    expect(card.areas.any(card.her.overlaps), isFalse);
+    expect(fills(card.frame, card.photo), isTrue);
+    final sign = card.own.reduce((a, b) => a.width * a.height >= b.width * b.height ? a : b);
+    expect(inside(card.frame, sign), isTrue);
+    expect(card.areas.any((a) => !inside(card.frame, a)), isTrue, reason: 'cropped past the other text to fill');
   });
 
-  testWidgets('a tall sign photo moves right into the room beside her, as large as its text allows', (tester) async {
-    final companion = _bundledCompanion();
-    // 피부과: 273 x 510, its text in the top two thirds.
+  testWidgets('a tall sign photo is cropped to its sign to fill the card', (tester) async {
+    // 피부과: 273 x 510, the shop sign along the top, a list on the window.
     final card = await homeCard(tester, 'med-pibugwa');
-    final room = Rect.fromLTRB(card.frame.left + card.frame.width * companion.photoLeft, card.frame.top, card.frame.right, card.frame.bottom);
-    expect(card.photo.height, closeTo(card.frame.height / PhotoFill.defaultMinShown, 1), reason: 'cropped no further than minShown');
-    expect(card.photo.width, closeTo(card.photo.height * 273 / 510, 1));
-    expect(card.photo.center.dx, closeTo(room.center.dx, 1));
-    for (final area in card.areas) {
-      expect(card.frame.inflate(1).contains(area.topLeft) && card.frame.inflate(1).contains(area.bottomRight), isTrue);
+    expect(fills(card.frame, card.photo), isTrue);
+    final sign = card.own.reduce((a, b) => a.width * a.height >= b.width * b.height ? a : b);
+    expect(inside(card.frame, sign), isTrue);
+  });
+
+  testWidgets('a sign too long to fit goes to the top, its text whole, and the card goes on in the sign\'s own colour', (tester) async {
+    // 화장실: a 1280 x 450 flat green sign whose word alone is wider than a 4:3 crop.
+    final card = await homeCard(tester, 'notice-hwajangsil');
+    expect(card.photo.top, closeTo(card.frame.top, 1));
+    expect(card.photo.height, lessThan(card.frame.height));
+    for (final own in card.own) {
+      expect(inside(card.frame, own), isTrue);
     }
-    expect(card.her.bottomLeft, offsetMoreOrLessEquals(card.frame.bottomLeft, epsilon: 1));
-    expect(card.her.height, closeTo(card.frame.height * companion.heightShare, 1));
+    expect(find.byWidgetPredicate((w) => w is ColoredBox && w.color == const Color(0xFF15573D)), findsOneWidget);
+    expect(card.own.any(card.her.overlaps), isFalse, reason: 'she stands below the word');
+  });
+
+  test('a tall photo whose text runs top to bottom stands whole beside her', () {
+    final companion = _bundledCompanion();
+    const photo = SignPhoto(key: 'banner', asset: 'banner.jpg', width: 300, height: 600, areas: [
+      PhotoAreaInfo(box: NRect(.1, .05, .8, .9), text: '세로간판'),
+    ]);
+    const size = Size(400, 300);
+    final layout = companionLayout(companion, photo, size, keep: [
+      [photo.areas.single.box],
+    ]);
+    expect(layout.room, EdgeInsets.only(left: size.width * companion.photoLeft));
+    expect(layout.height, closeTo(size.height * companion.heightShare, .01));
   });
 
   test('a photo far wider than the card is cropped no further than minShown, and shown whole without fill', () {

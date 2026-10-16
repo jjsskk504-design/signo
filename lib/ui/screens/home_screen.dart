@@ -9,6 +9,7 @@ import '../../state/providers.dart';
 import '../../models/sign_card.dart';
 import '../../models/sign_photo.dart';
 import '../../models/sign_scene.dart';
+import '../../scan/quality/frame_analyzer.dart' show NRect;
 import '../../state/session_controller.dart';
 import '../../state/wordbook.dart';
 import 'community/community_page.dart';
@@ -17,6 +18,7 @@ import 'progress_page.dart';
 import 'wordbook_page.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
+import '../widgets/card_faces.dart' show signAreas, signFocus;
 import '../widgets/photo_fill.dart';
 import '../widgets/signboard.dart';
 import '../widgets/sign_collection.dart';
@@ -161,24 +163,23 @@ class _TodayCard extends ConsumerWidget {
                       // (the default layout lets a photo shrink to its pixels).
                       layoutBuilder: (current, previous) =>
                           Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
-                      child: _NextSignPicture(key: ValueKey(next?.id), card: next),
-                    ),
-                    Positioned(
-                      top: 10,
-                      right: 10,
-                      child: Semantics(
-                        label: context.t('{n} day streak', {'n': stats.streak}),
-                        excludeSemantics: true,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: ShapeDecoration(color: Colors.black.withValues(alpha: .45), shape: const StadiumBorder()),
-                          child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(Icons.local_fire_department,
-                                size: 16, color: stats.studiedToday ? const Color(0xFFFF6A3D) : Colors.white70),
-                            const SizedBox(width: 4),
-                            Text('${stats.streak}',
-                                style: theme.textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-                          ]),
+                      child: _NextSignPicture(
+                        key: ValueKey(next?.id),
+                        card: next,
+                        badge: Semantics(
+                          label: context.t('{n} day streak', {'n': stats.streak}),
+                          excludeSemantics: true,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: ShapeDecoration(color: Colors.black.withValues(alpha: .45), shape: const StadiumBorder()),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              Icon(Icons.local_fire_department,
+                                  size: 16, color: stats.studiedToday ? const Color(0xFFFF6A3D) : Colors.white70),
+                              const SizedBox(width: 4),
+                              Text('${stats.streak}',
+                                  style: theme.textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                            ]),
+                          ),
                         ),
                       ),
                     ),
@@ -249,114 +250,205 @@ class _TodayCard extends ConsumerWidget {
   }
 }
 
+/// Room the streak badge keeps from the frame's edges, and about its size.
+const _badgeInset = 10.0;
+const _badgeSize = Size(64, 32);
+
 /// The picture of the sign to read next: its scene when there is one, else
-/// the sign's own photo, whole and with a blur of it around, and the same
-/// woman cut out in front of it. Nothing to study: just the frame.
+/// the sign's own photo filling the frame with the same woman cut out in
+/// front of it. The streak [badge] sits in a corner clear of the sign's text
+/// where it can. Nothing to study: just the frame and the badge.
 class _NextSignPicture extends ConsumerWidget {
-  const _NextSignPicture({super.key, required this.card});
+  const _NextSignPicture({super.key, required this.card, required this.badge});
 
   final SignCard? card;
+  final Widget badge;
+
+  Widget _withBadge(Widget picture, Alignment corner) => Stack(fit: StackFit.expand, children: [
+        picture,
+        Align(alignment: corner, child: Padding(padding: const EdgeInsets.all(_badgeInset), child: badge)),
+      ]);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final card = this.card;
-    if (card == null) return const SizedBox.expand();
+    if (card == null) return _withBadge(const SizedBox.expand(), Alignment.topRight);
     final scene = ref.watch(scenesProvider).valueOrNull?[card.id];
     if (scene == null) {
       final photo = card.photo == null ? null : ref.watch(photoProvider(card.photo!));
       final companion = ref.watch(companionProvider).valueOrNull;
-      if (companion == null) return photo != null ? PhotoFill(photo: photo, fill: true) : Signboard(card: card);
+      final keep = photo == null ? null : signFocus(card, photo);
+      if (companion == null) {
+        return _withBadge(
+          photo != null ? PhotoFill(photo: photo, fill: true, minShown: 0, keep: keep) : Signboard(card: card),
+          Alignment.topRight,
+        );
+      }
       return LayoutBuilder(builder: (context, box) {
-        final (:room, :fill, :height) = companionLayout(companion, photo, box.biggest);
+        final layout = companionLayout(companion, photo, box.biggest,
+            keep: keep, sign: photo == null ? const [] : signAreas(card, photo));
         final mark = companion.mark;
-        return Stack(fit: StackFit.expand, children: [
-          if (photo != null)
-            PhotoFill(photo: photo, padding: room, fill: fill)
-          else
-            Padding(padding: room, child: Signboard(card: card)),
-          // She stands at the bottom-left corner, looking up at the sign.
-          Positioned(
-            key: const ValueKey('scene-companion'),
-            left: 0,
-            bottom: 0,
-            height: height,
-            width: height * companion.aspectRatio,
-            child: Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
-              ExcludeSemantics(
-                child: Image.asset(
-                  companion.asset,
-                  fit: BoxFit.fill,
-                  errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+        return _withBadge(
+          Stack(fit: StackFit.expand, children: [
+            if (photo != null)
+              PhotoFill(photo: photo, padding: layout.room, fill: layout.fill, minShown: 0, keep: keep)
+            else
+              Padding(padding: layout.room, child: Signboard(card: card)),
+            // She stands at a bottom corner looking up at the sign: the left
+            // one, or the right one facing left where that hides less of it.
+            Positioned(
+              key: const ValueKey('scene-companion'),
+              left: layout.mirror ? null : 0,
+              right: layout.mirror ? 0 : null,
+              bottom: 0,
+              height: layout.height,
+              width: layout.height * companion.aspectRatio,
+              child: Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
+                ExcludeSemantics(
+                  child: Transform.flip(
+                    flipX: layout.mirror,
+                    child: Image.asset(
+                      companion.asset,
+                      fit: BoxFit.fill,
+                      errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                    ),
+                  ),
                 ),
-              ),
-              if (mark != null) SceneQuestionMark(mark: mark),
-            ]),
-          ),
-        ]);
+                if (mark != null)
+                  SceneQuestionMark(mark: layout.mirror ? SceneMark(x: 1 - mark.x, y: mark.y, size: mark.size) : mark),
+              ]),
+            ),
+          ]),
+          layout.badge,
+        );
       });
     }
     final mark = scene.mark;
     // The picture at its own shape, so the mark lands on the same spot of it
     // at any card size.
-    return Center(
-      child: AspectRatio(
-        aspectRatio: scene.aspectRatio,
-        child: Stack(fit: StackFit.expand, children: [
-          Image.asset(
-            scene.asset,
-            fit: BoxFit.fill,
-            semanticLabel: context.t('Someone looking at the sign {text}', {'text': card.textKo}),
-            // A scene that fails to load falls back to the sign itself.
-            errorBuilder: (context, error, stack) => Signboard(card: card),
-          ),
-          if (mark != null) SceneQuestionMark(mark: mark),
-        ]),
+    return _withBadge(
+      Center(
+        child: AspectRatio(
+          aspectRatio: scene.aspectRatio,
+          child: Stack(fit: StackFit.expand, children: [
+            Image.asset(
+              scene.asset,
+              fit: BoxFit.fill,
+              semanticLabel: context.t('Someone looking at the sign {text}', {'text': card.textKo}),
+              // A scene that fails to load falls back to the sign itself.
+              errorBuilder: (context, error, stack) => Signboard(card: card),
+            ),
+            if (mark != null) SceneQuestionMark(mark: mark),
+          ]),
+        ),
       ),
+      switch (scene.badge) {
+        'topLeft' => Alignment.topLeft,
+        'bottomLeft' => Alignment.bottomLeft,
+        'bottomRight' => Alignment.bottomRight,
+        _ => Alignment.topRight,
+      },
     );
   }
 }
 
-/// How the woman and a card's own sign photo share a card of [size]. The
-/// photo is cropped to fill the card as far as it can with its text in view
-/// ([fill]); where it still leaves room, a narrower photo moves right
-/// ([room]) and a wider one goes to the top. She stands at the bottom-left
-/// corner: full size beside a photo with room enough for her, else smaller
-/// in front of it, shrinking to keep herself and her question mark clear of
-/// its readable areas when she can. [height] is hers.
-({EdgeInsets room, bool fill, double height}) companionLayout(SceneCompanion companion, SignPhoto? photo, Size size) {
+/// How the woman, a card's own sign photo and the streak badge share a card
+/// of [size]. The photo is cropped to fill the card as far as it can with the
+/// text in [keep] in view ([fill]; see [PhotoFill.keep]); where it still
+/// leaves room, a narrower photo moves right ([room]) and a wider one goes to
+/// the top. She stands full size beside a photo with room enough for her,
+/// else smaller in front of it, shrinking to keep herself and her question
+/// mark clear of its readable areas when she can; at the bottom-left corner,
+/// or the bottom-right one facing left ([mirror]) where that hides none of
+/// its text, or none of the sign's own ([sign]). [height] is hers. The badge
+/// takes the top-right corner, or another one clear of her and the text.
+({EdgeInsets room, bool fill, double height, bool mirror, Alignment badge}) companionLayout(
+  SceneCompanion companion,
+  SignPhoto? photo,
+  Size size, {
+  List<List<NRect>>? keep,
+  List<NRect> sign = const [],
+}) {
   final beside = EdgeInsets.only(left: size.width * companion.photoLeft);
-  if (photo == null) return (room: beside, fill: false, height: size.height * companion.heightShare);
+  if (photo == null) {
+    return (room: beside, fill: false, height: size.height * companion.heightShare, mirror: false, badge: Alignment.topRight);
+  }
   var room = EdgeInsets.zero;
-  var shown = PhotoFill.place(photo, size, fill: true);
+  var fullSize = false;
+  var shown = PhotoFill.place(photo, size, fill: true, minShown: 0, keep: keep);
   if (shown.width < size.width - 1) {
     final free = size.width - shown.width;
-    if (free >= beside.left) return (room: beside, fill: true, height: size.height * companion.heightShare);
-    room = EdgeInsets.only(left: free);
+    fullSize = free >= beside.left;
+    room = fullSize ? beside : EdgeInsets.only(left: free);
   } else if (shown.height < size.height - 1) {
     room = EdgeInsets.only(bottom: size.height - shown.height);
   }
-  shown = PhotoFill.place(photo, size, padding: room, fill: true);
-  final areas = [
-    for (final a in photo.areas)
-      Rect.fromLTWH(shown.left + a.box.left * shown.width, shown.top + a.box.top * shown.height, a.box.width * shown.width,
-          a.box.height * shown.height),
-  ];
-  bool clear(double share) {
-    final height = size.height * share;
-    final her = Rect.fromLTWH(0, size.height - height, height * companion.aspectRatio, height);
-    final mark = companion.mark;
-    final glyph = mark == null ? 0.0 : mark.size * height;
-    final markRect = mark == null
-        ? Rect.zero
-        : Rect.fromCenter(center: her.topLeft + Offset(mark.x * her.width, mark.y * her.height), width: glyph * .6, height: glyph);
-    return !areas.any((a) => a.overlaps(her) || (mark != null && a.overlaps(markRect)));
+  if (room != EdgeInsets.zero) shown = PhotoFill.place(photo, size, padding: room, fill: true, minShown: 0, keep: keep);
+  Rect drawn(NRect box) =>
+      Rect.fromLTWH(shown.left + box.left * shown.width, shown.top + box.top * shown.height, box.width * shown.width, box.height * shown.height);
+  final areas = [for (final a in photo.areas) drawn(a.box)];
+  final signs = [for (final box in sign) drawn(box)];
+
+  Rect herAt(double share, bool right) {
+    final height = size.height * share, width = height * companion.aspectRatio;
+    return Rect.fromLTWH(right ? size.width - width : 0, size.height - height, width, height);
   }
 
-  var share = companion.overHeightShare;
-  while (share > companion.minHeightShare && !clear(share)) {
-    share -= .02;
+  bool clearOf(List<Rect> rects, double share, bool right) {
+    final her = herAt(share, right);
+    if (rects.any(her.overlaps)) return false;
+    final mark = companion.mark;
+    if (mark == null) return true;
+    final glyph = mark.size * her.height;
+    final x = right ? 1 - mark.x : mark.x;
+    final markRect = Rect.fromCenter(center: her.topLeft + Offset(x * her.width, mark.y * her.height), width: glyph * .6, height: glyph);
+    return !rects.any(markRect.overlaps);
   }
-  return (room: room, fill: true, height: size.height * math.max(share, companion.minHeightShare));
+
+  // Down to her least size, and a little smaller still where that alone
+  // keeps her clear; where nothing does, her least size.
+  double fit(bool right) {
+    var share = companion.overHeightShare;
+    final floor = companion.minHeightShare * .75;
+    while (share > floor && !clearOf(areas, share, right)) {
+      share -= .02;
+    }
+    return clearOf(areas, share, right) ? share : math.max(share, companion.minHeightShare);
+  }
+
+  var right = false;
+  var share = companion.heightShare;
+  if (!fullSize) {
+    share = fit(false);
+    if (!clearOf(areas, share, false)) {
+      final other = fit(true);
+      if (clearOf(areas, other, true) || (!clearOf(signs, share, false) && clearOf(signs, other, true))) {
+        right = true;
+        share = other;
+      }
+    }
+  }
+
+  final her = herAt(share, right);
+  Rect corner(Alignment c) => Rect.fromLTWH(
+        c.x < 0 ? _badgeInset : size.width - _badgeInset - _badgeSize.width,
+        c.y < 0 ? _badgeInset : size.height - _badgeInset - _badgeSize.height,
+        _badgeSize.width,
+        _badgeSize.height,
+      );
+  final corners = [Alignment.topRight, Alignment.topLeft, if (right) Alignment.bottomLeft else Alignment.bottomRight];
+  var badge = Alignment.topRight;
+  search:
+  for (final rects in [areas, signs]) {
+    for (final c in corners) {
+      final r = corner(c);
+      if (!r.overlaps(her) && !rects.any(r.overlaps)) {
+        badge = c;
+        break search;
+      }
+    }
+  }
+  return (room: room, fill: true, height: size.height * share, mirror: right, badge: badge);
 }
 
 /// The white question mark beside her head, placed by [SceneMark] in

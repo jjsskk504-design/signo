@@ -9,10 +9,10 @@ import 'photo_image.dart';
 
 /// A sign photo filling a frame of any shape: the whole photo, sharp and as
 /// large as fits inside [padding], and behind it a soft dark blur of the
-/// same photo over the whole frame instead of empty bars. With [fill], the
-/// photo is cropped along one side to fill the room as far as it can while
-/// keeping the readable areas in [keep] (by default all of them), and at
-/// least [minShown] of it, in view.
+/// same photo over the whole frame instead of empty bars (or, for a flat
+/// sign, its own plain colour: [SignPhoto.edge]). With [fill], the photo is
+/// cropped along one side to fill the room as far as it can while keeping
+/// readable areas ([keep]) and at least [minShown] of it in view.
 class PhotoFill extends StatelessWidget {
   const PhotoFill({
     super.key,
@@ -33,8 +33,11 @@ class PhotoFill extends StatelessWidget {
   /// height) stays in view.
   final double minShown;
 
-  /// The areas [fill] keeps in view; null for all the photo's areas.
-  final List<NRect>? keep;
+  /// Sets of readable areas [fill] keeps in view, most wanted first: the
+  /// first set that fits a crop filling the room is kept; when none does,
+  /// the photo is cropped less to keep the last one. Null for one set of
+  /// all the photo's areas.
+  final List<List<NRect>>? keep;
 
   static const defaultMinShown = .65;
 
@@ -50,7 +53,7 @@ class PhotoFill extends StatelessWidget {
     EdgeInsets padding = EdgeInsets.zero,
     bool fill = false,
     double minShown = defaultMinShown,
-    List<NRect>? keep,
+    List<List<NRect>>? keep,
   }) {
     final room = padding.deflateRect(Offset.zero & size);
     final aspect = photo.width / photo.height;
@@ -59,17 +62,22 @@ class PhotoFill extends StatelessWidget {
     // where that part starts.
     var shown = 1.0, start = 0.0;
     if (fill && !room.isEmpty) {
+      final cover = wide ? room.size.aspectRatio / aspect : aspect / room.size.aspectRatio;
+      final crop = math.max(cover, minShown);
       var low = 1.0, high = 0.0;
-      for (final box in keep ?? [for (final area in photo.areas) area.box]) {
-        low = math.min(low, wide ? box.left : box.top);
-        high = math.max(high, wide ? box.right : box.bottom);
-      }
-      if (high > low) {
+      final sets = keep ?? [[for (final area in photo.areas) area.box]];
+      for (final set in sets.where((s) => s.isNotEmpty)) {
+        low = 1.0;
+        high = 0.0;
+        for (final box in set) {
+          low = math.min(low, wide ? box.left : box.top);
+          high = math.max(high, wide ? box.right : box.bottom);
+        }
         low = math.max(0, low - _areaMargin);
         high = math.min(1, high + _areaMargin);
+        if (high - low <= crop) break;
       }
-      final cover = wide ? room.size.aspectRatio / aspect : aspect / room.size.aspectRatio;
-      shown = math.min(1.0, [cover, minShown, high - low].reduce(math.max));
+      shown = math.min(1.0, math.max(crop, high - low));
       start = (1 - shown) / 2;
       if (high > low) {
         final first = math.max(0.0, high - shown);
@@ -88,18 +96,24 @@ class PhotoFill extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
       final rect = place(photo, box.biggest, padding: padding, fill: fill, minShown: minShown, keep: keep);
+      final edge = photo.edge;
       return Stack(fit: StackFit.expand, children: [
-        ExcludeSemantics(
-          child: ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-            child: PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 96),
+        if (edge != null)
+          ColoredBox(color: Color(edge))
+        else ...[
+          ExcludeSemantics(
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+              child: PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 96),
+            ),
           ),
-        ),
-        const ColoredBox(color: Color(0x59000000)),
+          const ColoredBox(color: Color(0x59000000)),
+        ],
         Positioned.fromRect(
           rect: rect,
           child: DecoratedBox(
-            decoration: const BoxDecoration(boxShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 18)]),
+            // A flat sign runs on into its colour, with no edge to show.
+            decoration: BoxDecoration(boxShadow: [if (edge == null) const BoxShadow(color: Color(0x66000000), blurRadius: 18)]),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(radius),
               child: PhotoImage(photo, fit: BoxFit.fill, semanticLabel: 'Korean sign photo'),

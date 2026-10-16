@@ -1040,6 +1040,7 @@
   },
   "hwajang4": {
    "asset": "assets/photos/hwajang4.jpg",
+   "edge": "0xFF15573D",
    "width": 1280,
    "height": 450,
    "credit": {

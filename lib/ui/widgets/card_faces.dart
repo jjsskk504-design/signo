@@ -14,7 +14,7 @@ import 'word_widgets.dart';
 
 /// Card front: the sign's photo over the whole screen, so the learner tries
 /// to read it (FR-SWP-01). The photo fills the screen as far as it can with
-/// the card's own sign still whole ([signAreas]): it is cropped at the sides
+/// the card's own sign still whole ([signFocus]): it is cropped at the sides
 /// (or top and bottom), and other text on it may go, as the photo analysis
 /// page shows it all. A blur of the same photo fills any room left. The
 /// photo analysis button and the hint sit just above the bottom controls.
@@ -44,7 +44,7 @@ class CardFront extends ConsumerWidget {
       color: const Color(0xFF0D0F11),
       child: Stack(fit: StackFit.expand, children: [
         if (photo != null)
-          PhotoFill(photo: photo, fill: true, minShown: minShown, keep: signAreas(card, photo))
+          PhotoFill(photo: photo, fill: true, minShown: minShown, keep: signFocus(card, photo))
         else
           Padding(
             padding: photoArea + const EdgeInsets.symmetric(horizontal: 16),
@@ -114,6 +114,18 @@ List<NRect> signAreas(SignCard card, SignPhoto photo) {
         if (plain(text).contains(sign) || (plain(text).length > 1 && sign.contains(plain(text)))) area.box,
   ];
   return own.isNotEmpty ? own : [for (final area in photo.areas) area.box];
+}
+
+/// What to keep in view when [photo] is cropped to fill a frame, most wanted
+/// first: all its readable areas, then those showing [card]'s own sign
+/// text, then only the largest of those (for a sign written more than once
+/// or across the whole photo).
+List<List<NRect>> signFocus(SignCard card, SignPhoto photo) {
+  final all = [for (final area in photo.areas) area.box];
+  if (all.isEmpty) return const [];
+  final own = signAreas(card, photo);
+  final largest = own.reduce((a, b) => a.area >= b.area ? a : b);
+  return [all, if (own.length < all.length) own, if (own.length > 1) [largest]];
 }
 
 /// A dark fade at the top or bottom of the screen.

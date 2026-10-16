@@ -23,6 +23,17 @@ void main() {
     expect(photo.areas.where((a) => a.text == '세탁소').map((a) => a.box), kept);
   });
 
+  test('a crop keeps all the text when it can, else the sign\'s own, else its largest', () {
+    final card = cards['svc-setakso']!;
+    final photo = photos[card.photo]!;
+    final focus = signFocus(card, photo);
+    expect(focus, hasLength(3));
+    expect(focus[0], hasLength(photo.areas.length));
+    expect(focus[1], signAreas(card, photo));
+    expect(focus[2], hasLength(1));
+    expect(focus[2].single.area, signAreas(card, photo).map((b) => b.area).reduce((a, b) => a > b ? a : b));
+  });
+
   test('a photo with no area naming the sign keeps all its areas', () {
     final photo = photos['svc-setakso']!;
     const card = SignCard(id: 'x', deckId: 'd', textKo: '없는말', romanization: 'eomneunmal', meaning: {'en': 'x'});
@@ -33,7 +44,7 @@ void main() {
     final card = cards['pay-myeonse']!;
     final photo = photos[card.photo]!;
     const screen = Size(390, 844);
-    final rect = PhotoFill.place(photo, screen, fill: true, minShown: CardFront.minShown, keep: signAreas(card, photo));
+    final rect = PhotoFill.place(photo, screen, fill: true, minShown: CardFront.minShown, keep: signFocus(card, photo));
     expect(rect.height, greaterThan(screen.height * .8));
     final sign = photo.areas.single.box;
     expect(rect.left + sign.left * rect.width, greaterThanOrEqualTo(0));

@@ -77,6 +77,7 @@ class SignPhoto {
     required this.height,
     this.credit,
     this.areas = const [],
+    this.edge,
   }) : assert(asset != null || file != null);
 
   final String key;
@@ -86,6 +87,11 @@ class SignPhoto {
   final int height;
   final PhotoCredit? credit;
   final List<PhotoAreaInfo> areas;
+
+  /// The plain colour (ARGB) round a flat sign that fills its photo edge to
+  /// edge, so a frame of another shape carries the sign on in that colour
+  /// instead of a blur of the photo.
+  final int? edge;
 
   Size get size => Size(width.toDouble(), height.toDouble());
 
@@ -97,6 +103,7 @@ class SignPhoto {
         height: json['height'] as int,
         credit: json['credit'] == null ? null : PhotoCredit.fromJson(json['credit'] as Map<String, dynamic>),
         areas: [for (final a in json['areas'] as List? ?? const []) PhotoAreaInfo.fromJson(a as Map<String, dynamic>)],
+        edge: json['edge'] == null ? null : int.parse(json['edge'] as String),
       );
 
   /// For My Signs; bundled photos are read from photos.json only.
