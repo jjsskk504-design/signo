@@ -7,6 +7,7 @@ import '../../../community/community_state.dart';
 import '../../../community/region_locator.dart' show regions;
 import '../../../l10n/strings.dart';
 import '../../../models/word_entry.dart';
+import '../../widgets/chip_label.dart';
 import '../../widgets/word_widgets.dart';
 import 'login_page.dart';
 import 'new_post_page.dart';
@@ -144,7 +145,7 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
                       child: Row(children: [
                         for (final f in _Feed.values) ...[
                           ChoiceChip(
-                            label: Text(context.t(switch (f) {
+                            label: ChipLabel(context.t(switch (f) {
                               _Feed.latest => 'Latest',
                               _Feed.popular => 'Popular',
                               _Feed.saved => 'Saved',

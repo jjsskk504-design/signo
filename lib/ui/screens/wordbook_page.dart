@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/strings.dart';
 import '../../models/word_entry.dart';
 import '../../state/wordbook.dart';
+import '../widgets/chip_label.dart';
 import '../widgets/word_widgets.dart';
 import 'wordbook_review_page.dart';
 
@@ -97,13 +98,13 @@ class _WordbookPageState extends ConsumerState<WordbookPage> {
                     const SizedBox(height: 10),
                     Wrap(spacing: 8, runSpacing: 4, children: [
                       ChoiceChip(
-                        label: Text(context.t('All · {n}', {'n': all.length})),
+                        label: ChipLabel(context.t('All · {n}', {'n': all.length})),
                         selected: _filter == null,
                         onSelected: (_) => setState(() => _filter = null),
                       ),
                       for (final s in WordStatus.values)
                         ChoiceChip(
-                          label: Text('${context.t(WordStatusChip.label(s))} · ${counts[s]}'),
+                          label: ChipLabel('${context.t(WordStatusChip.label(s))} · ${counts[s]}'),
                           selected: _filter == s,
                           onSelected: (_) => setState(() => _filter = _filter == s ? null : s),
                         ),

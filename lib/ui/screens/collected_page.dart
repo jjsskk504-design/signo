@@ -6,6 +6,7 @@ import '../../models/deck.dart';
 import '../../models/sign_card.dart';
 import '../../scan/scan_page.dart';
 import '../../state/providers.dart';
+import '../widgets/chip_label.dart';
 import '../widgets/photo_image.dart';
 import '../widgets/sign_collection.dart';
 import '../widgets/signboard.dart';
@@ -90,7 +91,7 @@ class _CollectedPageState extends ConsumerState<CollectedPage> {
           child: ChoiceChip(
             showCheckmark: false,
             selected: _category == id,
-            label: Text(label),
+            label: ChipLabel(label),
             onSelected: (_) => setState(() => _category = id),
           ),
         );
