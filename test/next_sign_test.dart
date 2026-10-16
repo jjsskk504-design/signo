@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_swipe/app.dart';
+import 'package:sign_swipe/data/content_repository.dart';
 import 'package:sign_swipe/data/progress_repository.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/settings.dart';
@@ -10,6 +13,7 @@ import 'package:sign_swipe/models/sign_card.dart';
 import 'package:sign_swipe/models/sign_scene.dart';
 import 'package:sign_swipe/state/providers.dart';
 import 'package:sign_swipe/state/session_controller.dart';
+import 'package:sign_swipe/ui/widgets/photo_image.dart';
 import 'package:sign_swipe/ui/widgets/signboard.dart';
 
 const _sceneA = SignScene(asset: 'assets/scenes/food-keopi.jpg', width: 724, height: 539, mark: SceneMark(x: .43, y: .43, size: .13));
@@ -73,6 +77,35 @@ void main() {
     expect(sceneImage(_sceneB), findsNothing);
     expect(find.byKey(_mark), findsNothing, reason: 'no scene, no question mark');
     expect(find.byWidgetPredicate((w) => w is Signboard && w.card.id == order[2]), findsWidgets);
+  });
+
+  testWidgets('a sign photo without a scene is as large as the frame allows', (tester) async {
+    SharedPreferences.setMockInitialValues({'settings.v1': '{"onboarded":true,"haptics":false}'});
+    final prefs = await SharedPreferences.getInstance();
+    final c = ProviderContainer(overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      decksProvider.overrideWith((ref) async => const [
+            Deck(id: 'transit', title: {'en': 'Getting Around'}, category: 'transit', level: 1, icon: '🚇', cards: [
+              // A small picture (302 x 251) in the bundled photos.
+              SignCard(id: 'transit-ipgu', deckId: 'transit', textKo: '입구', romanization: 'ipgu', meaning: {'en': 'Entrance'}, photo: 'transit-ipgu'),
+            ]),
+          ]),
+      scenesProvider.overrideWith((ref) async => const {}),
+      // The bundled photo list, read straight from the file.
+      photosProvider.overrideWith((ref) async => ContentRepository.parsePhotos(File(ContentRepository.photosPath).readAsStringSync())),
+    ]);
+    addTearDown(c.dispose);
+    await tester.binding.setSurfaceSize(const Size(420, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const SignSwipeApp()));
+    await tester.pumpAndSettle();
+
+    final frame = tester.getRect(find.byWidgetPredicate((w) => w is AspectRatio && w.aspectRatio == 4 / 3).first);
+    final photo = tester.getRect(find.byWidgetPredicate((w) => w is PhotoImage && w.semanticLabel != null));
+    // Narrower than 4:3, so it takes the frame's whole height, never its own pixel size.
+    expect(photo.height, closeTo(frame.height, 1));
+    expect(photo.width, closeTo(frame.height * 302 / 251, 1));
+    expect(photo.center.dx, closeTo(frame.center.dx, 1));
   });
 
   test('the planned queue stays the same all day and changes with the day', () {

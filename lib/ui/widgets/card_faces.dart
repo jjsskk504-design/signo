@@ -1,14 +1,11 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/sign_card.dart';
-import '../../models/sign_photo.dart';
 import '../../state/providers.dart';
 import '../screens/card_photo_page.dart';
-import 'photo_image.dart';
+import 'photo_fill.dart';
 import 'sign_info.dart';
 import 'signboard.dart';
 import 'word_widgets.dart';
@@ -40,7 +37,7 @@ class CardFront extends ConsumerWidget {
       color: const Color(0xFF0D0F11),
       child: Stack(fit: StackFit.expand, children: [
         if (photo != null)
-          _PhotoFrame(photo: photo, padding: photoArea)
+          PhotoFill(photo: photo, padding: photoArea)
         else
           Padding(
             padding: photoArea + const EdgeInsets.symmetric(horizontal: 16),
@@ -128,45 +125,6 @@ class _Shade extends StatelessWidget {
   }
 }
 
-/// A sign photo filling a frame of any shape without being cropped: the
-/// whole photo, sharp, centred inside [padding], and behind it a soft dark
-/// blur of the same photo over the whole frame instead of empty bars.
-class _PhotoFrame extends StatelessWidget {
-  const _PhotoFrame({required this.photo, this.padding = EdgeInsets.zero, this.radius = 0});
-
-  final SignPhoto photo;
-  final EdgeInsets padding;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(fit: StackFit.expand, children: [
-      ExcludeSemantics(
-        child: ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 96),
-        ),
-      ),
-      const ColoredBox(color: Color(0x59000000)),
-      Padding(
-        padding: padding,
-        child: Center(
-          child: AspectRatio(
-            aspectRatio: photo.width / photo.height,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(boxShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 18)]),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(radius),
-                child: PhotoImage(photo, semanticLabel: 'Korean sign photo'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ]);
-  }
-}
-
 /// Card back: the sign, then its reading and meaning (FR-CARD-01~06), with a
 /// star to keep the word in the word book, over the whole screen between
 /// the study screen's controls ([insets]). A long entry scrolls.
@@ -196,7 +154,7 @@ class CardBack extends ConsumerWidget {
                   child: SizedBox(
                     height: ((box.maxHeight - insets.vertical) * .42).clamp(120.0, 320.0),
                     width: double.infinity,
-                    child: photo != null ? _PhotoFrame(photo: photo, radius: 10) : Signboard(card: card, compact: true),
+                    child: photo != null ? PhotoFill(photo: photo, radius: 10) : Signboard(card: card, compact: true),
                   ),
                 ),
                 Positioned(

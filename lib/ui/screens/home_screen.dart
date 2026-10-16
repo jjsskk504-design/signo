@@ -14,6 +14,7 @@ import 'progress_page.dart';
 import 'wordbook_page.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
+import '../widgets/photo_fill.dart';
 import '../widgets/signboard.dart';
 import '../widgets/sign_collection.dart';
 import 'settings_sheet.dart';
@@ -153,6 +154,10 @@ class _TodayCard extends ConsumerWidget {
                     ColoredBox(color: scheme.surfaceContainerHigh),
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 350),
+                      // Both pictures fill the frame while they cross-fade
+                      // (the default layout lets a photo shrink to its pixels).
+                      layoutBuilder: (current, previous) =>
+                          Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
                       child: _NextSignPicture(key: ValueKey(next?.id), card: next),
                     ),
                     Positioned(
@@ -242,7 +247,8 @@ class _TodayCard extends ConsumerWidget {
 }
 
 /// The picture of the sign to read next: its scene when there is one, else
-/// the sign itself (its photo, whole). Nothing to study: just the frame.
+/// the sign's photo, whole and as large as the frame allows, with a blur of
+/// it around. Nothing to study: just the frame.
 class _NextSignPicture extends ConsumerWidget {
   const _NextSignPicture({super.key, required this.card});
 
@@ -253,7 +259,10 @@ class _NextSignPicture extends ConsumerWidget {
     final card = this.card;
     if (card == null) return const SizedBox.expand();
     final scene = ref.watch(scenesProvider).valueOrNull?[card.id];
-    if (scene == null) return Signboard(card: card);
+    if (scene == null) {
+      final photo = card.photo == null ? null : ref.watch(photoProvider(card.photo!));
+      return photo != null ? PhotoFill(photo: photo) : Signboard(card: card);
+    }
     final mark = scene.mark;
     // The picture at its own shape, so the mark lands on the same spot of it
     // at any card size.
