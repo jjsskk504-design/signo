@@ -247,8 +247,8 @@ class _TodayCard extends ConsumerWidget {
 }
 
 /// The picture of the sign to read next: its scene when there is one, else
-/// the sign's photo, whole and as large as the frame allows, with a blur of
-/// it around. Nothing to study: just the frame.
+/// the sign's own photo, whole and with a blur of it around, and the same
+/// woman cut out in front of it. Nothing to study: just the frame.
 class _NextSignPicture extends ConsumerWidget {
   const _NextSignPicture({super.key, required this.card});
 
@@ -261,7 +261,34 @@ class _NextSignPicture extends ConsumerWidget {
     final scene = ref.watch(scenesProvider).valueOrNull?[card.id];
     if (scene == null) {
       final photo = card.photo == null ? null : ref.watch(photoProvider(card.photo!));
-      return photo != null ? PhotoFill(photo: photo) : Signboard(card: card);
+      final companion = ref.watch(companionProvider).valueOrNull;
+      if (companion == null) return photo != null ? PhotoFill(photo: photo) : Signboard(card: card);
+      return LayoutBuilder(builder: (context, box) {
+        final height = box.maxHeight * companion.heightShare;
+        final room = EdgeInsets.only(left: box.maxWidth * companion.photoLeft);
+        final mark = companion.mark;
+        return Stack(fit: StackFit.expand, children: [
+          if (photo != null) PhotoFill(photo: photo, padding: room) else Padding(padding: room, child: Signboard(card: card)),
+          // She stands at the bottom-left corner, looking up at the sign.
+          Positioned(
+            key: const ValueKey('scene-companion'),
+            left: 0,
+            bottom: 0,
+            height: height,
+            width: height * companion.aspectRatio,
+            child: Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
+              ExcludeSemantics(
+                child: Image.asset(
+                  companion.asset,
+                  fit: BoxFit.fill,
+                  errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                ),
+              ),
+              if (mark != null) SceneQuestionMark(mark: mark),
+            ]),
+          ),
+        ]);
+      });
     }
     final mark = scene.mark;
     // The picture at its own shape, so the mark lands on the same spot of it
@@ -285,7 +312,7 @@ class _NextSignPicture extends ConsumerWidget {
 }
 
 /// The white question mark beside her head, placed by [SceneMark] in
-/// shares of the picture, with a soft shadow so it reads on bright
+/// shares of the picture (a scene, or her cut-out picture), with a soft shadow so it reads on bright
 /// backgrounds too. It pops in when a scene appears.
 class SceneQuestionMark extends StatelessWidget {
   const SceneQuestionMark({super.key, required this.mark});
@@ -299,7 +326,8 @@ class SceneQuestionMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
       final size = mark.size * box.maxHeight / _glyphShare;
-      return Stack(children: [
+      // The mark may sit just outside the picture it is placed on.
+      return Stack(clipBehavior: Clip.none, children: [
         Positioned(
           key: const ValueKey('scene-mark'),
           left: mark.x * box.maxWidth - size / 2,

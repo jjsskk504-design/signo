@@ -2,6 +2,15 @@
   "version": 1,
   "note": "Scenes for the home 'today's signs' card: the same woman looking at the card's sign where it hangs. Keyed by card id; a card without a scene shows its own sign photo. 'mark' places the white question mark the app draws beside her head: x and y are its centre as shares of the picture's width and height, size its height as a share of the picture's height. Pictures must not have a question mark of their own. Prompts for missing scenes: node tool/scene_prompts.mjs → docs/scene_prompts.md.",
   "character": "The same woman in every scene: early 20s, brown hair tied in a loose messy bun with a few strands loose, dark charcoal knit sweater, black backpack over one shoulder, a smartphone in one hand, a finger of the other hand at her chin, looking up at the sign with a curious, slightly puzzled face. No question mark, speech bubble or other drawn marks in the picture: the app adds the question mark.",
+  "companion": {
+    "note": "The same woman cut out of the food-samgyeopsal scene, for cards without a scene: she stands at the card's bottom-left corner in front of the card's own sign photo, which moves right by photoLeft (a share of the card's width). heightShare is her height as a share of the card's height; mark is in shares of her picture.",
+    "asset": "assets/scenes/companion.png",
+    "width": 415,
+    "height": 515,
+    "heightShare": 0.72,
+    "photoLeft": 0.26,
+    "mark": { "x": 0.93, "y": 0.0, "size": 0.2 }
+  },
   "scenes": {
     "food-samgyeopsal": {
       "asset": "assets/scenes/food-samgyeopsal.jpg",

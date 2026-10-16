@@ -33,3 +33,42 @@ class SceneMark {
   factory SceneMark.fromJson(Map<String, dynamic> json) =>
       SceneMark(x: (json['x'] as num).toDouble(), y: (json['y'] as num).toDouble(), size: (json['size'] as num).toDouble());
 }
+
+/// The same woman alone, cut out of a scene, standing in front of a card's
+/// own sign photo when the card has no scene (scenes.json "companion"). The
+/// photo moves right to make room for her, so she hides little of it.
+class SceneCompanion {
+  const SceneCompanion({
+    required this.asset,
+    required this.width,
+    required this.height,
+    required this.heightShare,
+    required this.photoLeft,
+    this.mark,
+  });
+
+  final String asset;
+  final int width;
+  final int height;
+
+  /// Her height as a share of the card's height; she stands at its
+  /// bottom-left corner.
+  final double heightShare;
+
+  /// The room left of the sign photo, as a share of the card's width.
+  final double photoLeft;
+
+  /// The question mark, in shares of her picture (it may sit above it).
+  final SceneMark? mark;
+
+  double get aspectRatio => width / height;
+
+  factory SceneCompanion.fromJson(Map<String, dynamic> json) => SceneCompanion(
+        asset: json['asset'] as String,
+        width: json['width'] as int,
+        height: json['height'] as int,
+        heightShare: (json['heightShare'] as num).toDouble(),
+        photoLeft: (json['photoLeft'] as num).toDouble(),
+        mark: json['mark'] == null ? null : SceneMark.fromJson(json['mark'] as Map<String, dynamic>),
+      );
+}

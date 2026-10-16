@@ -22,6 +22,21 @@ void main() {
     }
   });
 
+  test('the woman for cards without a scene is there at the stated size, and leaves the sign room', () {
+    final companion = ContentRepository.parseCompanion(File(ContentRepository.scenesPath).readAsStringSync());
+    expect(companion, isNotNull);
+    final picture = img.decodeImage(File(companion!.asset).readAsBytesSync())!;
+    expect([picture.width, picture.height], [companion.width, companion.height]);
+    expect(picture.numChannels, 4, reason: 'cut out, so it needs transparency');
+    expect(companion.heightShare, inExclusiveRange(.3, 1));
+    expect(companion.photoLeft, inExclusiveRange(0, .4), reason: 'most of the card stays for the sign');
+    final m = companion.mark!;
+    // Near her head: above or at her picture's top, toward the sign.
+    expect(m.x, inInclusiveRange(.5, 1.1));
+    expect(m.y, inInclusiveRange(-.2, .3));
+    expect(m.size, inExclusiveRange(0, .5));
+  });
+
   test('every question mark sits inside its picture', () {
     for (final e in scenes.entries) {
       final m = e.value.mark;

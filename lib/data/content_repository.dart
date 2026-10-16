@@ -37,6 +37,14 @@ class ContentRepository {
     return {for (final e in scenes.entries) e.key: SignScene.fromJson(e.value as Map<String, dynamic>)};
   }
 
+  /// The woman alone, for cards without a scene (scenes.json "companion").
+  Future<SceneCompanion?> loadCompanion() async => parseCompanion(await _bundle.loadString(scenesPath));
+
+  static SceneCompanion? parseCompanion(String raw) {
+    final json = (jsonDecode(raw) as Map<String, dynamic>)['companion'] as Map<String, dynamic>?;
+    return json == null ? null : SceneCompanion.fromJson(json);
+  }
+
   static Map<String, Map<String, String>> parseWords(String raw) {
     final words = (jsonDecode(raw) as Map<String, dynamic>)['words'] as Map<String, dynamic>;
     return {for (final e in words.entries) e.key: Map<String, String>.from(e.value as Map)};
