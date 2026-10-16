@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +11,7 @@ import '../../models/sign_photo.dart';
 import '../../scan/scan_page.dart';
 import '../../state/providers.dart';
 import '../screens/collected_page.dart';
+import '../theme.dart';
 import '../screens/deck_page.dart';
 import 'photo_image.dart';
 
@@ -131,12 +134,12 @@ class CollectionPalette {
   static CollectionPalette of(BuildContext context) => Theme.of(context).brightness == Brightness.dark
       ? const CollectionPalette(
           dark: true,
-          card: Color(0xFF171C19),
-          border: Color(0xFF29332D),
-          accent: Color(0xFF4EDB68),
-          text: Color(0xFFF2F4F1),
+          card: Color(0xFF131815),
+          border: Color(0xFF242C27),
+          accent: AppTheme.lime,
+          text: Color(0xFFF3F5F2),
           muted: Color(0xFF9BA59E),
-          track: Color(0xFF2A332D),
+          track: Color(0xFF29322C),
         )
       : const CollectionPalette(
           dark: false,
@@ -195,29 +198,11 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(
-                context.t('My sign collection'),
-                maxLines: 1,
-                style: theme.textTheme.headlineSmall?.copyWith(fontSize: narrow ? 24 : 28, fontWeight: FontWeight.w800, color: p.text),
-              ),
+              child: _TwoToneTitle(context.t('My sign collection'), size: narrow ? 26 : 30, p: p),
             ),
           ),
           const SizedBox(width: 12),
-          OutlinedButton.icon(
-            key: const ValueKey('collection-add'),
-            style: OutlinedButton.styleFrom(
-              backgroundColor: p.dark ? const Color(0xFF15301E) : p.accent.withValues(alpha: .08),
-              foregroundColor: p.text,
-              side: BorderSide(color: p.accent.withValues(alpha: .6)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              minimumSize: const Size(0, 46),
-              textStyle: theme.textTheme.labelLarge?.copyWith(fontSize: 14),
-            ),
-            icon: Icon(Icons.photo_camera, color: p.accent, size: 20),
-            label: Text(context.t('Add a sign')),
-            onPressed: () => _openScan(context),
-          ),
+          _AddButton(p: p, onTap: () => _openScan(context)),
         ]),
         const SizedBox(height: 4),
         Text(context.t('Collect the signs you find on the street.'), style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
@@ -225,6 +210,8 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
         _Summary(collection: c, decks: decks, p: p),
         const SizedBox(height: 26),
         Row(children: [
+          Icon(Icons.grid_view_rounded, color: p.accent, size: 24),
+          const SizedBox(width: 10),
           Expanded(
               child:
                   Text(context.t('Categories'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: p.text))),
@@ -249,9 +236,10 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
   }
 }
 
-/// The totals: signs collected (with this week's new ones) above a thin
-/// rule, then the categories started and the overall share. The upper half
-/// opens the list of collected signs, the lower half the categories.
+/// The totals on a softly lit card: the photo stack and the signs collected
+/// (with this week's new ones) above a thin rule, then the categories
+/// started and the overall share. The upper half opens the list of collected
+/// signs, the lower half the categories.
 class _Summary extends ConsumerWidget {
   const _Summary({required this.collection, required this.decks, required this.p});
 
@@ -265,57 +253,81 @@ class _Summary extends ConsumerWidget {
     final c = collection;
     final started = c.categoriesStarted(decks);
     final percent = '${(c.overall * 100).round()}%';
-    Widget label(IconData icon, String text) => Row(children: [
-          Icon(icon, size: 17, color: p.muted),
-          const SizedBox(width: 6),
-          Flexible(child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: p.muted, fontSize: 14))),
-        ]);
-    final bar = ClipRRect(
-      borderRadius: BorderRadius.circular(99),
-      child: LinearProgressIndicator(value: c.overall, minHeight: 8, color: p.accent, backgroundColor: p.track),
+    final more = Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: p.text.withValues(alpha: .06),
+        border: Border.all(color: p.text.withValues(alpha: .1)),
+      ),
+      child: Icon(Icons.chevron_right_rounded, size: 22, color: p.text),
     );
-    final overallRow = Row(children: [
-      Expanded(child: Text(context.t('Collected overall'), style: theme.textTheme.bodyMedium?.copyWith(color: p.muted))),
-      Text(percent, style: theme.textTheme.titleMedium?.copyWith(color: p.accent, fontWeight: FontWeight.w800)),
-    ]);
-    final count = Text.rich(TextSpan(children: [
-      TextSpan(text: '$started', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: p.text, height: 1.1)),
-      TextSpan(text: ' / ${decks.length}', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: p.muted, height: 1.1)),
-    ]));
-
-    final more = Icon(Icons.chevron_right, size: 24, color: p.muted);
     return Container(
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: p.border)),
+      decoration: BoxDecoration(
+        gradient: p.dark
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF16261A), Color(0xFF0F1712), Color(0xFF0C120E)],
+              )
+            : null,
+        color: p.dark ? null : p.card,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: p.accent.withValues(alpha: p.dark ? .32 : .45)),
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _Tap(
           key: const ValueKey('collected-open'),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CollectedPage())),
           child: Row(children: [
-            const _PhotoStack(size: 80),
-            const SizedBox(width: 12),
+            SizedBox(
+              width: 84 * 1.3,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                _PhotoStack(size: 84, sparkle: p.accent),
+                const SizedBox(height: 4),
+                // As wide as the stack: a long caption shrinks to fit.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Transform.flip(flipY: true, child: Icon(Icons.subdirectory_arrow_right_rounded, size: 16, color: p.accent)),
+                    const SizedBox(width: 2),
+                    Text(context.t('All the signs you collected'),
+                        maxLines: 1, style: theme.textTheme.labelSmall?.copyWith(color: p.accent, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ]),
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                label(Icons.inventory_2_outlined, context.t('Signs collected so far')),
+                Row(children: [
+                  Icon(Icons.inventory_2_rounded, size: 18, color: p.accent),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(context.t('Signs collected so far'),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: p.text.withValues(alpha: .85), fontSize: 14)),
+                  ),
+                ]),
                 const SizedBox(height: 2),
                 Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
                   Text('${c.collected}',
                       style: TextStyle(
-                          fontSize: 42,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 44,
+                          fontWeight: FontWeight.w900,
                           color: p.text,
-                          height: 1.1,
+                          height: 1.15,
                           fontFeatures: const [FontFeature.tabularFigures()])),
                   const SizedBox(width: 6),
                   Flexible(child: Text(context.t('signs'), style: theme.textTheme.titleMedium?.copyWith(color: p.muted))),
                 ]),
-                const SizedBox(height: 2),
                 Row(children: [
-                  Icon(Icons.arrow_upward_rounded, size: 17, color: p.accent),
+                  Icon(Icons.arrow_upward_rounded, size: 18, color: p.accent),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(context.t('This week +{n}', {'n': c.thisWeek}),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: p.accent, fontWeight: FontWeight.w700)),
+                        style: theme.textTheme.titleSmall?.copyWith(color: p.accent, fontWeight: FontWeight.w800)),
                   ),
                 ]),
               ]),
@@ -323,21 +335,146 @@ class _Summary extends ConsumerWidget {
             more,
           ]),
         ),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Divider(height: 12, thickness: 1, color: p.border)),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Divider(height: 12, thickness: 1, color: p.text.withValues(alpha: .08))),
         _Tap(
           key: const ValueKey('categories-open'),
           onTap: () => showCategoryProgress(context),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [Expanded(child: label(Icons.track_changes, context.t('Categories collected'))), more]),
-            const SizedBox(height: 6),
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              count,
-              const SizedBox(width: 18),
-              Expanded(child: Column(children: [overallRow, const SizedBox(height: 8), bar])),
+          child: IntrinsicHeight(
+            child: Row(children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: p.accent.withValues(alpha: .14)),
+                child: Icon(Icons.track_changes_rounded, color: p.accent, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(context.t('Categories collected'),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: p.text.withValues(alpha: .85))),
+                Text.rich(maxLines: 1, TextSpan(children: [
+                  TextSpan(text: '$started', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: p.text, height: 1.15)),
+                  TextSpan(text: ' / ${decks.length}', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: p.muted, height: 1.15)),
+                ])),
+                ]),
+              ),
+              const SizedBox(width: 14),
+              VerticalDivider(width: 1, thickness: 1, color: p.text.withValues(alpha: .1)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(context.t('Collected overall'),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: p.text.withValues(alpha: .85))),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(child: _LimeBar(value: c.overall, p: p, height: 10)),
+                    const SizedBox(width: 10),
+                    Text(percent, style: theme.textTheme.titleMedium?.copyWith(color: p.accent, fontWeight: FontWeight.w900)),
+                  ]),
+                ]),
+              ),
             ]),
-          ]),
+          ),
         ),
       ]),
+    );
+  }
+}
+
+/// A rounded progress bar filled with the accent, a lime gradient in dark
+/// mode.
+class _LimeBar extends StatelessWidget {
+  const _LimeBar({required this.value, required this.p, this.height = 8});
+
+  final double value;
+  final CollectionPalette p;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(color: p.track, borderRadius: BorderRadius.circular(99)),
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: value.clamp(0.0, 1.0),
+        heightFactor: 1,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: p.dark ? [AppTheme.limeDeep, AppTheme.lime] : [p.accent, p.accent]),
+            borderRadius: BorderRadius.circular(99),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The title with everything after its first word in the accent ("나의
+/// 간판 도감"); a title without spaces stays one colour.
+class _TwoToneTitle extends StatelessWidget {
+  const _TwoToneTitle(this.text, {required this.size, required this.p});
+
+  final String text;
+  final double size;
+  final CollectionPalette p;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(fontSize: size, fontWeight: FontWeight.w900, color: p.text, letterSpacing: -.5, height: 1.25);
+    final cut = text.indexOf(' ');
+    return Text.rich(
+      cut < 0
+          ? TextSpan(text: text, style: style)
+          : TextSpan(style: style, children: [
+              TextSpan(text: text.substring(0, cut + 1)),
+              TextSpan(text: text.substring(cut + 1), style: TextStyle(color: p.accent)),
+            ]),
+      maxLines: 1,
+    );
+  }
+}
+
+/// "Add a sign": a lime button with the camera, the words and a chevron.
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.p, required this.onTap});
+
+  final CollectionPalette p;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final fg = scheme.onPrimary;
+    final radius = BorderRadius.circular(18);
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(21),
+        border: Border.all(color: p.accent.withValues(alpha: .28)),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(gradient: AppTheme.actionGradient(scheme), borderRadius: radius),
+          child: InkWell(
+            key: const ValueKey('collection-add'),
+            borderRadius: radius,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.photo_camera_rounded, color: fg, size: 22),
+                const SizedBox(width: 8),
+                Text(context.t('Add a sign'),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800, fontSize: 15)),
+                const SizedBox(width: 2),
+                Icon(Icons.chevron_right_rounded, color: fg, size: 22),
+              ]),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -365,9 +502,12 @@ class _Tap extends StatelessWidget {
 /// Up to three real sign photos fanned out like prints: the learner's own
 /// signs first, then studied ones, then each category's own photo.
 class _PhotoStack extends ConsumerWidget {
-  const _PhotoStack({required this.size});
+  const _PhotoStack({required this.size, this.sparkle});
 
   final double size;
+
+  /// Little stars around the prints, in this colour.
+  final Color? sparkle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -395,8 +535,9 @@ class _PhotoStack extends ConsumerWidget {
     }
     const angles = [-0.18, 0.16, 0.0];
     final shifts = [-size * .26, size * .26, 0.0];
+    final star = sparkle;
     return SizedBox(
-      width: size * 1.15,
+      width: size * 1.3,
       height: size,
       child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
         for (var i = 0; i < photos.length; i++)
@@ -404,6 +545,11 @@ class _PhotoStack extends ConsumerWidget {
             offset: Offset(photos.length == 1 ? 0 : shifts[i], 0),
             child: Transform.rotate(angle: photos.length == 1 ? 0 : angles[i], child: _Print(photo: photos[i], size: size)),
           ),
+        if (star != null) ...[
+          Positioned(top: -6, right: 2, child: Icon(Icons.auto_awesome, size: 16, color: star)),
+          Positioned(top: size * .32, right: -8, child: Icon(Icons.auto_awesome, size: 11, color: star.withValues(alpha: .8))),
+          Positioned(bottom: 4, left: -6, child: Icon(Icons.circle, size: 4, color: star.withValues(alpha: .7))),
+        ],
       ]),
     );
   }
@@ -486,8 +632,63 @@ class _CategoryCard extends ConsumerWidget {
           const SizedBox(width: 10),
           Text('${(share * 100).round()}%', style: theme.textTheme.labelLarge?.copyWith(color: p.accent, fontWeight: FontWeight.w800)),
         ]),
+        const SizedBox(height: 10),
+        _WordChips(words: [for (final c in deck.cards) c.textKo], p: p),
       ]),
     );
+  }
+}
+
+/// A category's main words as small pills, as many as fit on one line,
+/// then "+n" for the rest.
+class _WordChips extends StatelessWidget {
+  const _WordChips({required this.words, required this.p});
+
+  final List<String> words;
+  final CollectionPalette p;
+
+  static const _gap = 6.0, _pad = 10.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelMedium?.copyWith(color: p.text.withValues(alpha: .82), fontWeight: FontWeight.w600, height: 1.3);
+    final scale = MediaQuery.textScalerOf(context);
+    double width(String s) {
+      final painter = TextPainter(text: TextSpan(text: s, style: style), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 1)
+        ..layout();
+      final w = painter.width + _pad * 2 + 2; // and the 1px border on each side
+      painter.dispose();
+      return w;
+    }
+
+    Widget pill(String s) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: _pad, vertical: 4),
+          decoration: BoxDecoration(
+            color: p.text.withValues(alpha: .06),
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: p.text.withValues(alpha: .08)),
+          ),
+          child: Text(s, maxLines: 1, softWrap: false, style: style),
+        );
+
+    return LayoutBuilder(builder: (context, box) {
+      final shown = <String>[];
+      var used = 0.0;
+      for (var i = 0; i < words.length; i++) {
+        final rest = words.length - i - 1;
+        final next = used + (shown.isEmpty ? 0 : _gap) + width(words[i]);
+        final room = rest > 0 ? box.maxWidth - _gap - width('+$rest') : box.maxWidth;
+        if (next > room) break;
+        shown.add(words[i]);
+        used = next;
+      }
+      final rest = words.length - shown.length;
+      if (shown.isEmpty && rest > 0 && width('+$rest') > box.maxWidth) return const SizedBox.shrink();
+      return Row(children: [
+        for (final w in shown) ...[pill(w), const SizedBox(width: _gap)],
+        if (rest > 0) pill('+$rest'),
+      ]);
+    });
   }
 }
 
@@ -559,7 +760,8 @@ class _Tile extends StatelessWidget {
         child: LayoutBuilder(builder: (context, box) {
           // Small phones: a smaller icon and photo, so the counts keep their room.
           final small = box.maxWidth < 330;
-          final photoWidth = box.maxWidth * (small ? .32 : .38);
+          // A phone-width card gives the photo less, so the counts stay whole.
+          final photoWidth = box.maxWidth * (box.maxWidth < 420 ? .29 : .38);
           return Stack(children: [
             if (photo != null) ...[
               Positioned(
@@ -567,11 +769,13 @@ class _Tile extends StatelessWidget {
                 bottom: 0,
                 right: 0,
                 width: photoWidth,
-                child: ColorFiltered(
-                  // A little darker in dark mode, so the photo stays behind the text.
-                  colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: p.dark ? .22 : 0), BlendMode.darken),
-                  child: PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 400),
-                ),
+                // A little darker in dark mode, so the photo stays behind the
+                // text: a shade over it, not a colour filter, which in the web
+                // build tinted the whole list behind the cards too.
+                child: Stack(fit: StackFit.expand, children: [
+                  PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 400),
+                  if (p.dark) const ColoredBox(color: Color(0x1F000000)),
+                ]),
               ),
               // The photo fades into the card towards the text.
               Positioned(
@@ -582,8 +786,8 @@ class _Tile extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [p.card, p.card.withValues(alpha: .85), p.card.withValues(alpha: .3), p.card.withValues(alpha: 0)],
-                      stops: const [0, .3, .7, 1],
+                      colors: [p.card, p.card.withValues(alpha: .6), p.card.withValues(alpha: 0)],
+                      stops: const [0, .22, .5],
                     ),
                   ),
                 ),
@@ -593,22 +797,29 @@ class _Tile extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
               child: Row(children: [
                 Container(
-                  width: small ? 44 : 52,
-                  height: small ? 44 : 52,
-                  decoration: BoxDecoration(color: color.withValues(alpha: p.dark ? .16 : .13), borderRadius: BorderRadius.circular(14)),
-                  child: Icon(icon, color: color, size: small ? 23 : 27),
+                  width: small ? 48 : 58,
+                  height: small ? 48 : 58,
+                  decoration: BoxDecoration(color: color.withValues(alpha: p.dark ? .18 : .13), borderRadius: BorderRadius.circular(16)),
+                  child: Icon(icon, color: color, size: small ? 26 : 30),
                 ),
                 SizedBox(width: small ? 12 : 14),
                 Expanded(child: body),
-                // Keep the text and the percentage on the plain part of the card.
-                SizedBox(width: trailing == null ? photoWidth * (small ? .55 : .62) : 12),
+                // Keep the text and the percentage on the plain part of the
+                // card: up to the photo, which the chevron sits on.
+                SizedBox(width: trailing == null ? math.max(12.0, photoWidth - 38) : 12),
                 if (trailing != null) trailing!,
                 const SizedBox(width: 4),
                 Container(
-                  width: 28,
-                  height: 28,
-                  decoration: photo == null ? null : const BoxDecoration(color: Color(0x59000000), shape: BoxShape.circle),
-                  child: Icon(Icons.chevron_right, size: 22, color: photo == null ? p.muted : Colors.white),
+                  width: 34,
+                  height: 34,
+                  decoration: photo == null
+                      ? null
+                      : BoxDecoration(
+                          color: const Color(0x8C000000),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white.withValues(alpha: .18)),
+                        ),
+                  child: Icon(Icons.chevron_right_rounded, size: 24, color: photo == null ? p.muted : Colors.white),
                 ),
               ]),
             ),

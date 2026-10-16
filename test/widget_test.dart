@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_swipe/app.dart';
+import 'package:sign_swipe/ui/screens/progress_page.dart' show flame;
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/sign_card.dart';
 import 'package:sign_swipe/state/providers.dart';
@@ -150,8 +151,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2/20'), findsWidgets);
     // The streak flame is lit once today's study has started.
-    final flame = tester.widget<Icon>(find.byIcon(Icons.local_fire_department).first);
-    expect(flame.color, const Color(0xFFFF6A3D));
+    final lit = tester.widget<Icon>(find.byIcon(Icons.local_fire_department_rounded).first);
+    expect(lit.color, flame);
   });
 
   testWidgets('a short drag snaps back without answering', (tester) async {

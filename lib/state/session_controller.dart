@@ -44,6 +44,23 @@ final nextCardProvider = Provider<SignCard?>((ref) {
   return plan().firstOrNull ?? plan(extra: true).firstOrNull;
 });
 
+/// The studied sign due for review soonest, for the home card when every
+/// sign has been studied and nothing is due yet. Null before any study.
+final upcomingCardProvider = Provider<SignCard?>((ref) {
+  final cards = ref.watch(allCardsProvider);
+  final progress = ref.watch(progressProvider);
+  SignCard? soonest;
+  DateTime? at;
+  for (final c in cards) {
+    final due = progress.of(c.id).dueAt;
+    if (due != null && (at == null || due.isBefore(at))) {
+      soonest = c;
+      at = due;
+    }
+  }
+  return soonest;
+});
+
 /// One answered card in the current session.
 class SwipeResult {
   const SwipeResult({required this.card, required this.known, required this.flipped});

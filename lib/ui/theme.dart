@@ -13,6 +13,21 @@ abstract final class AppTheme {
   static const limeDeep = Color(0xFF7FD12A);
   static const onLime = Color(0xFF0E1A05);
 
+  /// The page behind the home and study tabs: dark green at the top fading
+  /// to black in dark mode (top to bottom, so the few steps the dark colours
+  /// show run along the layout rather than across it); the plain surface in
+  /// light mode.
+  static BoxDecoration page(ColorScheme s) => s.brightness == Brightness.dark
+      ? const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF10211A), Color(0xFF0A130E), Color(0xFF080A09)],
+            stops: [0, .35, .8],
+          ),
+        )
+      : BoxDecoration(color: s.surface);
+
   /// The lime gradient of the main buttons in dark mode; the plain primary
   /// colour in light mode.
   static Gradient actionGradient(ColorScheme s) => s.brightness == Brightness.dark

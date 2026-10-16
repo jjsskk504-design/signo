@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/strings.dart';
 import '../../state/providers.dart';
+import '../theme.dart';
 import '../widgets/sign_collection.dart';
 import 'community/community_page.dart';
 import 'progress_page.dart';
@@ -16,25 +17,42 @@ class StudyTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final decks = ref.watch(decksProvider);
+    final theme = Theme.of(context);
+    // Like the home tab: the page ground inside the scaffold, with the tab's
+    // own top row on it.
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.t('Study')),
-        actions: [
-          IconButton(
-            tooltip: context.t('Search signs'),
-            icon: const Icon(Icons.search_rounded),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
-          ),
-        ],
-      ),
-      body: decks.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('${context.t('Could not load signs.')}\n$e', textAlign: TextAlign.center)),
-        data: (decks) => Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [SignCollection(decks: decks)]),
-          ),
+      backgroundColor: Colors.transparent,
+      body: DecoratedBox(
+        decoration: AppTheme.page(theme.colorScheme),
+        child: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            SizedBox(
+              height: kToolbarHeight,
+              child: Row(children: [
+                const SizedBox(width: 16),
+                Expanded(child: Text(context.t('Study'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+                IconButton(
+                  tooltip: context.t('Search signs'),
+                  icon: const Icon(Icons.search_rounded),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
+                ),
+                const SizedBox(width: 4),
+              ]),
+            ),
+            Expanded(
+              child: decks.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, _) => Center(child: Text('${context.t('Could not load signs.')}\n$e', textAlign: TextAlign.center)),
+                data: (decks) => Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [SignCollection(decks: decks)]),
+                  ),
+                ),
+              ),
+            ),
+          ]),
         ),
       ),
     );

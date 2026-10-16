@@ -88,27 +88,57 @@ class MissionCard extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Text(s.missionDone ? '🎉' : '🎯', style: const TextStyle(fontSize: 22)),
-              const SizedBox(width: 8),
+              Text(s.missionDone ? '🎉' : '🎯', style: const TextStyle(fontSize: 26)),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   s.missionDone ? context.t('Mission complete!') : context.t("Today's mission: {n} signs", {'n': StudyLog.missionGoal}),
                   style: theme.textTheme.titleMedium,
                 ),
               ),
-              Text('${min(s.today, StudyLog.missionGoal)}/${StudyLog.missionGoal}', style: theme.textTheme.titleMedium),
+              Text('${min(s.today, StudyLog.missionGoal)}/${StudyLog.missionGoal}',
+                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()])),
             ]),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(value: min(1, s.today / StudyLog.missionGoal), minHeight: 8),
+            const SizedBox(height: 12),
+            // The day's progress in a lime gradient.
+            Container(
+              height: 10,
+              decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(99)),
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: min(1.0, s.today / StudyLog.missionGoal),
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [scheme.primary, scheme.primary.withValues(alpha: .75)]),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 12),
             Row(children: [
+              // The streak and level on the left, shortening rather than
+              // running over on a narrow card; the chevron at the far right.
               Expanded(
-                child: Wrap(spacing: 8, runSpacing: 6, children: [
-                  _Pill(icon: Icons.local_fire_department, color: const Color(0xFFFF6A3D), text: context.tn(s.streak, '{n} day streak', '{n} day streak')),
-                  _Pill(icon: Icons.military_tech, color: scheme.primary, text: context.t('Lv {n}', {'n': s.level.number})),
+                child: Row(children: [
+                  // The flame is lit once today's study has started.
+                  _Bubble(icon: Icons.local_fire_department_rounded, color: s.today > 0 ? flame : scheme.onSurfaceVariant),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(context.tn(s.streak, '{n} day streak', '{n} day streak'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(color: s.today > 0 ? flame : null, fontWeight: FontWeight.w800)),
+                  ),
+                  Container(
+                      width: 1, height: 22, margin: const EdgeInsets.symmetric(horizontal: 14), color: scheme.onSurface.withValues(alpha: .14)),
+                  _Bubble(icon: Icons.workspace_premium_rounded, color: scheme.primary),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(context.t('Lv {n}', {'n': s.level.number}),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                  ),
                 ]),
               ),
               Semantics(label: context.t('Record'), child: Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant)),
@@ -120,24 +150,23 @@ class MissionCard extends ConsumerWidget {
   }
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill({required this.icon, required this.color, required this.text});
+/// The streak's flame once today's study has started.
+const flame = Color(0xFFFF7A2F);
+
+/// An icon in a soft round of its own colour, beside a figure.
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.icon, required this.color});
 
   final IconData icon;
   final Color color;
-  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: ShapeDecoration(color: scheme.surfaceContainerHigh, shape: const StadiumBorder()),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 4),
-        Text(text, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
-      ]),
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: .14)),
+      child: Icon(icon, size: 20, color: color),
     );
   }
 }

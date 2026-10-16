@@ -47,6 +47,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
+      extendBody: true,
       body: IndexedStack(
         index: _tab < _camera ? _tab : _tab - 1,
         children: [
@@ -56,12 +57,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           const ProfileTab(),
         ],
       ),
-      bottomNavigationBar: NavigationBarTheme(
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.brightness == Brightness.dark ? const Color(0xFF0D110E) : scheme.surfaceContainerLowest,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+          border: Border(top: BorderSide(color: scheme.onSurface.withValues(alpha: .1))),
+          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 20, offset: Offset(0, -4))],
+        ),
+        child: NavigationBarTheme(
         data: NavigationBarThemeData(
-          backgroundColor: scheme.surfaceContainerLowest,
+          backgroundColor: Colors.transparent,
           indicatorColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
-          height: 64,
+          height: 68,
           iconTheme: WidgetStateProperty.resolveWith(
             (s) => IconThemeData(color: s.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant),
           ),
@@ -94,6 +102,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -110,7 +119,10 @@ class _HomeTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final decks = ref.watch(decksProvider);
     return Scaffold(
-      body: SafeArea(
+      backgroundColor: Colors.transparent,
+      body: DecoratedBox(
+        decoration: AppTheme.page(Theme.of(context).colorScheme),
+        child: SafeArea(
         bottom: false,
         child: decks.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -119,7 +131,7 @@ class _HomeTab extends ConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                 children: [
                   _Header(onProfile: onProfile),
                   const SizedBox(height: 16),
@@ -133,6 +145,7 @@ class _HomeTab extends ConsumerWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -158,21 +171,33 @@ class _Header extends StatelessWidget {
           Container(width: 26, height: 3, decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(2))),
         ]),
       ),
-      IconButton(
-        tooltip: context.t('Search signs'),
-        icon: const Icon(Icons.search_rounded),
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
+      SizedBox.square(
+        dimension: 46,
+        child: IconButton(
+          tooltip: context.t('Search signs'),
+          style: IconButton.styleFrom(
+            backgroundColor: scheme.onSurface.withValues(alpha: .04),
+            side: BorderSide(color: scheme.onSurface.withValues(alpha: .14)),
+          ),
+          icon: const Icon(Icons.search_rounded, size: 24),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
+        ),
       ),
-      const SizedBox(width: 4),
+      const SizedBox(width: 10),
       Tooltip(
         message: context.t('Profile'),
         child: InkResponse(
           onTap: onProfile,
-          radius: 24,
-          child: CircleAvatar(
-            radius: 20,
-            backgroundColor: scheme.primaryContainer,
-            child: Icon(Icons.person_rounded, color: scheme.primary),
+          radius: 26,
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: scheme.primaryContainer,
+              border: Border.all(color: scheme.primary.withValues(alpha: .35)),
+            ),
+            child: Icon(Icons.person_rounded, color: scheme.primary, size: 28),
           ),
         ),
       ),
@@ -216,10 +241,17 @@ class _TodayCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final hasWork = stats.dueCount > 0 || stats.newRemainingToday > 0;
-    final next = ref.watch(nextCardProvider);
+    // With every sign studied, the one due back soonest rather than an
+    // empty frame.
+    final next = ref.watch(nextCardProvider) ?? ref.watch(upcomingCardProvider);
     final todo = stats.dueCount + stats.newRemainingToday;
 
-    return ClipRRect(
+    return Container(
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: Colors.white.withValues(alpha: .12)),
+      ),
+      child: ClipRRect(
       borderRadius: BorderRadius.circular(26),
       child: AspectRatio(
         key: const ValueKey('today-frame'),
@@ -308,6 +340,7 @@ class _TodayCard extends ConsumerWidget {
             ),
         ]),
       ),
+      ),
     );
   }
 }
@@ -331,7 +364,7 @@ class _HomeActions extends ConsumerWidget {
       const SizedBox(height: 10),
       _ActionTile(
         lime: false,
-        icon: Icons.style_rounded,
+        icon: Icons.library_add_check_outlined,
         title: hasWork ? context.t('Start swiping') : context.t('Learn more signs'),
         subtitle: hasWork
             ? context.t('{due} to review · {fresh} new', {'due': stats.dueCount, 'fresh': stats.newRemainingToday})
@@ -359,15 +392,20 @@ class _ActionTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     final fg = lime ? scheme.onPrimary : scheme.onSurface;
     final radius = BorderRadius.circular(20);
-    return Material(
+    // The glow sits outside the button, so the ink layer does not cut it off.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [if (lime) BoxShadow(color: scheme.primary.withValues(alpha: .22), blurRadius: 24, spreadRadius: -2, offset: const Offset(0, 6))],
+      ),
+      child: Material(
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
           gradient: lime ? AppTheme.actionGradient(scheme) : null,
           color: lime ? null : scheme.surfaceContainerLowest,
           borderRadius: radius,
-          border: lime ? null : Border.all(color: scheme.outlineVariant),
-          boxShadow: [if (lime) BoxShadow(color: scheme.primary.withValues(alpha: .28), blurRadius: 22, offset: const Offset(0, 6))],
+          border: lime ? null : Border.all(color: scheme.onSurface.withValues(alpha: .1)),
         ),
         child: InkWell(
           borderRadius: radius,
@@ -398,6 +436,7 @@ class _ActionTile extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
