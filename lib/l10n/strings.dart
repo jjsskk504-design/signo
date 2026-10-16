@@ -84,6 +84,8 @@ const strings = <String, List<String>>{
   "You've seen every sign. Come back for your next review!": ['すべての看板を見ました。次の復習でまた会いましょう!', '所有招牌都看过了,下次复习再来吧!', 'Bạn đã xem hết các biển. Hẹn lần ôn tới!', '모든 간판을 봤어요. 다음 복습 때 만나요!'],
   'Scan a sign': ['看板をスキャン', '扫描招牌', 'Quét biển hiệu', '간판 찍기'],
   'Decks': ['デッキ', '卡组', 'Bộ thẻ', '덱'],
+  'Again: {n}': ['もう一度: {n}', '再看一次: {n}', 'Xem lại: {n}', '다시 볼게요: {n}'],
+  'Got it: {n}': ['覚えた: {n}', '记住了: {n}', 'Nhớ rồi: {n}', '외웠어요: {n}'],
   'Someone looking at the sign {text}': ['看板「{text}」を見上げる人', '正在看招牌“{text}”的人', 'Một người đang nhìn biển hiệu {text}', '{text} 간판을 바라보는 사람'],
   'My collected signs': ['集めた看板', '我收集的招牌', 'Biển hiệu tôi đã sưu tầm', '내가 수집한 간판'],
   'Total {n}': ['合計 {n}枚', '共 {n} 个', 'Tổng {n}', '총 {n}개'],

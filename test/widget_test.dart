@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -82,13 +83,13 @@ void main() {
 
     await tester.tap(find.text('Start swiping'));
     await tester.pumpAndSettle();
-    expect(find.text('0 / 2'), findsOneWidget);
+    expect(find.text('0/2'), findsOneWidget);
 
     // Again on the first card has nothing to go back to.
     await tester.tap(find.text('Again'));
     await tester.pumpAndSettle();
     expect(find.text('This is the first card.'), findsOneWidget);
-    expect(find.text('0 / 2'), findsOneWidget);
+    expect(find.text('0/2'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
@@ -101,7 +102,7 @@ void main() {
     // Swipe the top card left (got it) by dragging.
     await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(-300, 0));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
 
     // Halfway through a right pull the card being uncovered is the
     // previous one, not the next.
@@ -119,7 +120,7 @@ void main() {
     // A right swipe doesn't move on: the previous card comes back.
     await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
     await tester.pumpAndSettle();
-    expect(find.text('0 / 2'), findsOneWidget);
+    expect(find.text('0/2'), findsOneWidget);
     await tester.tap(find.byTooltip('Flip card'));
     await tester.pumpAndSettle();
     expect(find.text('gimbap').evaluate().isNotEmpty, topIsGimbap);
@@ -127,7 +128,7 @@ void main() {
     // Answer both with the button.
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
 
@@ -148,20 +149,34 @@ void main() {
 
     await tester.timedDrag(find.byKey(SwipeDeck.topCardKey), const Offset(60, 0), const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(find.text('0 / 2'), findsOneWidget);
+    expect(find.text('0/2'), findsOneWidget);
   });
 
-  testWidgets('undo brings the last card back', (tester) async {
+  testWidgets('the edge badges count Again and Got it; Z undoes the last swipe', (tester) async {
+    final semantics = tester.ensureSemantics();
     await pumpApp(tester);
     await tester.tap(find.text('Start swiping'));
     await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Again: 0'), findsOneWidget);
+    expect(find.bySemanticsLabel('Got it: 0'), findsOneWidget);
 
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Got it: 1'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Undo last swipe'));
+    // Again goes back to that card: it is counted, and its answer taken back.
+    await tester.tap(find.text('Again'));
     await tester.pumpAndSettle();
-    expect(find.text('0 / 2'), findsOneWidget);
+    expect(find.text('0/2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Again: 1'), findsOneWidget);
+    expect(find.bySemanticsLabel('Got it: 0'), findsOneWidget);
+
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await tester.pumpAndSettle();
+    expect(find.text('0/2'), findsOneWidget);
+    semantics.dispose();
   });
 }
