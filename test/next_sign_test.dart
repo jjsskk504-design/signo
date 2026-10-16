@@ -179,7 +179,7 @@ void main() {
     // 피부과: 273 x 510, its text in the top two thirds.
     final card = await homeCard(tester, 'med-pibugwa');
     final room = Rect.fromLTRB(card.frame.left + card.frame.width * companion.photoLeft, card.frame.top, card.frame.right, card.frame.bottom);
-    expect(card.photo.height, closeTo(card.frame.height / PhotoFill.minShown, 1), reason: 'cropped no further than minShown');
+    expect(card.photo.height, closeTo(card.frame.height / PhotoFill.defaultMinShown, 1), reason: 'cropped no further than minShown');
     expect(card.photo.width, closeTo(card.photo.height * 273 / 510, 1));
     expect(card.photo.center.dx, closeTo(room.center.dx, 1));
     for (final area in card.areas) {
@@ -193,7 +193,7 @@ void main() {
     const photo = SignPhoto(key: 'banner', asset: 'banner.jpg', width: 900, height: 300);
     const size = Size(400, 300);
     final filled = PhotoFill.place(photo, size, fill: true);
-    expect(filled.width, closeTo(400 / PhotoFill.minShown, .01));
+    expect(filled.width, closeTo(400 / PhotoFill.defaultMinShown, .01));
     expect(filled.center, offsetMoreOrLessEquals(const Offset(200, 150)));
     expect(PhotoFill.place(photo, size), rectMoreOrLessEquals(Rect.fromLTWH(0, 300 / 2 - 400 / 3 / 2, 400, 400 / 3)));
   });

@@ -4,15 +4,25 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 
 import '../../models/sign_photo.dart';
+import '../../scan/quality/frame_analyzer.dart' show NRect;
 import 'photo_image.dart';
 
 /// A sign photo filling a frame of any shape: the whole photo, sharp and as
 /// large as fits inside [padding], and behind it a soft dark blur of the
 /// same photo over the whole frame instead of empty bars. With [fill], the
 /// photo is cropped along one side to fill the room as far as it can while
-/// keeping all its readable areas, and most of it ([minShown]), in view.
+/// keeping the readable areas in [keep] (by default all of them), and at
+/// least [minShown] of it, in view.
 class PhotoFill extends StatelessWidget {
-  const PhotoFill({super.key, required this.photo, this.padding = EdgeInsets.zero, this.radius = 0, this.fill = false});
+  const PhotoFill({
+    super.key,
+    required this.photo,
+    this.padding = EdgeInsets.zero,
+    this.radius = 0,
+    this.fill = false,
+    this.minShown = defaultMinShown,
+    this.keep,
+  });
 
   final SignPhoto photo;
   final EdgeInsets padding;
@@ -21,7 +31,12 @@ class PhotoFill extends StatelessWidget {
 
   /// [fill] crops a photo only while at least this share of its width (or
   /// height) stays in view.
-  static const minShown = .65;
+  final double minShown;
+
+  /// The areas [fill] keeps in view; null for all the photo's areas.
+  final List<NRect>? keep;
+
+  static const defaultMinShown = .65;
 
   /// Room kept around the readable areas when [fill] crops, as a share of
   /// the photo.
@@ -29,7 +44,14 @@ class PhotoFill extends StatelessWidget {
 
   /// Where the sharp photo goes in a frame of [size]: inside [padding], and
   /// with [fill] reaching past the room's edges where it is cropped.
-  static Rect place(SignPhoto photo, Size size, {EdgeInsets padding = EdgeInsets.zero, bool fill = false}) {
+  static Rect place(
+    SignPhoto photo,
+    Size size, {
+    EdgeInsets padding = EdgeInsets.zero,
+    bool fill = false,
+    double minShown = defaultMinShown,
+    List<NRect>? keep,
+  }) {
     final room = padding.deflateRect(Offset.zero & size);
     final aspect = photo.width / photo.height;
     final wide = aspect > room.size.aspectRatio;
@@ -38,9 +60,9 @@ class PhotoFill extends StatelessWidget {
     var shown = 1.0, start = 0.0;
     if (fill && !room.isEmpty) {
       var low = 1.0, high = 0.0;
-      for (final area in photo.areas) {
-        low = math.min(low, wide ? area.box.left : area.box.top);
-        high = math.max(high, wide ? area.box.right : area.box.bottom);
+      for (final box in keep ?? [for (final area in photo.areas) area.box]) {
+        low = math.min(low, wide ? box.left : box.top);
+        high = math.max(high, wide ? box.right : box.bottom);
       }
       if (high > low) {
         low = math.max(0, low - _areaMargin);
@@ -65,7 +87,7 @@ class PhotoFill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
-      final rect = place(photo, box.biggest, padding: padding, fill: fill);
+      final rect = place(photo, box.biggest, padding: padding, fill: fill, minShown: minShown, keep: keep);
       return Stack(fit: StackFit.expand, children: [
         ExcludeSemantics(
           child: ImageFiltered(

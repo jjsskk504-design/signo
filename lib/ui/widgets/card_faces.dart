@@ -3,6 +3,8 @@ import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/sign_card.dart';
+import '../../models/sign_photo.dart';
+import '../../scan/quality/frame_analyzer.dart' show NRect;
 import '../../state/providers.dart';
 import '../screens/card_photo_page.dart';
 import 'photo_fill.dart';
@@ -11,10 +13,11 @@ import 'signboard.dart';
 import 'word_widgets.dart';
 
 /// Card front: the sign's photo over the whole screen, so the learner tries
-/// to read it (FR-SWP-01). The photo is shown whole, as wide as it can be
-/// between the study screen's top and bottom controls ([insets]); a blur of
-/// the same photo fills the rest. The photo analysis button and the hint
-/// sit just above the bottom controls.
+/// to read it (FR-SWP-01). The photo fills the screen as far as it can with
+/// the card's own sign still whole ([signAreas]): it is cropped at the sides
+/// (or top and bottom), and other text on it may go, as the photo analysis
+/// page shows it all. A blur of the same photo fills any room left. The
+/// photo analysis button and the hint sit just above the bottom controls.
 class CardFront extends ConsumerWidget {
   const CardFront({super.key, required this.card, this.insets = EdgeInsets.zero});
 
@@ -25,6 +28,10 @@ class CardFront extends ConsumerWidget {
 
   /// Height of the photo analysis button and hint under the photo.
   static const footer = 92.0;
+
+  /// The least share of the photo's width (or height) kept when it is
+  /// cropped to fill the screen, so a small photo is not blown up too far.
+  static const minShown = .4;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +44,7 @@ class CardFront extends ConsumerWidget {
       color: const Color(0xFF0D0F11),
       child: Stack(fit: StackFit.expand, children: [
         if (photo != null)
-          PhotoFill(photo: photo, padding: photoArea)
+          PhotoFill(photo: photo, fill: true, minShown: minShown, keep: signAreas(card, photo))
         else
           Padding(
             padding: photoArea + const EdgeInsets.symmetric(horizontal: 16),
@@ -94,6 +101,19 @@ class CardFront extends ConsumerWidget {
       ]),
     );
   }
+}
+
+/// The areas of [photo] showing [card]'s own sign text, kept in view when
+/// the photo is cropped; all its areas when none match.
+List<NRect> signAreas(SignCard card, SignPhoto photo) {
+  String plain(String s) => s.replaceAll(RegExp(r'\s'), '');
+  final sign = plain(card.textKo);
+  final own = [
+    for (final area in photo.areas)
+      if (area.text case final text?)
+        if (plain(text).contains(sign) || (plain(text).length > 1 && sign.contains(plain(text)))) area.box,
+  ];
+  return own.isNotEmpty ? own : [for (final area in photo.areas) area.box];
 }
 
 /// A dark fade at the top or bottom of the screen.

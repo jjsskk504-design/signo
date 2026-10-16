@@ -30,9 +30,6 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   final _deck = SwipeDeckController();
   final _focus = FocusNode();
 
-  /// How often "Again" went back to a card this session (the left badge).
-  int _again = 0;
-
   @override
   void dispose() {
     _focus.dispose();
@@ -62,7 +59,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
   }
 
-  /// "Again" (right swipe): don't move on; bring back the previous card,
+  /// A right swipe: don't move on; bring back the previous card,
   /// sliding in from the side it left on, to look at it once more.
   void _previous() {
     if (!(ref.read(sessionProvider)?.canUndo ?? false)) {
@@ -73,7 +70,6 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
     ref.read(swipeSoundProvider).play(known: false);
     if (ref.read(settingsProvider).haptics) HapticFeedback.lightImpact();
-    setState(() => _again++);
     // The deck has already slid the previous card into place.
     ref.read(sessionProvider.notifier).undo();
   }
@@ -109,6 +105,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final answered = session.results.length;
     final total = answered + session.queue.length;
     final known = session.results.where((r) => r.known).length;
+    final dontKnow = session.results.length - known;
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     final decks = [...?ref.watch(decksProvider).valueOrNull, ref.watch(myDeckProvider)];
     final current = session.current;
@@ -117,7 +114,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final safe = MediaQuery.paddingOf(context);
     // The photo runs under the top bar and the buttons; the cards keep their
     // own content clear of both.
-    final insets = EdgeInsets.only(top: safe.top + _TopBar.height, bottom: safe.bottom + (short ? 76 : 90));
+    final insets = EdgeInsets.only(top: safe.top + _TopBar.height, bottom: safe.bottom + (short ? 92 : 108));
 
     return Theme(
       data: AppTheme.study(lang),
@@ -169,7 +166,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                       done: answered,
                       total: total,
                       category: deck == null ? '' : localized(deck.title, lang),
-                      again: _again,
+                      dontKnow: dontKnow,
                       known: known,
                       onClose: () => Navigator.of(context).pop(),
                     ),
@@ -181,7 +178,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     child: _AnswerButtons(
                       short: short,
                       side: 16,
-                      onUnknown: _deck.back,
+                      onDontKnow: _deck.dontKnow,
                       onFlip: _deck.flip,
                       onKnown: () => _deck.swipe(known: true),
                     ),
@@ -198,13 +195,13 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
 /// Over the top of the photo: close, a thin progress bar and the count, the
 /// sign's category, and two badges at the screen's edges counting this
-/// session's "Again" (left, like its button) and "Got it" (right).
+/// session's "Don't know" (left, like its button) and "Know it" (right).
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.done,
     required this.total,
     required this.category,
-    required this.again,
+    required this.dontKnow,
     required this.known,
     required this.onClose,
   });
@@ -215,7 +212,7 @@ class _TopBar extends StatelessWidget {
   final int done;
   final int total;
   final String category;
-  final int again;
+  final int dontKnow;
   final int known;
   final VoidCallback onClose;
 
@@ -278,9 +275,9 @@ class _TopBar extends StatelessWidget {
               _CountBadge(
                 left: true,
                 color: unknownColor,
-                icon: Icons.replay,
-                count: again,
-                label: context.t('Again: {n}', {'n': again}),
+                icon: Icons.close,
+                count: dontKnow,
+                label: context.t("Don't know: {n}", {'n': dontKnow}),
               ),
               const Spacer(),
               _CountBadge(
@@ -288,7 +285,7 @@ class _TopBar extends StatelessWidget {
                 color: knownColor,
                 icon: Icons.check,
                 count: known,
-                label: context.t('Got it: {n}', {'n': known}),
+                label: context.t('Know it: {n}', {'n': known}),
               ),
             ]),
           ),
@@ -352,80 +349,97 @@ class _CountBadge extends StatelessWidget {
   }
 }
 
-/// FR-SWP-06 / NFR-UX-01: every swipe is also a button. NFR-UX-04: colour
-/// plus icon plus text.
+/// FR-SWP-06 / NFR-UX-01: the answers are buttons too: X (don't know) on the
+/// left and O (know it, like a left swipe) on the right, with the flip
+/// between. NFR-UX-04: colour plus mark plus text.
 class _AnswerButtons extends StatelessWidget {
-  const _AnswerButtons({required this.short, required this.side, required this.onUnknown, required this.onFlip, required this.onKnown});
+  const _AnswerButtons({required this.short, required this.side, required this.onDontKnow, required this.onFlip, required this.onKnown});
 
   /// A short screen: slightly smaller buttons.
   final bool short;
 
   /// Left and right margin, the same as the card's.
   final double side;
-  final VoidCallback onUnknown;
+  final VoidCallback onDontKnow;
   final VoidCallback onFlip;
   final VoidCallback onKnown;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final height = short ? 52.0 : 58.0;
-    // The flip button is a step smaller than the two answers.
-    final flip = height - 8;
+    final size = short ? 58.0 : 66.0;
+    // The flip button is a step smaller than the two answers, level with them.
+    final flip = size - 16;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: side),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: _BigButton(color: unknownColor, height: height, icon: Icons.replay, label: context.t('Again'), onPressed: onUnknown),
-          ),
-          SizedBox(width: short ? 10 : 12),
-          SizedBox.square(
-            dimension: flip,
-            child: IconButton.outlined(
-              tooltip: context.t('Flip card'),
-              iconSize: 24,
-              padding: EdgeInsets.zero,
-              style: IconButton.styleFrom(
-                foregroundColor: scheme.onSurface,
-                side: BorderSide(color: scheme.outline.withValues(alpha: .7), width: 1.2),
+          _RoundAnswer(color: unknownColor, size: size, icon: Icons.close, label: context.t("Don't know"), onPressed: onDontKnow),
+          Padding(
+            padding: EdgeInsets.only(top: (size - flip) / 2),
+            child: SizedBox.square(
+              dimension: flip,
+              child: IconButton.outlined(
+                tooltip: context.t('Flip card'),
+                iconSize: 22,
+                padding: EdgeInsets.zero,
+                style: IconButton.styleFrom(
+                  foregroundColor: scheme.onSurface,
+                  side: BorderSide(color: scheme.outline.withValues(alpha: .7), width: 1.2),
+                ),
+                icon: const Icon(Icons.flip),
+                onPressed: onFlip,
               ),
-              icon: const Icon(Icons.flip),
-              onPressed: onFlip,
             ),
           ),
-          SizedBox(width: short ? 10 : 12),
-          Expanded(
-            child: _BigButton(color: knownColor, height: height, icon: Icons.check, label: context.t('Got it'), onPressed: onKnown),
-          ),
+          _RoundAnswer(color: knownColor, size: size, icon: Icons.circle_outlined, label: context.t('Know it'), onPressed: onKnown),
         ],
       ),
     );
   }
 }
 
-class _BigButton extends StatelessWidget {
-  const _BigButton({required this.color, required this.height, required this.icon, required this.label, required this.onPressed});
+/// A round answer button with its mark (X or O) and a small label under it;
+/// the label answers too.
+class _RoundAnswer extends StatelessWidget {
+  const _RoundAnswer({required this.color, required this.size, required this.icon, required this.label, required this.onPressed});
 
   final Color color;
-  final double height;
+  final double size;
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton.icon(
-      style: FilledButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: Colors.white,
-        minimumSize: Size.fromHeight(height),
-        shape: const StadiumBorder(),
-        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
-      ),
-      icon: Icon(icon),
-      label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)),
-      onPressed: onPressed,
+    return MergeSemantics(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox.square(
+          dimension: size,
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: color,
+              foregroundColor: Colors.white,
+              shape: const CircleBorder(),
+              padding: EdgeInsets.zero,
+              elevation: 3,
+              shadowColor: Colors.black54,
+            ),
+            onPressed: onPressed,
+            child: Icon(icon, size: size * .5, weight: 700),
+          ),
+        ),
+        const SizedBox(height: 6),
+        GestureDetector(
+          onTap: onPressed,
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white.withValues(alpha: .85), fontWeight: FontWeight.w600),
+          ),
+        ),
+      ]),
     );
   }
 }

@@ -77,7 +77,7 @@ void main() {
     expect(find.text('Food & Cafés'), findsOneWidget);
   });
 
-  testWidgets('full session: flip, swipe left (got it), Again goes back, results', (tester) async {
+  testWidgets('full session: flip, swipe left (got it), a right swipe goes back, results', (tester) async {
     await pumpApp(tester);
     expect(find.text('0 to review · 2 new'), findsOneWidget);
 
@@ -85,8 +85,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('0/2'), findsOneWidget);
 
-    // Again on the first card has nothing to go back to.
-    await tester.tap(find.text('Again'));
+    // A right swipe on the first card has nothing to go back to.
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
     await tester.pumpAndSettle();
     expect(find.text('This is the first card.'), findsOneWidget);
     expect(find.text('0/2'), findsOneWidget);
@@ -126,10 +126,10 @@ void main() {
     expect(find.text('gimbap').evaluate().isNotEmpty, topIsGimbap);
 
     // Answer both with the button.
-    await tester.tap(find.text('Got it'));
+    await tester.tap(find.text('Know it'));
     await tester.pumpAndSettle();
     expect(find.text('1/2'), findsOneWidget);
-    await tester.tap(find.text('Got it'));
+    await tester.tap(find.text('Know it'));
     await tester.pumpAndSettle();
 
     expect(find.text('Session complete'), findsOneWidget);
@@ -152,31 +152,33 @@ void main() {
     expect(find.text('0/2'), findsOneWidget);
   });
 
-  testWidgets('the edge badges count Again and Got it; Z undoes the last swipe', (tester) async {
+  testWidgets("X marks a card don't know and brings it back later, O knows it; the edge badges count both; Z undoes", (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester);
     await tester.tap(find.text('Start swiping'));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Again: 0'), findsOneWidget);
-    expect(find.bySemanticsLabel('Got it: 0'), findsOneWidget);
+    expect(find.bySemanticsLabel("Don't know: 0"), findsOneWidget);
+    expect(find.bySemanticsLabel('Know it: 0'), findsOneWidget);
 
-    await tester.tap(find.text('Got it'));
+    await tester.tap(find.text('Know it'));
     await tester.pumpAndSettle();
     expect(find.text('1/2'), findsOneWidget);
-    expect(find.bySemanticsLabel('Got it: 1'), findsOneWidget);
+    expect(find.bySemanticsLabel('Know it: 1'), findsOneWidget);
 
-    // Again goes back to that card: it is counted, and its answer taken back.
-    await tester.tap(find.text('Again'));
+    // Don't know: counted, and the card comes back at the end of the session.
+    final unknown = (tester.widget(find.byType(CardFront).last) as CardFront).card.id;
+    await tester.tap(find.text("Don't know"));
     await tester.pumpAndSettle();
-    expect(find.text('0/2'), findsOneWidget);
-    expect(find.bySemanticsLabel('Again: 1'), findsOneWidget);
-    expect(find.bySemanticsLabel('Got it: 0'), findsOneWidget);
+    expect(find.text('2/3'), findsOneWidget);
+    expect(find.bySemanticsLabel("Don't know: 1"), findsOneWidget);
+    expect(find.bySemanticsLabel('Know it: 1'), findsOneWidget);
+    expect((tester.widget(find.byType(CardFront).last) as CardFront).card.id, unknown, reason: 'shown again');
 
-    await tester.tap(find.text('Got it'));
-    await tester.pumpAndSettle();
+    // Z takes the last answer back.
     await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
     await tester.pumpAndSettle();
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.bySemanticsLabel("Don't know: 0"), findsOneWidget);
     semantics.dispose();
   });
 }
