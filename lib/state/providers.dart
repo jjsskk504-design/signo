@@ -15,6 +15,7 @@ import '../models/deck.dart';
 import '../models/settings.dart';
 import '../models/sign_card.dart';
 import '../models/sign_photo.dart';
+import '../models/sign_scene.dart';
 import '../ui/widgets/photo_image.dart' show deleteLocalFile;
 
 /// Overridden in `main()` with the loaded instance.
@@ -34,9 +35,9 @@ final decksProvider = FutureProvider<List<Deck>>((ref) => ref.watch(contentRepos
 
 final photosProvider = FutureProvider<Map<String, SignPhoto>>((ref) => ref.watch(contentRepositoryProvider).loadPhotos());
 
-/// Card id → a scene of the learner's companion looking at that sign, for
-/// the home card. Cards without one show their own sign photo.
-final scenesProvider = FutureProvider<Map<String, String>>((ref) => ref.watch(contentRepositoryProvider).loadScenes());
+/// Card id → a scene of the same woman looking at that sign, for the home
+/// card. Cards without one show their own sign photo.
+final scenesProvider = FutureProvider<Map<String, SignScene>>((ref) => ref.watch(contentRepositoryProvider).loadScenes());
 
 /// The photo with this key, bundled or from My Signs, once loaded.
 final photoProvider = Provider.family<SignPhoto?, String>((ref, key) {

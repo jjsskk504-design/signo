@@ -82,4 +82,26 @@ void main() {
     }
     expect(queue.length, cards.length);
   });
+
+  test('the order hash is standard 32-bit FNV-1a (the same on the web)', () {
+    expect(SessionBuilder.hash(''), 0x811c9dc5);
+    expect(SessionBuilder.hash('a'), 0xe40c292c);
+    expect(SessionBuilder.hash('foobar'), 0xbf9cf968);
+  });
+
+  test('with a seed, studying a card leaves the others in the same order', () {
+    final cards = [for (var i = 0; i < 12; i++) card('c$i')];
+    List<String> order(List<SignCard> from) => [
+          for (final c in builder.build(cards: from, progress: const {}, now: now, sessionSize: 20, newLimit: 20, seed: 42)) c.id,
+        ];
+    final all = order(cards);
+    expect(order(cards), all, reason: 'same seed, same order');
+    expect(order(cards.where((c) => c.id != all.first).toList()), all.skip(1).toList(), reason: 'the second card is next');
+    expect(order(cards.reversed.toList()), all, reason: 'input order does not matter');
+    expect(
+      [for (final c in builder.build(cards: cards, progress: const {}, now: now, sessionSize: 20, newLimit: 20, seed: 43)) c.id],
+      isNot(all),
+      reason: 'another day, another order',
+    );
+  });
 }

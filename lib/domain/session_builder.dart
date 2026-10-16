@@ -6,7 +6,9 @@ import '../models/sign_card.dart';
 /// Builds the card queue for one study session (PRD §7.4 "세션 구성").
 ///
 /// 1. Due review cards first, oldest due date first.
-/// 2. Then new cards, easiest level first, up to [newLimit].
+/// 2. Then new cards, easiest level first, up to [newLimit]. With a [seed]
+///    each card gets its own place for that seed, so studying one card
+///    leaves the others in the same order; otherwise they are shuffled.
 /// 3. Shuffle lightly so no deck appears more than twice in a row.
 class SessionBuilder {
   const SessionBuilder();
@@ -20,14 +22,19 @@ class SessionBuilder {
     required int sessionSize,
     required int newLimit,
     Random? random,
+    int? seed,
   }) {
-    final rng = random ?? Random();
 
     final due = cards.where((c) => progress[c.id]?.isDue(now) ?? false).toList()
       ..sort((a, b) => progress[a.id]!.dueAt!.compareTo(progress[b.id]!.dueAt!));
 
-    final fresh = cards.where((c) => progress[c.id]?.isNew ?? true).toList()..shuffle(rng);
-    // Stable sort after shuffle: random order within the same level.
+    final fresh = cards.where((c) => progress[c.id]?.isNew ?? true).toList();
+    if (seed != null) {
+      fresh.sort((a, b) => hash(a.id, seed).compareTo(hash(b.id, seed)));
+    } else {
+      fresh.shuffle(random ?? Random());
+    }
+    // Stable sort after that: the same order within a level.
     _stableSortBy(fresh, (c) => c.level);
 
     final picked = <SignCard>[
@@ -65,6 +72,19 @@ class SessionBuilder {
     }
     return n;
   }
+
+  /// 32-bit FNV-1a of [text] from [seed]. The multiply is split in halves
+  /// so it stays exact on the web too (JavaScript numbers lose bits past
+  /// 2^53), giving the same order in the browser and on phones.
+  static int hash(String text, [int seed = 0]) {
+    var h = (0x811c9dc5 ^ seed) & 0xffffffff;
+    for (final c in text.codeUnits) {
+      h = _mul32((h ^ c) & 0xffffffff, 0x01000193);
+    }
+    return h;
+  }
+
+  static int _mul32(int a, int b) => (((a & 0xffff) * b) + ((((a >> 16) * b) & 0xffff) << 16)) & 0xffffffff;
 
   static void _stableSortBy<T>(List<T> list, int Function(T) key) {
     final indexed = list.asMap().entries.toList()

@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/progress_repository.dart';
@@ -8,15 +6,10 @@ import '../models/settings.dart';
 import '../models/sign_card.dart';
 import 'providers.dart';
 
-/// A seed that stays the same all day: new signs are shuffled once a day,
-/// so the sign home shows as next is the one a session starts with.
-int daySeed(DateTime now) {
-  var h = 0x811c9dc5;
-  for (final c in dayKey(now).codeUnits) {
-    h = ((h ^ c) * 0x01000193) & 0xffffffff;
-  }
-  return h;
-}
+/// A seed that stays the same all day: new signs keep one order through
+/// the day, so the sign home shows as next is the one a session starts
+/// with, and studying a few doesn't reorder the rest.
+int daySeed(DateTime now) => SessionBuilder.hash(dayKey(now));
 
 /// The queue a session started now would study. [extra] ignores today's
 /// new-sign limit ("Learn more signs").
@@ -35,7 +28,7 @@ List<SignCard> plannedQueue({
     now: now,
     sessionSize: settings.sessionSize,
     newLimit: extra ? settings.sessionSize : (settings.dailyNewLimit - newToday).clamp(0, settings.dailyNewLimit),
-    random: Random(daySeed(now)),
+    seed: daySeed(now),
   );
 }
 

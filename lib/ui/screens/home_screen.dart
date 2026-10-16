@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../scan/scan_page.dart';
 import '../../state/providers.dart';
 import '../../models/sign_card.dart';
+import '../../models/sign_scene.dart';
 import '../../state/session_controller.dart';
 import '../../state/wordbook.dart';
 import 'community/community_page.dart';
@@ -253,12 +254,68 @@ class _NextSignPicture extends ConsumerWidget {
     if (card == null) return const SizedBox.expand();
     final scene = ref.watch(scenesProvider).valueOrNull?[card.id];
     if (scene == null) return Signboard(card: card);
-    return Image.asset(
-      scene,
-      fit: BoxFit.contain,
-      semanticLabel: context.t('Someone looking at the sign {text}', {'text': card.textKo}),
-      // A scene that fails to load falls back to the sign itself.
-      errorBuilder: (context, error, stack) => Signboard(card: card),
+    final mark = scene.mark;
+    // The picture at its own shape, so the mark lands on the same spot of it
+    // at any card size.
+    return Center(
+      child: AspectRatio(
+        aspectRatio: scene.aspectRatio,
+        child: Stack(fit: StackFit.expand, children: [
+          Image.asset(
+            scene.asset,
+            fit: BoxFit.fill,
+            semanticLabel: context.t('Someone looking at the sign {text}', {'text': card.textKo}),
+            // A scene that fails to load falls back to the sign itself.
+            errorBuilder: (context, error, stack) => Signboard(card: card),
+          ),
+          if (mark != null) SceneQuestionMark(mark: mark),
+        ]),
+      ),
     );
+  }
+}
+
+/// The white question mark beside her head, placed by [SceneMark] in
+/// shares of the picture, with a soft shadow so it reads on bright
+/// backgrounds too. It pops in when a scene appears.
+class SceneQuestionMark extends StatelessWidget {
+  const SceneQuestionMark({super.key, required this.mark});
+
+  final SceneMark mark;
+
+  /// The question-mark glyph is this share of its icon's height.
+  static const _glyphShare = .72;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, box) {
+      final size = mark.size * box.maxHeight / _glyphShare;
+      return Stack(children: [
+        Positioned(
+          key: const ValueKey('scene-mark'),
+          left: mark.x * box.maxWidth - size / 2,
+          top: mark.y * box.maxHeight - size / 2,
+          width: size,
+          height: size,
+          child: ExcludeSemantics(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 450),
+              curve: Curves.easeOutBack,
+              builder: (context, t, child) => Opacity(
+                opacity: t.clamp(0.0, 1.0),
+                child: Transform.scale(scale: .6 + .4 * t, child: child),
+              ),
+              child: Icon(
+                Icons.question_mark_rounded,
+                size: size,
+                color: Colors.white,
+                shadows: const [Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 1))],
+              ),
+            ),
+          ),
+        ),
+      ]);
+    });
   }
 }
