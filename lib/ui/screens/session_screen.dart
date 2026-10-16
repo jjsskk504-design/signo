@@ -30,6 +30,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   final _deck = SwipeDeckController();
   final _focus = FocusNode();
 
+  /// How often a right swipe went back to a card this session; with the
+  /// Replay answers it makes the left badge.
+  int _back = 0;
+
   @override
   void dispose() {
     _focus.dispose();
@@ -70,6 +74,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
     ref.read(swipeSoundProvider).play(known: false);
     if (ref.read(settingsProvider).haptics) HapticFeedback.lightImpact();
+    setState(() => _back++);
     // The deck has already slid the previous card into place.
     ref.read(sessionProvider.notifier).undo();
   }
@@ -105,7 +110,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final answered = session.results.length;
     final total = answered + session.queue.length;
     final known = session.results.where((r) => r.known).length;
-    final dontKnow = session.results.length - known;
+    final replay = session.results.length - known + _back;
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     final decks = [...?ref.watch(decksProvider).valueOrNull, ref.watch(myDeckProvider)];
     final current = session.current;
@@ -166,7 +171,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                       done: answered,
                       total: total,
                       category: deck == null ? '' : localized(deck.title, lang),
-                      dontKnow: dontKnow,
+                      replay: replay,
                       known: known,
                       onClose: () => Navigator.of(context).pop(),
                     ),
@@ -178,7 +183,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     child: _AnswerButtons(
                       short: short,
                       side: 16,
-                      onDontKnow: _deck.dontKnow,
+                      onReplay: _deck.dontKnow,
                       onFlip: _deck.flip,
                       onKnown: () => _deck.swipe(known: true),
                     ),
@@ -195,13 +200,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
 /// Over the top of the photo: close, a thin progress bar and the count, the
 /// sign's category, and two badges at the screen's edges counting this
-/// session's "Don't know" (left, like its button) and "Know it" (right).
+/// session's Replays (left, like its button: Replay answers and swipes back
+/// to the previous card) and Know its (right).
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.done,
     required this.total,
     required this.category,
-    required this.dontKnow,
+    required this.replay,
     required this.known,
     required this.onClose,
   });
@@ -212,7 +218,7 @@ class _TopBar extends StatelessWidget {
   final int done;
   final int total;
   final String category;
-  final int dontKnow;
+  final int replay;
   final int known;
   final VoidCallback onClose;
 
@@ -275,9 +281,9 @@ class _TopBar extends StatelessWidget {
               _CountBadge(
                 left: true,
                 color: unknownColor,
-                icon: Icons.close,
-                count: dontKnow,
-                label: context.t("Don't know: {n}", {'n': dontKnow}),
+                icon: Icons.replay,
+                count: replay,
+                label: context.t('Replay: {n}', {'n': replay}),
               ),
               const Spacer(),
               _CountBadge(
@@ -349,18 +355,19 @@ class _CountBadge extends StatelessWidget {
   }
 }
 
-/// FR-SWP-06 / NFR-UX-01: the answers are buttons too: X (don't know) on the
-/// left and O (know it, like a left swipe) on the right, with the flip
-/// between. NFR-UX-04: colour plus mark plus text.
+/// FR-SWP-06 / NFR-UX-01: the answers are buttons too: Replay (don't know
+/// yet: the card comes back at the end) on the left and O (know it, like a
+/// left swipe) on the right, with the flip between. NFR-UX-04: colour plus
+/// mark plus text.
 class _AnswerButtons extends StatelessWidget {
-  const _AnswerButtons({required this.short, required this.side, required this.onDontKnow, required this.onFlip, required this.onKnown});
+  const _AnswerButtons({required this.short, required this.side, required this.onReplay, required this.onFlip, required this.onKnown});
 
   /// A short screen: slightly smaller buttons.
   final bool short;
 
   /// Left and right margin, the same as the card's.
   final double side;
-  final VoidCallback onDontKnow;
+  final VoidCallback onReplay;
   final VoidCallback onFlip;
   final VoidCallback onKnown;
 
@@ -376,7 +383,7 @@ class _AnswerButtons extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _RoundAnswer(color: unknownColor, size: size, icon: Icons.close, label: context.t("Don't know"), onPressed: onDontKnow),
+          _RoundAnswer(color: unknownColor, size: size, icon: Icons.replay, label: context.t('Replay'), onPressed: onReplay),
           Padding(
             padding: EdgeInsets.only(top: (size - flip) / 2),
             child: SizedBox.square(
@@ -401,7 +408,7 @@ class _AnswerButtons extends StatelessWidget {
   }
 }
 
-/// A round answer button with its mark (X or O) and a small label under it;
+/// A round answer button with its mark (replay or O) and a small label under it;
 /// the label answers too.
 class _RoundAnswer extends StatelessWidget {
   const _RoundAnswer({required this.color, required this.size, required this.icon, required this.label, required this.onPressed});

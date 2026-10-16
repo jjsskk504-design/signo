@@ -114,7 +114,17 @@ void main() {
     await pull.moveBy(const Offset(60, 0));
     await tester.pump();
     expect(find.byType(CardFront).evaluate().map(idOf).toSet(), {firstCard, secondCard});
+    expect(find.text('Replay'), findsNWidgets(2), reason: 'the stamp on the card, beside the button');
     await pull.cancel();
+    await tester.pumpAndSettle();
+
+    // A left pull stamps Know it.
+    final push = await tester.startGesture(tester.getCenter(find.byKey(SwipeDeck.topCardKey)));
+    await push.moveBy(const Offset(-40, 0));
+    await push.moveBy(const Offset(-60, 0));
+    await tester.pump();
+    expect(find.text('Know it'), findsNWidgets(2));
+    await push.cancel();
     await tester.pumpAndSettle();
 
     // A right swipe doesn't move on: the previous card comes back.
@@ -152,12 +162,12 @@ void main() {
     expect(find.text('0/2'), findsOneWidget);
   });
 
-  testWidgets("X marks a card don't know and brings it back later, O knows it; the edge badges count both; Z undoes", (tester) async {
+  testWidgets('Replay brings a card back later, O knows it; the edge badges count both, and swipes back too; Z undoes', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester);
     await tester.tap(find.text('Start swiping'));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel("Don't know: 0"), findsOneWidget);
+    expect(find.bySemanticsLabel('Replay: 0'), findsOneWidget);
     expect(find.bySemanticsLabel('Know it: 0'), findsOneWidget);
 
     await tester.tap(find.text('Know it'));
@@ -165,12 +175,12 @@ void main() {
     expect(find.text('1/2'), findsOneWidget);
     expect(find.bySemanticsLabel('Know it: 1'), findsOneWidget);
 
-    // Don't know: counted, and the card comes back at the end of the session.
+    // Replay: counted, and the card comes back at the end of the session.
     final unknown = (tester.widget(find.byType(CardFront).last) as CardFront).card.id;
-    await tester.tap(find.text("Don't know"));
+    await tester.tap(find.text('Replay'));
     await tester.pumpAndSettle();
     expect(find.text('2/3'), findsOneWidget);
-    expect(find.bySemanticsLabel("Don't know: 1"), findsOneWidget);
+    expect(find.bySemanticsLabel('Replay: 1'), findsOneWidget);
     expect(find.bySemanticsLabel('Know it: 1'), findsOneWidget);
     expect((tester.widget(find.byType(CardFront).last) as CardFront).card.id, unknown, reason: 'shown again');
 
@@ -178,7 +188,15 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
     await tester.pumpAndSettle();
     expect(find.text('1/2'), findsOneWidget);
-    expect(find.bySemanticsLabel("Don't know: 0"), findsOneWidget);
+    expect(find.bySemanticsLabel('Replay: 0'), findsOneWidget);
+
+    // A right swipe back to the previous card counts as a Replay too, and
+    // takes that card's Know it back.
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('0/2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Replay: 1'), findsOneWidget);
+    expect(find.bySemanticsLabel('Know it: 0'), findsOneWidget);
     semantics.dispose();
   });
 }

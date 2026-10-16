@@ -14,8 +14,8 @@ class SwipeDeckController {
   /// Asks for the previous card, as a right swipe does.
   void back() => _state?._goBack();
 
-  /// Flies the top card out to the right as don't know (the X button); a
-  /// right swipe still brings back the previous card.
+  /// Flies the top card out to the right as don't know (the Replay button);
+  /// a right swipe still brings back the previous card.
   void dontKnow() => _state?._flyOutDontKnow();
 
   /// Toggles the top card between front and back.
@@ -283,7 +283,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
       children: [
         widget.cardBuilder(context, 0, _flipped),
         if (drag.dx < 0) _Stamp(known: true, opacity: progress),
-        if (drag.dx > 0 && !stuck) _Stamp(known: false, dontKnow: _dontKnow, opacity: progress),
+        if (drag.dx > 0 && !stuck) _Stamp(known: false, opacity: progress),
       ],
     );
     if (fade > 0) {
@@ -351,12 +351,9 @@ class _BackCard extends StatelessWidget {
 /// while dragging (FR-SWP-04), on the side the card is heading to, above the
 /// matching button.
 class _Stamp extends StatelessWidget {
-  const _Stamp({required this.known, this.dontKnow = false, required this.opacity});
+  const _Stamp({required this.known, required this.opacity});
 
   final bool known;
-
-  /// The X button's answer rather than a pull back to the previous card.
-  final bool dontKnow;
   final double opacity;
 
   static const knownColor = AppTheme.known;
@@ -384,10 +381,10 @@ class _Stamp extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(known ? Icons.check : (dontKnow ? Icons.close : Icons.replay), color: color, size: 28, weight: 900),
+                  Icon(known ? Icons.check : Icons.replay, color: color, size: 28, weight: 900),
                   const SizedBox(width: 4),
                   Text(
-                    known ? context.t('GOT IT') : (dontKnow ? context.t("DON'T KNOW") : context.t('AGAIN')),
+                    known ? context.t('Know it') : context.t('Replay'),
                     style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                   ),
                 ],
