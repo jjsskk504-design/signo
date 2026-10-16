@@ -35,8 +35,10 @@ class SceneMark {
 }
 
 /// The same woman alone, cut out of a scene, standing in front of a card's
-/// own sign photo when the card has no scene (scenes.json "companion"). The
-/// photo moves right to make room for her, so she hides little of it.
+/// own sign photo when the card has no scene (scenes.json "companion"). A
+/// tall photo moves right to make room for her; a wider one fills the card
+/// and she stands smaller in front of it, clear of its readable areas when
+/// she can be.
 class SceneCompanion {
   const SceneCompanion({
     required this.asset,
@@ -44,6 +46,8 @@ class SceneCompanion {
     required this.height,
     required this.heightShare,
     required this.photoLeft,
+    required this.overHeightShare,
+    required this.minHeightShare,
     this.mark,
   });
 
@@ -51,12 +55,17 @@ class SceneCompanion {
   final int width;
   final int height;
 
-  /// Her height as a share of the card's height; she stands at its
-  /// bottom-left corner.
+  /// Her height as a share of the card's height beside a tall photo; she
+  /// stands at its bottom-left corner.
   final double heightShare;
 
-  /// The room left of the sign photo, as a share of the card's width.
+  /// The room left of a tall photo, as a share of the card's width.
   final double photoLeft;
+
+  /// Her height in front of a photo that fills the card, and the least she
+  /// shrinks to in order to keep clear of its readable areas.
+  final double overHeightShare;
+  final double minHeightShare;
 
   /// The question mark, in shares of her picture (it may sit above it).
   final SceneMark? mark;
@@ -69,6 +78,8 @@ class SceneCompanion {
         height: json['height'] as int,
         heightShare: (json['heightShare'] as num).toDouble(),
         photoLeft: (json['photoLeft'] as num).toDouble(),
+        overHeightShare: (json['overHeightShare'] as num).toDouble(),
+        minHeightShare: (json['minHeightShare'] as num).toDouble(),
         mark: json['mark'] == null ? null : SceneMark.fromJson(json['mark'] as Map<String, dynamic>),
       );
 }

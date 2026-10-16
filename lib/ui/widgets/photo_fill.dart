@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -5,42 +6,85 @@ import 'package:flutter/material.dart';
 import '../../models/sign_photo.dart';
 import 'photo_image.dart';
 
-/// A sign photo filling a frame of any shape without being cropped: the
-/// whole photo, sharp and as large as fits inside [padding], and behind it a
-/// soft dark blur of the same photo over the whole frame instead of empty
-/// bars.
+/// A sign photo filling a frame of any shape: the whole photo, sharp and as
+/// large as fits inside [padding], and behind it a soft dark blur of the
+/// same photo over the whole frame instead of empty bars. With [fill], the
+/// photo is cropped along one side to fill the room as far as it can while
+/// keeping all its readable areas, and most of it ([minShown]), in view.
 class PhotoFill extends StatelessWidget {
-  const PhotoFill({super.key, required this.photo, this.padding = EdgeInsets.zero, this.radius = 0});
+  const PhotoFill({super.key, required this.photo, this.padding = EdgeInsets.zero, this.radius = 0, this.fill = false});
 
   final SignPhoto photo;
   final EdgeInsets padding;
   final double radius;
+  final bool fill;
+
+  /// [fill] crops a photo only while at least this share of its width (or
+  /// height) stays in view.
+  static const minShown = .65;
+
+  /// Room kept around the readable areas when [fill] crops, as a share of
+  /// the photo.
+  static const _areaMargin = .02;
+
+  /// Where the sharp photo goes in a frame of [size]: inside [padding], and
+  /// with [fill] reaching past the room's edges where it is cropped.
+  static Rect place(SignPhoto photo, Size size, {EdgeInsets padding = EdgeInsets.zero, bool fill = false}) {
+    final room = padding.deflateRect(Offset.zero & size);
+    final aspect = photo.width / photo.height;
+    final wide = aspect > room.size.aspectRatio;
+    // The share of the photo's width (when wide) or height kept in view, and
+    // where that part starts.
+    var shown = 1.0, start = 0.0;
+    if (fill && !room.isEmpty) {
+      var low = 1.0, high = 0.0;
+      for (final area in photo.areas) {
+        low = math.min(low, wide ? area.box.left : area.box.top);
+        high = math.max(high, wide ? area.box.right : area.box.bottom);
+      }
+      if (high > low) {
+        low = math.max(0, low - _areaMargin);
+        high = math.min(1, high + _areaMargin);
+      }
+      final cover = wide ? room.size.aspectRatio / aspect : aspect / room.size.aspectRatio;
+      shown = math.min(1.0, [cover, minShown, high - low].reduce(math.max));
+      start = (1 - shown) / 2;
+      if (high > low) {
+        final first = math.max(0.0, high - shown);
+        start = start.clamp(first, math.max(first, math.min(1 - shown, low)));
+      }
+    }
+    if (wide) {
+      final width = room.width / shown, height = width / aspect;
+      return Rect.fromLTWH(room.left - start * width, room.center.dy - height / 2, width, height);
+    }
+    final height = room.height / shown, width = height * aspect;
+    return Rect.fromLTWH(room.center.dx - width / 2, room.top - start * height, width, height);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(fit: StackFit.expand, children: [
-      ExcludeSemantics(
-        child: ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 96),
+    return LayoutBuilder(builder: (context, box) {
+      final rect = place(photo, box.biggest, padding: padding, fill: fill);
+      return Stack(fit: StackFit.expand, children: [
+        ExcludeSemantics(
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+            child: PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 96),
+          ),
         ),
-      ),
-      const ColoredBox(color: Color(0x59000000)),
-      Padding(
-        padding: padding,
-        child: Center(
-          child: AspectRatio(
-            aspectRatio: photo.width / photo.height,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(boxShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 18)]),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(radius),
-                child: PhotoImage(photo, semanticLabel: 'Korean sign photo'),
-              ),
+        const ColoredBox(color: Color(0x59000000)),
+        Positioned.fromRect(
+          rect: rect,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(boxShadow: [BoxShadow(color: Color(0x66000000), blurRadius: 18)]),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(radius),
+              child: PhotoImage(photo, fit: BoxFit.fill, semanticLabel: 'Korean sign photo'),
             ),
           ),
         ),
-      ),
-    ]);
+      ]);
+    });
   }
 }

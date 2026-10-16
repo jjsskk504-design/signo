@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../scan/scan_page.dart';
 import '../../state/providers.dart';
 import '../../models/sign_card.dart';
+import '../../models/sign_photo.dart';
 import '../../models/sign_scene.dart';
 import '../../state/session_controller.dart';
 import '../../state/wordbook.dart';
@@ -262,13 +265,15 @@ class _NextSignPicture extends ConsumerWidget {
     if (scene == null) {
       final photo = card.photo == null ? null : ref.watch(photoProvider(card.photo!));
       final companion = ref.watch(companionProvider).valueOrNull;
-      if (companion == null) return photo != null ? PhotoFill(photo: photo) : Signboard(card: card);
+      if (companion == null) return photo != null ? PhotoFill(photo: photo, fill: true) : Signboard(card: card);
       return LayoutBuilder(builder: (context, box) {
-        final height = box.maxHeight * companion.heightShare;
-        final room = EdgeInsets.only(left: box.maxWidth * companion.photoLeft);
+        final (:room, :fill, :height) = companionLayout(companion, photo, box.biggest);
         final mark = companion.mark;
         return Stack(fit: StackFit.expand, children: [
-          if (photo != null) PhotoFill(photo: photo, padding: room) else Padding(padding: room, child: Signboard(card: card)),
+          if (photo != null)
+            PhotoFill(photo: photo, padding: room, fill: fill)
+          else
+            Padding(padding: room, child: Signboard(card: card)),
           // She stands at the bottom-left corner, looking up at the sign.
           Positioned(
             key: const ValueKey('scene-companion'),
@@ -309,6 +314,49 @@ class _NextSignPicture extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// How the woman and a card's own sign photo share a card of [size]. The
+/// photo is cropped to fill the card as far as it can with its text in view
+/// ([fill]); where it still leaves room, a narrower photo moves right
+/// ([room]) and a wider one goes to the top. She stands at the bottom-left
+/// corner: full size beside a photo with room enough for her, else smaller
+/// in front of it, shrinking to keep herself and her question mark clear of
+/// its readable areas when she can. [height] is hers.
+({EdgeInsets room, bool fill, double height}) companionLayout(SceneCompanion companion, SignPhoto? photo, Size size) {
+  final beside = EdgeInsets.only(left: size.width * companion.photoLeft);
+  if (photo == null) return (room: beside, fill: false, height: size.height * companion.heightShare);
+  var room = EdgeInsets.zero;
+  var shown = PhotoFill.place(photo, size, fill: true);
+  if (shown.width < size.width - 1) {
+    final free = size.width - shown.width;
+    if (free >= beside.left) return (room: beside, fill: true, height: size.height * companion.heightShare);
+    room = EdgeInsets.only(left: free);
+  } else if (shown.height < size.height - 1) {
+    room = EdgeInsets.only(bottom: size.height - shown.height);
+  }
+  shown = PhotoFill.place(photo, size, padding: room, fill: true);
+  final areas = [
+    for (final a in photo.areas)
+      Rect.fromLTWH(shown.left + a.box.left * shown.width, shown.top + a.box.top * shown.height, a.box.width * shown.width,
+          a.box.height * shown.height),
+  ];
+  bool clear(double share) {
+    final height = size.height * share;
+    final her = Rect.fromLTWH(0, size.height - height, height * companion.aspectRatio, height);
+    final mark = companion.mark;
+    final glyph = mark == null ? 0.0 : mark.size * height;
+    final markRect = mark == null
+        ? Rect.zero
+        : Rect.fromCenter(center: her.topLeft + Offset(mark.x * her.width, mark.y * her.height), width: glyph * .6, height: glyph);
+    return !areas.any((a) => a.overlaps(her) || (mark != null && a.overlaps(markRect)));
+  }
+
+  var share = companion.overHeightShare;
+  while (share > companion.minHeightShare && !clear(share)) {
+    share -= .02;
+  }
+  return (room: room, fill: true, height: size.height * math.max(share, companion.minHeightShare));
 }
 
 /// The white question mark beside her head, placed by [SceneMark] in

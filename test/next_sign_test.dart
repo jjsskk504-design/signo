@@ -10,9 +10,11 @@ import 'package:sign_swipe/data/progress_repository.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/settings.dart';
 import 'package:sign_swipe/models/sign_card.dart';
+import 'package:sign_swipe/models/sign_photo.dart';
 import 'package:sign_swipe/models/sign_scene.dart';
 import 'package:sign_swipe/state/providers.dart';
 import 'package:sign_swipe/state/session_controller.dart';
+import 'package:sign_swipe/ui/widgets/photo_fill.dart';
 import 'package:sign_swipe/ui/widgets/photo_image.dart';
 import 'package:sign_swipe/ui/widgets/signboard.dart';
 
@@ -87,42 +89,113 @@ void main() {
     expect(find.byKey(_mark), findsOneWidget, reason: 'one question mark, hers');
   });
 
-  testWidgets('a sign photo without a scene is as large as the room beside her allows', (tester) async {
+  // The home card for one bundled sign without a scene: the frame, the
+  // sharp photo, her, and the photo's readable areas as drawn.
+  Future<({Rect frame, Rect photo, Rect her, List<Rect> areas})> homeCard(WidgetTester tester, String id) async {
     SharedPreferences.setMockInitialValues({'settings.v1': '{"onboarded":true,"haptics":false}'});
     final prefs = await SharedPreferences.getInstance();
+    final photos = ContentRepository.parsePhotos(File(ContentRepository.photosPath).readAsStringSync());
     final c = ProviderContainer(overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
-      decksProvider.overrideWith((ref) async => const [
-            Deck(id: 'transit', title: {'en': 'Getting Around'}, category: 'transit', level: 1, icon: '🚇', cards: [
-              // A small picture (302 x 251) in the bundled photos.
-              SignCard(id: 'transit-ipgu', deckId: 'transit', textKo: '입구', romanization: 'ipgu', meaning: {'en': 'Entrance'}, photo: 'transit-ipgu'),
+      decksProvider.overrideWith((ref) async => [
+            Deck(id: 'd', title: const {'en': 'Signs'}, category: 'transit', level: 1, icon: '🚇', cards: [
+              SignCard(id: id, deckId: 'd', textKo: '간판', romanization: 'ganpan', meaning: const {'en': 'Sign'}, photo: id),
             ]),
           ]),
       scenesProvider.overrideWith((ref) async => const {}),
       companionProvider.overrideWith((ref) async => _bundledCompanion()),
       // The bundled photo list, read straight from the file.
-      photosProvider.overrideWith((ref) async => ContentRepository.parsePhotos(File(ContentRepository.photosPath).readAsStringSync())),
+      photosProvider.overrideWith((ref) async => photos),
     ]);
     addTearDown(c.dispose);
     await tester.binding.setSurfaceSize(const Size(420, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const SignSwipeApp()));
     await tester.pumpAndSettle();
-
-    final frame = tester.getRect(find.byWidgetPredicate((w) => w is AspectRatio && w.aspectRatio == 4 / 3).first);
     final photo = tester.getRect(find.byWidgetPredicate((w) => w is PhotoImage && w.semanticLabel != null));
+    return (
+      frame: tester.getRect(find.byWidgetPredicate((w) => w is AspectRatio && w.aspectRatio == 4 / 3).first),
+      photo: photo,
+      her: tester.getRect(find.byKey(_companion)),
+      areas: [
+        for (final a in photos[id]!.areas)
+          Rect.fromLTWH(photo.left + a.box.left * photo.width, photo.top + a.box.top * photo.height, a.box.width * photo.width,
+              a.box.height * photo.height),
+      ],
+    );
+  }
+
+  testWidgets('a wide sign photo fills the card, every readable area in view, and she stands smaller in front', (tester) async {
     final companion = _bundledCompanion();
-    final room = Rect.fromLTRB(frame.left + frame.width * companion.photoLeft, frame.top, frame.right, frame.bottom);
-    // Wider than the room right of her, so it takes the room's whole width,
-    // never its own pixel size.
-    expect(photo.width, closeTo(room.width, 1));
-    expect(photo.height, closeTo(room.width * 251 / 302, 1));
-    expect(photo.center.dx, closeTo(room.center.dx, 1));
-    expect(photo.center.dy, closeTo(room.center.dy, 1));
-    // She stands at the frame's bottom-left corner.
-    final her = tester.getRect(find.byKey(_companion));
-    expect(her.bottomLeft, offsetMoreOrLessEquals(frame.bottomLeft, epsilon: 1));
-    expect(her.height, closeTo(frame.height * companion.heightShare, 1));
+    // 377 x 251, wider than the card, with text close to both sides.
+    final card = await homeCard(tester, 'transit-yeok');
+    expect(card.photo.height, closeTo(card.frame.height, 1));
+    expect(card.photo.left, lessThanOrEqualTo(card.frame.left + 1));
+    expect(card.photo.right, greaterThanOrEqualTo(card.frame.right - 1));
+    for (final area in card.areas) {
+      expect(card.frame.inflate(1).contains(area.topLeft) && card.frame.inflate(1).contains(area.bottomRight), isTrue,
+          reason: 'cropped, but no text cut off');
+    }
+    expect(card.her.bottomLeft, offsetMoreOrLessEquals(card.frame.bottomLeft, epsilon: 1));
+    expect(card.her.height, closeTo(card.frame.height * companion.overHeightShare, 1));
+    expect(card.areas.any(card.her.overlaps), isFalse, reason: 'she hides none of its text');
+  });
+
+  testWidgets('a photo a little narrower than the card fills it too, cropped below its text', (tester) async {
+    // 치킨: 310 x 338, its sign along the top.
+    final card = await homeCard(tester, 'food-chikin');
+    expect(card.photo.width, closeTo(card.frame.width, 1));
+    expect(card.photo.top, lessThanOrEqualTo(card.frame.top + 1));
+    expect(card.photo.bottom, greaterThanOrEqualTo(card.frame.bottom - 1));
+    for (final area in card.areas) {
+      expect(card.frame.inflate(1).contains(area.topLeft) && card.frame.inflate(1).contains(area.bottomRight), isTrue);
+    }
+    expect(card.areas.any(card.her.overlaps), isFalse);
+  });
+
+  testWidgets('she shrinks to keep clear of text near the bottom-left corner', (tester) async {
+    final companion = _bundledCompanion();
+    // 금연: its no-smoking symbol sits low on the left.
+    final card = await homeCard(tester, 'notice-geumyeon');
+    expect(card.her.height, lessThan(card.frame.height * companion.overHeightShare - 1));
+    expect(card.her.height, greaterThanOrEqualTo(card.frame.height * companion.minHeightShare - 1));
+    expect(card.areas.any(card.her.overlaps), isFalse);
+  });
+
+  testWidgets('a photo too wide to fill the card grows as far as its text allows, at the top with her below', (tester) async {
+    // 환전: 499 x 226, with text from side to side and down to its bottom-left.
+    final card = await homeCard(tester, 'svc-hwanjeon');
+    expect(card.photo.top, closeTo(card.frame.top, 1));
+    expect(card.photo.width, greaterThan(card.frame.width + 10), reason: 'larger than the whole photo would be');
+    expect(card.photo.height, lessThan(card.frame.height));
+    for (final area in card.areas) {
+      expect(card.frame.inflate(1).contains(area.topLeft) && card.frame.inflate(1).contains(area.bottomRight), isTrue);
+    }
+    expect(card.areas.any(card.her.overlaps), isFalse);
+  });
+
+  testWidgets('a tall sign photo moves right into the room beside her, as large as its text allows', (tester) async {
+    final companion = _bundledCompanion();
+    // 피부과: 273 x 510, its text in the top two thirds.
+    final card = await homeCard(tester, 'med-pibugwa');
+    final room = Rect.fromLTRB(card.frame.left + card.frame.width * companion.photoLeft, card.frame.top, card.frame.right, card.frame.bottom);
+    expect(card.photo.height, closeTo(card.frame.height / PhotoFill.minShown, 1), reason: 'cropped no further than minShown');
+    expect(card.photo.width, closeTo(card.photo.height * 273 / 510, 1));
+    expect(card.photo.center.dx, closeTo(room.center.dx, 1));
+    for (final area in card.areas) {
+      expect(card.frame.inflate(1).contains(area.topLeft) && card.frame.inflate(1).contains(area.bottomRight), isTrue);
+    }
+    expect(card.her.bottomLeft, offsetMoreOrLessEquals(card.frame.bottomLeft, epsilon: 1));
+    expect(card.her.height, closeTo(card.frame.height * companion.heightShare, 1));
+  });
+
+  test('a photo far wider than the card is cropped no further than minShown, and shown whole without fill', () {
+    const photo = SignPhoto(key: 'banner', asset: 'banner.jpg', width: 900, height: 300);
+    const size = Size(400, 300);
+    final filled = PhotoFill.place(photo, size, fill: true);
+    expect(filled.width, closeTo(400 / PhotoFill.minShown, .01));
+    expect(filled.center, offsetMoreOrLessEquals(const Offset(200, 150)));
+    expect(PhotoFill.place(photo, size), rectMoreOrLessEquals(Rect.fromLTWH(0, 300 / 2 - 400 / 3 / 2, 400, 400 / 3)));
   });
 
   test('the planned queue stays the same all day and changes with the day', () {
