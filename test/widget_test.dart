@@ -74,6 +74,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Start swiping'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tab-study')));
+    await tester.pumpAndSettle();
     expect(find.text('Food & Cafés'), findsOneWidget);
   });
 

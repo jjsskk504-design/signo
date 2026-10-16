@@ -11,63 +11,125 @@ import '../../models/sign_photo.dart';
 import '../../models/sign_scene.dart';
 import '../../scan/quality/frame_analyzer.dart' show NRect;
 import '../../state/session_controller.dart';
-import '../../state/wordbook.dart';
-import 'community/community_page.dart';
-import '../../domain/study_log.dart';
+import '../theme.dart';
+import 'card_detail_page.dart';
 import 'progress_page.dart';
-import 'wordbook_page.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
+import 'tabs.dart';
+import 'wordbook_page.dart';
 import '../widgets/card_faces.dart' show signAreas, signFocus;
 import '../widgets/photo_fill.dart';
 import '../widgets/signboard.dart';
-import '../widgets/sign_collection.dart';
-import 'settings_sheet.dart';
 
-/// SCR-02: today's study, streak and deck list (FR-PRG-01, FR-DECK-03).
-class HomeScreen extends ConsumerWidget {
+/// SCR-02: the app's tabs: home, study, camera, word book and profile. The
+/// camera opens over them, full screen.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  static const _camera = 2;
+  int _tab = 0;
+
+  void _go(int tab) {
+    if (tab == _camera) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanPage()));
+      return;
+    }
+    setState(() => _tab = tab);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: IndexedStack(
+        index: _tab < _camera ? _tab : _tab - 1,
+        children: [
+          _HomeTab(onProfile: () => _go(4)),
+          const StudyTab(),
+          const WordbookPage(),
+          const ProfileTab(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          backgroundColor: scheme.surfaceContainerLowest,
+          indicatorColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          height: 64,
+          iconTheme: WidgetStateProperty.resolveWith(
+            (s) => IconThemeData(color: s.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant),
+          ),
+          labelTextStyle: WidgetStateProperty.resolveWith(
+            (s) => Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: s.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant,
+                  fontWeight: s.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w500,
+                ),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: _go,
+          destinations: [
+            NavigationDestination(
+                key: const ValueKey('tab-home'), icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: context.t('Home')),
+            NavigationDestination(
+                key: const ValueKey('tab-study'), icon: const Icon(Icons.style_outlined), selectedIcon: const Icon(Icons.style_rounded), label: context.t('Study')),
+            NavigationDestination(key: const ValueKey('tab-camera'), icon: const Icon(Icons.photo_camera_outlined), label: context.t('Camera')),
+            NavigationDestination(
+                key: const ValueKey('tab-wordbook'),
+                icon: const Icon(Icons.menu_book_outlined),
+                selectedIcon: const Icon(Icons.menu_book_rounded),
+                label: context.t('Word book')),
+            NavigationDestination(
+                key: const ValueKey('tab-profile'),
+                icon: const Icon(Icons.person_outline_rounded),
+                selectedIcon: const Icon(Icons.person_rounded),
+                label: context.t('Profile')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The home tab (FR-PRG-01): the app's name, today's sign with the woman
+/// looking at it, the camera and swipe study as two big actions, and the
+/// daily mission.
+class _HomeTab extends ConsumerWidget {
+  const _HomeTab({required this.onProfile});
+
+  final VoidCallback onProfile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final decks = ref.watch(decksProvider);
-    // The sign collection's near-black page in dark mode.
-    final page = Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0B0E0C) : null;
     return Scaffold(
-      backgroundColor: page,
-      appBar: AppBar(
-        backgroundColor: page,
-        title: const Text('SignSwipe', style: TextStyle(fontWeight: FontWeight.w800)),
-        actions: [
-          IconButton(
-            tooltip: context.t('Search signs'),
-            icon: const Icon(Icons.search),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
-          ),
-          IconButton(
-            tooltip: context.t('Settings'),
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => showSettingsSheet(context),
-          ),
-        ],
-      ),
-      body: decks.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('${context.t('Could not load signs.')}\n$e', textAlign: TextAlign.center)),
-        data: (decks) => Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              children: [
-                const _TodayCard(),
-                const SizedBox(height: 16),
-                const MissionCard(),
-                const SizedBox(height: 10),
-                const _MoreRow(),
-                const SizedBox(height: 32),
-                SignCollection(decks: decks),
-              ],
+      body: SafeArea(
+        bottom: false,
+        child: decks.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('${context.t('Could not load signs.')}\n$e', textAlign: TextAlign.center)),
+          data: (_) => Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                children: [
+                  _Header(onProfile: onProfile),
+                  const SizedBox(height: 16),
+                  const _TodayCard(),
+                  const SizedBox(height: 14),
+                  const _HomeActions(),
+                  const SizedBox(height: 14),
+                  const MissionCard(),
+                ],
+              ),
             ),
           ),
         ),
@@ -76,29 +138,42 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// The word book and the community, side by side under today's study.
-class _MoreRow extends ConsumerWidget {
-  const _MoreRow();
+/// The app's name and line, with search and the profile.
+class _Header extends StatelessWidget {
+  const _Header({required this.onProfile});
+
+  final VoidCallback onProfile;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final saved = ref.watch(wordbookProvider.select((l) => l.length));
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Row(children: [
       Expanded(
-        child: OutlinedButton.icon(
-          key: const ValueKey('open-wordbook'),
-          icon: const Icon(Icons.star_outline_rounded),
-          label: FittedBox(child: Text(context.t('My word book · {n}', {'n': saved}))),
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WordbookPage())),
-        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('SignSwipe', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.5)),
+          const SizedBox(height: 2),
+          Text(context.t('Read the signs of the world'), style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 6),
+          Container(width: 26, height: 3, decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(2))),
+        ]),
       ),
-      const SizedBox(width: 10),
-      Expanded(
-        child: OutlinedButton.icon(
-          key: const ValueKey('open-community'),
-          icon: const Icon(Icons.groups_outlined),
-          label: FittedBox(child: Text(context.t('Community'))),
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CommunityPage())),
+      IconButton(
+        tooltip: context.t('Search signs'),
+        icon: const Icon(Icons.search_rounded),
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
+      ),
+      const SizedBox(width: 4),
+      Tooltip(
+        message: context.t('Profile'),
+        child: InkResponse(
+          onTap: onProfile,
+          radius: 24,
+          child: CircleAvatar(
+            radius: 20,
+            backgroundColor: scheme.primaryContainer,
+            child: Icon(Icons.person_rounded, color: scheme.primary),
+          ),
         ),
       ),
     ]);
@@ -117,179 +192,241 @@ void openSession(BuildContext context, bool Function() start, {required String e
   }
 }
 
-/// Today's study (C-25) as one rounded card: on top the sign to read next,
-/// as a scene of someone looking at it when there is one
-/// (assets/content/scenes.json), else as the sign's own photo; then the
-/// count, review/new split, mission progress and bar. The actions follow.
+/// Starts today's study, or a few more signs once it is done.
+void _startStudy(BuildContext context, WidgetRef ref) {
+  final stats = ref.read(homeStatsProvider);
+  final session = ref.read(sessionProvider.notifier);
+  if (stats.dueCount > 0 || stats.newRemainingToday > 0) {
+    openSession(context, session.start, emptyMessage: context.t('Nothing to study right now.'));
+  } else {
+    openSession(context, session.startExtra, emptyMessage: context.t("You've seen every sign. Come back for your next review!"));
+  }
+}
+
+/// Today's sign (C-25), as large as the column: the sign to read next, as a
+/// scene of someone looking at it when there is one
+/// (assets/content/scenes.json), else as its own photo with her in front;
+/// over it the day's count and a button to start.
 class _TodayCard extends ConsumerWidget {
   const _TodayCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(homeStatsProvider);
-    // The same unique-sign count as the daily mission, so the two agree.
-    final mission = ref.watch(missionStatsProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final hasWork = stats.dueCount > 0 || stats.newRemainingToday > 0;
-    final session = ref.read(sessionProvider.notifier);
     final next = ref.watch(nextCardProvider);
     final todo = stats.dueCount + stats.newRemainingToday;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: scheme.outlineVariant.withValues(alpha: .7)),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .07), blurRadius: 20, offset: const Offset(0, 6))],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(26),
+      child: AspectRatio(
+        key: const ValueKey('today-frame'),
+        // A fixed frame, so the card keeps its size as the sign changes.
+        aspectRatio: 1.04,
+        child: Stack(fit: StackFit.expand, children: [
+          ColoredBox(color: scheme.surfaceContainerHigh),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            // Both pictures fill the frame while they cross-fade (the default
+            // layout lets a photo shrink to its pixels).
+            layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
+            child: _NextSignPicture(key: ValueKey(next?.id), card: next),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              // A fixed 4:3 frame, so the card keeps its size as the sign
-              // changes; the picture is shown whole inside it.
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: AspectRatio(
-                  aspectRatio: 4 / 3,
-                  child: Stack(fit: StackFit.expand, children: [
-                    ColoredBox(color: scheme.surfaceContainerHigh),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 350),
-                      // Both pictures fill the frame while they cross-fade
-                      // (the default layout lets a photo shrink to its pixels).
-                      layoutBuilder: (current, previous) =>
-                          Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
-                      child: _NextSignPicture(
-                        key: ValueKey(next?.id),
-                        card: next,
-                        badge: Semantics(
-                          label: context.t('{n} day streak', {'n': stats.streak}),
-                          excludeSemantics: true,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: ShapeDecoration(color: Colors.black.withValues(alpha: .45), shape: const StadiumBorder()),
-                            child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(Icons.local_fire_department,
-                                  size: 16, color: stats.studiedToday ? const Color(0xFFFF6A3D) : Colors.white70),
-                              const SizedBox(width: 4),
-                              Text('${stats.streak}',
-                                  style: theme.textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-                            ]),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ]),
+          // A shade under the words at the bottom.
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [.48, 1],
+                  colors: [Color(0x00000000), Color(0xD9000000)],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 16, 8, 8),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ),
+          ),
+          Positioned(
+            left: 18,
+            right: 14,
+            bottom: 16,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Text(
                     hasWork ? context.tn(todo, '{n} sign to read today', '{n} signs to read today') : context.t("Today's study is done!"),
-                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                    style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 4),
-                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Expanded(
-                      child: Text(
-                        hasWork
-                            ? context.t('{due} to review · {fresh} new', {'due': stats.dueCount, 'fresh': stats.newRemainingToday})
-                            : context.t('Come back tomorrow, or learn a few more.'),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text('${mission.today.clamp(0, StudyLog.missionGoal)}/${StudyLog.missionGoal}',
-                        style: theme.textTheme.titleMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800)),
-                  ]),
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      value: (mission.today / StudyLog.missionGoal).clamp(0.0, 1.0),
-                      minHeight: 8,
-                      color: scheme.primary,
-                      backgroundColor: scheme.surfaceContainerHighest,
-                    ),
+                  Text(
+                    hasWork ? context.t('Read the signs around you and learn what they mean!') : context.t('Come back tomorrow, or learn a few more.'),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82)),
                   ),
                 ]),
               ),
+              const SizedBox(width: 12),
+              Material(
+                color: Colors.white.withValues(alpha: .16),
+                shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .35))),
+                child: IconButton(
+                  key: const ValueKey('today-start'),
+                  tooltip: hasWork ? context.t('Start swiping') : context.t('Learn more signs'),
+                  icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                  onPressed: () => _startStudy(context, ref),
+                ),
+              ),
             ]),
           ),
-        ),
-        const SizedBox(height: 14),
-        if (hasWork)
-          FilledButton.icon(
-            icon: const Icon(Icons.swipe),
-            label: Text(context.t('Start swiping')),
-            onPressed: () => openSession(context, session.start, emptyMessage: context.t('Nothing to study right now.')),
-          )
-        else
-          FilledButton.icon(
-            icon: const Icon(Icons.add),
-            label: Text(context.t('Learn more signs')),
-            onPressed: () => openSession(
-              context,
-              session.startExtra,
-              emptyMessage: context.t("You've seen every sign. Come back for your next review!"),
+          Positioned(
+            top: 14,
+            left: 14,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
+              decoration: ShapeDecoration(color: scheme.brightness == Brightness.dark ? AppTheme.lime : scheme.primary, shape: const StadiumBorder()),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.track_changes_rounded, size: 16, color: scheme.onPrimary),
+                const SizedBox(width: 5),
+                Text(context.t("Today's sign"),
+                    style: theme.textTheme.labelMedium?.copyWith(color: scheme.onPrimary, fontWeight: FontWeight.w800)),
+              ]),
             ),
           ),
-        const SizedBox(height: 10),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.photo_camera_outlined),
-          label: Text(context.t('Scan a sign')),
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanPage())),
-        ),
-      ],
+          if (next != null)
+            Positioned(
+              top: 6,
+              right: 6,
+              child: PopupMenuButton<void>(
+                icon: const Icon(Icons.more_vert_rounded, color: Colors.white, shadows: [Shadow(color: Color(0x99000000), blurRadius: 6)]),
+                itemBuilder: (_) => [
+                  PopupMenuItem<void>(
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CardDetailPage(cardId: next.id))),
+                    child: Text(context.t('See this sign')),
+                  ),
+                ],
+              ),
+            ),
+        ]),
+      ),
     );
   }
 }
 
-/// Room the streak badge keeps from the frame's edges, and about its size.
-const _badgeInset = 10.0;
-const _badgeSize = Size(64, 32);
+/// The camera and swipe study, as two big actions under today's sign.
+class _HomeActions extends ConsumerWidget {
+  const _HomeActions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(homeStatsProvider);
+    final hasWork = stats.dueCount > 0 || stats.newRemainingToday > 0;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _ActionTile(
+        lime: true,
+        icon: Icons.photo_camera_rounded,
+        title: context.t('Scan a sign'),
+        subtitle: context.t('Read it straight from a photo'),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ScanPage())),
+      ),
+      const SizedBox(height: 10),
+      _ActionTile(
+        lime: false,
+        icon: Icons.style_rounded,
+        title: hasWork ? context.t('Start swiping') : context.t('Learn more signs'),
+        subtitle: hasWork
+            ? context.t('{due} to review · {fresh} new', {'due': stats.dueCount, 'fresh': stats.newRemainingToday})
+            : context.t('Learn words from signs'),
+        onTap: () => _startStudy(context, ref),
+      ),
+    ]);
+  }
+}
+
+/// A big action: an icon in a rounded square, a title and a line, and a
+/// chevron; lime for the main one.
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({required this.lime, required this.icon, required this.title, required this.subtitle, required this.onTap});
+
+  final bool lime;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final fg = lime ? scheme.onPrimary : scheme.onSurface;
+    final radius = BorderRadius.circular(20);
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: lime ? AppTheme.actionGradient(scheme) : null,
+          color: lime ? null : scheme.surfaceContainerLowest,
+          borderRadius: radius,
+          border: lime ? null : Border.all(color: scheme.outlineVariant),
+          boxShadow: [if (lime) BoxShadow(color: scheme.primary.withValues(alpha: .28), blurRadius: 22, offset: const Offset(0, 6))],
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+            child: Row(children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: lime ? scheme.onPrimary.withValues(alpha: .1) : scheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(14),
+                  border: lime ? Border.all(color: scheme.onPrimary.withValues(alpha: .25), width: 1.4) : null,
+                ),
+                child: Icon(icon, color: fg, size: 26),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: theme.textTheme.titleMedium?.copyWith(color: fg, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: fg.withValues(alpha: .72))),
+                ]),
+              ),
+              Icon(Icons.chevron_right_rounded, color: fg, size: 28),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// The picture of the sign to read next: its scene when there is one, else
 /// the sign's own photo filling the frame with the same woman cut out in
-/// front of it. The streak [badge] sits in a corner clear of the sign's text
-/// where it can. Nothing to study: just the frame and the badge.
+/// front of it. Nothing to study: just the frame.
 class _NextSignPicture extends ConsumerWidget {
-  const _NextSignPicture({super.key, required this.card, required this.badge});
+  const _NextSignPicture({super.key, required this.card});
 
   final SignCard? card;
-  final Widget badge;
-
-  Widget _withBadge(Widget picture, Alignment corner) => Stack(fit: StackFit.expand, children: [
-        picture,
-        Align(alignment: corner, child: Padding(padding: const EdgeInsets.all(_badgeInset), child: badge)),
-      ]);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final card = this.card;
-    if (card == null) return _withBadge(const SizedBox.expand(), Alignment.topRight);
+    if (card == null) return const SizedBox.expand();
     final scene = ref.watch(scenesProvider).valueOrNull?[card.id];
     if (scene == null) {
       final photo = card.photo == null ? null : ref.watch(photoProvider(card.photo!));
       final companion = ref.watch(companionProvider).valueOrNull;
       final keep = photo == null ? null : signFocus(card, photo);
       if (companion == null) {
-        return _withBadge(
-          photo != null ? PhotoFill(photo: photo, fill: true, minShown: 0, keep: keep) : Signboard(card: card),
-          Alignment.topRight,
-        );
+        return photo != null ? PhotoFill(photo: photo, fill: true, minShown: 0, keep: keep) : Signboard(card: card);
       }
       return LayoutBuilder(builder: (context, box) {
         final layout = companionLayout(companion, photo, box.biggest,
             keep: keep, sign: photo == null ? const [] : signAreas(card, photo));
         final mark = companion.mark;
-        return _withBadge(
-          Stack(fit: StackFit.expand, children: [
+        return Stack(fit: StackFit.expand, children: [
             if (photo != null)
               PhotoFill(photo: photo, padding: layout.room, fill: layout.fill, minShown: 0, keep: keep)
             else
@@ -318,16 +455,13 @@ class _NextSignPicture extends ConsumerWidget {
                   SceneQuestionMark(mark: layout.mirror ? SceneMark(x: 1 - mark.x, y: mark.y, size: mark.size) : mark),
               ]),
             ),
-          ]),
-          layout.badge,
-        );
+          ]);
       });
     }
     final mark = scene.mark;
     // The picture at its own shape, so the mark lands on the same spot of it
     // at any card size.
-    return _withBadge(
-      Center(
+    return Center(
         child: AspectRatio(
           aspectRatio: scene.aspectRatio,
           child: Stack(fit: StackFit.expand, children: [
@@ -341,28 +475,19 @@ class _NextSignPicture extends ConsumerWidget {
             if (mark != null) SceneQuestionMark(mark: mark),
           ]),
         ),
-      ),
-      switch (scene.badge) {
-        'topLeft' => Alignment.topLeft,
-        'bottomLeft' => Alignment.bottomLeft,
-        'bottomRight' => Alignment.bottomRight,
-        _ => Alignment.topRight,
-      },
     );
   }
 }
 
-/// How the woman, a card's own sign photo and the streak badge share a card
-/// of [size]. The photo is cropped to fill the card as far as it can with the
+/// How the woman and a card's own sign photo share a card of [size]. The photo is cropped to fill the card as far as it can with the
 /// text in [keep] in view ([fill]; see [PhotoFill.keep]); where it still
 /// leaves room, a narrower photo moves right ([room]) and a wider one goes to
 /// the top. She stands full size beside a photo with room enough for her,
 /// else smaller in front of it, shrinking to keep herself and her question
 /// mark clear of its readable areas when she can; at the bottom-left corner,
 /// or the bottom-right one facing left ([mirror]) where that hides none of
-/// its text, or none of the sign's own ([sign]). [height] is hers. The badge
-/// takes the top-right corner, or another one clear of her and the text.
-({EdgeInsets room, bool fill, double height, bool mirror, Alignment badge}) companionLayout(
+/// its text, or none of the sign's own ([sign]). [height] is hers.
+({EdgeInsets room, bool fill, double height, bool mirror}) companionLayout(
   SceneCompanion companion,
   SignPhoto? photo,
   Size size, {
@@ -371,7 +496,7 @@ class _NextSignPicture extends ConsumerWidget {
 }) {
   final beside = EdgeInsets.only(left: size.width * companion.photoLeft);
   if (photo == null) {
-    return (room: beside, fill: false, height: size.height * companion.heightShare, mirror: false, badge: Alignment.topRight);
+    return (room: beside, fill: false, height: size.height * companion.heightShare, mirror: false);
   }
   var room = EdgeInsets.zero;
   var fullSize = false;
@@ -429,26 +554,7 @@ class _NextSignPicture extends ConsumerWidget {
     }
   }
 
-  final her = herAt(share, right);
-  Rect corner(Alignment c) => Rect.fromLTWH(
-        c.x < 0 ? _badgeInset : size.width - _badgeInset - _badgeSize.width,
-        c.y < 0 ? _badgeInset : size.height - _badgeInset - _badgeSize.height,
-        _badgeSize.width,
-        _badgeSize.height,
-      );
-  final corners = [Alignment.topRight, Alignment.topLeft, if (right) Alignment.bottomLeft else Alignment.bottomRight];
-  var badge = Alignment.topRight;
-  search:
-  for (final rects in [areas, signs]) {
-    for (final c in corners) {
-      final r = corner(c);
-      if (!r.overlaps(her) && !rects.any(r.overlaps)) {
-        badge = c;
-        break search;
-      }
-    }
-  }
-  return (room: room, fill: true, height: size.height * share, mirror: right, badge: badge);
+  return (room: room, fill: true, height: size.height * share, mirror: right);
 }
 
 /// The white question mark beside her head, placed by [SceneMark] in

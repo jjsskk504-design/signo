@@ -20,6 +20,7 @@ import '../models/word_entry.dart';
 import '../state/wordbook.dart';
 import '../ui/screens/community/login_page.dart';
 import '../ui/screens/community/new_post_page.dart';
+import '../ui/theme.dart';
 import '../ui/widgets/photo_quality_sheet.dart';
 import 'quality/capture_quality.dart';
 import 'quality/photo_quality.dart';
@@ -29,7 +30,7 @@ import 'scan_controller.dart';
 import 'sign_language.dart';
 import 'translation_card.dart';
 
-const _good = Color(0xFF22C55E), _warn = Color(0xFFFACC15), _bad = Color(0xFFEF4444);
+const _good = AppTheme.lime, _warn = Color(0xFFFACC15), _bad = Color(0xFFEF4444);
 
 Color _levelColor(GuidanceLevel l) => switch (l) {
       GuidanceLevel.good => _good,
@@ -182,134 +183,201 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
         label: Text(context.t('Choose a photo')),
       );
 
+  /// The zoom choices the camera allows: wide (below 1x) when it has it,
+  /// 1x and 2x.
+  List<double> get _zooms => [
+        if (_scan.minZoom < .95) _scan.minZoom,
+        1.0.clamp(_scan.minZoom, _scan.maxZoom),
+        if (_scan.maxZoom >= 2) 2.0,
+      ];
+
   Widget _cameraView(CameraController c) {
     final v = _scan.verdict;
     final issue = _scan.filter.shown ?? CaptureIssue.noSign;
     final confirm = _scan.filter.confirmation(DateTime.now());
     final level = confirm != null ? GuidanceLevel.good : issue.level;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Center(
-            child: CameraPreview(
-              c,
-              child: LayoutBuilder(builder: (context, box) {
-                final g = guideBox(box.maxWidth, box.maxHeight);
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: _scan.focusPointSupported
-                      ? (d) {
-                          final p = Offset(d.localPosition.dx / box.maxWidth, d.localPosition.dy / box.maxHeight);
-                          setState(() => _focusAt = d.localPosition);
-                          _scan.focusAt(p);
-                        }
-                      : null,
-                  child: Stack(children: [
-                    Positioned(
-                      left: g.left * box.maxWidth,
-                      top: g.top * box.maxHeight,
-                      width: g.width * box.maxWidth,
-                      height: g.height * box.maxHeight,
-                      child: CustomPaint(painter: _GuidePainter(_levelColor(issue.level))),
-                    ),
-                    if (v?.tilt != null)
-                      Positioned(
-                        left: box.maxWidth / 2 - 60,
-                        top: g.centerY * box.maxHeight,
-                        child: _Horizon(degrees: v!.tiltFromSensor ? -v.tilt! : v.tilt!),
-                      ),
-                    if (_focusAt != null)
-                      Positioned(
-                        left: _focusAt!.dx - 34,
-                        top: _focusAt!.dy - 34,
-                        child: _FocusRing(key: ValueKey(_focusAt)),
-                      ),
-                  ]),
-                );
-              }),
-            ),
-          ),
-        ),
-        // Top bar
-        Positioned(
-          left: 8,
-          right: 8,
-          top: 4,
-          child: Row(children: [
-            _RoundButton(icon: Icons.close, label: context.t('Close'), onTap: () => Navigator.of(context).pop()),
-            Expanded(
-              child: Text(context.t('Read a sign'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
-            ),
-            _scan.torchSupported
-                ? _RoundButton(
-                    icon: _scan.torchOn ? Icons.flashlight_on : Icons.flashlight_off,
-                    label: context.t('Flash'),
-                    onTap: _scan.toggleTorch)
-                : const SizedBox(width: 44),
-          ]),
-        ),
-        // Guidance: one message at a time (FR-CAM-08)
-        Positioned(
-          left: 24,
-          right: 24,
-          bottom: 150,
-          child: Center(
-            child: Semantics(
-              liveRegion: true,
-              child: _GuidancePill(
-                color: _levelColor(level),
-                bad: level == GuidanceLevel.bad,
-                title: context.t(confirm ?? issue.message),
-                detail: confirm != null
-                    ? null
-                    : issue == CaptureIssue.good
-                        ? [
-                            context.t('✓ In focus'),
-                            if ((_scan.layout?.glyphPx ?? 0) >= QualityThresholds.minGlyphPx) context.t('✓ Text size is good'),
-                          ].join(' · ')
-                        : (issue.detail == null ? null : context.t(issue.detail!)),
+    final zooms = _zooms;
+    // The preview at the camera's own shape, cropped to fill a rounded frame.
+    final preview = SizedBox(
+      width: 300,
+      height: 300 * c.value.aspectRatio,
+      child: CameraPreview(
+        c,
+        child: LayoutBuilder(builder: (context, box) {
+          final g = guideBox(box.maxWidth, box.maxHeight);
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: _scan.focusPointSupported
+                ? (d) {
+                    final p = Offset(d.localPosition.dx / box.maxWidth, d.localPosition.dy / box.maxHeight);
+                    setState(() => _focusAt = d.localPosition);
+                    _scan.focusAt(p);
+                  }
+                : null,
+            child: Stack(children: [
+              Positioned(
+                left: g.left * box.maxWidth,
+                top: g.top * box.maxHeight,
+                width: g.width * box.maxWidth,
+                height: g.height * box.maxHeight,
+                child: CustomPaint(painter: _GuidePainter(_levelColor(issue.level))),
               ),
-            ),
+              if (v?.tilt != null)
+                Positioned(
+                  left: box.maxWidth / 2 - 60,
+                  top: g.centerY * box.maxHeight,
+                  child: _Horizon(degrees: v!.tiltFromSensor ? -v.tilt! : v.tilt!),
+                ),
+              if (_focusAt != null)
+                Positioned(
+                  left: _focusAt!.dx - 34,
+                  top: _focusAt!.dy - 34,
+                  child: _FocusRing(key: ValueKey(_focusAt)),
+                ),
+            ]),
+          );
+        }),
+      ),
+    );
+    return Column(children: [
+      // Close and the flash.
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+        child: Row(children: [
+          _RoundButton(icon: Icons.close_rounded, label: context.t('Close'), onTap: () => Navigator.of(context).pop()),
+          const Spacer(),
+          _scan.torchSupported
+              ? _RoundButton(
+                  icon: _scan.torchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+                  label: context.t('Flash'),
+                  onTap: _scan.toggleTorch)
+              : const SizedBox(width: 48),
+        ]),
+      ),
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: Stack(fit: StackFit.expand, children: [
+              const ColoredBox(color: Color(0xFF111412)),
+              FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: preview),
+              // Guidance: one message at a time (FR-CAM-08), at the top.
+              Positioned(
+                left: 16,
+                right: 16,
+                top: 14,
+                child: Center(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: _GuidancePill(
+                      color: _levelColor(level),
+                      bad: level == GuidanceLevel.bad,
+                      title: context.t(confirm ?? issue.message),
+                      detail: confirm != null
+                          ? null
+                          : issue == CaptureIssue.good
+                              ? [
+                                  context.t('✓ In focus'),
+                                  if ((_scan.layout?.glyphPx ?? 0) >= QualityThresholds.minGlyphPx) context.t('✓ Text size is good'),
+                                ].join(' · ')
+                              : (issue.detail == null ? null : context.t(issue.detail!)),
+                    ),
+                  ),
+                ),
+              ),
+              if (zooms.length > 1)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 14,
+                  child: Center(child: _ZoomPicker(levels: zooms, current: _scan.zoom, onPick: _scan.setZoom)),
+                ),
+            ]),
           ),
         ),
-        // A photo from the gallery, beside the shutter.
-        Positioned(
-          left: 32,
-          bottom: 49,
-          child: _RoundButton(icon: Icons.photo_library_outlined, label: context.t('Choose a photo'), onTap: _scan.busy ? () {} : _pick),
-        ),
-        // Shutter: always enabled (FR-CAM-09)
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 32,
-          child: Center(
-            child: Semantics(
-              button: true,
-              label: context.t('Take photo'),
-              child: GestureDetector(
-                onTap: _scan.busy ? null : _shoot,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: 78,
-                  height: 78,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    border: Border.all(
-                        color: issue == CaptureIssue.good ? _good.withValues(alpha: .95) : _warn.withValues(alpha: .85),
-                        width: 5,
-                        strokeAlign: BorderSide.strokeAlignOutside),
-                  ),
-                  child: _scan.busy ? const Padding(padding: EdgeInsets.all(22), child: CircularProgressIndicator()) : null,
+      ),
+      // A photo from the gallery, the shutter, and the other camera.
+      Padding(
+        padding: const EdgeInsets.fromLTRB(32, 18, 32, 22),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          _RoundButton(icon: Icons.photo_library_outlined, label: context.t('Choose a photo'), onTap: _scan.busy ? () {} : _pick, size: 52),
+          // Shutter: always enabled (FR-CAM-09)
+          Semantics(
+            button: true,
+            label: context.t('Take photo'),
+            child: GestureDetector(
+              onTap: _scan.busy ? null : _shoot,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 84,
+                height: 84,
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: issue == CaptureIssue.good ? _good : _warn.withValues(alpha: .85), width: 4),
+                ),
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                  child: _scan.busy ? const Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator()) : null,
                 ),
               ),
             ),
           ),
-        ),
-      ],
+          _scan.canSwitch
+              ? _RoundButton(icon: Icons.cameraswitch_outlined, label: context.t('Switch camera'), onTap: _scan.switchCamera, size: 52)
+              : const SizedBox(width: 52),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// The zoom choices in a dark pill; the one in use reads "1x".
+class _ZoomPicker extends StatelessWidget {
+  const _ZoomPicker({required this.levels, required this.current, required this.onPick});
+
+  final List<double> levels;
+  final double current;
+  final ValueChanged<double> onPick;
+
+  static String _label(double z) => z == z.roundToDouble() ? '${z.round()}' : z.toStringAsFixed(1);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: ShapeDecoration(color: Colors.black.withValues(alpha: .55), shape: const StadiumBorder()),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        for (final z in levels)
+          Semantics(
+            button: true,
+            selected: (z - current).abs() < .05,
+            label: '${_label(z)}x',
+            child: GestureDetector(
+              onTap: () => onPick(z),
+              child: Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: (z - current).abs() < .05 ? Colors.white.withValues(alpha: .18) : Colors.transparent,
+                ),
+                child: ExcludeSemantics(
+                  child: Text(
+                    (z - current).abs() < .05 ? '${_label(z)}x' : _label(z),
+                    style: TextStyle(
+                      color: (z - current).abs() < .05 ? AppTheme.lime : Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ]),
     );
   }
 }
@@ -445,19 +513,27 @@ class _FocusRing extends StatelessWidget {
 }
 
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.label, required this.onTap});
+  const _RoundButton({required this.icon, required this.label, required this.onTap, this.size = 44});
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: label,
-      onPressed: onTap,
-      style: IconButton.styleFrom(backgroundColor: const Color(0x73000000), foregroundColor: Colors.white),
-      icon: Icon(icon),
+    return SizedBox.square(
+      dimension: size,
+      child: IconButton(
+        tooltip: label,
+        onPressed: onTap,
+        style: IconButton.styleFrom(
+          backgroundColor: const Color(0xFF1A1E1B),
+          foregroundColor: Colors.white,
+          side: BorderSide(color: Colors.white.withValues(alpha: .12)),
+        ),
+        icon: Icon(icon),
+      ),
     );
   }
 }

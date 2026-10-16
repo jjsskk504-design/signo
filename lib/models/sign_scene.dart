@@ -1,7 +1,7 @@
 /// A scene for the home card: the same woman looking at a card's sign where
 /// it hangs (assets/content/scenes.json, keyed by card id).
 class SignScene {
-  const SignScene({required this.asset, required this.width, required this.height, this.mark, this.badge});
+  const SignScene({required this.asset, required this.width, required this.height, this.mark});
 
   final String asset;
   final int width;
@@ -11,10 +11,6 @@ class SignScene {
   /// none), so its place and size can be tuned in the data.
   final SceneMark? mark;
 
-  /// The corner for the home card's streak badge (topLeft, bottomLeft or
-  /// bottomRight) where the usual top-right one would cover the sign.
-  final String? badge;
-
   double get aspectRatio => width / height;
 
   factory SignScene.fromJson(Map<String, dynamic> json) => SignScene(
@@ -22,7 +18,6 @@ class SignScene {
         width: json['width'] as int,
         height: json['height'] as int,
         mark: json['mark'] == null ? null : SceneMark.fromJson(json['mark'] as Map<String, dynamic>),
-        badge: json['badge'] as String?,
       );
 }
 

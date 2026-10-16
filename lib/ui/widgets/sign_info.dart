@@ -8,12 +8,16 @@ import '../../state/providers.dart';
 import '../../state/tts.dart';
 
 /// Reading, pronunciation, meaning, word-by-word breakdown and tip of a sign
-/// (FR-CARD-01~06). Shared by the card back and the sign detail page.
+/// (FR-CARD-01~06). Shared by the card back and the sign detail page, which
+/// shows the sign and its meaning its own way ([header] false).
 class SignInfo extends ConsumerWidget {
-  const SignInfo({super.key, required this.card, this.center = true});
+  const SignInfo({super.key, required this.card, this.center = true, this.header = true});
 
   final SignCard card;
   final bool center;
+
+  /// Whether to show the sign, its reading and meaning above the rest.
+  final bool header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,7 +34,8 @@ class SignInfo extends ConsumerWidget {
     return Column(
       crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
-        Row(
+        if (header) ...[
+          Row(
           mainAxisAlignment: center ? MainAxisAlignment.center : MainAxisAlignment.start,
           children: [
             Flexible(
@@ -61,6 +66,7 @@ class SignInfo extends ConsumerWidget {
               ? theme.textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant)
               : theme.textTheme.titleLarge,
         ),
+        ],
         if (showParts) ...[
           const SizedBox(height: 16),
           Wrap(

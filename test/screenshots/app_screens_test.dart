@@ -124,6 +124,12 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    Future<void> tab(String name) async {
+      await tester.tap(find.byKey(ValueKey('tab-$name')));
+      await tester.pumpAndSettle();
+    }
+
+    await tab('study');
     await tester.scrollUntilVisible(find.text('Getting Around'), 200);
     await tester.ensureVisible(find.text('Getting Around'));
     await tester.pumpAndSettle();
@@ -211,8 +217,10 @@ void main() {
 
     Navigator.of(tester.element(find.byType(Scaffold).first)).popUntil((r) => r.isFirst);
     await tester.pumpAndSettle();
+    await tab('home');
     await lang('ja');
     await shot(tester, '10_home_ja');
+    await tab('study');
     await tester.scrollUntilVisible(find.text('メニュー・注文'), 200);
     await tester.ensureVisible(find.text('メニュー・注文'));
     await tester.pumpAndSettle();
@@ -228,9 +236,11 @@ void main() {
 
     Navigator.of(tester.element(find.byType(Scaffold).first)).popUntil((r) => r.isFirst);
     await tester.pumpAndSettle();
+    await tab('home');
     await lang('vi');
     await shot(tester, '14_home_vi');
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tab('profile');
+    await tester.tap(find.byIcon(Icons.settings_outlined).first);
     await tester.pumpAndSettle();
     await shot(tester, '15_settings_vi');
     Navigator.of(tester.element(find.byType(Scaffold).first)).popUntil((r) => r.isFirst);
@@ -238,10 +248,13 @@ void main() {
 
     // New features, in Korean.
     await lang('ko');
+    await shot(tester, '36_profile');
+    await tab('home');
     final nav = Navigator.of(tester.element(find.byType(Scaffold).first));
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
     await tester.pumpAndSettle();
     await shot(tester, '20_home_mission');
+    await tab('study');
     await Scrollable.ensureVisible(tester.element(find.text('나의 간판 도감')), alignment: 0);
     await tester.pumpAndSettle();
     await shot(tester, '29_collection');
@@ -250,6 +263,7 @@ void main() {
     await shot(tester, '29b_collection_list');
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
     await tester.pumpAndSettle();
+    await tab('home');
 
     // Word book: a few signs saved and reviewed.
     final cards = container.read(allCardsProvider);

@@ -6,6 +6,7 @@ import '../../models/sign_card.dart';
 import '../../models/sign_photo.dart';
 import '../../scan/quality/frame_analyzer.dart' show NRect;
 import '../../state/providers.dart';
+import '../theme.dart';
 import '../screens/card_photo_page.dart';
 import 'photo_fill.dart';
 import 'sign_info.dart';
@@ -26,8 +27,8 @@ class CardFront extends ConsumerWidget {
   /// Room the study screen's own controls take at the top and bottom.
   final EdgeInsets insets;
 
-  /// Height of the photo analysis button and hint under the photo.
-  static const footer = 92.0;
+  /// Height of the photo analysis button over the bottom of the photo.
+  static const footer = 56.0;
 
   /// The least share of the photo's width (or height) kept when it is
   /// cropped to fill the screen, so a small photo is not blown up too far.
@@ -63,9 +64,10 @@ class CardFront extends ConsumerWidget {
               OutlinedButton.icon(
                 key: const ValueKey('explore-photo'),
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.black.withValues(alpha: .35),
+                  backgroundColor: Colors.black.withValues(alpha: .5),
                   foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: .45)),
+                  iconColor: AppTheme.lime,
+                  side: BorderSide(color: AppTheme.lime.withValues(alpha: .8), width: 1.4),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   minimumSize: const Size(0, 44),
                 ),
@@ -84,18 +86,6 @@ class CardFront extends ConsumerWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(card.romanization, style: theme.textTheme.titleMedium?.copyWith(color: Colors.white)),
               ),
-            const SizedBox(height: 8),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const Icon(Icons.lightbulb_outline, size: 17, color: Colors.white70),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  context.t('Can you read it? Tap to check'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
-                ),
-              ),
-            ]),
           ]),
         ),
       ]),

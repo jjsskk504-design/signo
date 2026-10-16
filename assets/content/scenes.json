@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Scenes for the home 'today's signs' card: the same woman looking at the card's sign where it hangs. Keyed by card id; a card without a scene shows its own sign photo. 'badge' (topLeft, bottomLeft or bottomRight) moves the streak badge off the sign where the top-right corner would cover it. 'mark' places the white question mark the app draws beside her head: x and y are its centre as shares of the picture's width and height, size its height as a share of the picture's height. Pictures must not have a question mark of their own. Prompts for missing scenes: node tool/scene_prompts.mjs → docs/scene_prompts.md.",
+  "note": "Scenes for the home 'today's signs' card: the same woman looking at the card's sign where it hangs. Keyed by card id; a card without a scene shows its own sign photo. 'mark' places the white question mark the app draws beside her head: x and y are its centre as shares of the picture's width and height, size its height as a share of the picture's height. Pictures must not have a question mark of their own. Prompts for missing scenes: node tool/scene_prompts.mjs → docs/scene_prompts.md.",
   "character": "The same woman in every scene: early 20s, brown hair tied in a loose messy bun with a few strands loose, dark charcoal knit sweater, black backpack over one shoulder, a smartphone in one hand, a finger of the other hand at her chin, looking up at the sign with a curious, slightly puzzled face. No question mark, speech bubble or other drawn marks in the picture: the app adds the question mark.",
   "companion": {
     "note": "The same woman cut out of the food-samgyeopsal scene, for cards without a scene: she stands at the card's bottom-left corner in front of the card's own sign photo. A photo that can fill the card (cropped a little, its text in view) does, and she is overHeightShare of the card's height, shrinking down to minHeightShare to keep clear of the photo's readable areas. A photo too tall to fill it moves right of photoLeft (a share of the card's width) and she is heightShare beside it; one too wide goes to the top with her below. mark is in shares of her picture.",
@@ -19,7 +19,6 @@
       "width": 1448,
       "height": 1086,
       "mark": { "x": 0.364, "y": 0.313, "size": 0.097 },
-      "badge": "topLeft",
       "setting": "Outside a pork-belly BBQ restaurant on a sunny city street, looking up at the 삼겹살 sign, with a 삼겹살 · 목살 · 항정살 menu board by the door."
     },
     "transit-jihacheol": {
@@ -34,7 +33,6 @@
       "width": 724,
       "height": 539,
       "mark": { "x": 0.432, "y": 0.435, "size": 0.132 },
-      "badge": "topLeft",
       "setting": "Outside a café on a sunny street, looking up at the 커피 sign, with a blackboard menu (아메리카노, 카페라떼, 바닐라라떼, 디저트) by the door."
     },
     "svc-pyeonuijeom": {

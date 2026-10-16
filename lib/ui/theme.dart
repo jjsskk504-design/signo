@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
 
-/// Design v2 (UI spec §2): one bold brand green, warm paper-grey background,
-/// white cards and pill-shaped controls. Only "what to do now" is green.
+/// Design v3: in dark mode a near-black page, charcoal cards and one lime
+/// accent for "what to do now" (lime buttons carry dark text); in light mode
+/// the same layout on warm paper-grey with the brand green.
 abstract final class AppTheme {
   static const brand = Color(0xFF0A9A00);
+
+  /// The dark design's lime, and the light and deep ends of its gradient on
+  /// the big buttons.
+  static const lime = Color(0xFFA6EE4B);
+  static const limeLight = Color(0xFFC4F77A);
+  static const limeDeep = Color(0xFF7FD12A);
+  static const onLime = Color(0xFF0E1A05);
+
+  /// The lime gradient of the main buttons in dark mode; the plain primary
+  /// colour in light mode.
+  static Gradient actionGradient(ColorScheme s) => s.brightness == Brightness.dark
+      ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [limeLight, lime, limeDeep])
+      : LinearGradient(colors: [s.primary, s.primary]);
   // Blue and orange: a pair people with colour-blindness still tell apart.
   // The two answers also differ by icon, word and side.
   static const known = Color(0xFF1E63D6);
@@ -39,10 +53,10 @@ abstract final class AppTheme {
 
   static const _dark = ColorScheme(
     brightness: Brightness.dark,
-    primary: Color(0xFF3CC43C),
-    onPrimary: Color(0xFF04210A),
-    primaryContainer: Color(0xFF183A16),
-    onPrimaryContainer: Color(0xFFCDEFC6),
+    primary: lime,
+    onPrimary: onLime,
+    primaryContainer: Color(0xFF1F2E12),
+    onPrimaryContainer: Color(0xFFD9F7B4),
     secondary: Color(0xFFA9C9A2),
     onSecondary: Color(0xFF102010),
     secondaryContainer: Color(0xFF252925),
@@ -53,16 +67,16 @@ abstract final class AppTheme {
     onTertiaryContainer: Color(0xFFFBE7B0),
     error: Color(0xFFFF6F6F),
     onError: Color(0xFF2B0000),
-    surface: Color(0xFF0F110F),
-    onSurface: Color(0xFFF2F4F1),
-    onSurfaceVariant: Color(0xFFA6ABA4),
-    surfaceContainerLowest: Color(0xFF1A1D1A),
-    surfaceContainerLow: Color(0xFF1A1D1A),
-    surfaceContainer: Color(0xFF1E211E),
-    surfaceContainerHigh: Color(0xFF252925),
-    surfaceContainerHighest: Color(0xFF2E332E),
-    outline: Color(0xFF6C726A),
-    outlineVariant: Color(0xFF353B34),
+    surface: Color(0xFF0A0C0B),
+    onSurface: Color(0xFFF3F5F2),
+    onSurfaceVariant: Color(0xFFA3A9A1),
+    surfaceContainerLowest: Color(0xFF151917),
+    surfaceContainerLow: Color(0xFF181C1A),
+    surfaceContainer: Color(0xFF1B201D),
+    surfaceContainerHigh: Color(0xFF232825),
+    surfaceContainerHighest: Color(0xFF2C322E),
+    outline: Color(0xFF69716A),
+    outlineVariant: Color(0xFF29302B),
   );
 
   static ThemeData light([String lang = 'en']) => _build(_light, lang);

@@ -101,7 +101,7 @@ class MissionCard extends ConsumerWidget {
             const SizedBox(height: 10),
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(value: min(1, s.today / StudyLog.missionGoal), minHeight: 10),
+              child: LinearProgressIndicator(value: min(1, s.today / StudyLog.missionGoal), minHeight: 8),
             ),
             const SizedBox(height: 12),
             Row(children: [
@@ -111,8 +111,7 @@ class MissionCard extends ConsumerWidget {
                   _Pill(icon: Icons.military_tech, color: scheme.primary, text: context.t('Lv {n}', {'n': s.level.number})),
                 ]),
               ),
-              Text(context.t('Record'), style: theme.textTheme.labelLarge?.copyWith(color: scheme.primary)),
-              Icon(Icons.chevron_right, color: scheme.primary),
+              Semantics(label: context.t('Record'), child: Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant)),
             ]),
           ]),
         ),

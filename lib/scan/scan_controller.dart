@@ -91,6 +91,13 @@ class ScanController extends ChangeNotifier {
   TextLayout? layout;
   bool torchOn = false;
   bool torchSupported = true;
+
+  /// The camera in use (back first), and whether there is another to turn to.
+  CameraLensDirection lens = CameraLensDirection.back;
+  bool canSwitch = false;
+
+  /// The zoom the camera allows, and the zoom now.
+  double minZoom = 1, maxZoom = 1, zoom = 1;
   bool busy = false;
   bool autoCapture = false; // FR-CAM-11: structure only, off by default
 
@@ -113,9 +120,11 @@ class ScanController extends ChangeNotifier {
         _set(ScanStatus.noCamera);
         return;
       }
-      final back = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
+      canSwitch = cams.map((c) => c.lensDirection).toSet().length > 1;
+      final cam = cams.firstWhere((c) => c.lensDirection == lens, orElse: () => cams.first);
+      lens = cam.lensDirection;
       final c = CameraController(
-        back,
+        cam,
         ResolutionPreset.high,
         enableAudio: false,
         imageFormatGroup: Platform.isAndroid ? ImageFormatGroup.nv21 : ImageFormatGroup.bgra8888,
@@ -127,7 +136,14 @@ class ScanController extends ChangeNotifier {
       try {
         await c.setFocusMode(FocusMode.auto);
       } catch (_) {}
-      _rotation = back.sensorOrientation; // portrait-locked back camera
+      try {
+        minZoom = await c.getMinZoomLevel();
+        maxZoom = await c.getMaxZoomLevel();
+      } catch (_) {
+        minZoom = maxZoom = 1;
+      }
+      zoom = 1.0.clamp(minZoom, maxZoom);
+      _rotation = cam.sensorOrientation; // portrait-locked
       motion.start(
         gyro: gyroscopeEventStream(samplingPeriod: SensorInterval.gameInterval).map((e) => [e.x, e.y, e.z]),
         accelerometer: accelerometerEventStream(samplingPeriod: SensorInterval.uiInterval).map((e) => [e.x, e.y, e.z]),
@@ -255,6 +271,34 @@ class ScanController extends ChangeNotifier {
       if (c.value.exposurePointSupported) await c.setExposurePoint(normalized);
       _sharpPeak = 0;
     } catch (_) {}
+  }
+
+  /// Turns to the other camera (front or back) and starts it.
+  Future<void> switchCamera() async {
+    if (busy || !canSwitch || _disposed) return;
+    busy = true;
+    notifyListeners();
+    await _stopStream();
+    motion.stop();
+    final old = camera;
+    camera = null;
+    _set(ScanStatus.starting);
+    await old?.dispose();
+    lens = lens == CameraLensDirection.back ? CameraLensDirection.front : CameraLensDirection.back;
+    torchOn = false;
+    busy = false;
+    if (!_disposed) await start();
+  }
+
+  /// Zooms to [level], within what the camera allows.
+  Future<void> setZoom(double level) async {
+    final c = camera;
+    if (c == null) return;
+    zoom = level.clamp(minZoom, maxZoom);
+    try {
+      await c.setZoomLevel(zoom);
+    } catch (_) {}
+    notifyListeners();
   }
 
   Future<void> toggleTorch() async {

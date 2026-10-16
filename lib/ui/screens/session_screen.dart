@@ -10,13 +10,12 @@ import '../../state/swipe_sound.dart';
 import '../../state/tts.dart';
 import '../../models/sign_card.dart';
 import '../theme.dart';
+import '../widgets/sign_collection.dart' show categoryLook;
 import '../widgets/card_faces.dart';
 import '../widgets/flip_card.dart';
 import '../widgets/swipe_deck.dart';
 import 'result_view.dart';
 
-const knownColor = AppTheme.known;
-const unknownColor = AppTheme.unknown;
 
 /// SCR-03: the swipe study screen. Shows [ResultView] once the queue is empty.
 class SessionScreen extends ConsumerStatefulWidget {
@@ -117,9 +116,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final deck = current == null ? null : decks.where((d) => d.id == current.deckId).firstOrNull;
     final short = MediaQuery.sizeOf(context).height < 700;
     final safe = MediaQuery.paddingOf(context);
-    // The photo runs under the top bar and the buttons; the cards keep their
-    // own content clear of both.
-    final insets = EdgeInsets.only(top: safe.top + _TopBar.height, bottom: safe.bottom + (short ? 92 : 108));
+    // The photo runs under the top bar and the answer panel; the cards keep
+    // their own content clear of both.
+    final insets = EdgeInsets.only(top: safe.top + _TopBar.height, bottom: safe.bottom + _AnswerPanel.heightFor(short) + 18);
 
     return Theme(
       data: AppTheme.study(lang),
@@ -171,18 +170,18 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                       done: answered,
                       total: total,
                       category: deck == null ? '' : localized(deck.title, lang),
+                      categoryIcon: categoryLook[deck?.id]?.$1 ?? Icons.photo_camera_rounded,
                       replay: replay,
                       known: known,
                       onClose: () => Navigator.of(context).pop(),
                     ),
                   ),
                   Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: safe.bottom + (short ? 10 : 16),
-                    child: _AnswerButtons(
+                    left: 14,
+                    right: 14,
+                    bottom: safe.bottom + 12,
+                    child: _AnswerPanel(
                       short: short,
-                      side: 16,
                       onReplay: _deck.dontKnow,
                       onFlip: _deck.flip,
                       onKnown: () => _deck.swipe(known: true),
@@ -198,26 +197,28 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   }
 }
 
-/// Over the top of the photo: close, a thin progress bar and the count, the
-/// sign's category, and two badges at the screen's edges counting this
-/// session's Replays (left, like its button: Replay answers and swipes back
-/// to the previous card) and Know its (right).
+/// Over the top of the photo: close, a lime progress bar and the count, the
+/// sign's category as a chip, and two badges at the screen's edges counting
+/// this session's Replays (left, like its button: Replay answers and swipes
+/// back to the previous card) and Know its (right).
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.done,
     required this.total,
     required this.category,
+    required this.categoryIcon,
     required this.replay,
     required this.known,
     required this.onClose,
   });
 
   /// Height below the status bar.
-  static const height = 112.0;
+  static const height = 134.0;
 
   final int done;
   final int total;
   final String category;
+  final IconData categoryIcon;
   final int replay;
   final int known;
   final VoidCallback onClose;
@@ -231,48 +232,70 @@ class _TopBar extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            IconButton(
-              tooltip: context.t('End session'),
-              icon: const Icon(Icons.close, color: Colors.white, size: 26, shadows: shadow),
-              onPressed: onClose,
-            ),
-            Expanded(
-              child: _PassThrough(
-                child: Semantics(
-                  container: true,
-                  label: context.t('{done} of {total} cards', {'done': done, 'total': total}),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      value: total == 0 ? 0 : (done / total).clamp(0.0, 1.0),
-                      minHeight: 4,
-                      color: Colors.white,
-                      backgroundColor: Colors.white.withValues(alpha: .28),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 16, 0),
+            child: Row(children: [
+              IconButton(
+                tooltip: context.t('End session'),
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black.withValues(alpha: .45),
+                  side: BorderSide(color: Colors.white.withValues(alpha: .14)),
+                ),
+                icon: const Icon(Icons.close_rounded, color: Colors.white, size: 24),
+                onPressed: onClose,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _PassThrough(
+                  child: Semantics(
+                    container: true,
+                    label: context.t('{done} of {total} cards', {'done': done, 'total': total}),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                        value: total == 0 ? 0 : (done / total).clamp(0.0, 1.0),
+                        minHeight: 7,
+                        color: AppTheme.lime,
+                        backgroundColor: Colors.white.withValues(alpha: .22),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
-            ExcludeSemantics(
-              child: Text('$done/$total',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    shadows: shadow,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  )),
-            ),
-            const SizedBox(width: 16),
-          ]),
+              const SizedBox(width: 12),
+              ExcludeSemantics(
+                child: Text('$done/$total',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      shadows: shadow,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    )),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 6),
           _PassThrough(
-            child: Text(
-              category,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelMedium?.copyWith(color: Colors.white.withValues(alpha: .85), shadows: shadow),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(10, 5, 14, 5),
+                decoration: ShapeDecoration(
+                  color: Colors.black.withValues(alpha: .5),
+                  shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: .16))),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(categoryIcon, size: 16, color: AppTheme.lime),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ]),
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -280,16 +303,14 @@ class _TopBar extends StatelessWidget {
             child: Row(children: [
               _CountBadge(
                 left: true,
-                color: unknownColor,
-                icon: Icons.replay,
+                icon: Icons.replay_rounded,
                 count: replay,
                 label: context.t('Replay: {n}', {'n': replay}),
               ),
               const Spacer(),
               _CountBadge(
                 left: false,
-                color: knownColor,
-                icon: Icons.check,
+                icon: Icons.check_rounded,
                 count: known,
                 label: context.t('Know it: {n}', {'n': known}),
               ),
@@ -315,12 +336,12 @@ class _RenderPassThrough extends RenderProxyBox {
   bool hitTest(BoxHitTestResult result, {required Offset position}) => false;
 }
 
-/// A count sticking out from the left or right edge of the screen.
+/// A count sticking out from the left or right edge of the screen: Replays
+/// on dark glass at the left, Know its in lime at the right.
 class _CountBadge extends StatelessWidget {
-  const _CountBadge({required this.left, required this.color, required this.icon, required this.count, required this.label});
+  const _CountBadge({required this.left, required this.icon, required this.count, required this.label});
 
   final bool left;
-  final Color color;
   final IconData icon;
   final int count;
   final String label;
@@ -328,13 +349,14 @@ class _CountBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const round = Radius.circular(99);
+    final fg = left ? Colors.white : AppTheme.onLime;
     final number = Text('$count',
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-          color: Colors.white,
+          color: fg,
           fontWeight: FontWeight.w800,
           fontFeatures: const [FontFeature.tabularFigures()],
         ));
-    final mark = Icon(icon, size: 17, color: Colors.white);
+    final mark = Icon(icon, size: 17, color: left ? AppTheme.lime : fg);
     return Semantics(
       container: true,
       label: label,
@@ -342,7 +364,8 @@ class _CountBadge extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.fromLTRB(left ? 12 : 14, 6, left ? 14 : 12, 6),
         decoration: BoxDecoration(
-          color: color,
+          color: left ? Colors.black.withValues(alpha: .55) : AppTheme.lime,
+          border: left ? Border.all(color: Colors.white.withValues(alpha: .14)) : null,
           borderRadius: left ? const BorderRadius.horizontal(right: round) : const BorderRadius.horizontal(left: round),
           boxShadow: const [BoxShadow(color: Color(0x4D000000), blurRadius: 8, offset: Offset(0, 2))],
         ),
@@ -355,98 +378,131 @@ class _CountBadge extends StatelessWidget {
   }
 }
 
-/// FR-SWP-06 / NFR-UX-01: the answers are buttons too: Replay (don't know
-/// yet: the card comes back at the end) on the left and O (know it, like a
-/// left swipe) on the right, with the flip between. NFR-UX-04: colour plus
-/// mark plus text.
-class _AnswerButtons extends StatelessWidget {
-  const _AnswerButtons({required this.short, required this.side, required this.onReplay, required this.onFlip, required this.onKnown});
+/// FR-SWP-06 / NFR-UX-01: the answers are buttons too, in a dark panel that
+/// asks whether the sign was remembered: Replay (not yet: the card comes back
+/// at the end) on the left, Know it (like a left swipe) in lime on the right,
+/// and the answer (the flip) between. NFR-UX-04: colour plus mark plus text.
+class _AnswerPanel extends StatelessWidget {
+  const _AnswerPanel({required this.short, required this.onReplay, required this.onFlip, required this.onKnown});
 
   /// A short screen: slightly smaller buttons.
   final bool short;
-
-  /// Left and right margin, the same as the card's.
-  final double side;
   final VoidCallback onReplay;
   final VoidCallback onFlip;
   final VoidCallback onKnown;
 
+  static double _buttons(bool short) => short ? 70 : 84;
+
+  /// The panel's height, for the cards to keep their content above it.
+  static double heightFor(bool short) => _buttons(short) + 64;
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final size = short ? 58.0 : 66.0;
-    // The flip button is a step smaller than the two answers, level with them.
-    final flip = size - 16;
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: side),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _RoundAnswer(color: unknownColor, size: size, icon: Icons.replay, label: context.t('Replay'), onPressed: onReplay),
-          Padding(
-            padding: EdgeInsets.only(top: (size - flip) / 2),
-            child: SizedBox.square(
-              dimension: flip,
-              child: IconButton.outlined(
-                tooltip: context.t('Flip card'),
-                iconSize: 22,
-                padding: EdgeInsets.zero,
-                style: IconButton.styleFrom(
-                  foregroundColor: scheme.onSurface,
-                  side: BorderSide(color: scheme.outline.withValues(alpha: .7), width: 1.2),
-                ),
-                icon: const Icon(Icons.flip),
-                onPressed: onFlip,
-              ),
+    final theme = Theme.of(context);
+    return Container(
+      height: heightFor(short),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      decoration: BoxDecoration(
+        color: const Color(0xE60E110F),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: Colors.white.withValues(alpha: .08)),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 8))],
+      ),
+      child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Icon(Icons.psychology_rounded, size: 20, color: AppTheme.lime),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              context.t('Did you remember this sign?'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
             ),
           ),
-          _RoundAnswer(color: knownColor, size: size, icon: Icons.circle_outlined, label: context.t('Know it'), onPressed: onKnown),
-        ],
-      ),
+        ]),
+        const Spacer(),
+        SizedBox(
+          height: _buttons(short),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(child: _PanelAnswer(lime: false, label: context.t('Replay'), onTap: onReplay)),
+            const SizedBox(width: 10),
+            Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              SizedBox.square(
+                dimension: short ? 46 : 52,
+                child: IconButton.outlined(
+                  tooltip: context.t('Flip card'),
+                  padding: EdgeInsets.zero,
+                  style: IconButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: Colors.white.withValues(alpha: .06),
+                    side: BorderSide(color: Colors.white.withValues(alpha: .22), width: 1.2),
+                  ),
+                  icon: const Icon(Icons.fact_check_outlined, size: 22),
+                  onPressed: onFlip,
+                ),
+              ),
+              const SizedBox(height: 4),
+              ExcludeSemantics(
+                child: Text(context.t('Show answer'),
+                    style: theme.textTheme.labelSmall?.copyWith(color: Colors.white.withValues(alpha: .7), fontWeight: FontWeight.w600)),
+              ),
+            ]),
+            const SizedBox(width: 10),
+            Expanded(child: _PanelAnswer(lime: true, label: context.t('Know it'), onTap: onKnown)),
+          ]),
+        ),
+      ]),
     );
   }
 }
 
-/// A round answer button with its mark (replay or O) and a small label under it;
-/// the label answers too.
-class _RoundAnswer extends StatelessWidget {
-  const _RoundAnswer({required this.color, required this.size, required this.icon, required this.label, required this.onPressed});
+/// A tall answer button: Replay outlined in lime, Know it filled with lime.
+class _PanelAnswer extends StatelessWidget {
+  const _PanelAnswer({required this.lime, required this.label, required this.onTap});
 
-  final Color color;
-  final double size;
-  final IconData icon;
+  final bool lime;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return MergeSemantics(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox.square(
-          dimension: size,
-          child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: color,
-              foregroundColor: Colors.white,
-              shape: const CircleBorder(),
-              padding: EdgeInsets.zero,
-              elevation: 3,
-              shadowColor: Colors.black54,
+    final radius = BorderRadius.circular(22);
+    final mark = lime
+        ? Container(
+            width: 30,
+            height: 30,
+            decoration: const BoxDecoration(color: AppTheme.onLime, shape: BoxShape.circle),
+            child: const Icon(Icons.check_rounded, size: 20, color: AppTheme.lime),
+          )
+        : const Icon(Icons.replay_rounded, size: 28, color: AppTheme.lime);
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: lime ? AppTheme.actionGradient(Theme.of(context).colorScheme) : null,
+          color: lime ? null : Colors.black.withValues(alpha: .35),
+          borderRadius: radius,
+          border: lime ? null : Border.all(color: AppTheme.lime.withValues(alpha: .7), width: 1.4),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            mark,
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: lime ? AppTheme.onLime : Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
             ),
-            onPressed: onPressed,
-            child: Icon(icon, size: size * .5, weight: 700),
-          ),
+          ]),
         ),
-        const SizedBox(height: 6),
-        GestureDetector(
-          onTap: onPressed,
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white.withValues(alpha: .85), fontWeight: FontWeight.w600),
-          ),
-        ),
-      ]),
+      ),
     );
   }
 }

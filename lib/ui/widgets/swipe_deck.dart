@@ -356,8 +356,8 @@ class _Stamp extends StatelessWidget {
   final bool known;
   final double opacity;
 
-  static const knownColor = AppTheme.known;
-  static const unknownColor = AppTheme.unknown;
+  static const knownColor = AppTheme.lime;
+  static const unknownColor = Colors.white;
 
   @override
   Widget build(BuildContext context) {
@@ -374,7 +374,7 @@ class _Stamp extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: Colors.black.withValues(alpha: 0.6),
                 border: Border.all(color: color, width: 4),
                 borderRadius: BorderRadius.circular(10),
               ),

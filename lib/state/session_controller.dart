@@ -125,6 +125,15 @@ class SessionController extends Notifier<SessionState?> {
     return true;
   }
 
+  /// Starts a session over exactly [cards], in this order ("Study this word"
+  /// on a sign's own page).
+  bool startWith(List<SignCard> cards) {
+    if (cards.isEmpty) return false;
+    ref.read(progressProvider.notifier).todayCounts(); // rolls the day over
+    state = SessionState(queue: [...cards], results: const [], plannedCount: cards.length, requeuedIds: const {});
+    return true;
+  }
+
   /// Starts an extra session with new cards, ignoring today's new-card limit
   /// ("더 학습하기" on the done screen).
   bool startExtra({Set<String>? deckIds}) {

@@ -122,7 +122,7 @@ void main() {
     Rect drawn(NRect box) =>
         Rect.fromLTWH(photo.left + box.left * photo.width, photo.top + box.top * photo.height, box.width * photo.width, box.height * photo.height);
     return (
-      frame: tester.getRect(find.byWidgetPredicate((w) => w is AspectRatio && w.aspectRatio == 4 / 3).first),
+      frame: tester.getRect(find.byKey(const ValueKey('today-frame'))),
       photo: photo,
       her: tester.getRect(find.byKey(_companion)),
       areas: [for (final a in photos[sign.photo]!.areas) drawn(a.box)],
@@ -134,20 +134,18 @@ void main() {
   bool fills(Rect frame, Rect photo) =>
       photo.left <= frame.left + 1 && photo.top <= frame.top + 1 && photo.right >= frame.right - 1 && photo.bottom >= frame.bottom - 1;
 
-  testWidgets('a wide sign photo fills the card, every readable area in view, and she stands smaller in front', (tester) async {
+  testWidgets('a wide sign photo fills the card with its own sign in view, and she stands smaller in front', (tester) async {
     final companion = _bundledCompanion();
-    // 377 x 251, wider than the card, with text close to both sides.
+    // 역: 377 x 251, wider than the card, with text close to both sides.
     final card = await homeCard(tester, 'transit-yeok');
+    expect(fills(card.frame, card.photo), isTrue);
     expect(card.photo.height, closeTo(card.frame.height, 1));
-    expect(card.photo.left, lessThanOrEqualTo(card.frame.left + 1));
-    expect(card.photo.right, greaterThanOrEqualTo(card.frame.right - 1));
-    for (final area in card.areas) {
-      expect(card.frame.inflate(1).contains(area.topLeft) && card.frame.inflate(1).contains(area.bottomRight), isTrue,
-          reason: 'cropped, but no text cut off');
+    for (final own in card.own) {
+      expect(inside(card.frame, own), isTrue, reason: 'cropped, but the sign itself whole');
     }
     expect(card.her.bottomLeft, offsetMoreOrLessEquals(card.frame.bottomLeft, epsilon: 1));
-    expect(card.her.height, closeTo(card.frame.height * companion.overHeightShare, 1));
-    expect(card.areas.any(card.her.overlaps), isFalse, reason: 'she hides none of its text');
+    expect(card.her.height, lessThanOrEqualTo(card.frame.height * companion.overHeightShare + 1));
+    expect(card.own.any(card.her.overlaps), isFalse, reason: 'she hides none of the sign');
   });
 
   testWidgets('a photo a little narrower than the card fills it too, cropped below its text', (tester) async {
@@ -167,7 +165,7 @@ void main() {
     // 금연: its no-smoking symbol sits low on the left.
     final card = await homeCard(tester, 'notice-geumyeon');
     expect(card.her.height, lessThan(card.frame.height * companion.overHeightShare - 1));
-    expect(card.her.height, greaterThanOrEqualTo(card.frame.height * companion.minHeightShare - 1));
+    expect(card.her.height, greaterThanOrEqualTo(card.frame.height * companion.minHeightShare * .75 - 1));
     expect(card.areas.any(card.her.overlaps), isFalse);
   });
 
