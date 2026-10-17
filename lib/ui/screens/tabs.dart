@@ -99,14 +99,14 @@ class ProfileTab extends ConsumerWidget {
                   ),
                 ]),
                 const SizedBox(height: 18),
-                _Identity(level: s.level.number, xp: s.totalXp),
+                _Identity(level: s.level.number, xp: s.totalXp, nextAt: Level.startOf(s.level.number + 1)),
                 const SizedBox(height: 20),
                 _ProfileMission(stats: s, onTap: () => open(const ProgressPage())),
                 const SizedBox(height: 14),
                 _ProfileLink(
                   key: const ValueKey('profile-record'),
-                  icon: Icons.insights_rounded,
-                  art: Icons.bar_chart_rounded,
+                  icon: Icons.bar_chart_rounded,
+                  art: Icons.signal_cellular_alt_rounded,
                   title: context.t('My record'),
                   subtitle: context.t('See how your study is going so far.'),
                   onTap: () => open(const ProgressPage()),
@@ -147,12 +147,15 @@ String _grade(BuildContext context, int level) => context.t(switch (level) {
     });
 
 /// The learner: a glowing ring with the avatar, the level with its grade,
-/// and the total XP.
+/// the total XP and a bar towards the next level.
 class _Identity extends StatelessWidget {
-  const _Identity({required this.level, required this.xp});
+  const _Identity({required this.level, required this.xp, required this.nextAt});
 
   final int level;
   final int xp;
+
+  /// The total XP the next level starts at.
+  final int nextAt;
 
   @override
   Widget build(BuildContext context) {
@@ -186,10 +189,60 @@ class _Identity extends StatelessWidget {
             ),
           ]),
           const SizedBox(height: 4),
-          Text(context.t('{n} XP', {'n': xp}), style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant)),
+          // The XP, and on the right the level with what the next one needs.
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(context.t('{n} XP', {'n': xp}), style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text(context.t('Lv {n}', {'n': level}), style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(context.t('Next level in {n} XP', {'n': nextAt - xp}),
+                      maxLines: 1, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                ),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          _LimeBar(value: nextAt == 0 ? 0 : xp / nextAt, height: 10),
+          const SizedBox(height: 6),
+          Text('$xp / $nextAt XP', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
         ]),
       ),
     ]);
+  }
+}
+
+/// A rounded bar filled in the lime gradient (the primary colour in light
+/// mode).
+class _LimeBar extends StatelessWidget {
+  const _LimeBar({required this.value, this.height = 12});
+
+  final double value;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    return Container(
+      height: height,
+      decoration: BoxDecoration(color: scheme.onSurface.withValues(alpha: .1), borderRadius: BorderRadius.circular(99)),
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: value.clamp(0.0, 1.0),
+        heightFactor: 1,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: dark ? const [AppTheme.limeDeep, AppTheme.lime] : [scheme.primary, scheme.primary]),
+            borderRadius: BorderRadius.circular(99),
+            boxShadow: [if (dark) BoxShadow(color: scheme.primary.withValues(alpha: .35), blurRadius: 8)],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -248,19 +301,22 @@ class _ProfileMission extends StatelessWidget {
           borderRadius: radius,
           onTap: onTap,
           child: Stack(children: [
-            // A faint target behind the count.
-            if (!narrow)
-              Positioned(
-              right: 84,
-              top: 6,
-              child: Icon(Icons.track_changes_rounded, size: 92, color: scheme.primary.withValues(alpha: .1)),
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(stats.missionDone ? '🎉' : '🎯', style: const TextStyle(fontSize: 32, height: 1.2)),
-                  const SizedBox(width: 12),
+                  Container(
+                    width: 58,
+                    height: 58,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: scheme.onSurface.withValues(alpha: .06),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: scheme.onSurface.withValues(alpha: .1)),
+                    ),
+                    child: Text(stats.missionDone ? '🎉' : '🎯', style: const TextStyle(fontSize: 32, height: 1.1)),
+                  ),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(
@@ -281,23 +337,10 @@ class _ProfileMission extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       )),
+                  if (!narrow) ...[const SizedBox(width: 10), _Chevron()],
                 ]),
                 const SizedBox(height: 16),
-                Container(
-                  height: 12,
-                  decoration: BoxDecoration(color: scheme.onSurface.withValues(alpha: .1), borderRadius: BorderRadius.circular(99)),
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: today / goal,
-                    heightFactor: 1,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: dark ? const [AppTheme.limeDeep, AppTheme.lime] : [scheme.primary, scheme.primary]),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                    ),
-                  ),
-                ),
+                _LimeBar(value: today / goal),
                 const SizedBox(height: 16),
                 IntrinsicHeight(
                   child: Row(children: [
@@ -408,7 +451,16 @@ class _ProfileLink extends StatelessWidget {
               right: 62,
               top: 0,
               bottom: 0,
-              child: Icon(art, size: 72, color: scheme.primary.withValues(alpha: .14)),
+              child: ShaderMask(
+                // The picture in a lime gradient, brighter at the top.
+                shaderCallback: (r) => LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [scheme.primary.withValues(alpha: .75), scheme.primary.withValues(alpha: .18)],
+                ).createShader(r),
+                blendMode: BlendMode.srcIn,
+                child: Icon(art, size: 78, color: Colors.white),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
@@ -417,8 +469,13 @@ class _ProfileLink extends StatelessWidget {
                   width: 62,
                   height: 62,
                   decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: .14),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [scheme.primary.withValues(alpha: .22), scheme.primary.withValues(alpha: .08)],
+                    ),
                     borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: scheme.primary.withValues(alpha: .25)),
                   ),
                   child: Icon(icon, color: scheme.primary, size: 32),
                 ),
