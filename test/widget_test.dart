@@ -155,6 +155,39 @@ void main() {
     expect(lit.color, flame);
   });
 
+  testWidgets('the home figures and recommended categories: real numbers, and each opens its page', (tester) async {
+    await pumpApp(tester);
+    expect(find.text("Today's goal"), findsOneWidget);
+    expect(find.text('0/20'), findsOneWidget);
+    expect(find.text('Lv 1'), findsWidgets);
+    expect(find.text('Recommended categories'), findsOneWidget);
+
+    // A category card opens that category.
+    await tester.ensureVisible(find.byKey(const ValueKey('recommended-food')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('recommended-food')));
+    await tester.pumpAndSettle();
+    expect(find.text('Study this deck'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // See all goes to the study tab.
+    await tester.ensureVisible(find.byKey(const ValueKey('categories-see-all')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('categories-see-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('My sign collection'), findsOneWidget);
+
+    // Signs collected opens the collected list.
+    await tester.tap(find.byKey(const ValueKey('tab-home')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('stat-collected')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('stat-collected')));
+    await tester.pumpAndSettle();
+    expect(find.text('My collected signs'), findsOneWidget);
+  });
+
   testWidgets('a short drag snaps back without answering', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Start swiping'));

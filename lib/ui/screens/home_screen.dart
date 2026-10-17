@@ -13,7 +13,7 @@ import '../../scan/quality/frame_analyzer.dart' show NRect;
 import '../../state/session_controller.dart';
 import '../theme.dart';
 import 'card_detail_page.dart';
-import 'progress_page.dart';
+import 'home_stats.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
 import 'tabs.dart';
@@ -51,7 +51,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: IndexedStack(
         index: _tab < _camera ? _tab : _tab - 1,
         children: [
-          _HomeTab(onProfile: () => _go(4)),
+          _HomeTab(onProfile: () => _go(4), onStudy: () => _go(1)),
           const StudyTab(),
           const WordbookPage(),
           const ProfileTab(),
@@ -108,12 +108,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 /// The home tab (FR-PRG-01): the app's name, today's sign with the woman
-/// looking at it, the camera and swipe study as two big actions, and the
-/// daily mission.
+/// looking at it, today's goal, streak, level and signs collected, the
+/// camera and swipe study as two big actions, and categories to study next.
 class _HomeTab extends ConsumerWidget {
-  const _HomeTab({required this.onProfile});
+  const _HomeTab({required this.onProfile, required this.onStudy});
 
   final VoidCallback onProfile;
+
+  /// Opens the study tab ("see all" categories).
+  final VoidCallback onStudy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -127,7 +130,7 @@ class _HomeTab extends ConsumerWidget {
         child: decks.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(child: Text('${context.t('Could not load signs.')}\n$e', textAlign: TextAlign.center)),
-          data: (_) => Center(
+          data: (decks) => Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
@@ -136,10 +139,12 @@ class _HomeTab extends ConsumerWidget {
                   _Header(onProfile: onProfile),
                   const SizedBox(height: 16),
                   const _TodayCard(),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
+                  const HomeFigures(),
+                  const SizedBox(height: 12),
                   const _HomeActions(),
-                  const SizedBox(height: 14),
-                  const MissionCard(),
+                  const SizedBox(height: 22),
+                  RecommendedCategories(decks: decks, onSeeAll: onStudy),
                 ],
               ),
             ),
