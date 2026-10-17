@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/strings.dart';
+import '../../domain/study_log.dart';
 import '../../state/providers.dart';
 import '../theme.dart';
 import '../widgets/sign_collection.dart';
@@ -59,8 +60,9 @@ class StudyTab extends ConsumerWidget {
   }
 }
 
-/// The profile tab: level and today's mission, then the study record, the
-/// community and the settings.
+/// The profile tab: the learner's level, grade and XP, today's mission with
+/// the streak and how far the next level is, then the study record, the
+/// community and the settings as cards.
 class ProfileTab extends ConsumerWidget {
   const ProfileTab({super.key});
 
@@ -71,69 +73,368 @@ class ProfileTab extends ConsumerWidget {
     final scheme = theme.colorScheme;
     void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.t('Profile')),
-        actions: [
-          IconButton(
-            tooltip: context.t('Settings'),
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => showSettingsSheet(context),
-          ),
-        ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
-            Row(children: [
-              CircleAvatar(
-                radius: 32,
-                backgroundColor: scheme.primaryContainer,
-                child: Icon(Icons.person_rounded, size: 36, color: scheme.primary),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(context.t('Level {n}', {'n': s.level.number}), style: theme.textTheme.headlineSmall),
-                  const SizedBox(height: 2),
-                  Text(context.t('{n} XP', {'n': s.totalXp}), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+      backgroundColor: Colors.transparent,
+      body: DecoratedBox(
+        decoration: AppTheme.page(scheme),
+        child: SafeArea(
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              // Room under the last card for the tab bar.
+              child: ListView(padding: const EdgeInsets.fromLTRB(16, 10, 16, 110), children: [
+                Row(children: [
+                  Expanded(child: Text(context.t('Profile'), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900))),
+                  SizedBox.square(
+                    dimension: 48,
+                    child: IconButton(
+                      tooltip: context.t('Settings'),
+                      style: IconButton.styleFrom(
+                        backgroundColor: scheme.onSurface.withValues(alpha: .04),
+                        side: BorderSide(color: scheme.onSurface.withValues(alpha: .15)),
+                      ),
+                      icon: const Icon(Icons.settings_outlined),
+                      onPressed: () => showSettingsSheet(context),
+                    ),
+                  ),
                 ]),
-              ),
-            ]),
-            const SizedBox(height: 18),
-            const MissionCard(),
-            const SizedBox(height: 18),
-            _ProfileLink(icon: Icons.insights_rounded, title: context.t('My record'), onTap: () => open(const ProgressPage())),
-            _ProfileLink(icon: Icons.groups_outlined, title: context.t('Community'), onTap: () => open(const CommunityPage())),
-            _ProfileLink(icon: Icons.settings_outlined, title: context.t('Settings'), onTap: () => showSettingsSheet(context)),
-          ]),
+                const SizedBox(height: 18),
+                _Identity(level: s.level.number, xp: s.totalXp),
+                const SizedBox(height: 20),
+                _ProfileMission(stats: s, onTap: () => open(const ProgressPage())),
+                const SizedBox(height: 14),
+                _ProfileLink(
+                  key: const ValueKey('profile-record'),
+                  icon: Icons.insights_rounded,
+                  art: Icons.bar_chart_rounded,
+                  title: context.t('My record'),
+                  subtitle: context.t('See how your study is going so far.'),
+                  onTap: () => open(const ProgressPage()),
+                ),
+                const SizedBox(height: 12),
+                _ProfileLink(
+                  key: const ValueKey('profile-community'),
+                  icon: Icons.groups_rounded,
+                  art: Icons.forum_rounded,
+                  title: context.t('Community'),
+                  subtitle: context.t('Share signs with other learners.'),
+                  onTap: () => open(const CommunityPage()),
+                ),
+                const SizedBox(height: 12),
+                _ProfileLink(
+                  key: const ValueKey('profile-settings'),
+                  icon: Icons.settings_rounded,
+                  art: Icons.settings_rounded,
+                  title: context.t('Settings'),
+                  subtitle: context.t('Manage how the app works.'),
+                  onTap: () => showSettingsSheet(context),
+                ),
+              ]),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _ProfileLink extends StatelessWidget {
-  const _ProfileLink({required this.icon, required this.title, required this.onTap});
+/// A grade for the level, so the level reads as a stage of learning.
+String _grade(BuildContext context, int level) => context.t(switch (level) {
+      <= 2 => 'Beginner',
+      <= 5 => 'Growing learner',
+      <= 9 => 'Skilled reader',
+      _ => 'Sign master',
+    });
 
-  final IconData icon;
-  final String title;
+/// The learner: a glowing ring with the avatar, the level with its grade,
+/// and the total XP.
+class _Identity extends StatelessWidget {
+  const _Identity({required this.level, required this.xp});
+
+  final int level;
+  final int xp;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Row(children: [
+      Container(
+        width: 96,
+        height: 96,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: scheme.primary.withValues(alpha: .08),
+          border: Border.all(color: scheme.primary, width: 2.5),
+          boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: .3), blurRadius: 22)],
+        ),
+        child: Icon(Icons.person_rounded, size: 54, color: scheme.primary),
+      ),
+      const SizedBox(width: 18),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(context.t('Level {n}', {'n': level}), style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, height: 1.2)),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: ShapeDecoration(
+                color: scheme.primary.withValues(alpha: .1),
+                shape: StadiumBorder(side: BorderSide(color: scheme.primary.withValues(alpha: .7), width: 1.3)),
+              ),
+              child: Text(_grade(context, level),
+                  style: theme.textTheme.labelMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800, height: 1.3)),
+            ),
+          ]),
+          const SizedBox(height: 4),
+          Text(context.t('{n} XP', {'n': xp}), style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant)),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Today's mission as the big card: the goal and a line, the day's count
+/// over the goal, a lime bar, then the streak and the level with the XP
+/// still needed for the next one. Opens the study record.
+class _ProfileMission extends StatelessWidget {
+  const _ProfileMission({required this.stats, required this.onTap});
+
+  final MissionStats stats;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    const goal = StudyLog.missionGoal;
+    final today = stats.today.clamp(0, goal);
+    final level = stats.level;
+    final radius = BorderRadius.circular(26);
+    Widget bubble(IconData icon, Color color) => Container(
+          width: MediaQuery.sizeOf(context).width < 440 ? 38 : 46,
+          height: MediaQuery.sizeOf(context).width < 440 ? 38 : 46,
+          decoration: BoxDecoration(color: color.withValues(alpha: .15), borderRadius: BorderRadius.circular(14)),
+          child: Icon(icon, color: color, size: 26),
+        );
+    final lit = stats.today > 0;
+    // A phone: no picture behind the count and no chevron in the bottom row
+    // (the whole card opens the record), so the words keep their room.
+    final narrow = MediaQuery.sizeOf(context).width < 440;
+    // The glow sits outside the card, so the ink layer does not cut it into
+    // a square.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [if (dark) BoxShadow(color: scheme.primary.withValues(alpha: .12), blurRadius: 26)],
+      ),
       child: Material(
-        color: scheme.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: scheme.outlineVariant)),
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          leading: Icon(icon, color: scheme.primary),
-          title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-          trailing: const Icon(Icons.chevron_right_rounded),
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: dark
+              ? const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF17291B), Color(0xFF0F1913), Color(0xFF0C130F)],
+                )
+              : null,
+          color: dark ? null : scheme.surfaceContainerLowest,
+          borderRadius: radius,
+          border: Border.all(color: scheme.primary.withValues(alpha: .55), width: 1.4),
+        ),
+        child: InkWell(
+          key: const ValueKey('profile-mission'),
+          borderRadius: radius,
           onTap: onTap,
+          child: Stack(children: [
+            // A faint target behind the count.
+            if (!narrow)
+              Positioned(
+              right: 84,
+              top: 6,
+              child: Icon(Icons.track_changes_rounded, size: 92, color: scheme.primary.withValues(alpha: .1)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(stats.missionDone ? '🎉' : '🎯', style: const TextStyle(fontSize: 32, height: 1.2)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(
+                        stats.missionDone ? context.t('Mission complete!') : context.t("Today's mission: {n} signs", {'n': goal}),
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900, height: 1.3),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(context.t('Study signs every day and level up!'),
+                          style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.4)),
+                    ]),
+                  ),
+                  const SizedBox(width: 8),
+                  Text.rich(TextSpan(children: [
+                    TextSpan(text: '$today', style: TextStyle(color: scheme.primary)),
+                    const TextSpan(text: '/$goal'),
+                  ]),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w900,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      )),
+                ]),
+                const SizedBox(height: 16),
+                Container(
+                  height: 12,
+                  decoration: BoxDecoration(color: scheme.onSurface.withValues(alpha: .1), borderRadius: BorderRadius.circular(99)),
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: today / goal,
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: dark ? const [AppTheme.limeDeep, AppTheme.lime] : [scheme.primary, scheme.primary]),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                IntrinsicHeight(
+                  child: Row(children: [
+                    Expanded(
+                      child: Row(children: [
+                        // The flame is lit once today's study has started.
+                        bubble(Icons.local_fire_department_rounded, lit ? flame : scheme.onSurfaceVariant),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                            Text(context.tn(stats.streak, '{n} day streak', '{n} day streak'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(color: lit ? flame : null, fontWeight: FontWeight.w900)),
+                            Text(stats.streak > 0 ? context.t('Keeping it up!') : context.t('Start today to begin a streak.'),
+                                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                          ]),
+                        ),
+                      ]),
+                    ),
+                    VerticalDivider(width: 20, thickness: 1, color: scheme.onSurface.withValues(alpha: .12)),
+                    Expanded(
+                      child: Row(children: [
+                        bubble(Icons.workspace_premium_rounded, scheme.primary),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                            Text(context.t('Lv {n}', {'n': level.number}),
+                                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w900)),
+                            Text(context.t('Next level in {n} XP', {'n': level.xpForLevel - level.xpIntoLevel}),
+                                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                          ]),
+                        ),
+                        if (!narrow) ...[const SizedBox(width: 4), _Chevron()],
+                      ]),
+                    ),
+                  ]),
+                ),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+      ),
+    );
+  }
+}
+
+/// The round chevron at the end of a card.
+class _Chevron extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: scheme.onSurface.withValues(alpha: .04),
+        border: Border.all(color: scheme.onSurface.withValues(alpha: .18)),
+      ),
+      child: Icon(Icons.chevron_right_rounded, color: scheme.onSurface),
+    );
+  }
+}
+
+/// A place to go from the profile: a lime icon in a soft square, the name
+/// and a line, a faint picture of it, and a chevron.
+class _ProfileLink extends StatelessWidget {
+  const _ProfileLink(
+      {super.key, required this.icon, required this.art, required this.title, required this.subtitle, required this.onTap});
+
+  final IconData icon;
+
+  /// The large faint picture behind the chevron.
+  final IconData art;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    final radius = BorderRadius.circular(24);
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: dark
+              ? const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Color(0xFF121714), Color(0xFF131C16)],
+                )
+              : null,
+          color: dark ? null : scheme.surfaceContainerLowest,
+          borderRadius: radius,
+          border: Border.all(color: scheme.onSurface.withValues(alpha: .1)),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Stack(children: [
+            if (MediaQuery.sizeOf(context).width >= 440)
+              Positioned(
+              right: 62,
+              top: 0,
+              bottom: 0,
+              child: Icon(art, size: 72, color: scheme.primary.withValues(alpha: .14)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+              child: Row(children: [
+                Container(
+                  width: 62,
+                  height: 62,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: .14),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(icon, color: scheme.primary, size: 32),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900, height: 1.3)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, maxLines: 2, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.4)),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                _Chevron(),
+              ]),
+            ),
+          ]),
         ),
       ),
     );
