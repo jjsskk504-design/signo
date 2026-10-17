@@ -327,6 +327,8 @@ const strings = <String, List<String>>{
   'Save to my word book': ['単語帳に保存', '保存到单词本', 'Lưu vào sổ từ', '단어장에 저장'],
   'Saved': ['保存済み', '已收藏', 'Đã lưu', '저장됨'],
   'Saved to my word book': ['単語帳に保存しました', '已保存到单词本', 'Đã lưu vào sổ từ', '단어장에 저장했어요'],
+  'Only the words you have not learned yet': ['まだ覚えていない単語だけを集めて学習', '只学习还没记住的单词', 'Chỉ học những từ chưa thuộc', '아직 익히지 못한 단어만 모아서 학습해요'],
+  'Every word you have saved': ['これまでに保存したすべての単語を復習', '复习至今保存的所有单词', 'Ôn tất cả các từ đã lưu', '지금까지 추가한 모든 단어를 복습해요'],
   'Search saved words': ['保存した単語を検索', '搜索保存的单词', 'Tìm từ đã lưu', '저장한 단어 검색'],
   'Send': ['送信', '发送', 'Gửi', '보내기'],
   'Server address': ['サーバーアドレス', '服务器地址', 'Địa chỉ máy chủ', '서버 주소'],
