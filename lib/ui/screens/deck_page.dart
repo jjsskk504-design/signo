@@ -8,6 +8,8 @@ import '../../models/sign_card.dart';
 import '../../scan/scan_page.dart';
 import '../../state/providers.dart';
 import '../../state/session_controller.dart';
+import '../theme.dart';
+import '../widgets/sign_collection.dart' show categoryLook;
 import '../widgets/sign_info.dart';
 import '../widgets/sign_tile.dart';
 import 'home_screen.dart';
@@ -38,60 +40,168 @@ class DeckPage extends ConsumerWidget {
     final session = ref.read(sessionProvider.notifier);
     final isMine = deck.id == MySignsRepository.deckId;
 
+    final scheme = theme.colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    final look = categoryLook[deck.id];
+    final title = theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900);
+
     return Scaffold(
-      appBar: AppBar(title: Text(localized(deck.title, lang))),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: deck.cards.isEmpty
-              ? _EmptyMySigns(isMine: isMine)
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                  children: [
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          Row(children: [
-                            Text(deck.icon, style: const TextStyle(fontSize: 34)),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(context.t('{n} signs', {'n': deck.cards.length}), style: theme.textTheme.titleMedium),
-                                Text(
-                                  context.t('{known} known · {mastered} mastered · {fresh} new', {
-                                    'known': counts[SignStatus.known] ?? 0,
-                                    'mastered': counts[SignStatus.mastered] ?? 0,
-                                    'fresh': counts[SignStatus.fresh] ?? 0,
-                                  }),
-                                  style: theme.textTheme.bodySmall,
+      backgroundColor: Colors.transparent,
+      body: DecoratedBox(
+        decoration: AppTheme.page(scheme),
+        child: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            // Back and the category's name.
+            SizedBox(
+              height: kToolbarHeight,
+              child: Row(children: [
+                const SizedBox(width: 4),
+                const BackButton(),
+                const SizedBox(width: 4),
+                Expanded(child: Text(localized(deck.title, lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: title)),
+              ]),
+            ),
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: deck.cards.isEmpty
+                      ? _EmptyMySigns(isMine: isMine)
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                              decoration: BoxDecoration(
+                                gradient: dark
+                                    ? const LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [Color(0xFF16261A), Color(0xFF0F1712), Color(0xFF0C120E)],
+                                      )
+                                    : null,
+                                color: dark ? null : scheme.surfaceContainerLowest,
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(color: scheme.primary.withValues(alpha: dark ? .45 : .5), width: 1.3),
+                              ),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                Row(children: [
+                                  // The category's own icon and colour.
+                                  Container(
+                                    width: 64,
+                                    height: 64,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: (look?.$2 ?? scheme.primary).withValues(alpha: .16),
+                                      border: Border.all(color: scheme.primary.withValues(alpha: .5), width: 1.5),
+                                    ),
+                                    child: look != null
+                                        ? Icon(look.$1, size: 32, color: look.$2)
+                                        : Center(child: Text(deck.icon, style: const TextStyle(fontSize: 30))),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                      Text(context.t('{n} signs', {'n': deck.cards.length}),
+                                          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        context.t('{known} known · {mastered} mastered · {fresh} new', {
+                                          'known': counts[SignStatus.known] ?? 0,
+                                          'mastered': counts[SignStatus.mastered] ?? 0,
+                                          'fresh': counts[SignStatus.fresh] ?? 0,
+                                        }),
+                                        style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                                      ),
+                                    ]),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text('${(mastery * 100).round()}%',
+                                      style: theme.textTheme.headlineMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w900)),
+                                ]),
+                                const SizedBox(height: 14),
+                                // How much of the deck is known, in the accent.
+                                Container(
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: scheme.onSurface.withValues(alpha: .1),
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  alignment: Alignment.centerLeft,
+                                  child: FractionallySizedBox(
+                                    widthFactor: mastery.clamp(0.0, 1.0),
+                                    heightFactor: 1,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                            colors: dark ? const [AppTheme.limeDeep, AppTheme.lime] : [scheme.primary, scheme.primary]),
+                                        borderRadius: BorderRadius.circular(99),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                Divider(height: 1, color: scheme.onSurface.withValues(alpha: .08)),
+                                const SizedBox(height: 16),
+                                _StudyButton(
+                                  onPressed: () => openSession(
+                                    context,
+                                    () => session.start(deckIds: {deck.id}) || session.startExtra(deckIds: {deck.id}),
+                                    emptyMessage: context.t('All signs in this deck are scheduled for later.'),
+                                  ),
                                 ),
                               ]),
                             ),
-                            Text('${(mastery * 100).round()}%', style: theme.textTheme.titleLarge),
-                          ]),
-                          const SizedBox(height: 12),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(value: mastery, minHeight: 8),
-                          ),
-                          const SizedBox(height: 14),
-                          FilledButton.icon(
-                            icon: const Icon(Icons.swipe),
-                            label: Text(context.t('Study this deck')),
-                            onPressed: () => openSession(
-                              context,
-                              () => session.start(deckIds: {deck.id}) || session.startExtra(deckIds: {deck.id}),
-                              emptyMessage: context.t('All signs in this deck are scheduled for later.'),
-                            ),
-                          ),
-                        ]),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    for (final c in deck.cards) ...[SignTile(card: c), const SizedBox(height: 8)],
-                  ],
+                            const SizedBox(height: 16),
+                            for (final c in deck.cards) ...[SignTile(card: c), const SizedBox(height: 10)],
+                          ],
+                        ),
                 ),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Study this deck": a wide lime button with the swipe icon and a chevron.
+class _StudyButton extends StatelessWidget {
+  const _StudyButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final fg = scheme.onPrimary;
+    final radius = BorderRadius.circular(99);
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        height: 56,
+        decoration: BoxDecoration(gradient: AppTheme.actionGradient(scheme), borderRadius: radius),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onPressed,
+          child: Row(children: [
+            const SizedBox(width: 48),
+            Expanded(
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(Icons.swipe_rounded, color: fg, size: 26),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(context.t('Study this deck'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(color: fg, fontWeight: FontWeight.w900)),
+                ),
+              ]),
+            ),
+            SizedBox(width: 48, child: Icon(Icons.chevron_right_rounded, color: fg, size: 28)),
+          ]),
         ),
       ),
     );
