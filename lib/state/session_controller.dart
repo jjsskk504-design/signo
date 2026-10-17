@@ -87,6 +87,7 @@ class SessionState {
     required this.plannedCount,
     required this.requeuedIds,
     this.history = const [],
+    this.reviewIds = const {},
   });
 
   /// Remaining cards; `queue.first` is the card on top of the stack.
@@ -99,6 +100,11 @@ class SessionState {
   /// Cards already sent back once this session (FR-SWP-10: only once).
   final Set<String> requeuedIds;
   final List<SwipeHistoryEntry> history;
+
+  /// Cards the learner went back to look at again ("다시 보기"), by card id:
+  /// each counts once however often it is looked at again. Kept apart from
+  /// the answers, so taking an answer back does not change it.
+  final Set<String> reviewIds;
 
   SignCard? get current => queue.firstOrNull;
   bool get isFinished => queue.isEmpty;
@@ -182,6 +188,7 @@ class SessionController extends Notifier<SessionState?> {
       plannedCount: s.plannedCount,
       requeuedIds: requeue ? {...s.requeuedIds, card.id} : s.requeuedIds,
       history: history.length > maxUndo ? history.sublist(history.length - maxUndo) : history,
+      reviewIds: s.reviewIds,
     );
   }
 
@@ -200,8 +207,28 @@ class SessionController extends Notifier<SessionState?> {
       plannedCount: s.plannedCount,
       requeuedIds: last.requeued ? ({...s.requeuedIds}..remove(last.result.card.id)) : s.requeuedIds,
       history: s.history.sublist(0, s.history.length - 1),
+      reviewIds: s.reviewIds,
     );
     return last.result;
+  }
+
+  /// "다시 보기": back to the card seen just before, its answer taken back so
+  /// it is answered again, and marked as looked at again (once per card).
+  /// Null on the first card, where there is nothing to go back to.
+  SignCard? goBack() {
+    final s = state;
+    if (s == null || s.history.isEmpty) return null;
+    final card = undo()!.card;
+    final now = state!;
+    state = SessionState(
+      queue: now.queue,
+      results: now.results,
+      plannedCount: now.plannedCount,
+      requeuedIds: now.requeuedIds,
+      history: now.history,
+      reviewIds: {...now.reviewIds, card.id},
+    );
+    return card;
   }
 
   void end() => state = null;

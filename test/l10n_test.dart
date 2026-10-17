@@ -96,7 +96,7 @@ void main() {
   });
 
   test('the study screen speaks the chosen language: English words only in English', () {
-    for (final (en, ko) in [('Replay', '다시 볼게요'), ('Know it', '외웠어요'), ('Explore photo · {n}', '사진 분석 · {n}'), ('Photo analysis', '사진 분석')]) {
+    for (final (en, ko) in [('Replay', '다시 보기'), ('Know it', '외웠어요'), ('Explore photo · {n}', '사진 분석 · {n}'), ('Photo analysis', '사진 분석')]) {
       expect(tr('en', en), en);
       expect(tr('ko', en), ko);
     }

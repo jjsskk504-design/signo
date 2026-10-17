@@ -29,10 +29,6 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   final _deck = SwipeDeckController();
   final _focus = FocusNode();
 
-  /// How often a right swipe went back to a card this session; with the
-  /// Replay answers it makes the left badge.
-  int _back = 0;
-
   @override
   void dispose() {
     _focus.dispose();
@@ -62,8 +58,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
   }
 
-  /// A right swipe: don't move on; bring back the previous card,
-  /// sliding in from the side it left on, to look at it once more.
+  /// "다시 보기" (the button, a right swipe or →): don't move on; bring back
+  /// the card seen just before, sliding in from the side it left on, to look
+  /// at it once more. The deck animates; [SessionController.goBack] keeps
+  /// the order and the count.
   void _previous() {
     if (!(ref.read(sessionProvider)?.canUndo ?? false)) {
       ScaffoldMessenger.of(context)
@@ -73,9 +71,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
     ref.read(swipeSoundProvider).play(known: false);
     if (ref.read(settingsProvider).haptics) HapticFeedback.lightImpact();
-    setState(() => _back++);
     // The deck has already slid the previous card into place.
-    ref.read(sessionProvider.notifier).undo();
+    ref.read(sessionProvider.notifier).goBack();
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -109,7 +106,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final answered = session.results.length;
     final total = answered + session.queue.length;
     final known = session.results.where((r) => r.known).length;
-    final replay = session.results.length - known + _back;
+    final replay = session.reviewIds.length;
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     final decks = [...?ref.watch(decksProvider).valueOrNull, ref.watch(myDeckProvider)];
     final current = session.current;
@@ -182,7 +179,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     bottom: safe.bottom + 12,
                     child: _AnswerPanel(
                       short: short,
-                      onReplay: _deck.dontKnow,
+                      onReplay: _deck.back,
                       onFlip: _deck.flip,
                       onKnown: () => _deck.swipe(known: true),
                     ),
@@ -199,8 +196,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
 /// Over the top of the photo: close, a lime progress bar and the count, the
 /// sign's category as a chip, and two badges at the screen's edges counting
-/// this session's Replays (left, like its button: Replay answers and swipes
-/// back to the previous card) and Know its (right).
+/// this session's cards looked at again (left, like its button; each card
+/// once) and Know its (right).
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.done,
@@ -378,10 +375,10 @@ class _CountBadge extends StatelessWidget {
   }
 }
 
-/// FR-SWP-06 / NFR-UX-01: the answers are buttons too, in a dark panel that
-/// asks whether the sign was remembered: Replay (not yet: the card comes back
-/// at the end) on the left, Know it (like a left swipe) in lime on the right,
-/// and the answer (the flip) between. NFR-UX-04: colour plus mark plus text.
+/// FR-SWP-06 / NFR-UX-01: the swipes are buttons too, in a dark panel that
+/// asks whether the sign was remembered: 다시 보기 (back to the card before,
+/// like a right swipe) on the left, Know it (like a left swipe) in lime on
+/// the right, and the answer (the flip) between. NFR-UX-04: colour plus mark plus text.
 class _AnswerPanel extends StatelessWidget {
   const _AnswerPanel({required this.short, required this.onReplay, required this.onFlip, required this.onKnown});
 

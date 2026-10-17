@@ -14,10 +14,6 @@ class SwipeDeckController {
   /// Asks for the previous card, as a right swipe does.
   void back() => _state?._goBack();
 
-  /// Flies the top card out to the right as don't know (the Replay button);
-  /// a right swipe still brings back the previous card.
-  void dontKnow() => _state?._flyOutDontKnow();
-
   /// Toggles the top card between front and back.
   void flip() => _state?._toggleFlip();
 
@@ -100,10 +96,6 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
   /// uncovered, waits to become the top card.
   bool _holdPrevious = false;
   bool _busy = false;
-
-  /// The top card is flying out to the right as don't know, so the cards
-  /// under it show, not the previous one.
-  bool _dontKnow = false;
   double _width = 1;
 
   @override
@@ -166,15 +158,8 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
       _drag = Offset.zero;
       _flipped = false;
       _busy = false;
-      _dontKnow = false;
     });
     widget.onSwiped(known, flipped);
-  }
-
-  void _flyOutDontKnow() {
-    if (_busy || widget.itemCount == 0) return;
-    setState(() => _dontKnow = true);
-    _flyOut(false, dy: -40);
   }
 
   void _swipeProgrammatically(bool known) => known || widget.onBack == null ? _flyOut(known, dy: -40) : _goBack();
@@ -205,7 +190,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     back();
   }
 
-  bool get _pullingBack => widget.onBack != null && !_dontKnow && (_drag.dx > 0 || _holdPrevious);
+  bool get _pullingBack => widget.onBack != null && (_drag.dx > 0 || _holdPrevious);
 
   Future<void> _animateIn(bool fromKnown) async {
     _busy = true;
