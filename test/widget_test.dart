@@ -188,6 +188,38 @@ void main() {
     expect(find.text('My collected signs'), findsOneWidget);
   });
 
+  testWidgets('the settings cards change and save the real settings', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const ValueKey('tab-profile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('setting-session-size')), matching: find.text('30')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('setting-daily-new')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('setting-daily-new')), matching: find.text('40')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('setting-roman-hint')));
+    await tester.tap(find.byKey(const ValueKey('setting-roman-hint')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('setting-slow')));
+    await tester.tap(find.byKey(const ValueKey('setting-slow')));
+    await tester.pumpAndSettle();
+
+    final s = c.read(settingsProvider);
+    expect(s.sessionSize, 30);
+    expect(s.dailyNewLimit, 40);
+    expect(s.showRomanHint, isTrue);
+    expect(s.speechRate, lessThan(1));
+    // Saved, so they are there after a restart.
+    final saved = (await SharedPreferences.getInstance()).getString('settings.v1')!;
+    expect(saved, contains('"sessionSize":30'));
+    expect(saved, contains('"dailyNewLimit":40'));
+  });
+
   testWidgets('a short drag snaps back without answering', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Start swiping'));
