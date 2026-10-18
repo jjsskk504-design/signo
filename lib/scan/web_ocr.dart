@@ -56,7 +56,12 @@ class WebOcr {
       if (_tesseract == null) await _load(_script);
       final tesseract = _tesseract;
       if (tesseract == null) throw StateError('Tesseract.js did not load');
-      final worker = await tesseract.createWorker('kor+eng'.toJS).toDart;
+      // A page that may not fetch from the CDN (a claude.ai Artifact) says
+      // where its own copy of the language data is.
+      final config = _config;
+      final worker = config == null
+          ? await tesseract.createWorker('kor+eng'.toJS).toDart
+          : await tesseract.createWorker(config.langs.toJS, 1.toJS, {'langPath': config.langPath}.jsify()! as JSObject).toDart;
       // Sparse text: signs are scattered words, not a page of paragraphs.
       await worker.setParameters({'tessedit_pageseg_mode': '11'}.jsify()! as JSObject).toDart;
       return worker;
@@ -177,8 +182,18 @@ class WebOcr {
 @JS('Tesseract')
 external _Tesseract? get _tesseract;
 
+/// Set by the page as `window.signswipeOcr = {langs, langPath}` to read
+/// with its own language data instead of the CDN's.
+@JS('signswipeOcr')
+external _OcrConfig? get _config;
+
+extension type _OcrConfig._(JSObject _) implements JSObject {
+  external String get langs;
+  external String get langPath;
+}
+
 extension type _Tesseract._(JSObject _) implements JSObject {
-  external JSPromise<_Worker> createWorker(JSString langs);
+  external JSPromise<_Worker> createWorker(JSString langs, [JSNumber oem, JSObject options]);
 }
 
 extension type _Worker._(JSObject _) implements JSObject {

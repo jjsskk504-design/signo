@@ -29,6 +29,16 @@
         "web"
       ],
       "port": 8091
+    },
+    {
+      "name": "artifact-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tool/serve_web.mjs",
+        "8092",
+        "build/artifact"
+      ],
+      "port": 8092
     }
   ]
 }
