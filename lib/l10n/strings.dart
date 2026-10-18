@@ -457,6 +457,11 @@ const strings = <String, List<String>>{
   "Couldn't translate. Check your connection and try again.": ['翻訳できませんでした。接続を確認してもう一度お試しください。', '无法翻译。请检查网络后重试。', 'Không dịch được. Hãy kiểm tra kết nối và thử lại.', '번역하지 못했어요. 연결을 확인하고 다시 시도하세요.'],
   'Retry': ['再試行', '重试', 'Thử lại', '다시 시도'],
   // camera
+  'Take or choose a photo of a sign to read its Korean. In the browser, reading is slower and less accurate than in the phone app.': ['看板の写真を撮るか選ぶと、韓国語を読み取ります。ブラウザ版はスマホアプリより読み取りが遅く、正確さも劣ります。', '拍摄或选择招牌照片即可识别韩文。浏览器版的识别比手机应用慢,准确度也较低。', 'Chụp hoặc chọn ảnh biển hiệu để đọc chữ Hàn. Trên trình duyệt, việc đọc chậm hơn và kém chính xác hơn ứng dụng điện thoại.', '간판 사진을 찍거나 고르면 한글을 읽어 드려요. 웹에서는 휴대폰 앱보다 인식이 느리고 덜 정확해요.'],
+  'Reading the text…': ['文字を読み取っています…', '正在识别文字…', 'Đang đọc chữ…', '글자를 읽는 중이에요…'],
+  'The first time, the text reader (a few MB) is downloaded.': ['初回は文字認識データ(数MB)をダウンロードします。', '首次使用时会下载文字识别数据(几 MB)。', 'Lần đầu, bộ đọc chữ (vài MB) sẽ được tải về.', '처음 한 번은 글자 인식 데이터(몇 MB)를 내려받아요.'],
+  'Not in the sign dictionary': ['看板辞書にありません', '招牌词典中没有', 'Không có trong từ điển biển hiệu', '간판 사전에 없는 말이에요'],
+  "Couldn't read the text. Check your internet connection and try again.": ['文字を読み取れませんでした。インターネット接続を確認して、もう一度お試しください。', '无法识别文字。请检查网络连接后重试。', 'Không đọc được chữ. Hãy kiểm tra kết nối internet rồi thử lại.', '글자를 읽지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'],
   'Read a sign': ['看板を読む', '读招牌', 'Đọc biển hiệu', '간판 읽기'],
   'Scanning signs with the camera works in the Android and iOS app.': ['カメラでのスキャンは Android・iOS アプリで使えます。', '用相机扫描招牌需在 Android 和 iOS 应用中使用。', 'Quét biển bằng camera dùng được trên ứng dụng Android và iOS.', '카메라로 간판 찍기는 Android·iOS 앱에서 쓸 수 있어요.'],
   'Close': ['閉じる', '关闭', 'Đóng', '닫기'],

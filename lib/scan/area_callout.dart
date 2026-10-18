@@ -20,6 +20,7 @@ class AreaCallout extends ConsumerWidget {
     this.english,
     this.note,
     this.pending,
+    this.unknown,
   });
 
   final String text;
@@ -43,6 +44,10 @@ class AreaCallout extends ConsumerWidget {
   /// Shown instead of a translation that isn't ready (e.g. "See below").
   final String? pending;
 
+  /// Shown for text already in the app language that has no English either,
+  /// instead of "Already in your language" (e.g. a word no dictionary knows).
+  final String? unknown;
+
   /// The tip of the study card with exactly this text (spaces ignored), as
   /// an explanation for text that has no note of its own.
   static String? tipFor(String text, Iterable<SignCard> cards, String target) {
@@ -65,7 +70,7 @@ class AreaCallout extends ConsumerWidget {
         : meaning != null
             ? null
             : lang == target
-                ? context.t('Already in your language')
+                ? unknown ?? context.t('Already in your language')
                 : pending;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
