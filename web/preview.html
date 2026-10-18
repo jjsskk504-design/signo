@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head>
+<body>
+<title>SignSwipe 앱 미리보기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Outfit:wght@600;800&display=swap">
+<style>
+/* Layout: a narrow reading column per feature, with real phone screens in a
+   horizontal strip under each one, the way the app is actually held. */
+:root{
+  --paper:#F2F2EE; --surface:#FFFFFF; --ink:#141613; --muted:#5E615A; --line:#DAD9D2;
+  --brand:#0A9A00; --brand-ink:#FFFFFF; --brand-soft:#E2F3DD; --warn:#8A5A00; --warn-soft:#FFF4D6;
+  --phone:#121412;
+  --f-sign:"Black Han Sans","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-num:"Outfit","Noto Sans KR",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F110F; --surface:#1A1D1A; --ink:#F1F3EF; --muted:#A4A9A1; --line:#30352F;
+  --brand:#3CC43C; --brand-ink:#04210A; --brand-soft:#183A16; --warn:#F5D27A; --warn-soft:#3A3220; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F110F; --surface:#1A1D1A; --ink:#F1F3EF; --muted:#A4A9A1; --line:#30352F;
+  --brand:#3CC43C; --brand-ink:#04210A; --brand-soft:#183A16; --warn:#F5D27A; --warn-soft:#3A3220; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.7 var(--f-body);margin:0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 72px;display:flex;flex-direction:column;gap:64px}
+
+header.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+header.hero img{width:132px;height:132px;border-radius:30px;box-shadow:0 10px 28px rgba(10,60,0,.22);display:block}
+.hero h1{font:400 clamp(40px,7vw,64px)/1 var(--f-num);font-weight:800;letter-spacing:-.02em;margin:0}
+.hero h1 span{font-family:var(--f-sign);font-weight:400;color:var(--brand);font-size:.62em;margin-left:.3em;letter-spacing:0}
+.hero p{margin:10px 0 0;color:var(--muted);max-width:60ch;font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;padding:0;list-style:none}
+.facts li{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500}
+.facts b{font-family:var(--f-num);font-weight:800;font-variant-numeric:tabular-nums;color:var(--brand);margin-right:4px}
+
+section{display:flex;flex-direction:column;gap:18px;min-width:0}
+.label{font:700 12px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+h2{font:900 clamp(24px,3.4vw,32px)/1.25 var(--f-body);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.lead{margin:0;max-width:65ch;color:var(--muted)}
+.points{margin:0;padding-left:1.1em;max-width:70ch;display:flex;flex-direction:column;gap:4px}
+.points li::marker{color:var(--brand)}
+
+.strip{display:flex;gap:20px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity;scrollbar-width:thin}
+figure{margin:0;flex:none;width:236px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
+figure .phone{border-radius:30px;padding:7px;background:var(--phone);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+figure img{display:block;width:100%;height:auto;border-radius:24px;aspect-ratio:390/844;object-fit:contain;background:var(--phone)}
+figcaption{font-size:14px;line-height:1.5;color:var(--muted)}
+figcaption b{color:var(--ink);font-weight:700;display:block}
+
+.note{background:var(--warn-soft);color:var(--warn);border-radius:18px;padding:18px 20px;max-width:75ch}
+.note h2{color:inherit;font-size:20px}
+.note ul{margin:8px 0 0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px}
+.how{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:18px 20px;max-width:75ch}
+.how h2{font-size:20px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--brand-soft);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+footer{color:var(--muted);font-size:13px}
+
+.label .new{display:inline-block;margin-left:8px;padding:3px 8px;border-radius:999px;background:var(--brand);color:var(--brand-ink);letter-spacing:.06em;font-size:11px;vertical-align:1px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:-28px}
+nav.toc a{color:var(--ink);text-decoration:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:500}
+nav.toc a.n{border-color:var(--brand);color:var(--brand)}
+nav.toc a:hover{background:var(--brand-soft)}
+nav.toc a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* The X and O marks as they look on the study screen. */
+.mark{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;color:#fff;font:800 .8em/1 var(--f-num);vertical-align:.05em;margin-inline:2px}
+.mark.x{background:#E8590C}
+.mark.o{background:#1E66E0}
+
+@media (max-width:560px){
+  header.hero{grid-template-columns:1fr;gap:18px}
+  header.hero img{width:96px;height:96px;border-radius:22px}
+  figure{width:200px}
+  .wrap{gap:52px;padding-block:28px 56px}
+}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <img src="preview_img/icon.png" alt="SignSwipe 앱 아이콘: 초록 바탕에 흰 간판판, 간판 글자">
+    <div>
+      <h1>SignSwipe<span>간판 스와이프</span></h1>
+      <p>한국에 온 외국인이 거리 간판을 읽고 뜻을 익히는 앱입니다. 카드를 넘기며 외우고, 사진 속 글자를 눌러 번역을 보고, 모르는 단어는 단어장에 모읍니다. 매일 미션으로 꾸준히 하고, 직접 찍은 간판은 커뮤니티에 공유합니다. 아래 화면은 모두 실제 Flutter 앱을 휴대폰 크기(390×844)로 렌더링한 것입니다. 화면 갱신: <b><!--updated-->2026-10-18 15:29<!--/updated--></b></p>
+      <ul class="facts">
+        <li><b>122</b>개 간판</li>
+        <li><b>8</b>개 카테고리</li>
+        <li><b>5</b>개 언어</li>
+        <li><b>122</b>장 모두 실사진</li>
+        <li>커뮤니티 외에는 인터넷 없이 학습</li>
+      </ul>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="목차">
+    <a class="n" href="#s-home">홈</a>
+    <a class="n" href="#s-collection">간판 도감</a>
+    <a class="n" href="#s-card">스와이프 학습</a>
+    <a href="#s-photo">사진 분석</a>
+    <a href="#s-quality">사진 품질 검사</a>
+    <a href="#s-wordbook">내 단어장</a>
+    <a class="n" href="#s-profile">프로필·설정</a>
+    <a href="#s-mission">미션·기록·배지</a>
+    <a href="#s-community">간판 커뮤니티</a>
+    <a href="#s-reset">비밀번호 찾기</a>
+    <a href="#s-dict">간판 사전</a>
+    <a href="#s-lang">다국어</a>
+  </nav>
+
+  <section aria-labelledby="s-home">
+    <div class="label">홈<span class="new">NEW</span></div>
+    <h2 id="s-home">검정과 짙은 녹색 바탕에 라임 하나</h2>
+    <p class="lead">홈과 학습 탭이 같은 바탕, 같은 카드, 같은 라임 강조색을 씁니다. 홈에는 오늘의 간판을 크게 보여주고, 그 앞에서 같은 여성이 간판을 올려다봅니다. 아래에 라임색 '간판 찍기', 어두운 '스와이프 학습', 오늘의 미션 카드가 이어지고, 맨 아래 탭바에서 지금 탭만 라임색으로 켜집니다.</p>
+    <ul class="points">
+      <li>오늘의 간판 카드: '오늘의 간판' 칩, ⋮ 메뉴로 간판 자세히 보기, → 버튼으로 바로 학습 시작.</li>
+      <li>오늘의 미션: 라임 막대와 오늘 학습한 수, 불꽃(그날 공부를 시작하면 켜짐)과 연속 학습일, 레벨.</li>
+      <li>아래 탭바: 홈 · 학습 · 촬영 · 단어장 · 프로필.</li>
+    </ul>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/50_home.jpg" alt="홈 화면 다크 모드: SignSwipe, 오늘의 간판 서울대학교병원 사진 앞의 여성, 오늘 읽을 간판 20개, 간판 찍기, 스와이프 학습, 오늘의 미션 18/20, 1일 연속, Lv 2" loading="lazy"></div><figcaption><b>다크 모드</b>오늘의 간판, 간판 찍기, 스와이프 학습</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/20_home_mission.jpg" alt="홈 화면 라이트 모드" loading="lazy"></div><figcaption><b>라이트 모드</b>같은 배치에 초록</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-collection">
+    <div class="label">학습 탭 · 간판 도감<span class="new">NEW</span></div>
+    <h2 id="s-collection">나의 간판 도감</h2>
+    <p class="lead">학습 탭에는 지금까지 수집한 간판 수와 이번 주에 늘어난 수, 수집한 카테고리와 전체 수집률이 한 장의 요약 카드에 있습니다. 카테고리마다 아이콘 색, 수집/목표 개수, 진행률, 대표 사진, 그 카테고리의 간판 단어가 보입니다. 숫자는 모두 실제 학습 기록에서 나옵니다.</p>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/51_study.jpg" alt="나의 간판 도감 다크 모드: 간판 추가하기, 지금까지 수집한 간판 18개, 이번 주 +18개, 수집한 카테고리 7/8, 전체 수집률 15%, 음식점·카페 4/19 21%, 메뉴·주문 2/14 14%" loading="lazy"></div><figcaption><b>다크 모드</b>요약 카드와 카테고리 목록</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/29_collection.jpg" alt="나의 간판 도감 라이트 모드, 처음 상태" loading="lazy"></div><figcaption><b>라이트 모드</b>처음 설치했을 때(0개)</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/29b_collection_list.jpg" alt="카테고리 목록" loading="lazy"></div><figcaption><b>카테고리</b>눌러서 각 카테고리로 이동</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-card">
+    <div class="label">스와이프 학습<span class="new">NEW</span></div>
+    <h2 id="s-card">사진은 화면 가득, 아래에서 답하기</h2>
+    <p class="lead">사진이 화면을 채우고, 아래 패널에서 '이 간판을 기억했나요?'에 답합니다. 다시 볼게요는 학습 끝에 한 번 더 나오고, 외웠어요는 왼쪽으로 넘긴 것과 같습니다. 오른쪽으로 끌면 이전 카드로 돌아갑니다. 화면 양 끝 배지는 다시 볼게요(↻)와 외웠어요(✓) 수입니다.</p>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/03_card_front.jpg" alt="학습 카드 앞면: 사진이 화면 가득, 아래 패널에 Replay, Show answer, Know it" loading="lazy"></div><figcaption><b>카드 앞면</b>영어 화면. 한국어에선 다시 볼게요 / 정답 보기 / 외웠어요</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/04_card_back.jpg" alt="학습 카드 뒷면: 병원 byeongwon" loading="lazy"></div><figcaption><b>카드 뒷면</b>발음, 뜻, 글자별 뜻, 별로 단어장 저장</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/09_detail.jpg" alt="간판 상세: 출구 사진, 뜻 Exit, 발음 출·구, 단어장에 추가하기, 관련 간판" loading="lazy"></div><figcaption><b>간판 상세</b>뜻 복사, 발음, 관련 간판, 이 단어로 학습하기</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-photo">
+    <div class="label">사진 분석</div>
+    <h2 id="s-photo">사진 속 아무 글자나 눌러서 읽기</h2>
+    <p class="lead">처음에는 사진만 보입니다. 글자를 누르면 그 자리에 초록 칸이 생기고, 바로 옆에 읽는 법, 로마자, 번역, 설명이 나옵니다. 아래에는 단어별 뜻이 나옵니다. 큰 제목뿐 아니라 표 안의 작은 글자까지 모두 누를 수 있고, 새로 찍은 사진이나 갤러리 사진도 글자 인식으로 똑같이 동작합니다.</p>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/05_photo_analysis.jpg" alt="사진 분석: 아무 칸도 없는 처음 상태" loading="lazy"></div><figcaption><b>처음 화면</b>미리 그린 칸 없이 사진만. “사진 속 글자를 눌러 보세요”</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/06b_photo_words.jpg" alt="사진 분석: 마스크판매 요일별 5부제 시행안내를 눌러 번역과 설명이 나온 화면" loading="lazy"></div><figcaption><b>제목 누르기</b>번역과 함께 2020년 마스크 5부제 설명</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/07_notice_row.jpg" alt="사진 분석: 표의 화요일 줄을 눌러 출생연도 끝자리 2 또는 7이라는 번역이 나온 화면" loading="lazy"></div><figcaption><b>표 안의 한 줄</b>화요일: 출생연도 끝자리 2·7</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/06_photo_area.jpg" alt="사진 분석: 표 머리의 구입 요일을 눌러 Day to buy가 나온 화면" loading="lazy"></div><figcaption><b>작은 글자도</b>표 머리 “구입 요일” = Day to buy</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/07b_sold_out.jpg" alt="사진 분석: 품절을 눌러 Sold out과 설명이 나온 화면" loading="lazy"></div><figcaption><b>품절</b>뜻과 어디서 보는지. 별로 단어장에 저장</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-quality">
+    <div class="label">사진 품질 검사</div>
+    <h2 id="s-quality">흐리거나 어두운 사진은 찍은 직후에 알려주기</h2>
+    <p class="lead">간판을 찍거나 갤러리에서 고르면, 글자 인식 전에 흔들림, 어두움, 글자 크기를 검사합니다. 글자를 하나도 읽지 못한 경우도 알려줍니다. 문제가 있으면 무엇이 문제인지와 어떻게 다시 찍으면 되는지를 보여주고, 다시 찍거나 그대로 인식할 수 있습니다. 기준값은 실제 사진 60장으로 맞췄습니다.</p>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/26_photo_check.jpg" alt="사진 확인 시트: 사진이 흔들렸어요, 간판 글자가 작아요, 다시 찍기와 그대로 인식하기 버튼" loading="lazy"></div><figcaption><b>흔들림·작은 글자</b>원인과 다시 찍는 요령, 다시 찍기 / 그대로 인식하기</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/26b_photo_check_dark.jpg" alt="사진 확인 시트: 사진이 어두워요, 글자를 알아보기 어려워요" loading="lazy"></div><figcaption><b>어두움·인식 실패</b>플래시를 켜거나 밝은 곳에서, 반사 없이 정면으로</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-wordbook">
+    <div class="label">내 단어장</div>
+    <h2 id="s-wordbook">모르는 단어는 별 하나로 모아서 복습</h2>
+    <p class="lead">카드 뒷면, 간판 상세, 사진 분석 칸, 카메라 결과, 커뮤니티 글 어디서든 별을 누르면 사진과 함께 저장됩니다. 단어는 모르는 단어 / 학습 중 / 외운 단어로 나뉘고, 복습에서 알았는지에 따라 상태가 바뀝니다. 자주 틀린 단어부터 복습하고, 검색과 저장 취소도 됩니다.</p>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/21_wordbook.jpg" alt="내 단어장: 전체 5, 모르는 단어 3, 학습 중 1, 외운 단어 1, 단어 목록" loading="lazy"></div><figcaption><b>단어장</b>상태별 필터, 검색, “2번 틀림” 표시</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/22_review.jpg" alt="복습: 품절 사진과 뜻 보기 버튼" loading="lazy"></div><figcaption><b>복습</b>사진을 보고 먼저 떠올려 보기</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/23_review_meaning.jpg" alt="복습: 품절 pumjeol Sold out, 몰랐어요와 알았어요 버튼" loading="lazy"></div><figcaption><b>뜻 확인</b>몰랐어요 / 알았어요로 상태가 바뀜</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-profile">
+    <div class="label">프로필 · 설정<span class="new">NEW</span></div>
+    <h2 id="s-profile">내 기록과 앱 설정을 한곳에서</h2>
+    <p class="lead">프로필에는 레벨과 다음 레벨까지의 XP 막대, 오늘의 미션, 학습 기록·단어장·설정으로 가는 카드가 있습니다. 설정은 항목마다 아이콘과 설명이 있는 둥근 카드이고, 학습량은 라임 버튼으로, 소리·진동은 라임 토글로 고릅니다. 바꾸면 바로 저장됩니다.</p>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/37_profile_dark.jpg" alt="프로필 다크 모드: 레벨과 XP 막대, 오늘의 미션, 메뉴 카드" loading="lazy"></div><figcaption><b>프로필</b>레벨, XP, 미션, 메뉴</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/36_profile.jpg" alt="프로필 라이트 모드" loading="lazy"></div><figcaption><b>라이트 모드</b>같은 배치에 초록</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/38_settings.jpg" alt="설정: 언어 선택, 한 번에 학습할 카드 10/20/30, 하루 새 간판 10/20/40, 로마자 힌트·자동 재생 토글" loading="lazy"></div><figcaption><b>설정</b>세그먼트와 토글, 바로 저장</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-mission">
+    <div class="label">미션·기록·배지</div>
+    <h2 id="s-mission">하루 20개, 매일 이어서</h2>
+    <p class="lead">하루에 새로 학습한 간판마다 10 XP, 20개를 채우면 미션 달성으로 50 XP를 더 받습니다. 같은 간판은 하루에 한 번만 셉니다. 연속 학습일, 레벨, 이번 주 기록을 보여주고, 배지 9개를 모을 수 있습니다. 미션을 달성하면 축하 화면이, 배지만 받으면 위쪽에 짧은 알림이 뜹니다.</p>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/24_mission_complete.jpg" alt="미션 달성 축하 화면: 오늘 간판 20개를 학습했어요 +50 XP, 7일 연속, 색종이" loading="lazy"></div><figcaption><b>미션 달성</b>색종이와 +50 XP, 연속 학습일</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/25_record.jpg" alt="학습 기록: 레벨 5, 1370 XP, 7일 연속, 학습한 간판 117개, 이번 주 막대그래프" loading="lazy"></div><figcaption><b>학습 기록</b>레벨까지 남은 XP, 연속·최고 연속, 이번 주 그래프</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/25b_record_badges.jpg" alt="배지 9개: 받은 배지는 날짜, 못 받은 배지는 받는 방법" loading="lazy"></div><figcaption><b>배지</b>받은 날짜, 아직 못 받은 배지는 받는 방법</figcaption></figure>
+    </div>
+    <p class="lead" style="font-size:14px">기록 화면은 화면을 보여드리려고 지난 6일치 예시 기록을 넣고 캡처했습니다. 처음 설치하면 0부터 시작합니다.</p>
+  </section>
+
+  <section aria-labelledby="s-community">
+    <div class="label">간판 커뮤니티</div>
+    <h2 id="s-community">내가 찍은 간판을 다른 사람과 나누기</h2>
+    <p class="lead">실제 서버에 글이 저장됩니다. 최신순·인기순·저장됨·내 글로 보고, 지역으로 거를 수 있습니다. 좋아요, 댓글, 저장, 단어장 별, “이 사진으로 학습”이 되고, 내 글과 내 댓글만 지울 수 있습니다.</p>
+    <ul class="points">
+      <li>올리기 전에 얼굴, 차량 번호판, 전화번호, 집 주소가 보이지 않는지 확인하는 체크를 해야 올릴 수 있습니다.</li>
+      <li>사진의 위치 정보(GPS)와 촬영 정보(EXIF)는 앱에서 지우고, 서버에서도 한 번 더 지웁니다.</li>
+      <li>지역은 선택입니다. 내 위치로 고르기를 누르면 동의를 받은 뒤 대략적인 위치로 “부산” 같은 지역 이름만 정하고, 좌표는 저장하지 않습니다.</li>
+    </ul>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/30_community_feed.png" alt="간판 커뮤니티: 최신순, 인기순, 저장됨, 내 글 필터, 환불 글, 간판 공유하기 버튼" loading="lazy"></div><figcaption><b>피드</b>정렬, 지역, 좋아요·댓글 수</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/31_community_post.png" alt="글 화면: 환불 Refund, 좋아요 1, 저장됨, 이 사진으로 학습, 댓글" loading="lazy"></div><figcaption><b>글</b>좋아요, 저장, 이 사진으로 학습, 댓글</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/32_community_share.png" alt="간판 공유하기: 사진 고르기, 사진 찍기, 공유하기 전에 개인정보 확인, 글자, 뜻, 지역" loading="lazy"></div><figcaption><b>공유하기</b>개인정보 확인 후에만 올리기. 지역은 선택</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-reset">
+    <div class="label">비밀번호 찾기</div>
+    <h2 id="s-reset">비밀번호를 잊어도 복구 코드로 다시 정하기</h2>
+    <p class="lead">가입하면 복구 코드를 한 번만 보여줍니다. “저장했어요”를 체크해야 닫을 수 있습니다. 비밀번호를 잊으면 이름과 복구 코드로 새 비밀번호를 정합니다. 이때 다른 기기의 로그인은 모두 끝나고, 쓴 복구 코드는 버려지고 새 코드를 줍니다.</p>
+    <ul class="points">
+      <li>서버에는 비밀번호와 복구 코드를 원문이 아닌 해시로만 저장합니다.</li>
+      <li>틀린 코드는 이름마다 15분에 5번까지만 받습니다.</li>
+      <li>로그인된 상태라면 계정 메뉴의 “복구 코드 새로 만들기”에서 비밀번호를 확인하고 새 코드를 받을 수 있습니다(이전 코드는 못 씀).</li>
+    </ul>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/33_sign_in.png" alt="로그인 화면: 이름, 비밀번호, 비밀번호를 잊으셨나요? 링크" loading="lazy"></div><figcaption><b>로그인</b>“비밀번호를 잊으셨나요?”</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/27_recovery_code.jpg" alt="내 복구 코드 대화상자: 예시 코드, 복사 버튼, 복구 코드를 저장했어요 체크, 비활성화된 완료 버튼" loading="lazy"></div><figcaption><b>복구 코드</b>복사, 저장했다고 체크해야 완료(예시 코드)</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/28_reset_password.jpg" alt="비밀번호 다시 정하기: 이름, 복구 코드, 새 비밀번호" loading="lazy"></div><figcaption><b>새 비밀번호</b>이름 + 복구 코드 + 새 비밀번호(6자 이상)</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-dict">
+    <div class="label">간판 사전</div>
+    <h2 id="s-dict">거리에서 본 간판, 바로 찾아보기</h2>
+    <p class="lead">한글, 로마자, 내 언어의 뜻 어느 것으로도 검색됩니다. 덱마다 간판별 학습 상태가 보이고, 간판을 누르면 사진과 발음, 학습 상태가 나옵니다.</p>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/07_search.jpg" alt="검색: exit로 출구와 비상구를 찾음" loading="lazy"></div><figcaption><b>검색</b>“exit”로 출구·비상구</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/08_deck.jpg" alt="교통 덱: 간판 목록" loading="lazy"></div><figcaption><b>덱 상세</b>새 카드·학습 중·앎·완전히 익힘</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/09_detail.jpg" alt="간판 상세: 출구 chulgu Exit, 지하철 출구 계단 사진" loading="lazy"></div><figcaption><b>간판 상세</b>실사진, 사진 분석, 글자별 뜻, 팁, 별</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-lang">
+    <div class="label">다국어</div>
+    <h2 id="s-lang">앱도, 간판 뜻도 내 언어로</h2>
+    <p class="lead">화면 문구와 122개 간판의 뜻·풀이·팁이 영어, 일본어, 중국어(간체), 베트남어로 들어 있습니다(한국어 화면도 지원). 학습 화면의 X·O 버튼 글자는 요청대로 한국어 화면에서도 영어(Don't know / Know it)로 나오고, 일본어·중국어·베트남어 화면에서는 그 언어로 나옵니다.</p>
+    <div class="strip">
+      <figure><div class="phone"><img src="preview_img/14_home_vi.jpg" alt="베트남어 홈" loading="lazy"></div><figcaption><b>Tiếng Việt</b>홈</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/12_detail_vi.jpg" alt="베트남어 간판 상세: 메뉴 Thực đơn" loading="lazy"></div><figcaption><b>Tiếng Việt</b>메뉴 = Thực đơn</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/13_detail_zh.jpg" alt="중국어 간판 상세: 메뉴 菜单" loading="lazy"></div><figcaption><b>简体中文</b>메뉴 = 菜单</figcaption></figure>
+      <figure><div class="phone"><img src="preview_img/15_settings_vi.jpg" alt="베트남어 설정 화면" loading="lazy"></div><figcaption><b>설정</b>언어, 학습량, 발음, 소리, 사진 출처</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="s-scan">
+    <h2 id="s-scan">카메라: 찍고, 검사하고, 번역하고, 저장하기</h2>
+    <ul class="points">
+      <li>찍는 동안 흔들림, 밝기, 초점, 거리, 잘림, 기울기 중 가장 중요한 문제 하나를 알려주고, 찍은 뒤에는 위의 사진 품질 검사를 합니다.</li>
+      <li>한국어, 일본어, 중국어, 영어·베트남어 같은 라틴 문자 간판을 읽고, 휴대폰 안에서 내 언어로 번역합니다. 언어 팩은 처음 한 번만 받습니다(언어당 약 30MB).</li>
+      <li>찍은 사진의 글자도 누르면 칸과 번역이 나옵니다. 한글 줄은 “내 간판에 저장”으로 카드가 되고, 단어장 별과 커뮤니티 공유 버튼도 있습니다.</li>
+    </ul>
+  </section>
+
+  <section class="note" aria-labelledby="s-left">
+    <h2 id="s-left">아직 남은 것</h2>
+    <ul>
+      <li>여성이 실제로 간판 앞에 선 장면은 4개뿐입니다. 나머지 118개는 간판 사진 앞에 오려낸 여성을 세운 모습이고, 장면을 더 만들 그림 설명은 docs/scene_prompts.md에 있습니다.</li>
+      <li>앱의 간판 사진은 300~500px로 작아서, 학습 화면에서 크게 확대된 사진은 조금 흐릿하게 보입니다.</li>
+      <li>실제 휴대폰에서는 아직 돌려 보지 않았습니다. 카메라, 글자 인식, 번역 팩, 위치, 사진 저장은 기기에서 확인이 필요합니다.</li>
+      <li>커뮤니티 서버는 지금 이 PC에서만 돌아갑니다. 다른 사람이 쓰려면 서버를 인터넷에 올려야 하고, 휴대폰 앱에는 서버 주소를 넣어야 합니다.</li>
+      <li>비밀번호 찾기는 이메일이 아니라 복구 코드 방식입니다. 복구 코드도 잃어버렸고 로그인된 기기도 없으면 찾을 수 없습니다.</li>
+      <li>커뮤니티에 신고·차단 기능은 아직 없습니다.</li>
+      <li>학습 알림은 넣지 않았습니다.</li>
+      <li>카메라 화면은 이 페이지에 없습니다. 휴대폰 카메라가 필요해서 캡처할 수 없었습니다.</li>
+    </ul>
+  </section>
+
+  <footer>간판 사진: 직접 제공한 사진 108장과 Wikimedia Commons 사진 12장(출처와 라이선스는 앱의 설정 → 사진 출처). 커뮤니티 화면의 글은 테스트 계정으로 올린 것입니다. 아이콘 글꼴: Noto Sans KR(SIL Open Font License).</footer>
+</div>
+
+</body>
+</html>

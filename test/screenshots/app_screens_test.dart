@@ -24,6 +24,7 @@ import 'package:sign_swipe/ui/screens/progress_page.dart';
 import 'package:sign_swipe/ui/screens/wordbook_page.dart';
 import 'package:sign_swipe/ui/screens/wordbook_review_page.dart';
 import 'package:sign_swipe/ui/widgets/photo_quality_sheet.dart';
+import 'package:sign_swipe/ui/widgets/sign_tile.dart';
 import 'package:sign_swipe/ui/widgets/word_widgets.dart';
 
 const enabled = bool.fromEnvironment('SCREENSHOTS');
@@ -228,7 +229,7 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, '11_deck_ja');
     await lang('vi');
-    await tester.tap(find.byType(Card).at(1));
+    await tester.tap(find.byType(SignTile).at(1));
     await tester.pumpAndSettle();
     await shot(tester, '12_detail_vi');
     await lang('zh-Hans');
@@ -249,6 +250,26 @@ void main() {
     // New features, in Korean.
     await lang('ko');
     await shot(tester, '36_profile');
+
+    // The main tabs in the dark theme the design is drawn in.
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    await shot(tester, '37_profile_dark');
+    await tester.tap(find.byIcon(Icons.settings_outlined).first);
+    await tester.pumpAndSettle();
+    await shot(tester, '38_settings');
+    Navigator.of(tester.element(find.byType(Scaffold).first)).popUntil((r) => r.isFirst);
+    await tester.pumpAndSettle();
+    await tab('home');
+    await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 4000));
+    await tester.pumpAndSettle();
+    await shot(tester, '50_home');
+    await tab('study');
+    await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, 4000));
+    await tester.pumpAndSettle();
+    await shot(tester, '51_study');
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpAndSettle();
     await tab('home');
     final nav = Navigator.of(tester.element(find.byType(Scaffold).first));
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));

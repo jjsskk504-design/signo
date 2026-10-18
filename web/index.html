@@ -40,6 +40,8 @@
     #loading b { font-size: 20px; }
     #loading span { color: #9BA59E; font-size: 14px; line-height: 1.5; }
     #loading i { width: 28px; height: 28px; border: 3px solid #29332D; border-top-color: #4EDB68; border-radius: 50%; animation: spin 0.9s linear infinite; }
+    #loading a { background: #4EDB68; color: #06210C; font-weight: 700; text-decoration: none; padding: 12px 22px; border-radius: 999px; }
+    #loading span b { font-size: inherit; color: #F2F4F1; }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
@@ -52,6 +54,18 @@
   </div>
   <script>
     window.addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
+    // Opened by double-clicking the file: a Flutter web app cannot run from
+    // file://, so say so and link to the screen preview instead of spinning.
+    if (location.protocol === 'file:') {
+      const here = (path) => new URL(path, location.href).href;
+      const box = document.getElementById('loading');
+      box.innerHTML =
+        '<img alt="" src="' + here('icons/Icon-192.png') + '"><b>SignSwipe</b>' +
+        '<span>이 파일은 앱을 담는 틀이라 더블클릭으로는 앱이 열리지 않아요.<br>' +
+        'This file cannot run the app on its own.</span>' +
+        '<a href="' + here('../docs/prototype.html') + '">프로토타입 열기 · Open the prototype</a>' +
+        '<span>실제 앱은 프로젝트 폴더의 <b>open_web_app.bat</b>을 더블클릭하면 열려요.</span>';
+    }
   </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.

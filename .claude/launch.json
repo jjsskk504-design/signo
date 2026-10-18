@@ -19,6 +19,16 @@
         "docs"
       ],
       "port": 8090
+    },
+    {
+      "name": "web-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tool/serve_web.mjs",
+        "8091",
+        "web"
+      ],
+      "port": 8091
     }
   ]
 }
