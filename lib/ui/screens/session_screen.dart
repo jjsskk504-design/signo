@@ -58,12 +58,12 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
   }
 
-  /// "다시 보기" (the button, a right swipe or →): don't move on; bring back
-  /// the card seen just before, sliding in from the side it left on, to look
-  /// at it once more. The deck animates; [SessionController.goBack] keeps
-  /// the order and the count.
+  /// "다시 보기" (the button, a left swipe or ←): don't move on; bring back
+  /// the card seen just before to look at it once more. The deck animates;
+  /// [SessionController.goBack] moves only the position, so what was
+  /// memorized, the count and the progress bar stay.
   void _previous() {
-    if (!(ref.read(sessionProvider)?.canUndo ?? false)) {
+    if (!(ref.read(sessionProvider)?.canGoBack ?? false)) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(context.t('This is the first card.')), duration: const Duration(seconds: 1)));
@@ -78,9 +78,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     switch (event.logicalKey) {
-      case LogicalKeyboardKey.arrowLeft:
-        _deck.swipe(known: true);
       case LogicalKeyboardKey.arrowRight:
+        _deck.swipe(known: true);
+      case LogicalKeyboardKey.arrowLeft:
         _deck.back();
       case LogicalKeyboardKey.space:
       case LogicalKeyboardKey.enter:
@@ -103,9 +103,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       return ResultView(session: session);
     }
 
-    final answered = session.results.length;
-    final total = answered + session.queue.length;
-    final known = session.results.where((r) => r.known).length;
+    // The count and the bar follow the cards memorized (each once), never
+    // the moves back and forth.
+    final memorized = session.memorizedCount;
+    final total = session.total;
     final replay = session.reviewIds.length;
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     final decks = [...?ref.watch(decksProvider).valueOrNull, ref.watch(myDeckProvider)];
@@ -135,14 +136,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                   SwipeDeck(
                     controller: _deck,
                     itemCount: session.queue.length,
-                    topKey: answered,
+                    topKey: session.index,
                     onSwiped: _onSwiped,
                     onCommit: _onCommit,
                     onFlip: _onFlip,
                     onBack: _previous,
-                    previousBuilder: session.canUndo
+                    previousBuilder: session.previous != null
                         ? (context) {
-                            final card = session.history.last.result.card;
+                            final card = session.previous!;
                             return FlipCard(
                               showBack: false,
                               front: CardFront(card: card, insets: insets),
@@ -164,12 +165,12 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     left: 0,
                     right: 0,
                     child: _TopBar(
-                      done: answered,
+                      done: memorized,
                       total: total,
                       category: deck == null ? '' : localized(deck.title, lang),
                       categoryIcon: categoryLook[deck?.id]?.$1 ?? Icons.photo_camera_rounded,
                       replay: replay,
-                      known: known,
+                      known: memorized,
                       onClose: () => Navigator.of(context).pop(),
                     ),
                   ),
@@ -377,7 +378,7 @@ class _CountBadge extends StatelessWidget {
 
 /// FR-SWP-06 / NFR-UX-01: the swipes are buttons too, in a dark panel that
 /// asks whether the sign was remembered: 다시 보기 (back to the card before,
-/// like a right swipe) on the left, Know it (like a left swipe) in lime on
+/// like a left swipe) on the left, Know it (like a right swipe) in lime on
 /// the right, and the answer (the flip) between. NFR-UX-04: colour plus mark plus text.
 class _AnswerPanel extends StatelessWidget {
   const _AnswerPanel({required this.short, required this.onReplay, required this.onFlip, required this.onKnown});
