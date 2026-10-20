@@ -3,54 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sign_swipe/app.dart';
 import 'package:sign_swipe/ui/screens/progress_page.dart' show flame;
-import 'package:sign_swipe/models/deck.dart';
-import 'package:sign_swipe/models/sign_card.dart';
 import 'package:sign_swipe/state/providers.dart';
 import 'package:sign_swipe/ui/widgets/card_faces.dart';
 import 'package:sign_swipe/ui/widgets/swipe_deck.dart';
 
-final _decks = [
-  const Deck(
-    id: 'food',
-    title: {'en': 'Food & Cafés'},
-    category: 'food',
-    level: 1,
-    icon: '🍜',
-    cards: [
-      SignCard(
-        id: 'k1',
-        deckId: 'food',
-        textKo: '김밥',
-        romanization: 'gimbap',
-        meaning: {'en': 'Seaweed rice roll'},
-        breakdown: [
-          Morpheme(ko: '김', roman: 'gim', gloss: {'en': 'seaweed'}),
-          Morpheme(ko: '밥', roman: 'bap', gloss: {'en': 'rice'}),
-        ],
-      ),
-      SignCard(id: 'k2', deckId: 'food', textKo: '커피', romanization: 'keopi', meaning: {'en': 'Coffee'}),
-    ],
-  ),
-];
-
-Future<void> pumpApp(WidgetTester tester, {bool onboarded = true}) async {
-  SharedPreferences.setMockInitialValues({
-    if (onboarded) 'settings.v1': '{"onboarded":true,"haptics":false}',
-  });
-  final prefs = await SharedPreferences.getInstance();
-  await tester.binding.setSurfaceSize(const Size(400, 1400));
-  addTearDown(() => tester.binding.setSurfaceSize(null));
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      sharedPreferencesProvider.overrideWithValue(prefs),
-      decksProvider.overrideWith((ref) async => _decks),
-    ],
-    child: const SignSwipeApp(),
-  ));
-  await tester.pumpAndSettle();
-}
+import 'support/pump_app.dart';
 
 void main() {
   testWidgets('onboarding leads to the home screen', (tester) async {
