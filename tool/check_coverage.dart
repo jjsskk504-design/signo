@@ -5,7 +5,13 @@ import 'dart:io';
 import 'coverage/coverage_gate.dart';
 
 void main(List<String> args) {
-  final threshold = args.isEmpty ? 0.95 : double.parse(args.first);
+  final double threshold;
+  try {
+    threshold = parseThreshold(args);
+  } on FormatException catch (e) {
+    stderr.writeln(e.message);
+    exit(2);
+  }
   final file = File('coverage/lcov.info');
   if (!file.existsSync()) {
     stderr.writeln('No coverage/lcov.info: run flutter test --coverage first.');

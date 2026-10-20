@@ -53,6 +53,39 @@ import 'stub.dart' if (dart.library.io) 'io.dart' if (dart.library.js_interop) '
     });
   });
 
+  group('importsOf and comments', () {
+    test('ignores imports inside block comments, keeps the ones after', () {
+      const source = '''
+/*
+import 'package:flutter/material.dart';
+*/
+/* import 'dart:io'; */ import 'dart:math';
+import 'dart:async';
+''';
+      expect(importsOf(source), ['dart:math', 'dart:async']);
+    });
+
+    test('raw strings ending in a backslash and triple-quoted strings keep quotes in step', () {
+      const source = r"""
+import 'dart:async';
+final slash = r'\';
+const text = '''don't /* stop */ here''';
+/* import 'dart:io'; */
+import 'dart:math';
+""";
+      expect(importsOf(source), ['dart:async', 'dart:math']);
+    });
+
+    test('a slash-star inside a string is not a comment', () {
+      const source = '''
+import 'dart:async';
+const glob = 'lib/*.dart';
+import 'dart:math';
+''';
+      expect(importsOf(source), ['dart:async', 'dart:math']);
+    });
+  });
+
   group('core', () {
     test('may use pure Dart libraries', () {
       expect(check('core/clock.dart', ['dart:async', 'dart:math', 'package:meta/meta.dart', 'result.dart']), isEmpty);

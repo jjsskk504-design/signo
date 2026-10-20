@@ -77,10 +77,56 @@ String _normalise(String path) {
 final _directive = RegExp(r'''^\s*(?:import|export)\s+(['"])(.+?)\1([^;]*);''', multiLine: true);
 final _conditional = RegExp(r'''if\s*\([^)]*\)\s*(['"])(.+?)\1''');
 
+/// [source] with block comments blanked out (newlines kept), so commented-out
+/// imports are not read. Strings are skipped whole — single, double, triple
+/// quoted and raw — so `'lib/*.dart'` is not taken for a comment.
+String _withoutBlockComments(String source) {
+  final out = StringBuffer();
+  String? quote; // the delimiter of the string we are in: ' " ''' or """
+  var raw = false;
+  var i = 0;
+  while (i < source.length) {
+    final c = source[i];
+    final next = i + 1 < source.length ? source[i + 1] : '';
+    if (quote != null) {
+      if (!raw && c == r'\' && next.isNotEmpty) {
+        out.write(c + next);
+        i += 2;
+      } else if (source.startsWith(quote, i)) {
+        out.write(quote);
+        i += quote.length;
+        quote = null;
+      } else {
+        out.write(c);
+        i++;
+      }
+    } else if (c == "'" || c == '"') {
+      quote = source.startsWith(c * 3, i) ? c * 3 : c;
+      raw = i > 0 && source[i - 1] == 'r' && (i < 2 || !RegExp(r'[A-Za-z0-9_$]').hasMatch(source[i - 2]));
+      out.write(quote);
+      i += quote.length;
+    } else if (c == '/' && next == '/') {
+      final end = source.indexOf('\n', i);
+      final stop = end < 0 ? source.length : end;
+      out.write(source.substring(i, stop));
+      i = stop;
+    } else if (c == '/' && next == '*') {
+      final end = source.indexOf('*/', i + 2);
+      final stop = end < 0 ? source.length : end + 2;
+      out.write(source.substring(i, stop).replaceAll(RegExp(r'[^\n]'), ' '));
+      i = stop;
+    } else {
+      out.write(c);
+      i++;
+    }
+  }
+  return out.toString();
+}
+
 /// The URIs a Dart source imports or exports, conditional arms included.
 List<String> importsOf(String source) {
   final uris = <String>[];
-  for (final m in _directive.allMatches(source)) {
+  for (final m in _directive.allMatches(_withoutBlockComments(source))) {
     uris.add(m.group(2)!);
     for (final c in _conditional.allMatches(m.group(3)!)) {
       uris.add(c.group(2)!);

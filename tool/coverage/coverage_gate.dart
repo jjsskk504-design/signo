@@ -18,28 +18,43 @@ class LineCount {
 }
 
 /// Hit and found lines per source file of an lcov report, counted from its
-/// DA lines; paths use forward slashes.
+/// DA lines; paths use forward slashes. A file listed in several records
+/// (reports merged from several runs) counts each line once, as hit when any
+/// record hit it.
 Map<String, LineCount> parseLcov(String lcov) {
-  final files = <String, LineCount>{};
+  final lines = <String, Map<int, bool>>{};
   String? file;
-  var hit = 0, found = 0;
   for (final raw in lcov.split('\n')) {
     final line = raw.trim();
     if (line.startsWith('SF:')) {
       file = _libPath(line.substring(3));
-      hit = 0;
-      found = 0;
+      lines.putIfAbsent(file, () => {});
     } else if (line.startsWith('DA:') && file != null) {
-      final count = int.tryParse(line.substring(3).split(',').elementAtOrNull(1) ?? '') ?? 0;
-      found++;
-      if (count > 0) hit++;
-    } else if (line == 'end_of_record' && file != null) {
-      final before = files[file];
-      files[file] = LineCount(hit: hit + (before?.hit ?? 0), found: found + (before?.found ?? 0));
+      final fields = line.substring(3).split(',');
+      final number = int.tryParse(fields.first);
+      if (number == null) continue;
+      final count = int.tryParse(fields.elementAtOrNull(1) ?? '') ?? 0;
+      final seen = lines[file]!;
+      seen[number] = (seen[number] ?? false) || count > 0;
+    } else if (line == 'end_of_record') {
       file = null;
     }
   }
-  return files;
+  return {
+    for (final MapEntry(key: path, value: hits) in lines.entries)
+      if (hits.isNotEmpty) path: LineCount(hit: hits.values.where((h) => h).length, found: hits.length),
+  };
+}
+
+/// The gate's threshold from the command line: a share in (0, 1], 0.95 by
+/// default. A percentage such as 95 is refused rather than read as 9500%.
+double parseThreshold(List<String> args) {
+  if (args.isEmpty) return 0.95;
+  final value = double.tryParse(args.first);
+  if (value == null || value <= 0 || value > 1) {
+    throw FormatException('Threshold must be a share between 0 and 1 (e.g. 0.95), not "${args.first}".');
+  }
+  return value;
 }
 
 /// `lib/…` from a source path, which flutter test writes as an absolute path

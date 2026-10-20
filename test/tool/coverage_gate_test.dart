@@ -43,6 +43,12 @@ void main() {
       expect(parseLcov(lcov).keys, ['lib/core/clock.dart']);
     });
 
+    test('a file listed twice (merged reports) counts each line once, hit if hit anywhere', () {
+      const lcov = 'SF:lib/core/a.dart\nDA:1,1\nDA:2,0\nend_of_record\n'
+          'SF:lib/core/a.dart\nDA:1,0\nDA:2,3\nend_of_record\n';
+      expect(parseLcov(lcov)['lib/core/a.dart'], const LineCount(hit: 2, found: 2));
+    });
+
     test('empty input gives no files', () {
       expect(parseLcov(''), isEmpty);
     });
@@ -56,6 +62,21 @@ void main() {
       expect(isGated('lib/features/study/adapters/drift.dart'), isFalse);
       expect(isGated('lib/features/study/ui/page.dart'), isFalse);
       expect(isGated('lib/ui/home.dart'), isFalse);
+    });
+  });
+
+  group('parseThreshold', () {
+    test('takes a share between 0 and 1, 0.95 by default', () {
+      expect(parseThreshold([]), 0.95);
+      expect(parseThreshold(['0.9']), 0.9);
+      expect(parseThreshold(['1']), 1.0);
+    });
+
+    test('refuses a percentage, a negative or a non-number', () {
+      expect(() => parseThreshold(['95']), throwsFormatException);
+      expect(() => parseThreshold(['-0.1']), throwsFormatException);
+      expect(() => parseThreshold(['0']), throwsFormatException);
+      expect(() => parseThreshold(['high']), throwsFormatException);
     });
   });
 
