@@ -30,9 +30,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       body: 'Try to read the sign first, then tap the card to see the reading, meaning and pronunciation.',
     ),
     (
-      icon: Icons.swipe_left_outlined,
-      title: 'Swipe left once you know it',
-      body: "Swipe right to go back to the previous card. Signs you learn come back at the right time until they stick.",
+      icon: Icons.swipe_right_outlined,
+      title: 'Swipe right once you know it',
+      body: "Swipe left to go back to the previous card. Signs you learn come back at the right time until they stick.",
     ),
   ];
 
