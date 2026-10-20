@@ -29,6 +29,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
+    // The pinch step animates without end: pump by time, not until settled.
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Zoom with two fingers'), findsOneWidget);
     await tester.tap(find.text('Start learning'));
     await tester.pumpAndSettle();
 

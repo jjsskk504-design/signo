@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/strings.dart';
 import '../../models/settings.dart';
 import '../../state/providers.dart';
+import '../widgets/pinch_zoom_demo.dart';
 
-/// SCR-01: choose the app language, then a three-step swipe tutorial
-/// (FR-ONB-01, FR-ONB-03). Picking a language switches the app at once.
+/// SCR-01: choose the app language, then a four-step tutorial: swiping,
+/// then pinching a photo (FR-ONB-01, FR-ONB-03). Picking a language
+/// switches the app at once.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -23,20 +25,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       icon: Icons.signpost_outlined,
       title: 'Read real Korean signs',
       body: 'You can already sound out Hangul. Now learn what the signs on the street actually mean.',
+      pinch: false,
     ),
     (
       icon: Icons.touch_app_outlined,
       title: 'Tap to check',
       body: 'Try to read the sign first, then tap the card to see the reading, meaning and pronunciation.',
+      pinch: false,
     ),
     (
       icon: Icons.swipe_left_outlined,
       title: 'Swipe left once you know it',
       body: "Swipe right to go back to the previous card. Signs you learn come back at the right time until they stick.",
+      pinch: false,
+    ),
+    (
+      icon: Icons.pinch_outlined,
+      title: 'Zoom with two fingers',
+      body: 'Spread to zoom in, pinch to zoom out. Drag a zoomed photo to move it; to go on to the next card, zoom out or tap ✓ / ✗.',
+      pinch: true,
     ),
   ];
 
-  static const _pageCount = 1 + 3;
+  static const _pageCount = 1 + 4;
 
   @override
   void dispose() {
@@ -80,28 +91,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         onPick: (code) => ref.read(settingsProvider.notifier).update((s) => s.copyWith(uiLanguage: code)),
                       ),
                       for (final step in _steps)
-                        Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                width: 132,
-                                height: 132,
-                                decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
-                                child: Icon(step.icon, size: 64, color: scheme.primary),
-                              ),
-                              const SizedBox(height: 28),
-                              Text(
-                                context.t(step.title),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineSmall,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(context.t(step.body), textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
-                            ],
+                        if (step.pinch)
+                          _PinchPage(title: context.t(step.title), body: context.t(step.body))
+                        else
+                          Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 132,
+                                  height: 132,
+                                  decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
+                                  child: Icon(step.icon, size: 64, color: scheme.primary),
+                                ),
+                                const SizedBox(height: 28),
+                                Text(
+                                  context.t(step.title),
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.headlineSmall,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(context.t(step.body), textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+                              ],
+                            ),
                           ),
-                        ),
                     ],
                   ),
                 ),
@@ -133,6 +147,34 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The pinch step: the title on top, a photo being pinched in the middle,
+/// growing as the fingers spread and shrinking as they close in, and the
+/// text below. The demo gives up height first on a short screen.
+class _PinchPage extends StatelessWidget {
+  const _PinchPage({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(title, textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 20),
+          const Flexible(child: PinchZoomDemo()),
+          const SizedBox(height: 20),
+          Text(body, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+        ],
       ),
     );
   }
