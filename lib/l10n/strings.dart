@@ -225,6 +225,8 @@ const strings = <String, List<String>>{
   'Try to read the sign first, then tap the card to see the reading, meaning and pronunciation.': ['まず自分で読んでから、カードをタップして読み方・意味・発音を確認します。', '先试着自己读,再点卡片查看读法、意思和发音。', 'Hãy tự đọc trước, rồi chạm vào thẻ để xem cách đọc, nghĩa và phát âm.', '먼저 직접 읽어 보고, 카드를 눌러 읽는 법과 뜻, 발음을 확인하세요.'],
   'Swipe left once you know it': ['覚えたら左へスワイプ', '记住了就向左滑', 'Nhớ rồi thì vuốt sang trái', '외웠으면 왼쪽으로 밀기'],
   "Swipe right to go back to the previous card. Signs you learn come back at the right time until they stick.": ['右へスワイプすると前のカードに戻ります。覚えた看板はちょうどいいタイミングで復習に出てきます。', '向右滑回到上一张卡片。记住的招牌会在合适的时间再出现复习。', 'Vuốt phải để quay lại thẻ trước. Biển đã nhớ sẽ quay lại ôn đúng lúc.', '오른쪽으로 밀면 이전 카드로 돌아가요. 외운 간판은 알맞은 때에 다시 복습으로 나와요.'],
+  'Zoom with two fingers': ['2本指で拡大・縮小', '双指放大、缩小', 'Phóng to, thu nhỏ bằng hai ngón', '두 손가락으로 확대·축소'],
+  'Spread to zoom in, pinch to zoom out. Drag a zoomed photo to move it; to go on to the next card, zoom out or tap ✓ / ✗.': ['指を広げると拡大、つまむと縮小します。拡大した写真はドラッグで動かせます。次のカードへ進むには、縮小するか ✓ / ✗ ボタンを押してください。', '双指张开放大，捏合缩小。放大后的照片可以拖动查看；要切换到下一张卡片，请先缩小，或点 ✓ / ✗ 按钮。', 'Tách hai ngón để phóng to, chụm lại để thu nhỏ. Kéo ảnh đã phóng to để di chuyển; muốn sang thẻ tiếp theo, hãy thu nhỏ hoặc nhấn ✓ / ✗.', '벌리면 확대, 오므리면 축소돼요. 확대한 사진은 끌어서 움직이고, 다음 카드로 가려면 축소하거나 ✓ / ✗ 버튼을 눌러요.'],
   'Skip': ['スキップ', '跳过', 'Bỏ qua', '건너뛰기'],
   'Next': ['次へ', '下一步', 'Tiếp', '다음'],
   'Start learning': ['学習を始める', '开始学习', 'Bắt đầu học', '학습 시작'],
