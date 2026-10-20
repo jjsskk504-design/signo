@@ -38,7 +38,7 @@ void main() {
     expect(find.text('Food & Cafés'), findsOneWidget);
   });
 
-  testWidgets('full session: flip, swipe left (got it), a right swipe goes back, results', (tester) async {
+  testWidgets('full session: flip, swipe right (got it), a left swipe goes back, results', (tester) async {
     await pumpApp(tester);
     expect(find.text('0 to review · 2 new'), findsOneWidget);
 
@@ -46,8 +46,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('0/2'), findsOneWidget);
 
-    // A right swipe on the first card has nothing to go back to.
-    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
+    // A left swipe on the first card has nothing to go back to.
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(-300, 0));
     await tester.pumpAndSettle();
     expect(find.text('This is the first card.'), findsOneWidget);
     expect(find.text('0/2'), findsOneWidget);
@@ -60,43 +60,47 @@ void main() {
     final topIsGimbap = find.text('gimbap').evaluate().isNotEmpty;
     expect(find.byTooltip('Play pronunciation'), findsOneWidget);
 
-    // Swipe the top card left (got it) by dragging.
-    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(-300, 0));
+    // Swipe the top card right (got it) by dragging.
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
     await tester.pumpAndSettle();
     expect(find.text('1/2'), findsOneWidget);
+    expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0.5);
 
-    // Halfway through a right pull the card being uncovered is the
+    // Halfway through a left pull the card being uncovered is the
     // previous one, not the next.
     final firstCard = topIsGimbap ? 'k1' : 'k2';
     final secondCard = topIsGimbap ? 'k2' : 'k1';
     String idOf(Element e) => (e.widget as CardFront).card.id;
     final pull = await tester.startGesture(tester.getCenter(find.byKey(SwipeDeck.topCardKey)));
-    await pull.moveBy(const Offset(40, 0));
-    await pull.moveBy(const Offset(60, 0));
+    await pull.moveBy(const Offset(-40, 0));
+    await pull.moveBy(const Offset(-60, 0));
     await tester.pump();
     expect(find.byType(CardFront).evaluate().map(idOf).toSet(), {firstCard, secondCard});
     expect(find.text('Replay'), findsNWidgets(2), reason: 'the stamp on the card, beside the button');
     await pull.cancel();
     await tester.pumpAndSettle();
 
-    // A left pull stamps Know it.
+    // A right pull stamps Know it.
     final push = await tester.startGesture(tester.getCenter(find.byKey(SwipeDeck.topCardKey)));
-    await push.moveBy(const Offset(-40, 0));
-    await push.moveBy(const Offset(-60, 0));
+    await push.moveBy(const Offset(40, 0));
+    await push.moveBy(const Offset(60, 0));
     await tester.pump();
     expect(find.text('Know it'), findsNWidgets(2));
     await push.cancel();
     await tester.pumpAndSettle();
 
-    // A right swipe doesn't move on: the previous card comes back.
-    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
+    // A left swipe doesn't move on: the previous card comes back, and the
+    // count and the progress bar stay.
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(-300, 0));
     await tester.pumpAndSettle();
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0.5);
     await tester.tap(find.byTooltip('Flip card'));
     await tester.pumpAndSettle();
     expect(find.text('gimbap').evaluate().isNotEmpty, topIsGimbap);
 
-    // Answer both with the button.
+    // Know it on the card already memorized moves on without counting it
+    // again; the second card makes it 2/2 and ends the session.
     await tester.tap(find.text('Know it'));
     await tester.pumpAndSettle();
     expect(find.text('1/2'), findsOneWidget);
@@ -188,7 +192,7 @@ void main() {
     expect(find.text('0/2'), findsOneWidget);
   });
 
-  testWidgets('다시 보기 (button or right swipe) goes back to the card before, counting each card once; Know it moves on', (tester) async {
+  testWidgets('다시 보기 (button or left swipe) goes back to the card before, counting each card once; Know it moves on', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester);
     await tester.tap(find.text('Start swiping'));
@@ -216,24 +220,26 @@ void main() {
     final second = top();
     expect(second, isNot(first));
 
-    // 1. The button goes back to the card just seen, its answer taken back.
+    // 1. The button goes back to the card just seen; what was memorized stays.
     await tester.tap(find.text('Replay'));
     await tester.pumpAndSettle();
     expect(top(), first);
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
     expect(find.bySemanticsLabel('Replay: 1'), findsOneWidget);
-    expect(find.bySemanticsLabel('Know it: 0'), findsOneWidget);
+    expect(find.bySemanticsLabel('Know it: 1'), findsOneWidget);
 
-    // Forward again: the order holds.
+    // Forward again: the order holds and the count doesn't grow.
     await tester.tap(find.text('Know it'));
     await tester.pumpAndSettle();
     expect(top(), second);
+    expect(find.text('1/2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Know it: 1'), findsOneWidget);
 
-    // 2 and 3. A right swipe does the same, and the same card counts once.
-    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
+    // 2 and 3. A left swipe does the same, and the same card counts once.
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(-300, 0));
     await tester.pumpAndSettle();
     expect(top(), first);
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1/2'), findsOneWidget);
     expect(find.bySemanticsLabel('Replay: 1'), findsOneWidget, reason: 'the same card again');
 
     // Z (take the last answer back) leaves the looked-again count alone.

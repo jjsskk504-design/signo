@@ -70,28 +70,50 @@ class SwipeResult {
   final bool flipped;
 }
 
+/// An answer that changed the study record, kept so it can be taken back
+/// (Z, FR-SWP-07).
 class SwipeHistoryEntry {
-  const SwipeHistoryEntry(this.result, this.undo, this.requeued);
+  const SwipeHistoryEntry(this.result, this.undo, this.requeued, {required this.index, required this.memorized});
 
   final SwipeResult result;
   final ReviewUndo undo;
 
-  /// Whether this swipe appended the card to the end of the queue.
+  /// Whether this answer added the card again at the end of the session.
   final bool requeued;
+
+  /// Where the card stood in [SessionState.cards] when it was answered.
+  final int index;
+
+  /// Whether this answer memorized the card for the first time.
+  final bool memorized;
 }
 
+/// A session: the cards in order and where the learner is ([index]), kept
+/// apart from what has been memorized ([memorizedIds]). Moving back and
+/// forth changes only the position; the memorized set only grows, once per
+/// card, when a card is memorized for the first time.
 class SessionState {
   const SessionState({
-    required this.queue,
+    required this.cards,
     required this.results,
     required this.plannedCount,
     required this.requeuedIds,
+    this.index = 0,
+    this.memorizedIds = const {},
     this.history = const [],
     this.reviewIds = const {},
   });
 
-  /// Remaining cards; `queue.first` is the card on top of the stack.
-  final List<SignCard> queue;
+  /// Every card of the session in order, a missed card once more at the end.
+  final List<SignCard> cards;
+
+  /// The position of the card on top of the stack.
+  final int index;
+
+  /// Cards memorized this session, by id, each once.
+  final Set<String> memorizedIds;
+
+  /// Answers that changed the study record, in order.
   final List<SwipeResult> results;
 
   /// Distinct cards selected when the session started.
@@ -102,13 +124,25 @@ class SessionState {
   final List<SwipeHistoryEntry> history;
 
   /// Cards the learner went back to look at again ("다시 보기"), by card id:
-  /// each counts once however often it is looked at again. Kept apart from
-  /// the answers, so taking an answer back does not change it.
+  /// each counts once however often it is looked at again.
   final Set<String> reviewIds;
 
-  SignCard? get current => queue.firstOrNull;
-  bool get isFinished => queue.isEmpty;
+  /// The cards from the top of the stack on.
+  List<SignCard> get queue => index >= cards.length ? const [] : cards.sublist(index);
+  SignCard? get current => index < cards.length ? cards[index] : null;
+
+  /// The card a step back, which a left swipe or 다시 보기 brings back.
+  SignCard? get previous => index > 0 && index <= cards.length ? cards[index - 1] : null;
+  bool get isFinished => index >= cards.length;
+  bool get canGoBack => index > 0;
   bool get canUndo => history.isNotEmpty;
+
+  /// Distinct cards to memorize this session.
+  int get total => {for (final c in cards) c.id}.length;
+  int get memorizedCount => memorizedIds.length;
+
+  /// Share of the session's cards memorized, 0–1.
+  double get progress => total == 0 ? 0 : memorizedCount / total;
 
   /// First answer per card decides the session score.
   Iterable<SwipeResult> get firstAnswers {
@@ -119,16 +153,39 @@ class SessionState {
   int get knownCount => firstAnswers.where((r) => r.known).length;
   int get unknownCount => firstAnswers.where((r) => !r.known).length;
   List<SignCard> get missedCards => [for (final r in firstAnswers) if (!r.known) r.card];
+
+  SessionState copyWith({
+    List<SignCard>? cards,
+    int? index,
+    Set<String>? memorizedIds,
+    List<SwipeResult>? results,
+    Set<String>? requeuedIds,
+    List<SwipeHistoryEntry>? history,
+    Set<String>? reviewIds,
+  }) =>
+      SessionState(
+        cards: cards ?? this.cards,
+        index: index ?? this.index,
+        memorizedIds: memorizedIds ?? this.memorizedIds,
+        results: results ?? this.results,
+        plannedCount: plannedCount,
+        requeuedIds: requeuedIds ?? this.requeuedIds,
+        history: history ?? this.history,
+        reviewIds: reviewIds ?? this.reviewIds,
+      );
 }
 
 final sessionProvider = NotifierProvider<SessionController, SessionState?>(SessionController.new);
 
 class SessionController extends Notifier<SessionState?> {
-  /// FR-SWP-07: how far back "Again" (and undo) can go: the whole session.
+  /// FR-SWP-07: how far back undo can go: the whole session.
   static const maxUndo = 500;
 
   @override
   SessionState? build() => null;
+
+  SessionState _begin(List<SignCard> queue) =>
+      SessionState(cards: queue, results: const [], plannedCount: queue.length, requeuedIds: const {});
 
   /// Starts a session over [deckIds], or every deck when null.
   /// Returns false when there is nothing to study right now.
@@ -144,7 +201,7 @@ class SessionController extends Notifier<SessionState?> {
       state = null;
       return false;
     }
-    state = SessionState(queue: queue, results: const [], plannedCount: queue.length, requeuedIds: const {});
+    state = _begin(queue);
     return true;
   }
 
@@ -153,7 +210,7 @@ class SessionController extends Notifier<SessionState?> {
   bool startWith(List<SignCard> cards) {
     if (cards.isEmpty) return false;
     ref.read(progressProvider.notifier).todayCounts(); // rolls the day over
-    state = SessionState(queue: [...cards], results: const [], plannedCount: cards.length, requeuedIds: const {});
+    state = _begin([...cards]);
     return true;
   }
 
@@ -168,66 +225,79 @@ class SessionController extends Notifier<SessionState?> {
       extra: true,
     );
     if (queue.isEmpty) return false;
-    state = SessionState(queue: queue, results: const [], plannedCount: queue.length, requeuedIds: const {});
+    state = _begin(queue);
     return true;
   }
 
+  /// The position after [from]: the next card, skipping a missed card's
+  /// second appearance once that card has been memorized.
+  static int _forward(List<SignCard> cards, int from, Set<String> memorized) {
+    var i = from + 1;
+    while (i < cards.length && memorized.contains(cards[i].id) && cards.indexWhere((c) => c.id == cards[i].id) < i) {
+      i++;
+    }
+    return i;
+  }
+
+  /// Answers the card on top and moves on. Know it (a right swipe or the
+  /// button) memorizes a card the first time only; a card already memorized
+  /// just moves on, recorded and counted once. A miss sends a card that is
+  /// not memorized to the end once (FR-SWP-10) and never lowers the count.
   void answer({required bool known, required bool flipped}) {
     final s = state;
     final card = s?.current;
     if (s == null || card == null) return;
 
+    if (s.memorizedIds.contains(card.id)) {
+      state = s.copyWith(index: _forward(s.cards, s.index, s.memorizedIds));
+      return;
+    }
+
     final undo = ref.read(progressProvider.notifier).record(card, known: known, flipped: flipped);
     final requeue = !known && !s.requeuedIds.contains(card.id);
     final result = SwipeResult(card: card, known: known, flipped: flipped);
-
-    final history = [...s.history, SwipeHistoryEntry(result, undo, requeue)];
-    state = SessionState(
-      queue: [...s.queue.skip(1), if (requeue) card],
+    final memorized = known ? {...s.memorizedIds, card.id} : s.memorizedIds;
+    final cards = [...s.cards, if (requeue) card];
+    final history = [...s.history, SwipeHistoryEntry(result, undo, requeue, index: s.index, memorized: known)];
+    state = s.copyWith(
+      cards: cards,
+      index: _forward(cards, s.index, memorized),
+      memorizedIds: memorized,
       results: [...s.results, result],
-      plannedCount: s.plannedCount,
       requeuedIds: requeue ? {...s.requeuedIds, card.id} : s.requeuedIds,
       history: history.length > maxUndo ? history.sublist(history.length - maxUndo) : history,
-      reviewIds: s.reviewIds,
     );
   }
 
-  /// Restores the last swiped card to the top of the stack.
+  /// Takes the last recorded answer back (Z) and returns to that card.
   SwipeResult? undo() {
     final s = state;
     if (s == null || s.history.isEmpty) return null;
     final last = s.history.last;
     ref.read(progressProvider.notifier).undo(last.undo);
 
-    final queue = [...s.queue];
-    if (last.requeued) queue.removeLast();
-    state = SessionState(
-      queue: [last.result.card, ...queue],
+    final cards = [...s.cards];
+    if (last.requeued) cards.removeLast();
+    state = s.copyWith(
+      cards: cards,
+      index: last.index,
+      memorizedIds: last.memorized ? ({...s.memorizedIds}..remove(last.result.card.id)) : s.memorizedIds,
       results: s.results.sublist(0, s.results.length - 1),
-      plannedCount: s.plannedCount,
       requeuedIds: last.requeued ? ({...s.requeuedIds}..remove(last.result.card.id)) : s.requeuedIds,
       history: s.history.sublist(0, s.history.length - 1),
-      reviewIds: s.reviewIds,
     );
     return last.result;
   }
 
-  /// "다시 보기": back to the card seen just before, its answer taken back so
-  /// it is answered again, and marked as looked at again (once per card).
-  /// Null on the first card, where there is nothing to go back to.
+  /// "다시 보기" (a left swipe or the button): back to the card a step
+  /// before, to look at it again. Only the position moves: nothing that was
+  /// memorized or recorded is taken back. The card is marked as looked at
+  /// again, once per card. Null on the first card.
   SignCard? goBack() {
     final s = state;
-    if (s == null || s.history.isEmpty) return null;
-    final card = undo()!.card;
-    final now = state!;
-    state = SessionState(
-      queue: now.queue,
-      results: now.results,
-      plannedCount: now.plannedCount,
-      requeuedIds: now.requeuedIds,
-      history: now.history,
-      reviewIds: {...now.reviewIds, card.id},
-    );
+    final card = s?.previous;
+    if (s == null || card == null) return null;
+    state = s.copyWith(index: s.index - 1, reviewIds: {...s.reviewIds, card.id});
     return card;
   }
 
