@@ -8,10 +8,10 @@ import '../theme.dart';
 class SwipeDeckController {
   _SwipeDeckState? _state;
 
-  /// Flies the top card out to the left as known (got it).
+  /// Flies the top card out to the right as known (got it).
   void swipe({required bool known}) => _state?._swipeProgrammatically(known);
 
-  /// Asks for the previous card, as a right swipe does.
+  /// Asks for the previous card, as a left swipe does.
   void back() => _state?._goBack();
 
   /// Toggles the top card between front and back.
@@ -54,8 +54,8 @@ class SwipeDeck extends StatefulWidget {
   final ValueChanged<bool>? onCommit;
   final ValueChanged<bool>? onFlip;
 
-  /// A right swipe: the top card stays and the previous one comes back.
-  /// When set, right swipes never answer "don't know".
+  /// A left swipe: the top card stays and the previous one comes back.
+  /// When set, left swipes never answer "don't know".
   final VoidCallback? onBack;
 
   /// The card before the top one, shown sliding in from the left while the
@@ -92,7 +92,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
   Animation<Offset>? _tween;
   bool _flipped = false;
 
-  /// The top card has flown out to the right and the previous card, now
+  /// The top card has flown out to the left and the previous card, now
   /// uncovered, waits to become the top card.
   bool _holdPrevious = false;
   bool _busy = false;
@@ -152,7 +152,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     _busy = true;
     final flipped = _flipped;
     widget.onCommit?.call(known);
-    await _animateTo(Offset((known ? -1 : 1) * _width * 1.6, dy), const Duration(milliseconds: 320), Curves.easeOut);
+    await _animateTo(Offset((known ? 1 : -1) * _width * 1.6, dy), const Duration(milliseconds: 320), Curves.easeOut);
     if (!mounted) return;
     setState(() {
       _drag = Offset.zero;
@@ -181,7 +181,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     }
     // Like any swipe the card flies out (fading), uncovering the previous
     // card, which stays drawn until it becomes the top card.
-    await _animateTo(Offset(_width * 1.6, _drag.dy == 0 ? -40 : _drag.dy), const Duration(milliseconds: 320), Curves.easeOut);
+    await _animateTo(Offset(-_width * 1.6, _drag.dy == 0 ? -40 : _drag.dy), const Duration(milliseconds: 320), Curves.easeOut);
     if (!mounted) return;
     setState(() {
       _holdPrevious = true;
@@ -190,13 +190,13 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     back();
   }
 
-  bool get _pullingBack => widget.onBack != null && (_drag.dx > 0 || _holdPrevious);
+  bool get _pullingBack => widget.onBack != null && (_drag.dx < 0 || _holdPrevious);
 
   Future<void> _animateIn(bool fromKnown) async {
     _busy = true;
     setState(() {
       _flipped = false;
-      _drag = Offset((fromKnown ? -1 : 1) * _width * 1.6, -40);
+      _drag = Offset((fromKnown ? 1 : -1) * _width * 1.6, -40);
     });
     await _animateTo(Offset.zero, const Duration(milliseconds: 300), Curves.easeOutBack);
     if (mounted) setState(() => _busy = false);
@@ -207,9 +207,9 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     setState(() => _drag += Offset(d.delta.dx, d.delta.dx.abs() * -0.05));
   }
 
-  /// The previous card under the top one while it is pulled right, so the
+  /// The previous card under the top one while it is pulled left, so the
   /// card that comes back is the one being uncovered. Like the next card on
-  /// a left swipe it waits a step back in the stack and grows into place.
+  /// a right swipe it waits a step back in the stack and grows into place.
   Widget _buildPrevious(BuildContext context, double progress) => _BackCard(
         depth: _holdPrevious ? 0 : 1 - progress,
         child: IgnorePointer(child: widget.previousBuilder!(context)),
@@ -221,11 +221,11 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     final passedDistance = _drag.dx.abs() > _width * SwipeDeck.distanceThreshold;
     final fling = vx.abs() > SwipeDeck.velocityThreshold && vx.sign == _drag.dx.sign;
     if (passedDistance || fling) {
-      if (_drag.dx > 0 && widget.onBack != null) {
+      if (_drag.dx < 0 && widget.onBack != null) {
         _goBack();
         return;
       }
-      _flyOut(_drag.dx < 0, dy: _drag.dy);
+      _flyOut(_drag.dx > 0, dy: _drag.dy);
     } else {
       _animateTo(Offset.zero, const Duration(milliseconds: 220), Curves.easeOutBack);
     }
@@ -243,7 +243,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
       return Stack(
         clipBehavior: Clip.none,
         children: [
-          // Pulling right uncovers the previous card instead of the next ones.
+          // Pulling left uncovers the previous card instead of the next ones.
           if (!showPrevious)
             for (var i = visible - 1; i >= 1; i--)
               _BackCard(
@@ -258,7 +258,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
   }
 
   Widget _buildTop(BuildContext context, double progress, bool pulling) {
-    // With no previous card a right pull only gives a little.
+    // With no previous card a left pull only gives a little.
     final stuck = pulling && widget.previousBuilder == null;
     final drag = stuck ? Offset(_drag.dx * .25, 0) : _drag;
     final angle = (drag.dx / _width).clamp(-1.0, 1.0) * SwipeDeck.maxRotation;
@@ -267,8 +267,8 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
       fit: StackFit.expand,
       children: [
         widget.cardBuilder(context, 0, _flipped),
-        if (drag.dx < 0) _Stamp(known: true, opacity: progress),
-        if (drag.dx > 0 && !stuck) _Stamp(known: false, opacity: progress),
+        if (drag.dx > 0) _Stamp(known: true, opacity: progress),
+        if (drag.dx < 0 && !stuck) _Stamp(known: false, opacity: progress),
       ],
     );
     if (fade > 0) {
