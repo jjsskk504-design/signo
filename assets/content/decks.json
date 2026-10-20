@@ -2,6 +2,199 @@
   "version": 2,
   "decks": [
     {
+      "id": "spots", "title": {"en":"Popular Spots","ja":"人気スポット","zh":"热门地点","vi":"Điểm đến nổi tiếng","ko":"명소 간판"},
+      "category": "spots", "level": 2, "icon": "📍",
+      "cards": [
+        {
+          "id": "spot-myeongdong-hwanjeon", "photo": "spot-myeongdong-hwanjeon", "textKo": "대사관 앞 환전", "romanization": "daesagwan ap hwanjeon", "level": 2, "style": "shop", "color": "0xFF1E5AA8",
+          "meaning": {"en":"Money exchange in front of the embassy (Myeongdong)","ja":"大使館前の両替所(明洞)","zh":"大使馆前换钱所(明洞)","vi":"Quầy đổi tiền trước đại sứ quán (Myeongdong)"},
+          "breakdown": [
+            {"ko":"대사관","roman":"daesagwan","gloss":{"en":"embassy","ja":"大使館","zh":"大使馆","vi":"đại sứ quán"}},
+            {"ko":"앞","roman":"ap","gloss":{"en":"in front of","ja":"前","zh":"前面","vi":"phía trước"}},
+            {"ko":"환전","roman":"hwanjeon","gloss":{"en":"money exchange","ja":"両替","zh":"换钱","vi":"đổi tiền"}}
+          ],
+          "tip": {"en":"Myeongdong exchange shops near the Chinese Embassy often give better rates than banks. Compare the boards and bring your passport.","ja":"中国大使館近くの明洞の両替所は銀行よりレートが良いことが多いです。掲示板を比べ、パスポートを持って行きましょう。","zh":"明洞中国大使馆附近的换钱所汇率常比银行好。先比较牌价,记得带护照。","vi":"Các quầy đổi tiền ở Myeongdong gần Đại sứ quán Trung Quốc thường có tỷ giá tốt hơn ngân hàng. Hãy so sánh bảng giá và mang hộ chiếu."}
+        },
+        {
+          "id": "spot-myeongdong-street", "photo": "spot-myeongdong-street", "textKo": "제일서림", "romanization": "jeilseorim", "level": 2, "style": "shop", "color": "0xFF1E4FA0",
+          "meaning": {"en":"Jeil Bookshop (“the No. 1 bookshop”)","ja":"第一書林(「一番の本屋」)","zh":"第一书林(“第一书店”)","vi":"Hiệu sách Jeil (“hiệu sách số 1”)"},
+          "breakdown": [
+            {"ko":"제일","roman":"jeil","gloss":{"en":"number one, the best","ja":"第一","zh":"第一","vi":"số một"}},
+            {"ko":"서림","roman":"seorim","gloss":{"en":"bookshop (old word)","ja":"書林・本屋(古い言葉)","zh":"书林、书店(旧词)","vi":"hiệu sách (từ cũ)"}}
+          ],
+          "tip": {"en":"제일 (“number one”) appears in countless shop names. 서림 is an old word for a bookshop; today most say 서점.","ja":"제일(第一)は多くの店名に使われます。서림は本屋の古い言い方で、今は서점が一般的です。","zh":"제일(第一)常见于店名。서림是书店的旧称,现在多说서점。","vi":"제일 (“số một”) có trong rất nhiều tên cửa hàng. 서림 là cách gọi cũ của hiệu sách; nay thường nói 서점."}
+        },
+        {
+          "id": "spot-insadong-info", "photo": "spot-insadong-info", "textKo": "우편", "romanization": "upyeon", "level": 1, "style": "notice", "color": "0xFFD32F2F",
+          "meaning": {"en":"Post, mail (on a red postbox)","ja":"郵便(赤いポスト)","zh":"邮政、邮件(红色邮筒)","vi":"Bưu chính, thư (trên hòm thư đỏ)"},
+          "breakdown": [
+            {"ko":"우","roman":"u","gloss":{"en":"post, mail","ja":"郵","zh":"邮","vi":"bưu"}},
+            {"ko":"편","roman":"pyeon","gloss":{"en":"convenience, delivery","ja":"便","zh":"便","vi":"chuyển"}}
+          ],
+          "tip": {"en":"Red postboxes take ordinary letters and postcards. Postcards to any country need stamps from a post office (우체국).","ja":"赤いポストには普通の手紙やはがきを入れます。海外宛ての切手は郵便局(우체국)で買いましょう。","zh":"红色邮筒可投普通信件和明信片。寄往国外的邮票请在邮局(우체국)购买。","vi":"Hòm thư đỏ nhận thư và bưu thiếp thường. Tem gửi ra nước ngoài mua ở bưu điện (우체국)."}
+        },
+        {
+          "id": "spot-insadong-gil", "photo": "spot-insadong-gil", "textKo": "돌솥비빔밥", "romanization": "dolsotbibimbap", "level": 2, "style": "shop", "color": "0xFFB23A1E",
+          "meaning": {"en":"Hot stone-pot bibimbap","ja":"石焼きビビンバ","zh":"石锅拌饭","vi":"Cơm trộn nồi đá"},
+          "breakdown": [
+            {"ko":"돌","roman":"dol","gloss":{"en":"stone","ja":"石","zh":"石","vi":"đá"}},
+            {"ko":"솥","roman":"sot","gloss":{"en":"pot","ja":"釜","zh":"锅","vi":"nồi"}},
+            {"ko":"비빔","roman":"bibim","gloss":{"en":"mixing","ja":"混ぜ","zh":"拌","vi":"trộn"}},
+            {"ko":"밥","roman":"bap","gloss":{"en":"rice","ja":"ご飯","zh":"饭","vi":"cơm"}}
+          ],
+          "tip": {"en":"The pot is very hot: mix quickly so the rice crisps at the bottom (누룽지), and don’t touch the bowl.","ja":"器はとても熱いです。早めに混ぜると底がおこげ(누룽지)になります。器には触らないで。","zh":"石锅很烫,快点拌匀,锅底会形成锅巴(누룽지),别碰锅。","vi":"Nồi rất nóng: trộn nhanh để cơm dưới đáy cháy giòn (누룽지), đừng chạm tay vào nồi."}
+        },
+        {
+          "id": "spot-gwangjang-mayak", "photo": "spot-gwangjang-mayak", "textKo": "마약김밥", "romanization": "mayakgimbap", "level": 2, "style": "shop", "color": "0xFFD32F2F",
+          "meaning": {"en":"“Addictive” mini gimbap (Gwangjang Market)","ja":"麻薬キンパ(やみつきミニのり巻き)","zh":"麻药紫菜包饭(让人上瘾的迷你饭卷)","vi":"Gimbap “gây nghiện” (gimbap mini, chợ Gwangjang)"},
+          "breakdown": [
+            {"ko":"마약","roman":"mayak","gloss":{"en":"“drug” = addictive","ja":"麻薬=やみつき","zh":"麻药=让人上瘾","vi":"“ma túy” = gây nghiện"}},
+            {"ko":"김밥","roman":"gimbap","gloss":{"en":"seaweed rice roll","ja":"のり巻き","zh":"紫菜包饭","vi":"cơm cuộn rong biển"}}
+          ],
+          "tip": {"en":"마약 in food names just means “so good you can’t stop”. Dip the small rolls in mustard soy sauce.","ja":"料理名の마약は「やめられないほどおいしい」という意味です。小さなのり巻きをからし醤油につけて食べます。","zh":"菜名里的마약只是“好吃到停不下来”。小饭卷蘸芥末酱油吃。","vi":"마약 trong tên món ăn chỉ có nghĩa là “ngon đến mức không dừng được”. Chấm cuộn nhỏ vào nước tương mù tạt."}
+        },
+        {
+          "id": "spot-gwangjang-alley", "photo": "spot-gwangjang-alley", "textKo": "김치", "romanization": "gimchi", "level": 1, "style": "shop", "color": "0xFFC62828",
+          "meaning": {"en":"Kimchi","ja":"キムチ","zh":"泡菜","vi":"Kim chi"},
+          "breakdown": [
+            {"ko":"김치","roman":"gimchi","gloss":{"en":"kimchi (fermented vegetables)","ja":"キムチ","zh":"泡菜","vi":"kim chi"}}
+          ],
+          "tip": {"en":"Market stalls sell kimchi by weight. Ask for vacuum packing (진공 포장) if you want to take it home.","ja":"市場ではキムチを量り売りします。持ち帰るなら真空パック(진공 포장)を頼みましょう。","zh":"市场按重量卖泡菜。想带回国可以要求真空包装(진공 포장)。","vi":"Chợ bán kim chi theo cân. Muốn mang về hãy nhờ đóng gói hút chân không (진공 포장)."}
+        },
+        {
+          "id": "spot-gwangjang-fish", "photo": "spot-gwangjang-fish", "textKo": "젓갈", "romanization": "jeotgal", "level": 2, "style": "shop", "color": "0xFF8D6E63",
+          "meaning": {"en":"Salted fermented seafood","ja":"塩辛","zh":"咸鱼酱、腌海鲜","vi":"Mắm hải sản lên men"},
+          "breakdown": [
+            {"ko":"젓갈","roman":"jeotgal","gloss":{"en":"salted seafood","ja":"塩辛","zh":"腌海鲜","vi":"mắm"}}
+          ],
+          "tip": {"en":"Tiny shrimp, squid or roe salted and aged; eaten in small bits with rice. Ask for a taste (맛보기) first.","ja":"小エビ、イカ、魚卵などを塩漬けして熟成させたもの。ご飯と少しずつ食べます。まず試食(맛보기)を頼んでみましょう。","zh":"用小虾、鱿鱼、鱼子等腌制发酵,配饭少量吃。可以先要求试吃(맛보기)。","vi":"Tôm nhỏ, mực hay trứng cá muối ủ; ăn từng chút với cơm. Hãy xin nếm thử (맛보기) trước."}
+        },
+        {
+          "id": "spot-namdaemun", "photo": "spot-namdaemun", "textKo": "남대문시장길", "romanization": "namdaemunsijanggil", "level": 2, "style": "transit", "color": "0xFF1D3F8F",
+          "meaning": {"en":"Namdaemun Market Road","ja":"南大門市場通り","zh":"南大门市场街","vi":"Đường chợ Namdaemun"},
+          "breakdown": [
+            {"ko":"남대문","roman":"namdaemun","gloss":{"en":"Namdaemun (South Gate)","ja":"南大門","zh":"南大门","vi":"Namdaemun (Cổng Nam)"}},
+            {"ko":"시장","roman":"sijang","gloss":{"en":"market","ja":"市場","zh":"市场","vi":"chợ"}},
+            {"ko":"길","roman":"gil","gloss":{"en":"road, street","ja":"通り","zh":"路、街","vi":"đường"}}
+          ],
+          "tip": {"en":"Blue road signs give the street name; 1→102 means the building numbers run from 1 to 102 in the arrow’s direction.","ja":"青い道路標識は通りの名前です。1→102は矢印の方向に建物番号が1から102まで続くという意味です。","zh":"蓝色路牌写的是街名;1→102表示沿箭头方向门牌号从1到102。","vi":"Biển xanh ghi tên đường; 1→102 nghĩa là số nhà chạy từ 1 đến 102 theo hướng mũi tên."}
+        },
+        {
+          "id": "spot-hongdae", "photo": "spot-hongdae", "textKo": "필름부착 전문", "romanization": "pilleumbuchak jeonmun", "level": 3, "style": "shop", "color": "0xFFE91E63",
+          "meaning": {"en":"Screen protectors fitted (specialist)","ja":"保護フィルム貼り専門","zh":"专业贴膜","vi":"Chuyên dán màn hình"},
+          "breakdown": [
+            {"ko":"필름","roman":"pilleum","gloss":{"en":"film","ja":"フィルム","zh":"膜","vi":"phim"}},
+            {"ko":"부착","roman":"buchak","gloss":{"en":"attaching","ja":"貼り付け","zh":"贴上","vi":"dán"}},
+            {"ko":"전문","roman":"jeonmun","gloss":{"en":"specialist","ja":"専門","zh":"专门","vi":"chuyên"}}
+          ],
+          "tip": {"en":"Hongdae phone shops fit a screen protector in minutes. 전문 on any sign means the shop specialises in that.","ja":"弘大の携帯ショップでは数分で保護フィルムを貼ってくれます。看板の전문は「〜専門」の意味です。","zh":"弘大的手机店几分钟就能贴好膜。招牌上的전문表示“专门做……”。","vi":"Cửa hàng điện thoại ở Hongdae dán màn hình trong vài phút. 전문 trên biển nghĩa là cửa hàng chuyên về việc đó."}
+        },
+        {
+          "id": "spot-agujjim", "photo": "spot-agujjim", "textKo": "아구찜", "romanization": "agujjim", "level": 2, "style": "shop", "color": "0xFFC62828",
+          "meaning": {"en":"Spicy braised monkfish with bean sprouts","ja":"アンコウの辛い蒸し煮","zh":"辣炖鮟鱇鱼","vi":"Cá chày om cay với giá"},
+          "breakdown": [
+            {"ko":"아구","roman":"agu","gloss":{"en":"monkfish","ja":"アンコウ","zh":"鮟鱇鱼","vi":"cá chày"}},
+            {"ko":"찜","roman":"jjim","gloss":{"en":"braised, steamed dish","ja":"蒸し煮","zh":"炖、蒸","vi":"món om, hấp"}}
+          ],
+          "tip": {"en":"A spicy dish to share, usually for two or more. Masan (마산) is the city that made it famous. Finish with fried rice (볶음밥).","ja":"辛い鍋料理で、ふつう2人以上で食べます。馬山(마산)が本場。最後はポックンパ(볶음밥)で締めます。","zh":"辣味炖菜,通常两人以上分享。马山(마산)最出名。最后可以加炒饭(볶음밥)。","vi":"Món cay ăn chung, thường từ hai người. Masan (마산) nổi tiếng nhất. Kết thúc bằng cơm rang (볶음밥)."}
+        },
+        {
+          "id": "spot-jagalchi", "photo": "spot-jagalchi", "textKo": "상회", "romanization": "sanghoe", "level": 2, "style": "shop", "color": "0xFF37474F",
+          "meaning": {"en":"Store, trading shop (in market names)","ja":"商会、商店(市場の店名)","zh":"商会、商店(市场店名)","vi":"Cửa hàng (trong tên cửa hàng ở chợ)"},
+          "breakdown": [
+            {"ko":"상","roman":"sang","gloss":{"en":"trade","ja":"商","zh":"商","vi":"buôn bán"}},
+            {"ko":"회","roman":"hoe","gloss":{"en":"association, house","ja":"会","zh":"会","vi":"hội"}}
+          ],
+          "tip": {"en":"In markets every stall has a number and a name ending in 상회; remember both to find your stall again.","ja":"市場の店には番号と상회で終わる名前があります。両方を覚えておけばまた見つけられます。","zh":"市场里每个摊位都有编号和以상회结尾的名字,记住两者就能再找到。","vi":"Ở chợ mỗi sạp có số và tên kết thúc bằng 상회; nhớ cả hai để tìm lại."}
+        },
+        {
+          "id": "spot-godeungeo", "photo": "spot-godeungeo", "textKo": "국산", "romanization": "guksan", "level": 2, "style": "shop", "color": "0xFF0D47A1",
+          "meaning": {"en":"Made in Korea, domestic produce","ja":"国産","zh":"国产","vi":"Hàng trong nước (Hàn Quốc)"},
+          "breakdown": [
+            {"ko":"국","roman":"guk","gloss":{"en":"country","ja":"国","zh":"国","vi":"quốc"}},
+            {"ko":"산","roman":"san","gloss":{"en":"produced","ja":"産","zh":"产","vi":"sản"}}
+          ],
+          "tip": {"en":"국산 on market labels means Korean-grown or Korean-caught, usually pricier than 수입 (imported).","ja":"市場の札の국산は韓国産のこと。수입(輸入)より高めです。","zh":"市场标签上的국산表示韩国产,通常比수입(进口)贵。","vi":"국산 trên nhãn ở chợ là hàng Hàn Quốc, thường đắt hơn 수입 (nhập khẩu)."}
+        },
+        {
+          "id": "spot-itaewon", "photo": "spot-itaewon", "textKo": "소주", "romanization": "soju", "level": 1, "style": "shop", "color": "0xFF2E7D32",
+          "meaning": {"en":"Soju (Korean clear liquor)","ja":"焼酎(ソジュ)","zh":"烧酒","vi":"Rượu soju"},
+          "breakdown": [
+            {"ko":"소","roman":"so","gloss":{"en":"burnt, distilled","ja":"焼","zh":"烧","vi":"đốt, chưng cất"}},
+            {"ko":"주","roman":"ju","gloss":{"en":"liquor","ja":"酒","zh":"酒","vi":"rượu"}}
+          ],
+          "tip": {"en":"Pour for others with two hands, never for yourself. In Korea you must be 19 (by year) to drink.","ja":"お酌は両手で、自分には注ぎません。韓国の飲酒は数え年19歳からです。","zh":"给别人倒酒要双手,不给自己倒。在韩国按年份满19岁才能喝酒。","vi":"Rót cho người khác bằng hai tay, không tự rót. Ở Hàn phải đủ 19 tuổi (theo năm) mới được uống."}
+        },
+        {
+          "id": "spot-jeonju", "photo": "spot-jeonju", "textKo": "한옥마을", "romanization": "hanongmaeul", "level": 2, "style": "notice", "color": "0xFF6D4C41",
+          "meaning": {"en":"Hanok village (traditional Korean houses)","ja":"韓屋村","zh":"韩屋村","vi":"Làng nhà truyền thống hanok"},
+          "breakdown": [
+            {"ko":"한옥","roman":"hanok","gloss":{"en":"traditional Korean house","ja":"韓屋","zh":"韩屋","vi":"nhà hanok"}},
+            {"ko":"마을","roman":"maeul","gloss":{"en":"village","ja":"村","zh":"村","vi":"làng"}}
+          ],
+          "tip": {"en":"Jeonju Hanok Village has 700+ tile-roofed houses. Rent a hanbok nearby and many palaces and villages let you in free.","ja":"全州韓屋村には700軒以上の瓦屋根の家があります。近くで韓服を借りると無料で入れる宮殿もあります。","zh":"全州韩屋村有700多座瓦房。在附近租韩服,很多宫殿可免费入场。","vi":"Làng hanok Jeonju có hơn 700 ngôi nhà mái ngói. Thuê hanbok gần đó, nhiều cung điện cho vào miễn phí."}
+        },
+        {
+          "id": "spot-tongin", "photo": "spot-tongin", "textKo": "새해 복 많이 받으세요", "romanization": "saehae bok mani badeuseyo", "level": 3, "style": "notice", "color": "0xFFC2185B",
+          "meaning": {"en":"Happy New Year (“receive much luck in the new year”)","ja":"明けましておめでとうございます","zh":"新年快乐(新年多福)","vi":"Chúc mừng năm mới (“nhận nhiều phúc”)"},
+          "breakdown": [
+            {"ko":"새해","roman":"saehae","gloss":{"en":"new year","ja":"新年","zh":"新年","vi":"năm mới"}},
+            {"ko":"복","roman":"bok","gloss":{"en":"luck, blessing","ja":"福","zh":"福","vi":"phúc"}},
+            {"ko":"많이","roman":"mani","gloss":{"en":"a lot","ja":"たくさん","zh":"很多","vi":"nhiều"}},
+            {"ko":"받으세요","roman":"badeuseyo","gloss":{"en":"please receive","ja":"お受け取りください","zh":"请收下","vi":"xin hãy nhận"}}
+          ],
+          "tip": {"en":"Said for both the solar and the lunar New Year (설날). Reply with the same phrase.","ja":"新暦の正月にも旧正月(설날)にも使います。同じ言葉で返しましょう。","zh":"阳历新年和春节(설날)都说。用同一句话回应即可。","vi":"Dùng cho cả Tết dương và Tết âm (설날). Đáp lại bằng chính câu này."}
+        },
+        {
+          "id": "spot-tongin-gate", "photo": "spot-tongin-gate", "textKo": "정육점", "romanization": "jeongyukjeom", "level": 2, "style": "shop", "color": "0xFFB71C1C",
+          "meaning": {"en":"Butcher’s shop","ja":"精肉店","zh":"肉铺","vi":"Cửa hàng thịt"},
+          "breakdown": [
+            {"ko":"정육","roman":"jeongyuk","gloss":{"en":"meat","ja":"精肉","zh":"精肉","vi":"thịt"}},
+            {"ko":"점","roman":"jeom","gloss":{"en":"shop","ja":"店","zh":"店","vi":"cửa hàng"}}
+          ],
+          "tip": {"en":"점 at the end of a word means a shop: 서점 (books), 정육점 (meat), 편의점 (convenience store).","ja":"語尾の점は「店」です。서점(本屋)、정육점(肉屋)、편의점(コンビニ)。","zh":"词尾的점是“店”:서점(书店)、정육점(肉铺)、편의점(便利店)。","vi":"점 ở cuối từ là “cửa hàng”: 서점 (sách), 정육점 (thịt), 편의점 (tiện lợi)."}
+        },
+        {
+          "id": "spot-mangwon", "photo": "spot-mangwon", "textKo": "만원", "romanization": "manwon", "level": 1, "style": "shop", "color": "0xFF2E7D32",
+          "meaning": {"en":"10,000 won (a price)","ja":"1万ウォン(値段)","zh":"一万韩元(价格)","vi":"10.000 won (giá)"},
+          "breakdown": [
+            {"ko":"만","roman":"man","gloss":{"en":"ten thousand","ja":"万","zh":"万","vi":"mười nghìn"}},
+            {"ko":"원","roman":"won","gloss":{"en":"won (currency)","ja":"ウォン","zh":"韩元","vi":"won"}}
+          ],
+          "tip": {"en":"Prices are counted in 만 (10,000): 만원 = 10,000 won, 3만원 = 30,000 won. Markets often write them by hand.","ja":"値段は만(1万)単位で数えます。만원=1万ウォン、3만원=3万ウォン。市場では手書きが多いです。","zh":"价格以만(万)计:만원=一万韩元,3만원=三万韩元。市场常手写。","vi":"Giá tính theo 만 (10.000): 만원 = 10.000 won, 3만원 = 30.000 won. Chợ hay viết tay."}
+        },
+        {
+          "id": "spot-haeundae-night", "photo": "spot-haeundae-night", "textKo": "칼국수", "romanization": "kalguksu", "level": 1, "style": "shop", "color": "0xFFE65100",
+          "meaning": {"en":"Knife-cut noodle soup","ja":"カルグクス(手打ち麺のスープ)","zh":"刀削面汤(手擀面)","vi":"Mì cắt bằng dao (mì nước)"},
+          "breakdown": [
+            {"ko":"칼","roman":"kal","gloss":{"en":"knife","ja":"包丁","zh":"刀","vi":"dao"}},
+            {"ko":"국수","roman":"guksu","gloss":{"en":"noodles","ja":"麺","zh":"面条","vi":"mì"}}
+          ],
+          "tip": {"en":"Hand-cut wheat noodles in broth, often with clams (바지락칼국수). Cheap and filling at any market.","ja":"手で切った小麦麺のスープで、アサリ入り(바지락칼국수)が定番。どの市場でも安くてお腹いっぱいになります。","zh":"手切小麦面配汤,常加蛤蜊(바지락칼국수)。在市场便宜又管饱。","vi":"Mì lúa mì cắt tay trong nước dùng, hay có nghêu (바지락칼국수). Rẻ và no ở mọi chợ."}
+        },
+        {
+          "id": "spot-haeundae-gate", "photo": "spot-haeundae-gate", "textKo": "해운대시장", "romanization": "haeundaesijang", "level": 2, "style": "notice", "color": "0xFF1A237E",
+          "meaning": {"en":"Haeundae Market (Busan)","ja":"海雲台市場(釜山)","zh":"海云台市场(釜山)","vi":"Chợ Haeundae (Busan)"},
+          "breakdown": [
+            {"ko":"해운대","roman":"haeundae","gloss":{"en":"Haeundae (beach district)","ja":"海雲台","zh":"海云台","vi":"Haeundae"}},
+            {"ko":"시장","roman":"sijang","gloss":{"en":"market","ja":"市場","zh":"市场","vi":"chợ"}}
+          ],
+          "tip": {"en":"A short walk from Haeundae Beach: street food, fish cakes (어묵) and raw-fish restaurants under one gate.","ja":"海雲台ビーチから歩いてすぐ。屋台料理、おでん(어묵)、刺身の店が集まっています。","zh":"离海云台海滩很近,街头小吃、鱼饼(어묵)和生鱼片店都在这里。","vi":"Gần bãi biển Haeundae: đồ ăn đường phố, chả cá (어묵) và quán cá sống trong cùng một cổng."}
+        },
+        {
+          "id": "spot-meoksyudonna", "photo": "spot-meoksyudonna", "textKo": "먹쉬돈나", "romanization": "meokswidonna", "level": 3, "style": "shop", "color": "0xFF8E24AA",
+          "meaning": {"en":"Meoksyudonna: “eat, rest, pay, leave” (tteokbokki restaurant)","ja":"モクシュドンナ:「食べて休んで払って出よう」(トッポッキ店)","zh":"Meoksyudonna:“吃、歇、付钱、走”(炒年糕店)","vi":"Meoksyudonna: “ăn, nghỉ, trả tiền, về” (quán tteokbokki)"},
+          "breakdown": [
+            {"ko":"먹","roman":"meok","gloss":{"en":"eat (먹고)","ja":"食べ(먹고)","zh":"吃(먹고)","vi":"ăn (먹고)"}},
+            {"ko":"쉬","roman":"swi","gloss":{"en":"rest (쉬고)","ja":"休み(쉬고)","zh":"休息(쉬고)","vi":"nghỉ (쉬고)"}},
+            {"ko":"돈","roman":"don","gloss":{"en":"money (돈 내고)","ja":"お金(돈 내고)","zh":"钱(돈 내고)","vi":"tiền (돈 내고)"}},
+            {"ko":"나","roman":"na","gloss":{"en":"leave (나가)","ja":"出る(나가)","zh":"出去(나가)","vi":"ra về (나가)"}}
+          ],
+          "tip": {"en":"Famous Bukchon spot for 즉석떡볶이 (tteokbokki cooked at your table). Expect a queue at lunch.","ja":"北村の有名店で、卓上で煮る즉석떡볶이が名物。昼は行列ができます。","zh":"北村名店,招牌是桌边现煮的즉석떡볶이。午餐常要排队。","vi":"Quán nổi tiếng ở Bukchon với 즉석떡볶이 (tteokbokki nấu tại bàn). Buổi trưa thường phải xếp hàng."}
+        }
+      ]
+    },
+    {
       "id": "food", "title": {"en":"Food & Cafés","ja":"食堂・カフェ","zh":"餐厅·咖啡店","vi":"Quán ăn & Cà phê","ko":"음식점·카페"},
       "category": "food", "level": 1, "icon": "🍜",
       "cards": [

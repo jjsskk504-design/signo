@@ -42,11 +42,11 @@ function texts() {
     set.add(card.textKo);
     for (const part of card.breakdown ?? []) set.add(part.ko);
   }
-  // Words on the prototype's sample camera photos (docs/prototype.html).
-  for (const t of ['김밥천국', '즉석김밥', '24시간 영업합니다', '나가는 곳', '삼성동 방면', '강남소방서', '코엑스 출구 5번',
-    '코엑스·무역센터', '코엑스', '무역센터', '봉은사', '공적 마스크', '품절', '누리약국', '당기세요', '인천공항 우편취급국',
-    '국내소포 사전접수', '국제우편 스마트접수', '3~15% 할인', '5% 할인', '할인', '즉석', '나가는', '곳', '삼성동', '방면', '강남',
-    '소방서', '5번', '무역', '센터', '공적', '마스크', '누리', '인천공항', '우편', '취급국', '국내', '소포', '사전', '접수']) set.add(t);
+  // Text on the photos the app reads aloud in photo analysis.
+  const photos = JSON.parse(readFileSync(join(root, 'assets', 'content', 'photos.json'), 'utf8')).photos;
+  for (const photo of Object.values(photos)) {
+    for (const area of photo.areas ?? []) if (area.text && (area.lang ?? 'ko') === 'ko') set.add(area.text);
+  }
   return [...set].filter((t) => /[가-힣]/.test(t));
 }
 

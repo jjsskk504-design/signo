@@ -4,6 +4,8 @@ void webUnlockAudio() {}
 
 bool webPlaySwipe(bool known) => false;
 
+bool webPlayAsset(String asset, double rate) => false;
+
 bool webSpeak(String text, double rate) => false;
 
 bool webHasKoreanVoice() => true;

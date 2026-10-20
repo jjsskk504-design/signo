@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'state/providers.dart';
+import 'state/tts.dart';
 import 'state/web_audio_stub.dart' if (dart.library.js_interop) 'state/web_audio_web.dart';
 import 'ui/screens/celebration_screen.dart';
 import 'ui/screens/home_screen.dart';
@@ -17,6 +18,8 @@ class SignSwipeApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Load the recorded pronunciations now, so the first tap can play one.
+    ref.watch(pronouncerProvider);
     final onboarded = ref.watch(settingsProvider.select((s) => s.onboarded));
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     return MaterialApp(

@@ -44,6 +44,22 @@ bool webPlaySwipe(bool known) {
   return true;
 }
 
+web.HTMLAudioElement? _voice;
+
+/// Plays a recorded pronunciation ([asset] as in pubspec, e.g.
+/// assets/audio/x.mp3) now, at [rate] (1.0 = normal); true when started.
+bool webPlayAsset(String asset, double rate) {
+  web.window.speechSynthesis.cancel();
+  final a = _voice ??= web.HTMLAudioElement()..preload = 'auto';
+  a
+    ..pause()
+    ..src = ui_web.assetManager.getAssetUrl(asset)
+    ..playbackRate = rate
+    ..muted = false;
+  a.play().toDart.catchError((Object _) => null);
+  return true;
+}
+
 /// Speaks Korean now with the browser's speech engine; [rate] 1.0 = normal.
 /// Returns false when the browser has no speech synthesis.
 bool webSpeak(String text, double rate) {

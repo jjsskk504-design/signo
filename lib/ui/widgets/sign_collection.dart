@@ -154,6 +154,7 @@ class CollectionPalette {
 
 /// Icon, colour and the card whose photo stands for each category.
 const categoryLook = <String, (IconData, Color, String)>{
+  'spots': (Icons.place_rounded, Color(0xFFFF7AB2), 'spot-gwangjang-mayak'),
   'food': (Icons.restaurant, Color(0xFFF2994A), 'food-keopi'),
   'menu': (Icons.receipt_long, Color(0xFF5B9CF6), 'menu-menyu'),
   'transit': (Icons.directions_subway_filled, Color(0xFFF2615B), 'transit-jihacheol'),

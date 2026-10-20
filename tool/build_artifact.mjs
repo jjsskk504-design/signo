@@ -29,11 +29,28 @@ const files = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).i
 // The app and its assets (AssetManifest.bin is for the phone apps only and
 // is not a type Artifacts serve).
 copy('main.dart.js');
+const audio = {};
 copy('icons/Icon-192.png');
 for (const f of files(join(web, 'assets'))) {
   const path = relative(web, f).replaceAll('\\', '/');
-  if (!path.endsWith('AssetManifest.bin')) copy(path);
+  // Recorded pronunciations go in one bundle (an Artifact holds at most
+  // 511 files); the page hands them to <audio> from there.
+  if (path.endsWith('.mp3')) audio[path] = readFileSync(f).toString('base64');
+  else if (!path.endsWith('AssetManifest.bin')) copy(path);
 }
+
+// An Artifact serves at most 16 MB per file: split the bundle.
+const bundles = [{}];
+let size = 0;
+for (const [path, b64] of Object.entries(audio)) {
+  if (size + b64.length > 12e6) {
+    bundles.push({});
+    size = 0;
+  }
+  bundles.at(-1)[path] = b64;
+  size += b64.length;
+}
+bundles.forEach((b, i) => put(`audio/bundle-${i}.json`, JSON.stringify(b)));
 
 // CanvasKit without module import.
 const canvasKit = readFileSync(join(web, 'canvaskit', 'canvaskit.js'), 'utf8')
@@ -118,6 +135,23 @@ put('index.html', `<title>SignSwipe</title>
   window.addEventListener('unhandledrejection', (e) => showError(e.reason && (e.reason.message || e.reason)));
   window.addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
   window.flutterConfiguration = { fontFallbackBaseUrl: new URL('fonts/', location.href).href };
+  // Recorded pronunciations from audio/bundle-N.json, as blob URLs for <audio>.
+  const voices = new Map();
+  for (let i = 0; i < ${bundles.length}; i++) fetch('audio/bundle-' + i + '.json').then((r) => r.json()).then((files) => {
+    for (const [path, b64] of Object.entries(files)) {
+      const s = atob(b64), bytes = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+      voices.set(path, URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })));
+    }
+  }).catch(() => {});
+  const srcProp = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+  Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+    get() { return srcProp.get.call(this); },
+    set(value) {
+      const m = /assets\\/assets\\/audio\\/[^?#]+\\.mp3/.exec(String(value));
+      srcProp.set.call(this, m && voices.has(m[0]) ? voices.get(m[0]) : value);
+    },
+  });
   window.signswipeOcr = { langs: 'kor', langPath: new URL('ocr/kor.wasm?p=', location.href).href };
 </script>
 <script src="canvaskit/canvaskit_classic.js"></script>

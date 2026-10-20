@@ -45,7 +45,7 @@ const bytes = (key) => {
   }
   return b;
 };
-const TYPES = { json: 'application/json', jpg: 'image/jpeg', png: 'image/png', wav: 'audio/wav', otf: 'font/otf', wasm: 'application/wasm' };
+const TYPES = { json: 'application/json', jpg: 'image/jpeg', png: 'image/png', wav: 'audio/wav', mp3: 'audio/mpeg', otf: 'font/otf', wasm: 'application/wasm' };
 const typeOf = (key) => TYPES[key.split('.').pop()] || 'application/octet-stream';
 const dir = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
 const keyOf = (url) => {

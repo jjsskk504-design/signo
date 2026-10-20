@@ -25,3 +25,30 @@
 | byeong5.jpg | 병원·치과 카드 | [Seoul National University Hospital Main Gate 20200128.jpg](https://commons.wikimedia.org/wiki/File:Seoul_National_University_Hospital_Main_Gate_20200128.jpg) | Thddbfk | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
 CC BY-SA 사진을 잘라 만든 이미지는 같은 라이선스(CC BY-SA)를 따릅니다. 출시용 공식 콘텐츠는 직접 촬영한 사진으로 바꾸는 것을 권장합니다(PRD §11).
+
+## 명소 간판 사진 (20장)
+
+외국인 방문객이 많이 찾는 곳의 실제 거리 사진입니다. 앱의 “명소 간판” 카드와 사진 분석에 씁니다. 파일은 assets/photos/spot-*.jpg (긴 변 1280px로 줄임)입니다.
+
+| 파일 | 카드 | 원본 | 저작자 | 라이선스 |
+|---|---|---|---|---|
+| spot-myeongdong-hwanjeon.jpg | 대사관 앞 환전 | [SK 南韓 Korea tour 明洞 Myeong-dong July-2013 shop signs.JPG](https://commons.wikimedia.org/wiki/File:SK_%E5%8D%97%E9%9F%93_Korea_tour_%E6%98%8E%E6%B4%9E_Myeong-dong_July-2013_shop_signs.JPG) | Noulovanarderso | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| spot-myeongdong-street.jpg | 제일서림 | [SK 南韓 Korea tour 明洞 Myeong-dong July-2013 shops.JPG](https://commons.wikimedia.org/wiki/File:SK_%E5%8D%97%E9%9F%93_Korea_tour_%E6%98%8E%E6%B4%9E_Myeong-dong_July-2013_shops.JPG) | Noulovanarderso | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| spot-insadong-info.jpg | 우편 | [Seoul-Insadong-Street-02.jpg](https://commons.wikimedia.org/wiki/File:Seoul-Insadong-Street-02.jpg) | 東大策略顧問有限公司 from Taiwan 台灣（中華民國） | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| spot-insadong-gil.jpg | 돌솥비빔밥 | [Seoul-Insadong-Street-01.jpg](https://commons.wikimedia.org/wiki/File:Seoul-Insadong-Street-01.jpg) | travelmate2021 東大策略顧問有限公司 | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| spot-gwangjang-mayak.jpg | 마약김밥 | [Gwangjang Market.JPG](https://commons.wikimedia.org/wiki/File:Gwangjang_Market.JPG) | ChongDae | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| spot-gwangjang-alley.jpg | 김치 | [Gwangjang Market, Seoul 2020-02-01.jpg](https://commons.wikimedia.org/wiki/File:Gwangjang_Market,_Seoul_2020-02-01.jpg) | Stck w | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| spot-gwangjang-fish.jpg | 젓갈 | [Korea-Seoul-Gwangjang Market-01.jpg](https://commons.wikimedia.org/wiki/File:Korea-Seoul-Gwangjang_Market-01.jpg) | ayustety | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| spot-namdaemun.jpg | 남대문시장길 | [Namdaemunsijang-gil street sign.JPG](https://commons.wikimedia.org/wiki/File:Namdaemunsijang-gil_street_sign.JPG) | Abasaa | Public domain |
+| spot-hongdae.jpg | 필름부착 전문 | [Hongdae, Seoul- Part II - Hongdae2237.jpg](https://commons.wikimedia.org/wiki/File:Hongdae,_Seoul-_Part_II_-_Hongdae2237.jpg) | lumoplank | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| spot-agujjim.jpg | 아구찜 | [Streets of Seoul - Flickr - Sergiy Galyonkin.jpg](https://commons.wikimedia.org/wiki/File:Streets_of_Seoul_-_Flickr_-_Sergiy_Galyonkin.jpg) | Sergiy Galyonkin from Raleigh, USA | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| spot-jagalchi.jpg | 상회 | [Jagalchi Market 01.jpg](https://commons.wikimedia.org/wiki/File:Jagalchi_Market_01.jpg) | Bernard Gagnon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| spot-godeungeo.jpg | 국산 | [Jagalchi Market 02.jpg](https://commons.wikimedia.org/wiki/File:Jagalchi_Market_02.jpg) | Bernard Gagnon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| spot-itaewon.jpg | 소주 | [Itaewon Nov 2020.jpg](https://commons.wikimedia.org/wiki/File:Itaewon_Nov_2020.jpg) | Bonnielou2013 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| spot-jeonju.jpg | 한옥마을 | [Jeonju Hanok Village signage at nighttime.jpg](https://commons.wikimedia.org/wiki/File:Jeonju_Hanok_Village_signage_at_nighttime.jpg) | *Youngjin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| spot-tongin.jpg | 새해 복 많이 받으세요 | [Korea Tongin Market 06 (12920580605).jpg](https://commons.wikimedia.org/wiki/File:Korea_Tongin_Market_06_(12920580605).jpg) | Republic of Korea from Seoul, Republic of Korea | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| spot-tongin-gate.jpg | 정육점 | [Korea Tongin Market 13 (12920576235).jpg](https://commons.wikimedia.org/wiki/File:Korea_Tongin_Market_13_(12920576235).jpg) | Republic of Korea from Seoul, Republic of Korea | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| spot-mangwon.jpg | 만원 | [Mercado Mangwon en Seúl.jpg](https://commons.wikimedia.org/wiki/File:Mercado_Mangwon_en_Se%C3%BAl.jpg) | Enamoradadecorea | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| spot-haeundae-night.jpg | 칼국수 | [Haeundae market (해운대시장).JPG](https://commons.wikimedia.org/wiki/File:Haeundae_market_(%ED%95%B4%EC%9A%B4%EB%8C%80%EC%8B%9C%EC%9E%A5).JPG) | HappyMidnight | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| spot-haeundae-gate.jpg | 해운대시장 | [Haeundae market.jpg](https://commons.wikimedia.org/wiki/File:Haeundae_market.jpg) | Altostratus | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| spot-meoksyudonna.jpg | 먹쉬돈나 | [서울 북촌 먹쉬돈나 - panoramio - 우한길(HK Woo).jpg](https://commons.wikimedia.org/wiki/File:%EC%84%9C%EC%9A%B8_%EB%B6%81%EC%B4%8C_%EB%A8%B9%EC%89%AC%EB%8F%88%EB%82%98_-_panoramio_-_%EC%9A%B0%ED%95%9C%EA%B8%B8(HK_Woo).jpg) | 우한길(HK Woo) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
