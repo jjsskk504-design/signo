@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Signo's mark on its tile: a lime camera whose white lens, with a lime
+     centre, ends in a lens handle (seeing and recognising a sign). 288 dp,
+     as Android 12+ wants a splash icon, the tile 140 dp in the middle, well
+     inside the 192 dp circle the system keeps. Drawn the same way in the app
+     (lib/ui/widgets/signo_mark.dart). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path
+        android:fillColor="#0F2117"
+        android:strokeColor="#1F3A28"
+        android:strokeWidth="1.5"
+        android:pathData="M106,74 L182,74 A32,32 0 0 1 214,106 L214,182 A32,32 0 0 1 182,214 L106,214 A32,32 0 0 1 74,182 L74,106 A32,32 0 0 1 106,74 Z" />
+    <group
+        android:translateX="96"
+        android:translateY="96"
+        android:scaleX="0.96"
+        android:scaleY="0.96">
+        <!-- Camera body with its top -->
+        <path
+            android:strokeColor="#B9F64A"
+            android:strokeWidth="6"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round"
+            android:pathData="M28,32 L37,32 L42,22 L58,22 L63,32 L72,32 A10,10 0 0 1 82,42 L82,70 A10,10 0 0 1 72,80 L28,80 A10,10 0 0 1 18,70 L18,42 A10,10 0 0 1 28,32 Z" />
+        <!-- Lens ring -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="5"
+            android:pathData="M37,56 A13,13 0 1 1 63,56 A13,13 0 1 1 37,56 Z" />
+        <!-- Lens centre -->
+        <path
+            android:fillColor="#B9F64A"
+            android:pathData="M44,56 A6,6 0 1 1 56,56 A6,6 0 1 1 44,56 Z" />
+        <!-- Lens handle -->
+        <path
+            android:strokeColor="#B9F64A"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:pathData="M60,66 L72,78" />
+    </group>
+</vector>

@@ -5,13 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_swipe/app.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/state/providers.dart';
+import 'package:sign_swipe/ui/screens/brand_splash.dart';
 
 import '../fakes/sample_decks.dart';
 
 /// Starts the real app the way every widget test should: stored values in
 /// a fresh in-memory store, the small [decks] catalog instead of the bundled
 /// content, ports swapped through [overrides], a fixed surface, and settled.
-/// [onboarded] skips the first-run screens.
+/// [onboarded] skips the first-run screens. [splash] shows the brand splash
+/// at launch (off by default); [settle] false leaves the first frames unpumped.
 Future<void> pumpApp(
   WidgetTester tester, {
   bool onboarded = true,
@@ -19,6 +21,8 @@ Future<void> pumpApp(
   List<Deck>? decks,
   List<Override> overrides = const [],
   Size size = const Size(400, 1400),
+  bool splash = false,
+  bool settle = true,
 }) async {
   SharedPreferences.setMockInitialValues({
     if (onboarded) 'settings.v1': '{"onboarded":true,"haptics":false}',
@@ -31,9 +35,10 @@ Future<void> pumpApp(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(store),
       decksProvider.overrideWith((ref) async => decks ?? sampleDecks),
+      brandSplashEnabledProvider.overrideWithValue(splash),
       ...overrides,
     ],
     child: const SignSwipeApp(),
   ));
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Signo's deep green, behind the launch screens and the first frame. -->
+    <color name="splash_background">#08110D</color>
+</resources>
