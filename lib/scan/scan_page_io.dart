@@ -16,6 +16,7 @@ import '../state/providers.dart';
 import '../ui/widgets/photo_image.dart' show keepLocalFile;
 import '../ui/widgets/sign_editor_sheet.dart';
 import 'area_callout.dart';
+import 'camera_lifecycle.dart';
 import '../models/word_entry.dart';
 import '../state/wordbook.dart';
 import '../ui/screens/community/login_page.dart';
@@ -64,9 +65,17 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Release the camera in the background (FR-CAM-12).
-    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
-      Navigator.of(context).maybePop();
+    // Release the camera in the background and take it again on return
+    // (FR-CAM-12), keeping the screen open through the permission prompt
+    // and the photo picker.
+    final starting = _scan.status == ScanStatus.starting && !_scan.released;
+    switch (cameraActionFor(state, holding: _scan.camera != null, starting: starting)) {
+      case CameraAction.release:
+        _scan.release();
+      case CameraAction.restart:
+        if (_scan.released) _scan.start();
+      case CameraAction.none:
+        break;
     }
   }
 
