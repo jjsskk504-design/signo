@@ -23,13 +23,13 @@
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="SignSwipe">
+  <meta name="apple-mobile-web-app-title" content="Signo">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>SignSwipe</title>
+  <title>Signo</title>
   <link rel="manifest" href="manifest.json">
   <style>
     /* Shown until the app draws its first frame: on a slow link the app
@@ -48,7 +48,7 @@
 <body>
   <div id="loading">
     <img src="icons/Icon-192.png" alt="">
-    <b>SignSwipe</b>
+    <b>Signo</b>
     <i></i>
     <span>앱을 불러오는 중이에요.<br>처음 열 때는 1분쯤 걸릴 수 있어요.<br>Loading… the first visit can take about a minute.</span>
   </div>
@@ -60,7 +60,7 @@
       const here = (path) => new URL(path, location.href).href;
       const box = document.getElementById('loading');
       box.innerHTML =
-        '<img alt="" src="' + here('icons/Icon-192.png') + '"><b>SignSwipe</b>' +
+        '<img alt="" src="' + here('icons/Icon-192.png') + '"><b>Signo</b>' +
         '<span>이 파일은 앱을 담는 틀이라 더블클릭으로는 앱이 열리지 않아요.<br>' +
         'This file cannot run the app on its own.</span>' +
         '<a href="' + here('../docs/prototype.html') + '">프로토타입 열기 · Open the prototype</a>' +

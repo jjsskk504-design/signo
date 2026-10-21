@@ -197,7 +197,7 @@ class _SettingsSheet extends ConsumerWidget {
                 _Link(
                   icon: Icons.description_outlined,
                   title: context.t('Open-source licenses'),
-                  onTap: () => showLicensePage(context: context, applicationName: 'SignSwipe'),
+                  onTap: () => showLicensePage(context: context, applicationName: 'Signo'),
                 ),
                 const SizedBox(height: 14),
                 Center(

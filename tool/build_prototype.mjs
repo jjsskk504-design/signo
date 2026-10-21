@@ -79,8 +79,8 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="SignSwipe prototype: the real app in one file, built ${built}">
-<title>SignSwipe Prototype</title>
+<meta name="description" content="Signo prototype: the real app in one file, built ${built}">
+<title>Signo Prototype</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,${icon}">
 <style>
   html, body { margin: 0; height: 100%; background: #0B0E0C; }
@@ -96,7 +96,7 @@ const html = `<!DOCTYPE html>
 <body>
 <div id="loading">
   <img src="data:image/png;base64,${icon}" alt="">
-  <b>SignSwipe</b>
+  <b>Signo</b>
   <i></i>
   <span>앱을 여는 중이에요.<br>Opening the app…<br>빌드: ${built}</span>
 </div>

@@ -169,7 +169,7 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
             ScanStatus.noCamera => _Message(
                 icon: Icons.no_photography_outlined,
                 title: context.t('No camera found'),
-                body: context.t('This device has no camera SignSwipe can use.'),
+                body: context.t('This device has no camera Signo can use.'),
                 action: _galleryAction(),
               ),
             ScanStatus.error => _Message(

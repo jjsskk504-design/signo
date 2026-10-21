@@ -100,7 +100,7 @@ if (!existsSync(ocr)) {
 put('ocr/kor.wasm', readFileSync(ocr));
 
 const built = new Date().toLocaleString('ko-KR', { hour12: false });
-put('index.html', `<title>SignSwipe</title>
+put('index.html', `<title>Signo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
   :root { --bg: #0B0E0C; --fg: #F2F4F1; --muted: #9BA59E; --ring: #29332D; --lime: #4EDB68; --error: #FCA5A5; color-scheme: dark; }
@@ -118,7 +118,7 @@ put('index.html', `<title>SignSwipe</title>
 </style>
 <div id="loading">
   <img src="icons/Icon-192.png" alt="">
-  <b>SignSwipe</b>
+  <b>Signo</b>
   <i></i>
   <span>앱을 여는 중이에요.<br>Opening the app…<br>빌드 ${built}</span>
   <code id="error" hidden></code>
