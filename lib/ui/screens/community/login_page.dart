@@ -39,6 +39,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Future<void> _submit() async {
     final api = ref.read(communityApiProvider);
     if (api == null) return;
+    // Say what is missing at once, before asking the server.
+    final missing = _name.text.trim().isEmpty || _password.text.isEmpty
+        ? 'Enter your name and password.'
+        : _signUp && _password.text.length < 6
+            ? 'Use at least 6 characters for the password.'
+            : null;
+    if (missing != null) {
+      setState(() => _error = context.t(missing));
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;

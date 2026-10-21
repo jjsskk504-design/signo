@@ -49,20 +49,19 @@ class SignTile extends ConsumerWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                  Flexible(
-                    child: Text(card.textKo,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
+                // The Korean name, the thing to read, gets the whole line
+                // (two if it must) and is never cut short.
+                Text(card.textKo, maxLines: 2, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+                const SizedBox(height: 2),
+                Row(children: [
+                  Expanded(
                     child: Text(card.romanization,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600)),
                   ),
+                  const SizedBox(width: 8),
+                  StatusPill(status),
                 ]),
                 const SizedBox(height: 4),
                 Text(
@@ -73,8 +72,6 @@ class SignTile extends ConsumerWidget {
                 ),
               ]),
             ),
-            const SizedBox(width: 8),
-            StatusPill(status),
             const SizedBox(width: 8),
             Container(
               width: 34,

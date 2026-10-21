@@ -80,7 +80,7 @@ void main() {
     await pull.moveBy(const Offset(60, 0));
     await tester.pump();
     expect(find.byType(CardFront).evaluate().map(idOf).toSet(), {firstCard, secondCard});
-    expect(find.text('Replay'), findsNWidgets(2), reason: 'the stamp on the card, beside the button');
+    expect(find.text('Go back'), findsNWidgets(2), reason: 'the stamp on the card, beside the button');
     await pull.cancel();
     await tester.pumpAndSettle();
 
@@ -199,17 +199,17 @@ void main() {
     await tester.tap(find.text('Start swiping'));
     await tester.pumpAndSettle();
     String top() => (tester.widget(find.byType(CardFront).last) as CardFront).card.id;
-    expect(find.bySemanticsLabel('Replay: 0'), findsOneWidget);
+    expect(find.bySemanticsLabel('Go back: 0'), findsOneWidget);
     expect(find.bySemanticsLabel('Know it: 0'), findsOneWidget);
 
     // 5. On the first card there is nothing to go back to: a note, no change.
     final first = top();
-    await tester.tap(find.text('Replay'));
+    await tester.tap(find.text('Go back'));
     await tester.pumpAndSettle();
     expect(find.text('This is the first card.'), findsOneWidget);
     expect(find.text('0/2'), findsOneWidget);
     expect(top(), first);
-    expect(find.bySemanticsLabel('Replay: 0'), findsOneWidget);
+    expect(find.bySemanticsLabel('Go back: 0'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
@@ -222,11 +222,11 @@ void main() {
     expect(second, isNot(first));
 
     // 1. The button goes back to the card just seen, its answer taken back.
-    await tester.tap(find.text('Replay'));
+    await tester.tap(find.text('Go back'));
     await tester.pumpAndSettle();
     expect(top(), first);
     expect(find.text('0/2'), findsOneWidget);
-    expect(find.bySemanticsLabel('Replay: 1'), findsOneWidget);
+    expect(find.bySemanticsLabel('Go back: 1'), findsOneWidget);
     expect(find.bySemanticsLabel('Know it: 0'), findsOneWidget);
 
     // Forward again: the order holds.
@@ -239,14 +239,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(top(), first);
     expect(find.text('0/2'), findsOneWidget);
-    expect(find.bySemanticsLabel('Replay: 1'), findsOneWidget, reason: 'the same card again');
+    expect(find.bySemanticsLabel('Go back: 1'), findsOneWidget, reason: 'the same card again');
 
     // Z (take the last answer back) leaves the looked-again count alone.
     await tester.tap(find.text('Know it'));
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Replay: 1'), findsOneWidget);
+    expect(find.bySemanticsLabel('Go back: 1'), findsOneWidget);
     semantics.dispose();
   });
 }

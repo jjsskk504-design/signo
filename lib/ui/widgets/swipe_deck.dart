@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import '../theme.dart';
+import 'card_zoom.dart';
 
 /// Lets buttons and keyboard shortcuts drive a [SwipeDeck] (FR-SWP-06).
 class SwipeDeckController {
@@ -97,6 +98,17 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
   bool _holdPrevious = false;
   bool _busy = false;
   double _width = 1;
+  Size _size = Size.zero;
+
+  /// Two fingers zoom the top card's photo (1 = as it fits); while it is
+  /// zoomed in, one finger moves it around instead of swiping.
+  double _zoom = 1;
+  Offset _pan = Offset.zero;
+  double _zoomAtStart = 1;
+  int _pointers = 0;
+  bool _zooming = false;
+  static const _maxZoom = 4.0;
+  bool get _zoomedIn => _zoom > 1.01;
 
   @override
   void initState() {
@@ -117,6 +129,8 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     }
     if (old.topKey != widget.topKey) {
       _flipped = false;
+      _zoom = 1;
+      _pan = Offset.zero;
       // The previous card has become the top card: stop drawing it on top.
       if (_holdPrevious) {
         _holdPrevious = false;
@@ -202,9 +216,51 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     if (mounted) setState(() => _busy = false);
   }
 
-  void _onDragUpdate(DragUpdateDetails d) {
+  void _onScaleStart(ScaleStartDetails d) {
+    _pointers = d.pointerCount;
+    _zoomAtStart = _zoom;
+    _zooming = d.pointerCount > 1 || _zoomedIn;
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails d) {
     if (_busy) return;
-    setState(() => _drag += Offset(d.delta.dx, d.delta.dx.abs() * -0.05));
+    if (d.pointerCount != _pointers) {
+      // A finger came or went: carry on from where the zoom is now.
+      _pointers = d.pointerCount;
+      _zoomAtStart = _zoom / d.scale;
+      if (d.pointerCount > 1) _zooming = true;
+      return;
+    }
+    if (_zooming) {
+      setState(() {
+        _zoom = (_zoomAtStart * d.scale).clamp(1.0, _maxZoom);
+        _pan = _clampPan(_pan + d.focalPointDelta);
+        _drag = Offset.zero;
+      });
+      return;
+    }
+    setState(() => _drag += Offset(d.focalPointDelta.dx, d.focalPointDelta.dx.abs() * -0.05));
+  }
+
+  void _onScaleEnd(ScaleEndDetails d) {
+    if (_zooming) {
+      _zooming = false;
+      // Pinched back to (nearly) the whole photo: it fits again and swipes.
+      if (_zoom < 1.05) {
+        setState(() {
+          _zoom = 1;
+          _pan = Offset.zero;
+        });
+      }
+      return;
+    }
+    _onDragEnd(d.velocity.pixelsPerSecond.dx);
+  }
+
+  /// Keeps the zoomed photo covering the card.
+  Offset _clampPan(Offset p) {
+    final mx = _size.width * (_zoom - 1) / 2, my = _size.height * (_zoom - 1) / 2;
+    return Offset(p.dx.clamp(-mx, mx), p.dy.clamp(-my, my));
   }
 
   /// The previous card under the top one while it is pulled right, so the
@@ -215,9 +271,8 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
         child: IgnorePointer(child: widget.previousBuilder!(context)),
       );
 
-  void _onDragEnd(DragEndDetails d) {
+  void _onDragEnd(double vx) {
     if (_busy) return;
-    final vx = d.velocity.pixelsPerSecond.dx;
     final passedDistance = _drag.dx.abs() > _width * SwipeDeck.distanceThreshold;
     final fling = vx.abs() > SwipeDeck.velocityThreshold && vx.sign == _drag.dx.sign;
     if (passedDistance || fling) {
@@ -235,6 +290,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
       _width = constraints.maxWidth;
+      _size = constraints.biggest;
       final pulling = _pullingBack;
       final showPrevious = pulling && widget.previousBuilder != null;
       final progress = (_drag.dx.abs() / (_width * SwipeDeck.distanceThreshold)).clamp(0.0, 1.0);
@@ -266,7 +322,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     Widget card = Stack(
       fit: StackFit.expand,
       children: [
-        widget.cardBuilder(context, 0, _flipped),
+        CardZoom(scale: _zoom, offset: _pan, child: widget.cardBuilder(context, 0, _flipped)),
         if (drag.dx < 0) _Stamp(known: true, opacity: progress),
         if (drag.dx > 0 && !stuck) _Stamp(known: false, opacity: progress),
       ],
@@ -293,8 +349,9 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
         key: SwipeDeck.topCardKey,
         behavior: HitTestBehavior.opaque,
         onTap: _toggleFlip,
-        onHorizontalDragUpdate: _onDragUpdate,
-        onHorizontalDragEnd: _onDragEnd,
+        onScaleStart: _onScaleStart,
+        onScaleUpdate: _onScaleUpdate,
+        onScaleEnd: _onScaleEnd,
         child: Transform.translate(
           offset: drag,
           child: Transform.rotate(
@@ -369,7 +426,7 @@ class _Stamp extends StatelessWidget {
                   Icon(known ? Icons.check : Icons.replay, color: color, size: 28, weight: 900),
                   const SizedBox(width: 4),
                   Text(
-                    known ? context.t('Know it') : context.t('Replay'),
+                    known ? context.t('Know it') : context.t('Go back'),
                     style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                   ),
                 ],

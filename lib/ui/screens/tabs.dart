@@ -99,7 +99,7 @@ class ProfileTab extends ConsumerWidget {
                   ),
                 ]),
                 const SizedBox(height: 18),
-                _Identity(level: s.level.number, xp: s.totalXp, nextAt: Level.startOf(s.level.number + 1)),
+                _Identity(level: s.level, xp: s.totalXp),
                 const SizedBox(height: 20),
                 _ProfileMission(stats: s, onTap: () => open(const ProgressPage())),
                 const SizedBox(height: 14),
@@ -149,13 +149,13 @@ String _grade(BuildContext context, int level) => context.t(switch (level) {
 /// The learner: a glowing ring with the avatar, the level with its grade,
 /// the total XP and a bar towards the next level.
 class _Identity extends StatelessWidget {
-  const _Identity({required this.level, required this.xp, required this.nextAt});
+  const _Identity({required this.level, required this.xp});
 
-  final int level;
+  /// The level, with how far into it the learner is (as home shows it).
+  final Level level;
+
+  /// All the XP earned.
   final int xp;
-
-  /// The total XP the next level starts at.
-  final int nextAt;
 
   @override
   Widget build(BuildContext context) {
@@ -177,14 +177,14 @@ class _Identity extends StatelessWidget {
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(context.t('Level {n}', {'n': level}), style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, height: 1.2)),
+            Text(context.t('Level {n}', {'n': level.number}), style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, height: 1.2)),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: ShapeDecoration(
                 color: scheme.primary.withValues(alpha: .1),
                 shape: StadiumBorder(side: BorderSide(color: scheme.primary.withValues(alpha: .7), width: 1.3)),
               ),
-              child: Text(_grade(context, level),
+              child: Text(_grade(context, level.number),
                   style: theme.textTheme.labelMedium?.copyWith(color: scheme.primary, fontWeight: FontWeight.w800, height: 1.3)),
             ),
           ]),
@@ -195,20 +195,20 @@ class _Identity extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(context.t('Lv {n}', {'n': level}), style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                Text(context.t('Lv {n}', {'n': level.number}), style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
-                  child: Text(context.t('Next level in {n} XP', {'n': nextAt - xp}),
+                  child: Text(context.t('Next level in {n} XP', {'n': level.xpForLevel - level.xpIntoLevel}),
                       maxLines: 1, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                 ),
               ]),
             ),
           ]),
           const SizedBox(height: 8),
-          _LimeBar(value: nextAt == 0 ? 0 : xp / nextAt, height: 10),
+          _LimeBar(value: level.progress, height: 10),
           const SizedBox(height: 6),
-          Text('$xp / $nextAt XP', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+          Text('${level.xpIntoLevel} / ${level.xpForLevel} XP', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
         ]),
       ),
     ]);

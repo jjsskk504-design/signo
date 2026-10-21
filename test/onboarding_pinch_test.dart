@@ -100,4 +100,16 @@ void main() {
     expect(demo.width, lessThanOrEqualTo(320 - 64));
     tester.takeException(); // the test font's overflow, see above
   });
+
+  testWidgets('the text names the study screen buttons, not ✓ / ✗ (QA M-1)', (tester) async {
+    await pumpApp(tester, onboarded: false);
+    for (var i = 0; i < 4; i++) {
+      await next(tester);
+    }
+    final body = find.textContaining('Spread to zoom in');
+    final text = tester.widget<Text>(body).data!;
+    expect(text, contains('Know it'));
+    expect(text, contains('Go back'));
+    expect(text, isNot(contains('✓')));
+  });
 }

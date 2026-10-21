@@ -4,6 +4,7 @@ import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/my_signs_repository.dart';
+import '../../domain/pronunciation.dart';
 import '../../domain/romanizer.dart';
 import '../../models/sign_card.dart';
 import '../../scan/sign_language.dart';
@@ -239,7 +240,7 @@ class _MeaningCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final meaning = localized(card.meaning, lang);
-    final syllables = card.textKo.replaceAll(' ', '').split('');
+    final spoken = card.pronunciation ?? const Pronunciation().of(card.textKo);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 14),
       decoration: BoxDecoration(
@@ -282,7 +283,7 @@ class _MeaningCard extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(context.t('Pronunciation'), style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
               const SizedBox(height: 2),
-              Text('[${syllables.join('·')}]', style: theme.textTheme.titleMedium),
+              Text('[$spoken]', style: theme.textTheme.titleMedium),
               Text(card.romanization, style: theme.textTheme.bodySmall?.copyWith(color: scheme.primary, letterSpacing: .4)),
             ]),
           ),

@@ -351,8 +351,9 @@ class _Summary extends ConsumerWidget {
               const SizedBox(width: 12),
               Flexible(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                // As many lines as it needs (longer languages, large text), never cut.
                 Text(context.t('Categories collected'),
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: p.text.withValues(alpha: .85))),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: p.text.withValues(alpha: .85))),
                 Text.rich(maxLines: 1, TextSpan(children: [
                   TextSpan(text: '$started', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: p.text, height: 1.15)),
                   TextSpan(text: ' / ${decks.length}', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: p.muted, height: 1.15)),
@@ -620,7 +621,7 @@ class _CategoryCard extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: p.text)),
         const SizedBox(height: 2),
-        Text(context.t('{n} signs / goal {total}', {'n': collected, 'total': total}),
+        Text(context.tn(collected, '{n} sign / goal {total}', '{n} signs / goal {total}', {'total': total}),
             maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: p.muted, fontSize: 13)),
         const SizedBox(height: 8),
         Row(children: [

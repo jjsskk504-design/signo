@@ -8,6 +8,7 @@ import '../../scan/quality/frame_analyzer.dart' show NRect;
 import '../../state/providers.dart';
 import '../theme.dart';
 import '../screens/card_photo_page.dart';
+import 'card_zoom.dart';
 import 'photo_fill.dart';
 import 'sign_info.dart';
 import 'signboard.dart';
@@ -44,13 +45,15 @@ class CardFront extends ConsumerWidget {
     return ColoredBox(
       color: const Color(0xFF0D0F11),
       child: Stack(fit: StackFit.expand, children: [
-        if (photo != null)
-          PhotoFill(photo: photo, fill: true, minShown: minShown, keep: signFocus(card, photo))
-        else
-          Padding(
-            padding: photoArea + const EdgeInsets.symmetric(horizontal: 16),
-            child: Center(child: AspectRatio(aspectRatio: 4 / 3, child: Signboard(card: card))),
-          ),
+        // Two fingers zoom the photo on the study card (the deck's CardZoom).
+        CardZoomed(
+          child: photo != null
+              ? PhotoFill(photo: photo, fill: true, minShown: minShown, keep: signFocus(card, photo))
+              : Padding(
+                  padding: photoArea + const EdgeInsets.symmetric(horizontal: 16),
+                  child: Center(child: AspectRatio(aspectRatio: 4 / 3, child: Signboard(card: card))),
+                ),
+        ),
         // Shade under the top controls and the bottom text and buttons, so
         // they read on any photo.
         const _Shade(top: true),

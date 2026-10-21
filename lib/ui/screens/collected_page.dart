@@ -449,7 +449,7 @@ class _CategoryRow extends StatelessWidget {
               ]),
               if (total != null) ...[
                 const SizedBox(height: 2),
-                Text(context.t('{n} signs / goal {total}', {'n': collected, 'total': total}),
+                Text(context.tn(collected, '{n} sign / goal {total}', '{n} signs / goal {total}', {'total': total}),
                     style: theme.textTheme.bodySmall?.copyWith(color: p.muted)),
                 const SizedBox(height: 6),
                 ClipRRect(

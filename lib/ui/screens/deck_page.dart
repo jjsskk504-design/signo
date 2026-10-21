@@ -103,7 +103,7 @@ class DeckPage extends ConsumerWidget {
                                   const SizedBox(width: 14),
                                   Expanded(
                                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                      Text(context.t('{n} signs', {'n': deck.cards.length}),
+                                      Text(context.tn(deck.cards.length, '{n} sign', '{n} signs'),
                                           style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
                                       const SizedBox(height: 2),
                                       Text(

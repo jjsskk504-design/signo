@@ -114,6 +114,7 @@ class ScanController extends ChangeNotifier {
   bool get focusPointSupported => camera?.value.focusPointSupported ?? false;
 
   Future<void> start() async {
+    released = false;
     try {
       final cams = await availableCameras();
       if (cams.isEmpty) {
@@ -423,6 +424,22 @@ class ScanController extends ChangeNotifier {
       debugPrint('Language ID failed: $e');
       return null;
     }
+  }
+
+  /// Whether [release] let the camera go; [start] takes it again.
+  bool released = false;
+
+  /// Lets the camera go while the app is in the background (FR-CAM-12).
+  /// The screen shows the starting state until [start] runs again.
+  Future<void> release() async {
+    final c = camera;
+    if (_disposed || c == null) return;
+    released = true;
+    motion.stop();
+    await _stopStream();
+    camera = null;
+    _set(ScanStatus.starting);
+    await c.dispose();
   }
 
   /// Restarts the preview checks after returning from a capture.
