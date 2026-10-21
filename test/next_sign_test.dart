@@ -44,7 +44,7 @@ Finder sceneImage(SignScene scene) =>
 void main() {
   // Studying is driven through the session (no taps), the way the swipe
   // screen does it, so this runs without the Material ink shaders.
-  testWidgets('the home card follows the next sign: its scene and question mark, then the next', (tester) async {
+  testWidgets('the home card follows the next sign: its scene, then the next; no question mark', (tester) async {
     SharedPreferences.setMockInitialValues({'settings.v1': '{"onboarded":true,"haptics":false}'});
     final prefs = await SharedPreferences.getInstance();
     final scenes = <String, SignScene>{};
@@ -70,9 +70,8 @@ void main() {
     c.invalidate(scenesProvider);
     await tester.pumpAndSettle();
     expect(sceneImage(_sceneA), findsOneWidget);
-    expect(find.byKey(_mark), findsOneWidget, reason: 'the question mark comes with the scene');
+    expect(find.byKey(_mark), findsNothing, reason: 'no question mark any more');
     expect(find.byKey(_companion), findsNothing, reason: 'she is in the scene already');
-    final markA = tester.getRect(find.byKey(_mark));
 
     // Got it: the next sign's scene and its own question mark.
     c.read(sessionProvider.notifier).answer(known: true, flipped: false);
@@ -80,24 +79,25 @@ void main() {
     expect(c.read(nextCardProvider)!.id, order[1], reason: 'the order holds after studying one');
     expect(sceneImage(_sceneA), findsNothing);
     expect(sceneImage(_sceneB), findsOneWidget);
-    expect(find.byKey(_mark), findsOneWidget, reason: 'one question mark, never two');
-    expect(tester.getRect(find.byKey(_mark)), isNot(markA), reason: 'placed for the new scene');
+    expect(find.byKey(_mark), findsNothing);
 
     // Then a sign without a scene: its own picture, with her cut out in
-    // front of it and her question mark.
+    // front of it.
     c.read(sessionProvider.notifier).answer(known: true, flipped: false);
     await tester.pumpAndSettle();
     expect(c.read(nextCardProvider)!.id, order[2]);
     expect(sceneImage(_sceneB), findsNothing);
     expect(find.byWidgetPredicate((w) => w is Signboard && w.card.id == order[2]), findsWidgets);
     expect(find.byKey(_companion), findsOneWidget);
-    expect(find.byKey(_mark), findsOneWidget, reason: 'one question mark, hers');
+    expect(find.byKey(_mark), findsNothing);
   });
 
   // The home card for one bundled sign without a scene: the frame, the
   // sharp photo, her, and the photo's readable areas as drawn (those showing
   // the sign's own text in [own]).
-  Future<({Rect frame, Rect photo, Rect her, List<Rect> areas, List<Rect> own})> homeCard(WidgetTester tester, String id) async {
+  Future<({Rect frame, Rect photo, Rect her, List<Rect> areas, List<Rect> own, Rect words, Rect arrow, Rect? scan})> homeCard(
+      WidgetTester tester, String id,
+      {Size size = const Size(420, 1400)}) async {
     SharedPreferences.setMockInitialValues({'settings.v1': '{"onboarded":true,"haptics":false}'});
     final prefs = await SharedPreferences.getInstance();
     final photos = ContentRepository.parsePhotos(File(ContentRepository.photosPath).readAsStringSync());
@@ -117,10 +117,11 @@ void main() {
       photosProvider.overrideWith((ref) async => photos),
     ]);
     addTearDown(c.dispose);
-    await tester.binding.setSurfaceSize(const Size(420, 1400));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const SignSwipeApp()));
     await tester.pumpAndSettle();
+    final scan = find.byKey(const ValueKey('today-scan-frame'));
     final photo = tester.getRect(find.byWidgetPredicate((w) => w is PhotoImage && w.semanticLabel != null));
     Rect drawn(NRect box) =>
         Rect.fromLTWH(photo.left + box.left * photo.width, photo.top + box.top * photo.height, box.width * photo.width, box.height * photo.height);
@@ -130,6 +131,9 @@ void main() {
       her: tester.getRect(find.byKey(_companion)),
       areas: [for (final a in photos[sign.photo]!.areas) drawn(a.box)],
       own: [for (final box in signAreas(sign, photos[sign.photo]!)) drawn(box)],
+      words: tester.getRect(find.byKey(const ValueKey('today-words'))),
+      arrow: tester.getRect(find.byKey(const ValueKey('today-arrow'))),
+      scan: scan.evaluate().isEmpty ? null : tester.getRect(scan),
     );
   }
 
@@ -199,6 +203,28 @@ void main() {
     }
     expect(find.byWidgetPredicate((w) => w is ColoredBox && w.color == const Color(0xFF15573D)), findsOneWidget);
     expect(card.own.any(card.her.overlaps), isFalse, reason: 'she stands below the word');
+  });
+
+  for (final id in ['transit-yeok', 'food-chikin', 'notice-geumyeon', 'svc-hwanjeon']) {
+    testWidgets('$id: lime scan corners round the sign, words and arrow clear of her and of each other', (tester) async {
+      final card = await homeCard(tester, id);
+      expect(card.scan, isNotNull, reason: 'the scan corners show');
+      for (final own in card.own) {
+        expect(card.scan!.inflate(1).contains(own.center), isTrue, reason: 'round the sign itself');
+      }
+      expect(card.her.left, closeTo(card.frame.left, 1), reason: 'she stays at the bottom left');
+      expect(card.words.overlaps(card.her), isFalse, reason: 'the words keep clear of her');
+      expect(card.words.overlaps(card.arrow), isFalse, reason: 'the arrow has its own room');
+      expect(card.arrow.right, lessThanOrEqualTo(card.frame.right));
+    });
+  }
+
+  testWidgets('a small phone: the words still fit beside her and the arrow, nothing overflows', (tester) async {
+    final card = await homeCard(tester, 'transit-yeok', size: const Size(320, 1200));
+    expect(card.words.overlaps(card.her), isFalse);
+    expect(card.words.overlaps(card.arrow), isFalse);
+    expect(card.words.right, lessThanOrEqualTo(card.frame.right));
+    expect(tester.takeException(), isNull);
   });
 
   test('a tall photo whose text runs top to bottom stands whole beside her', () {
