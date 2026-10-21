@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_swipe/app.dart';
+import 'package:sign_swipe/ui/screens/brand_splash.dart';
 import 'package:sign_swipe/data/content_repository.dart';
 import 'package:sign_swipe/data/progress_repository.dart';
 import 'package:sign_swipe/models/deck.dart';
@@ -50,6 +51,7 @@ void main() {
     final c = ProviderContainer(overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       decksProvider.overrideWith((ref) async => _decks),
+      brandSplashEnabledProvider.overrideWithValue(false),
       scenesProvider.overrideWith((ref) async => {...scenes}),
       companionProvider.overrideWith((ref) async => _bundledCompanion()),
     ]);
@@ -108,6 +110,7 @@ void main() {
       decksProvider.overrideWith((ref) async => [
             Deck(id: 'd', title: const {'en': 'Signs'}, category: 'transit', level: 1, icon: '🚇', cards: [sign]),
           ]),
+      brandSplashEnabledProvider.overrideWithValue(false),
       scenesProvider.overrideWith((ref) async => const {}),
       companionProvider.overrideWith((ref) async => _bundledCompanion()),
       // The bundled photo list, read straight from the file.

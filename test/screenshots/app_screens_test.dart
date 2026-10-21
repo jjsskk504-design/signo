@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_swipe/app.dart';
+import 'package:sign_swipe/ui/screens/brand_splash.dart';
 import 'package:sign_swipe/scan/photo_explorer.dart';
 import 'package:sign_swipe/state/providers.dart';
 import 'package:sign_swipe/data/progress_repository.dart' show dayKey;
@@ -89,7 +90,7 @@ Future<void> pumpRealApp(WidgetTester tester, {bool dark = false, String lang = 
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
   await tester.pumpWidget(ProviderScope(
-    overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+    overrides: [sharedPreferencesProvider.overrideWithValue(prefs), brandSplashEnabledProvider.overrideWithValue(false)],
     child: const SignSwipeApp(),
   ));
   // Content loads from the bundled JSON; wait for the spinner to go.

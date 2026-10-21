@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'state/providers.dart';
 import 'state/tts.dart';
 import 'state/web_audio_stub.dart' if (dart.library.js_interop) 'state/web_audio_web.dart';
+import 'ui/screens/brand_splash.dart';
 import 'ui/screens/celebration_screen.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/screens/onboarding_screen.dart';
@@ -47,7 +48,7 @@ class SignSwipeApp extends ConsumerWidget {
         value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         child: Listener(
           onPointerDown: (_) => webUnlockAudio(),
-          child: CelebrationListener(navigatorKey: navigatorKey, child: child!),
+          child: CelebrationListener(navigatorKey: navigatorKey, child: BrandSplashGate(child: child!)),
         ),
       ),
     );

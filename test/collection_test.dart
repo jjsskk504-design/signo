@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_swipe/app.dart';
+import 'package:sign_swipe/ui/screens/brand_splash.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/sign_card.dart';
 import 'package:sign_swipe/state/providers.dart';
@@ -28,6 +29,7 @@ Future<ProviderContainer> pumpHome(WidgetTester tester, {List<String> studied = 
   final container = ProviderContainer(overrides: [
     sharedPreferencesProvider.overrideWithValue(prefs),
     decksProvider.overrideWith((ref) async => _decks),
+    brandSplashEnabledProvider.overrideWithValue(false),
   ]);
   addTearDown(container.dispose);
   await tester.binding.setSurfaceSize(const Size(420, 1600));
