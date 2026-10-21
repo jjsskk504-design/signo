@@ -327,18 +327,18 @@ class _TodayCard extends ConsumerWidget {
                     ),
                   ]),
                 ),
-                const SizedBox(width: 12),
-                Material(
-                  color: Colors.white.withValues(alpha: .16),
-                  shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .35))),
-                  child: IconButton(
-                    key: const ValueKey('today-start'),
-                    tooltip: hasWork ? context.t('Start swiping') : context.t('Learn more signs'),
-                    icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                    onPressed: () => _startStudy(context, ref),
-                  ),
-                ),
               ]),
+            ),
+            // The whole picture is the button: a tap starts today's study.
+            Positioned.fill(
+              child: Semantics(
+                button: true,
+                label: hasWork ? context.t('Start swiping') : context.t('Learn more signs'),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(key: const ValueKey('today-start'), onTap: () => _startStudy(context, ref)),
+                ),
+              ),
             ),
             Positioned(
               top: 14,
