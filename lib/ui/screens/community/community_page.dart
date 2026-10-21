@@ -119,7 +119,7 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
               itemBuilder: (_) => [
                 PopupMenuItem(enabled: false, child: Text(context.t('Signed in as {name}', {'name': account.name}))),
                 PopupMenuItem(value: 'recovery', child: Text(context.t('New recovery code'))),
-                if (!kIsWeb) PopupMenuItem(value: 'server', child: Text(context.t('Server address'))),
+                if (!kIsWeb && ref.watch(serverSetupAllowedProvider)) PopupMenuItem(value: 'server', child: Text(context.t('Server address'))),
                 PopupMenuItem(value: 'out', child: Text(context.t('Sign out'))),
               ],
             ),
@@ -133,7 +133,7 @@ class _CommunityPageState extends ConsumerState<CommunityPage> {
               label: Text(context.t('Share a sign')),
             ),
       body: api == null
-          ? _ServerSetup(onSaved: () => setState(() => _load(force: true)))
+          ? (ref.watch(serverSetupAllowedProvider) ? _ServerSetup(onSaved: () => setState(() => _load(force: true))) : const _NotOpen())
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
@@ -241,6 +241,29 @@ Future<void> _askServer(BuildContext context, WidgetRef ref) async {
   );
   if (ok == true) ref.read(communityServerProvider.notifier).set(c.text);
   c.dispose();
+}
+
+/// No community server comes with this build: say so, without asking the
+/// learner for an address.
+class _NotOpen extends StatelessWidget {
+  const _NotOpen();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.forum_outlined, size: 48, color: theme.colorScheme.primary),
+          const SizedBox(height: 12),
+          Text(context.t("The community isn't open yet"), textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 6),
+          Text(context.t('Sharing signs with other learners is coming soon.'), textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+        ]),
+      ),
+    );
+  }
 }
 
 class _ServerSetup extends ConsumerStatefulWidget {

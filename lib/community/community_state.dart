@@ -38,6 +38,11 @@ class CommunityServerNotifier extends Notifier<String?> {
   }
 }
 
+/// Whether the server's address may be typed in on this device: in a
+/// developer build only. Learners get the address with the build
+/// (COMMUNITY_URL) and are never asked for one.
+final serverSetupAllowedProvider = Provider<bool>((ref) => kDebugMode);
+
 /// The signed-in member, kept across restarts.
 final accountProvider = NotifierProvider<AccountNotifier, Member?>(AccountNotifier.new);
 
