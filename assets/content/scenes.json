@@ -11,6 +11,7 @@
     "photoLeft": 0.26,
     "overHeightShare": 0.5,
     "minHeightShare": 0.38,
+    "chin": 0.55,
     "mark": { "x": 0.93, "y": 0.0, "size": 0.2 }
   },
   "scenes": {
