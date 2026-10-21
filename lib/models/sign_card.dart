@@ -37,6 +37,7 @@ class SignCard {
     this.color,
     this.imageAsset,
     this.photo,
+    this.pronunciation,
   });
 
   final String id;
@@ -60,6 +61,10 @@ class SignCard {
   /// the card and explorable area by area (FR-OCR-13).
   final String? photo;
 
+  /// How the sign is said where no rule tells it (사이시옷 tensing:
+  /// 비빔밥 [비빔빱], 치과 [치꽈]); otherwise worked out from [textKo].
+  final String? pronunciation;
+
   factory SignCard.fromJson(Map<String, dynamic> json, String deckId) => SignCard(
         id: json['id'] as String,
         deckId: deckId,
@@ -75,6 +80,7 @@ class SignCard {
         color: json['color'] == null ? null : int.parse(json['color'] as String),
         imageAsset: json['imageAsset'] as String?,
         photo: json['photo'] as String?,
+        pronunciation: json['pronunciation'] as String?,
       );
 
   /// Used for My Signs; official cards come from decks.json.
@@ -89,6 +95,7 @@ class SignCard {
         'style': style.name,
         if (color != null) 'color': '0x${color!.toRadixString(16).toUpperCase()}',
         if (photo != null) 'photo': photo,
+        if (pronunciation != null) 'pronunciation': pronunciation,
       };
 
   SignCard copyWith({String? textKo, String? romanization, Map<String, String>? meaning}) => SignCard(
@@ -104,6 +111,8 @@ class SignCard {
         color: color,
         imageAsset: imageAsset,
         photo: photo,
+        // A new spelling is said by the rules again.
+        pronunciation: textKo == null || textKo == this.textKo ? pronunciation : null,
       );
 }
 

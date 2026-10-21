@@ -34,7 +34,7 @@
           "tip": {"en":"Red postboxes take ordinary letters and postcards. Postcards to any country need stamps from a post office (우체국).","ja":"赤いポストには普通の手紙やはがきを入れます。海外宛ての切手は郵便局(우체국)で買いましょう。","zh":"红色邮筒可投普通信件和明信片。寄往国外的邮票请在邮局(우체국)购买。","vi":"Hòm thư đỏ nhận thư và bưu thiếp thường. Tem gửi ra nước ngoài mua ở bưu điện (우체국)."}
         },
         {
-          "id": "spot-insadong-gil", "photo": "spot-insadong-gil", "textKo": "돌솥비빔밥", "romanization": "dolsotbibimbap", "level": 2, "style": "shop", "color": "0xFFB23A1E",
+          "id": "spot-insadong-gil", "photo": "spot-insadong-gil", "textKo": "돌솥비빔밥", "pronunciation": "돌솓삐빔빱", "romanization": "dolsotbibimbap", "level": 2, "style": "shop", "color": "0xFFB23A1E",
           "meaning": {"en":"Hot stone-pot bibimbap","ja":"石焼きビビンバ","zh":"石锅拌饭","vi":"Cơm trộn nồi đá"},
           "breakdown": [
             {"ko":"돌","roman":"dol","gloss":{"en":"stone","ja":"石","zh":"石","vi":"đá"}},
@@ -70,7 +70,7 @@
           "tip": {"en":"Tiny shrimp, squid or roe salted and aged; eaten in small bits with rice. Ask for a taste (맛보기) first.","ja":"小エビ、イカ、魚卵などを塩漬けして熟成させたもの。ご飯と少しずつ食べます。まず試食(맛보기)を頼んでみましょう。","zh":"用小虾、鱿鱼、鱼子等腌制发酵,配饭少量吃。可以先要求试吃(맛보기)。","vi":"Tôm nhỏ, mực hay trứng cá muối ủ; ăn từng chút với cơm. Hãy xin nếm thử (맛보기) trước."}
         },
         {
-          "id": "spot-namdaemun", "photo": "spot-namdaemun", "textKo": "남대문시장길", "romanization": "namdaemunsijanggil", "level": 2, "style": "transit", "color": "0xFF1D3F8F",
+          "id": "spot-namdaemun", "photo": "spot-namdaemun", "textKo": "남대문시장길", "pronunciation": "남대문시장낄", "romanization": "namdaemunsijanggil", "level": 2, "style": "transit", "color": "0xFF1D3F8F",
           "meaning": {"en":"Namdaemun Market Road","ja":"南大門市場通り","zh":"南大门市场街","vi":"Đường chợ Namdaemun"},
           "breakdown": [
             {"ko":"남대문","roman":"namdaemun","gloss":{"en":"Namdaemun (South Gate)","ja":"南大門","zh":"南大门","vi":"Namdaemun (Cổng Nam)"}},
@@ -301,7 +301,7 @@
           "tip": {"en":"물냉면 comes in broth; 비빔냉면 is mixed with spicy sauce.","ja":"물냉면 はスープ入り、비빔냉면 は辛いたれで混ぜて食べます。","zh":"물냉면 是汤冷面,비빔냉면 是拌辣酱的冷面。","vi":"물냉면 có nước dùng; 비빔냉면 trộn sốt cay."}
         },
         {
-          "id": "food-bibimbap", "photo": "food-bibimbap", "textKo": "비빔밥", "romanization": "bibimbap", "level": 1, "style": "shop", "color": "0xFFEF6C00",
+          "id": "food-bibimbap", "photo": "food-bibimbap", "textKo": "비빔밥", "pronunciation": "비빔빱", "romanization": "bibimbap", "level": 1, "style": "shop", "color": "0xFFEF6C00",
           "meaning": {"en":"Bibimbap — rice mixed with vegetables and chili paste","ja":"ビビンバ — 野菜とコチュジャンを混ぜて食べるご飯","zh":"拌饭 — 拌着蔬菜和辣酱吃的饭","vi":"Bibimbap — cơm trộn rau và tương ớt"},
           "breakdown": [
             {"ko":"비빔","roman":"bibim","gloss":{"en":"mixed","ja":"混ぜた","zh":"拌","vi":"trộn"}},
@@ -333,7 +333,7 @@
           "tip": {"en":"Snack bars cook it to order, often with egg or cheese.","ja":"粉食屋では卵やチーズ入りで作ってくれます。","zh":"小吃店会现煮,常加鸡蛋或芝士。","vi":"Quán ăn vặt nấu tại chỗ, thường thêm trứng hoặc phô mai."}
         },
         {
-          "id": "food-ppangjip", "photo": "food-ppangjip", "textKo": "빵집", "romanization": "ppangjip", "level": 1, "style": "shop", "color": "0xFFA1887F",
+          "id": "food-ppangjip", "photo": "food-ppangjip", "textKo": "빵집", "pronunciation": "빵찝", "romanization": "ppangjip", "level": 1, "style": "shop", "color": "0xFFA1887F",
           "meaning": {"en":"Bakery","ja":"パン屋","zh":"面包店","vi":"Tiệm bánh mì"},
           "breakdown": [
             {"ko":"빵","roman":"ppang","gloss":{"en":"bread","ja":"パン","zh":"面包","vi":"bánh mì"}},
@@ -341,7 +341,7 @@
           ]
         },
         {
-          "id": "food-suljip", "photo": "food-suljip", "textKo": "술집", "romanization": "suljip", "level": 2, "style": "shop", "color": "0xFF4A148C",
+          "id": "food-suljip", "photo": "food-suljip", "textKo": "술집", "pronunciation": "술찝", "romanization": "suljip", "level": 2, "style": "shop", "color": "0xFF4A148C",
           "meaning": {"en":"Bar, pub","ja":"居酒屋、飲み屋","zh":"酒馆、酒吧","vi":"Quán nhậu, quán rượu"},
           "breakdown": [
             {"ko":"술","roman":"sul","gloss":{"en":"alcohol","ja":"酒","zh":"酒","vi":"rượu"}},
@@ -387,7 +387,7 @@
           "tip": {"en":"In most restaurants you pay at the counter on your way out, not at the table.","ja":"多くの店では席ではなく、帰りにレジで払います。","zh":"多数餐厅不在桌边结账,离开时去柜台付钱。","vi":"Ở hầu hết quán, bạn trả tiền tại quầy khi ra về, không phải tại bàn."}
         },
         {
-          "id": "menu-gyesandae", "photo": "menu-gyesandae", "textKo": "계산대", "romanization": "gyesandae", "level": 2, "style": "notice", "color": "0xFF2E7D32",
+          "id": "menu-gyesandae", "photo": "menu-gyesandae", "textKo": "계산대", "pronunciation": "계산때", "romanization": "gyesandae", "level": 2, "style": "notice", "color": "0xFF2E7D32",
           "meaning": {"en":"Checkout counter","ja":"レジ","zh":"收银台","vi":"Quầy thanh toán"},
           "breakdown": [
             {"ko":"계산","roman":"gyesan","gloss":{"en":"payment","ja":"会計","zh":"结账","vi":"thanh toán"}},
@@ -412,7 +412,7 @@
           ]
         },
         {
-          "id": "menu-gonggibap", "photo": "menu-gonggibap", "textKo": "공기밥", "romanization": "gonggibap", "level": 2, "style": "notice", "color": "0xFF6D4C41",
+          "id": "menu-gonggibap", "photo": "menu-gonggibap", "textKo": "공기밥", "pronunciation": "공기빱", "romanization": "gonggibap", "level": 2, "style": "notice", "color": "0xFF6D4C41",
           "meaning": {"en":"Extra bowl of rice","ja":"追加のご飯","zh":"加一碗米饭","vi":"Thêm một bát cơm"},
           "breakdown": [
             {"ko":"공기","roman":"gonggi","gloss":{"en":"bowl","ja":"茶碗","zh":"碗","vi":"bát"}},
@@ -468,7 +468,7 @@
           "tip": {"en":"Look for an English or language button in a corner of the screen.","ja":"画面の隅に English などの言語ボタンがあることが多いです。","zh":"屏幕角落常有 English 等语言按钮。","vi":"Hãy tìm nút English hoặc chọn ngôn ngữ ở góc màn hình."}
         },
         {
-          "id": "menu-ingi", "photo": "menu-ingi", "textKo": "인기 메뉴", "romanization": "ingi menyu", "level": 2, "style": "notice", "color": "0xFFAD1457",
+          "id": "menu-ingi", "photo": "menu-ingi", "textKo": "인기 메뉴", "pronunciation": "인끼 메뉴", "romanization": "ingi menyu", "level": 2, "style": "notice", "color": "0xFFAD1457",
           "meaning": {"en":"Popular dishes","ja":"人気メニュー","zh":"人气菜品","vi":"Món được ưa chuộng"},
           "breakdown": [
             {"ko":"인기","roman":"ingi","gloss":{"en":"popularity","ja":"人気","zh":"人气","vi":"được ưa chuộng"}},
@@ -988,7 +988,7 @@
           ]
         },
         {
-          "id": "svc-jjimjilbang", "photo": "svc-jjimjilbang", "textKo": "찜질방", "romanization": "jjimjilbang", "level": 2, "style": "shop", "color": "0xFFE64A19",
+          "id": "svc-jjimjilbang", "photo": "svc-jjimjilbang", "textKo": "찜질방", "pronunciation": "찜질빵", "romanization": "jjimjilbang", "level": 2, "style": "shop", "color": "0xFFE64A19",
           "meaning": {"en":"Jjimjilbang — Korean sauna and spa","ja":"チムジルバン(韓国式サウナ)","zh":"汗蒸幕(韩式桑拿)","vi":"Jjimjilbang — phòng xông hơi kiểu Hàn"},
           "breakdown": [
             {"ko":"찜질","roman":"jjimjil","gloss":{"en":"heat therapy","ja":"温熱浴","zh":"热敷","vi":"xông nóng"}},
@@ -1051,7 +1051,7 @@
           "tip": {"en":"Call 119 for an ambulance. 1330 is the tourist help line with interpreters.","ja":"救急車は119。1330は通訳付きの観光案内ダイヤルです。","zh":"叫救护车打119;1330是有翻译的旅游咨询热线。","vi":"Gọi 119 để gọi xe cứu thương. 1330 là đường dây hỗ trợ du khách có phiên dịch."}
         },
         {
-          "id": "med-chigwa", "photo": "med-chigwa", "textKo": "치과", "romanization": "chigwa", "level": 2, "style": "medical",
+          "id": "med-chigwa", "photo": "med-chigwa", "textKo": "치과", "pronunciation": "치꽈", "romanization": "chigwa", "level": 2, "style": "medical",
           "meaning": {"en":"Dentist","ja":"歯科","zh":"牙科","vi":"Nha khoa"},
           "breakdown": [
             {"ko":"치","roman":"chi","gloss":{"en":"tooth","ja":"歯","zh":"齿","vi":"răng"}},
@@ -1059,7 +1059,7 @@
           ]
         },
         {
-          "id": "med-naegwa", "photo": "med-naegwa", "textKo": "내과", "romanization": "naegwa", "level": 2, "style": "medical",
+          "id": "med-naegwa", "photo": "med-naegwa", "textKo": "내과", "pronunciation": "내꽈", "romanization": "naegwa", "level": 2, "style": "medical",
           "meaning": {"en":"Internal medicine — a general doctor for colds and stomach aches","ja":"内科(風邪や腹痛の一般診療)","zh":"内科(感冒、胃痛等普通门诊)","vi":"Nội khoa — bác sĩ chung cho cảm, đau bụng"},
           "breakdown": [
             {"ko":"내","roman":"nae","gloss":{"en":"inside","ja":"内","zh":"内","vi":"trong"}},
@@ -1067,7 +1067,7 @@
           ]
         },
         {
-          "id": "med-soagwa", "photo": "med-soagwa", "textKo": "소아과", "romanization": "soagwa", "level": 3, "style": "medical",
+          "id": "med-soagwa", "photo": "med-soagwa", "textKo": "소아과", "pronunciation": "소아꽈", "romanization": "soagwa", "level": 3, "style": "medical",
           "meaning": {"en":"Paediatrics, children’s clinic","ja":"小児科","zh":"儿科","vi":"Nhi khoa"},
           "breakdown": [
             {"ko":"소아","roman":"soa","gloss":{"en":"child","ja":"小児","zh":"小儿","vi":"trẻ em"}},
@@ -1083,7 +1083,7 @@
           ]
         },
         {
-          "id": "med-ibiinhugwa", "photo": "med-ibiinhugwa", "textKo": "이비인후과", "romanization": "ibiinhugwa", "level": 3, "style": "medical",
+          "id": "med-ibiinhugwa", "photo": "med-ibiinhugwa", "textKo": "이비인후과", "pronunciation": "이비인후꽈", "romanization": "ibiinhugwa", "level": 3, "style": "medical",
           "meaning": {"en":"ENT clinic (ear, nose, throat)","ja":"耳鼻咽喉科","zh":"耳鼻喉科","vi":"Tai mũi họng"},
           "breakdown": [
             {"ko":"이비인후","roman":"ibiinhu","gloss":{"en":"ear, nose and throat","ja":"耳・鼻・咽喉","zh":"耳鼻喉","vi":"tai mũi họng"}},
@@ -1091,7 +1091,7 @@
           ]
         },
         {
-          "id": "med-pibugwa", "photo": "med-pibugwa", "textKo": "피부과", "romanization": "pibugwa", "level": 2, "style": "medical",
+          "id": "med-pibugwa", "photo": "med-pibugwa", "textKo": "피부과", "pronunciation": "피부꽈", "romanization": "pibugwa", "level": 2, "style": "medical",
           "meaning": {"en":"Dermatology (skin clinic)","ja":"皮膚科","zh":"皮肤科","vi":"Da liễu"},
           "breakdown": [
             {"ko":"피부","roman":"pibu","gloss":{"en":"skin","ja":"皮膚","zh":"皮肤","vi":"da"}},
@@ -1099,7 +1099,7 @@
           ]
         },
         {
-          "id": "med-angwa", "photo": "med-angwa", "textKo": "안과", "romanization": "angwa", "level": 2, "style": "medical",
+          "id": "med-angwa", "photo": "med-angwa", "textKo": "안과", "pronunciation": "안꽈", "romanization": "angwa", "level": 2, "style": "medical",
           "meaning": {"en":"Eye clinic","ja":"眼科","zh":"眼科","vi":"Nhãn khoa"},
           "breakdown": [
             {"ko":"안","roman":"an","gloss":{"en":"eye","ja":"眼","zh":"眼","vi":"mắt"}},
@@ -1107,7 +1107,7 @@
           ]
         },
         {
-          "id": "med-jeonghyeongoegwa", "photo": "med-jeonghyeongoegwa", "textKo": "정형외과", "romanization": "jeonghyeongoegwa", "level": 3, "style": "medical",
+          "id": "med-jeonghyeongoegwa", "photo": "med-jeonghyeongoegwa", "textKo": "정형외과", "pronunciation": "정형외꽈", "romanization": "jeonghyeongoegwa", "level": 3, "style": "medical",
           "meaning": {"en":"Orthopaedics (bones and joints)","ja":"整形外科","zh":"骨科","vi":"Chấn thương chỉnh hình"},
           "breakdown": [
             {"ko":"정형","roman":"jeonghyeong","gloss":{"en":"orthopaedic","ja":"整形","zh":"矫形","vi":"chỉnh hình"}},
