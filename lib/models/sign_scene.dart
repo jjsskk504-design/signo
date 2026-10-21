@@ -1,7 +1,7 @@
 /// A scene for the home card: the same woman looking at a card's sign where
 /// it hangs (assets/content/scenes.json, keyed by card id).
 class SignScene {
-  const SignScene({required this.asset, required this.width, required this.height, this.mark, this.sign, this.figureRight});
+  const SignScene({required this.asset, required this.width, required this.height, this.mark});
 
   final String asset;
   final int width;
@@ -11,14 +11,6 @@ class SignScene {
   /// none), so its place and size can be tuned in the data.
   final SceneMark? mark;
 
-  /// The sign's box [left, top, width, height] in shares of the picture,
-  /// where the home card draws its scan corners.
-  final List<double>? sign;
-
-  /// How far right she reaches, as a share of the picture's width, so the
-  /// card's words keep clear of her.
-  final double? figureRight;
-
   double get aspectRatio => width / height;
 
   factory SignScene.fromJson(Map<String, dynamic> json) => SignScene(
@@ -26,8 +18,6 @@ class SignScene {
         width: json['width'] as int,
         height: json['height'] as int,
         mark: json['mark'] == null ? null : SceneMark.fromJson(json['mark'] as Map<String, dynamic>),
-        sign: (json['sign'] as List?)?.map((v) => (v as num).toDouble()).toList(),
-        figureRight: (json['figureRight'] as num?)?.toDouble(),
       );
 }
 
@@ -59,7 +49,6 @@ class SceneCompanion {
     required this.overHeightShare,
     required this.minHeightShare,
     this.mark,
-    this.chin = .55,
   });
 
   final String asset;
@@ -82,10 +71,6 @@ class SceneCompanion {
   /// The question mark, in shares of her picture (it may sit above it).
   final SceneMark? mark;
 
-  /// How far down her picture her chin is (a share of its height): her head
-  /// and face above it are kept clear of the card's words.
-  final double chin;
-
   double get aspectRatio => width / height;
 
   factory SceneCompanion.fromJson(Map<String, dynamic> json) => SceneCompanion(
@@ -97,6 +82,5 @@ class SceneCompanion {
         overHeightShare: (json['overHeightShare'] as num).toDouble(),
         minHeightShare: (json['minHeightShare'] as num).toDouble(),
         mark: json['mark'] == null ? null : SceneMark.fromJson(json['mark'] as Map<String, dynamic>),
-        chin: (json['chin'] as num?)?.toDouble() ?? .55,
       );
 }

@@ -78,7 +78,6 @@ class SignPhoto {
     this.credit,
     this.areas = const [],
     this.edge,
-    this.board,
   }) : assert(asset != null || file != null);
 
   final String key;
@@ -94,11 +93,6 @@ class SignPhoto {
   /// instead of a blur of the photo.
   final int? edge;
 
-  /// The whole signboard (not just its letters) in shares of the photo, for
-  /// the home card's scan corners; null where it doesn't stand out
-  /// (test/tool/sign_boards_test.dart finds it).
-  final NRect? board;
-
   Size get size => Size(width.toDouble(), height.toDouble());
 
   factory SignPhoto.fromJson(String key, Map<String, dynamic> json) => SignPhoto(
@@ -110,10 +104,6 @@ class SignPhoto {
         credit: json['credit'] == null ? null : PhotoCredit.fromJson(json['credit'] as Map<String, dynamic>),
         areas: [for (final a in json['areas'] as List? ?? const []) PhotoAreaInfo.fromJson(a as Map<String, dynamic>)],
         edge: json['edge'] == null ? null : int.parse(json['edge'] as String),
-        board: switch (json['board']) {
-          [final num l, final num t, final num w, final num h] => NRect(l.toDouble(), t.toDouble(), w.toDouble(), h.toDouble()),
-          _ => null,
-        },
       );
 
   /// For My Signs; bundled photos are read from photos.json only.

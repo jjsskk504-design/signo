@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Scenes for the home 'today's signs' card: the same woman looking at the card's sign where it hangs. Keyed by card id; a card without a scene shows its own sign photo. 'sign' is the sign's box [left, top, width, height] in shares of the picture, where the card draws its lime scan corners; 'figureRight' is how far right she reaches, as a share of the picture's width, so the card's words keep clear of her. 'mark' (no longer drawn) placed a question mark beside her head. Pictures must not have a question mark of their own. Prompts for missing scenes: node tool/scene_prompts.mjs → docs/scene_prompts.md.",
+  "note": "Scenes for the home 'today's signs' card: the same woman looking at the card's sign where it hangs. Keyed by card id; a card without a scene shows its own sign photo. 'mark' places the white question mark the app draws beside her head: x and y are its centre as shares of the picture's width and height, size its height as a share of the picture's height. Pictures must not have a question mark of their own. Prompts for missing scenes: node tool/scene_prompts.mjs → docs/scene_prompts.md.",
   "character": "The same woman in every scene: early 20s, brown hair tied in a loose messy bun with a few strands loose, dark charcoal knit sweater, black backpack over one shoulder, a smartphone in one hand, a finger of the other hand at her chin, looking up at the sign with a curious, slightly puzzled face. No question mark, speech bubble or other drawn marks in the picture: the app adds the question mark.",
   "companion": {
     "note": "The same woman cut out of the food-samgyeopsal scene, for cards without a scene: she stands at the card's bottom-left corner in front of the card's own sign photo. A photo that can fill the card (cropped a little, its text in view) does, and she is overHeightShare of the card's height, shrinking down to minHeightShare to keep clear of the photo's readable areas. A photo too tall to fill it moves right of photoLeft (a share of the card's width) and she is heightShare beside it; one too wide goes to the top with her below. mark is in shares of her picture.",
@@ -11,7 +11,6 @@
     "photoLeft": 0.26,
     "overHeightShare": 0.5,
     "minHeightShare": 0.38,
-    "chin": 0.55,
     "mark": { "x": 0.93, "y": 0.0, "size": 0.2 }
   },
   "scenes": {
@@ -19,28 +18,28 @@
       "asset": "assets/scenes/food-samgyeopsal.jpg",
       "width": 1448,
       "height": 1086,
-      "mark": { "x": 0.364, "y": 0.313, "size": 0.097 }, "sign": [0.555, 0.02, 0.3, 0.32], "figureRight": 0.48,
+      "mark": { "x": 0.364, "y": 0.313, "size": 0.097 },
       "setting": "Outside a pork-belly BBQ restaurant on a sunny city street, looking up at the 삼겹살 sign, with a 삼겹살 · 목살 · 항정살 menu board by the door."
     },
     "transit-jihacheol": {
       "asset": "assets/scenes/transit-jihacheol.jpg",
       "width": 716,
       "height": 539,
-      "mark": { "x": 0.445, "y": 0.465, "size": 0.139 }, "sign": [0.515, 0.045, 0.3, 0.27], "figureRight": 0.57,
+      "mark": { "x": 0.445, "y": 0.465, "size": 0.139 },
       "setting": "Inside a subway station by the ticket gates, looking up at a 지하철 Subway direction sign."
     },
     "food-keopi": {
       "asset": "assets/scenes/food-keopi.jpg",
       "width": 724,
       "height": 539,
-      "mark": { "x": 0.432, "y": 0.435, "size": 0.132 }, "sign": [0.43, 0.04, 0.48, 0.24], "figureRight": 0.52,
+      "mark": { "x": 0.432, "y": 0.435, "size": 0.132 },
       "setting": "Outside a café on a sunny street, looking up at the 커피 sign, with a blackboard menu (아메리카노, 카페라떼, 바닐라라떼, 디저트) by the door."
     },
     "svc-pyeonuijeom": {
       "asset": "assets/scenes/svc-pyeonuijeom.jpg",
       "width": 716,
       "height": 539,
-      "mark": { "x": 0.529, "y": 0.473, "size": 0.137 }, "sign": [0.37, 0.04, 0.36, 0.27], "figureRight": 0.57,
+      "mark": { "x": 0.529, "y": 0.473, "size": 0.137 },
       "setting": "In front of a convenience store, looking up at the 편의점 sign, with a 24시간 연중무휴 poster in the window."
     }
   }

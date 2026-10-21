@@ -44,7 +44,7 @@ Finder sceneImage(SignScene scene) =>
 void main() {
   // Studying is driven through the session (no taps), the way the swipe
   // screen does it, so this runs without the Material ink shaders.
-  testWidgets('the home card follows the next sign: its scene, then the next; no question mark', (tester) async {
+  testWidgets('the home card follows the next sign: its scene and question mark, then the next', (tester) async {
     SharedPreferences.setMockInitialValues({'settings.v1': '{"onboarded":true,"haptics":false}'});
     final prefs = await SharedPreferences.getInstance();
     final scenes = <String, SignScene>{};
@@ -70,8 +70,9 @@ void main() {
     c.invalidate(scenesProvider);
     await tester.pumpAndSettle();
     expect(sceneImage(_sceneA), findsOneWidget);
-    expect(find.byKey(_mark), findsNothing, reason: 'no question mark any more');
+    expect(find.byKey(_mark), findsOneWidget, reason: 'the question mark comes with the scene');
     expect(find.byKey(_companion), findsNothing, reason: 'she is in the scene already');
+    final markA = tester.getRect(find.byKey(_mark));
 
     // Got it: the next sign's scene and its own question mark.
     c.read(sessionProvider.notifier).answer(known: true, flipped: false);
@@ -79,25 +80,24 @@ void main() {
     expect(c.read(nextCardProvider)!.id, order[1], reason: 'the order holds after studying one');
     expect(sceneImage(_sceneA), findsNothing);
     expect(sceneImage(_sceneB), findsOneWidget);
-    expect(find.byKey(_mark), findsNothing);
+    expect(find.byKey(_mark), findsOneWidget, reason: 'one question mark, never two');
+    expect(tester.getRect(find.byKey(_mark)), isNot(markA), reason: 'placed for the new scene');
 
     // Then a sign without a scene: its own picture, with her cut out in
-    // front of it.
+    // front of it and her question mark.
     c.read(sessionProvider.notifier).answer(known: true, flipped: false);
     await tester.pumpAndSettle();
     expect(c.read(nextCardProvider)!.id, order[2]);
     expect(sceneImage(_sceneB), findsNothing);
     expect(find.byWidgetPredicate((w) => w is Signboard && w.card.id == order[2]), findsWidgets);
     expect(find.byKey(_companion), findsOneWidget);
-    expect(find.byKey(_mark), findsNothing);
+    expect(find.byKey(_mark), findsOneWidget, reason: 'one question mark, hers');
   });
 
   // The home card for one bundled sign without a scene: the frame, the
   // sharp photo, her, and the photo's readable areas as drawn (those showing
   // the sign's own text in [own]).
-  Future<({Rect frame, Rect photo, Rect her, List<Rect> areas, List<Rect> own, Rect words, Rect arrow, Rect? scan})> homeCard(
-      WidgetTester tester, String id,
-      {Size size = const Size(420, 1400)}) async {
+  Future<({Rect frame, Rect photo, Rect her, List<Rect> areas, List<Rect> own})> homeCard(WidgetTester tester, String id) async {
     SharedPreferences.setMockInitialValues({'settings.v1': '{"onboarded":true,"haptics":false}'});
     final prefs = await SharedPreferences.getInstance();
     final photos = ContentRepository.parsePhotos(File(ContentRepository.photosPath).readAsStringSync());
@@ -117,11 +117,10 @@ void main() {
       photosProvider.overrideWith((ref) async => photos),
     ]);
     addTearDown(c.dispose);
-    await tester.binding.setSurfaceSize(size);
+    await tester.binding.setSurfaceSize(const Size(420, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const SignSwipeApp()));
     await tester.pumpAndSettle();
-    final scan = find.byKey(const ValueKey('today-scan-frame'));
     final photo = tester.getRect(find.byWidgetPredicate((w) => w is PhotoImage && w.semanticLabel != null));
     Rect drawn(NRect box) =>
         Rect.fromLTWH(photo.left + box.left * photo.width, photo.top + box.top * photo.height, box.width * photo.width, box.height * photo.height);
@@ -131,14 +130,8 @@ void main() {
       her: tester.getRect(find.byKey(_companion)),
       areas: [for (final a in photos[sign.photo]!.areas) drawn(a.box)],
       own: [for (final box in signAreas(sign, photos[sign.photo]!)) drawn(box)],
-      words: tester.getRect(find.byKey(const ValueKey('today-words'))),
-      arrow: tester.getRect(find.byKey(const ValueKey('today-arrow'))),
-      scan: scan.evaluate().isEmpty ? null : tester.getRect(scan),
     );
   }
-
-  // Her face and head: the top of her picture down to her chin.
-  Rect faceOf(Rect her) => Rect.fromLTWH(her.left, her.top, her.width, her.height * _bundledCompanion().chin);
 
   bool inside(Rect frame, Rect area) => frame.inflate(1).contains(area.topLeft) && frame.inflate(1).contains(area.bottomRight);
   bool fills(Rect frame, Rect photo) =>
@@ -153,7 +146,7 @@ void main() {
     for (final own in card.own) {
       expect(inside(card.frame, own), isTrue, reason: 'cropped, but the sign itself whole');
     }
-    expect(card.her.left, closeTo(card.frame.left, 1), reason: 'at the left, raised no higher than keeps her face over the words');
+    expect(card.her.bottomLeft, offsetMoreOrLessEquals(card.frame.bottomLeft, epsilon: 1));
     expect(card.her.height, lessThanOrEqualTo(card.frame.height * companion.overHeightShare + 1));
     expect(card.own.any(card.her.overlaps), isFalse, reason: 'she hides none of the sign');
   });
@@ -176,9 +169,7 @@ void main() {
     final card = await homeCard(tester, 'notice-geumyeon');
     expect(card.her.height, lessThan(card.frame.height * companion.overHeightShare - 1));
     expect(card.her.height, greaterThanOrEqualTo(card.frame.height * companion.minHeightShare * .75 - 1));
-    // Her face stays above the words first; here that leaves her no place
-    // clear of the symbol, so she is at her least size.
-    expect(card.words.overlaps(faceOf(card.her)), isFalse);
+    expect(card.areas.any(card.her.overlaps), isFalse);
   });
 
   testWidgets('a photo with text from side to side fills the card around its own sign, the rest of its text may go', (tester) async {
@@ -207,33 +198,7 @@ void main() {
       expect(inside(card.frame, own), isTrue);
     }
     expect(find.byWidgetPredicate((w) => w is ColoredBox && w.color == const Color(0xFF15573D)), findsOneWidget);
-    expect(card.words.overlaps(faceOf(card.her)), isFalse, reason: 'her face above the words');
-  });
-
-  for (final id in ['transit-yeok', 'food-chikin', 'notice-geumyeon', 'svc-hwanjeon']) {
-    testWidgets('$id: scan corners round the board where it is known, words and arrow clear of her face and of each other', (tester) async {
-      final card = await homeCard(tester, id);
-      final photos = ContentRepository.parsePhotos(File(ContentRepository.photosPath).readAsStringSync());
-      final board = photos[id]!.board;
-      expect(card.scan == null, board == null, reason: 'corners only where the board is known');
-      if (card.scan != null) {
-        for (final own in card.own) {
-          expect(card.scan!.inflate(1).contains(own.center), isTrue, reason: 'round the sign itself');
-        }
-      }
-      expect(card.her.left, closeTo(card.frame.left, 1), reason: 'she stays at the left');
-      expect(card.words.overlaps(faceOf(card.her)), isFalse, reason: 'the words keep clear of her face');
-      expect(card.words.overlaps(card.arrow), isFalse, reason: 'the arrow has its own room');
-      expect(card.arrow.right, lessThanOrEqualTo(card.frame.right));
-    });
-  }
-
-  testWidgets('a small phone: the words still fit below her face and beside the arrow, nothing overflows', (tester) async {
-    final card = await homeCard(tester, 'transit-yeok', size: const Size(320, 1200));
-    expect(card.words.overlaps(faceOf(card.her)), isFalse);
-    expect(card.words.overlaps(card.arrow), isFalse);
-    expect(card.words.right, lessThanOrEqualTo(card.frame.right));
-    expect(tester.takeException(), isNull);
+    expect(card.own.any(card.her.overlaps), isFalse, reason: 'she stands below the word');
   });
 
   test('a tall photo whose text runs top to bottom stands whole beside her', () {
@@ -267,36 +232,5 @@ void main() {
     final morning = plan(DateTime(2026, 10, 10, 8));
     expect(plan(DateTime(2026, 10, 10, 22)), morning);
     expect(plan(DateTime(2026, 10, 11, 8)), isNot(morning));
-  });
-  // The card's layout as designed: lime scan corners on the whole board,
-  // the words at the bottom left clear of her face and of the arrow.
-  group('today card layout', () {
-    for (final size in const [Size(420, 1400), Size(340, 1400)]) {
-      testWidgets('계단 at ${size.width.toInt()} wide: corners on the board, words bottom left, nothing overlapping', (tester) async {
-        final card = await homeCard(tester, 'trv-gyedan', size: size);
-        final photos = ContentRepository.parsePhotos(File(ContentRepository.photosPath).readAsStringSync());
-        final b = photos['trv-gyedan']!.board!;
-        final board = Rect.fromLTWH(card.photo.left + b.left * card.photo.width, card.photo.top + b.top * card.photo.height,
-            b.width * card.photo.width, b.height * card.photo.height);
-        expect(card.scan, isNotNull);
-        expect(card.scan!.inflate(1).contains(board.topLeft) && card.scan!.inflate(1).contains(board.bottomRight), isTrue,
-            reason: 'the corners go round the whole board');
-        expect(card.scan!.width, lessThan(board.width + 30), reason: 'and hug it');
-        expect(card.frame.contains(card.scan!.topLeft) && card.frame.contains(card.scan!.bottomRight), isTrue, reason: 'inside the card');
-
-        expect(card.words.left, closeTo(card.frame.left + 18, 1), reason: "the words start at the card's margin");
-        expect(card.words.right, lessThanOrEqualTo(card.arrow.left), reason: 'clear of the arrow');
-        expect(card.words.overlaps(faceOf(card.her)), isFalse, reason: 'not over her face or head');
-        expect(card.arrow.right, lessThanOrEqualTo(card.frame.right - 10));
-        expect(card.arrow.bottom, lessThanOrEqualTo(card.frame.bottom - 10));
-        expect(card.arrow.width, card.arrow.height);
-        expect(tester.takeException(), isNull);
-      });
-    }
-
-    testWidgets('a photo whose board is not known shows no corners rather than a frame round the letters', (tester) async {
-      final card = await homeCard(tester, 'food-naengmyeon');
-      expect(card.scan, isNull);
-    });
   });
 }

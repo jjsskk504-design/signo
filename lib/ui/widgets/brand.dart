@@ -56,3 +56,50 @@ class _FramePainter extends CustomPainter {
   @override
   bool shouldRepaint(_FramePainter old) => old.color != color;
 }
+
+/// A glowing curve in the accent colour, rising from the middle of the
+/// bottom edge to the top right corner, behind the home header.
+class HeaderGlow extends StatelessWidget {
+  const HeaderGlow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return IgnorePointer(child: CustomPaint(painter: _GlowPainter(accent), size: Size.infinite));
+  }
+}
+
+class _GlowPainter extends CustomPainter {
+  _GlowPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final path = Path()
+      ..moveTo(w * .46, h)
+      ..cubicTo(w * .66, h * .62, w * .78, h * .12, w * 1.04, h * .02);
+    // The curve fades in from its low end.
+    final shader = LinearGradient(colors: [color.withValues(alpha: 0), color, color.withValues(alpha: .7)], stops: const [0, .55, 1])
+        .createShader(Rect.fromLTWH(w * .46, 0, w * .58, h));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = shader
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = shader
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GlowPainter old) => old.color != color;
+}

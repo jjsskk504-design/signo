@@ -227,8 +227,6 @@ const strings = <String, List<String>>{
   'Dark': ['ダーク', '深色', 'Tối', '어둡게'],
   'Light': ['ライト', '浅色', 'Sáng', '밝게'],
   'Device': ['端末に合わせる', '跟随系统', 'Theo máy', '기기 설정'],
-  "Today's study is": ['今日の学習', '今天的学习', 'Hôm nay', '오늘 학습'],
-  'done!': ['完了！', '完成了！', 'đã học xong!', '완료!'],
   'Keep going': ['続ける', '继续', 'Học tiếp', '계속하기'],
   "You've studied every sign for now.": ['今学べる看板はすべて学びました。', '目前所有招牌都学完了。', 'Bạn đã học hết các biển hiện có.', '지금 배울 수 있는 간판을 모두 학습했어요.'],
   'Back to home': ['ホームに戻る', '返回首页', 'Về trang chủ', '홈으로'],
