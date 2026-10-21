@@ -188,7 +188,7 @@ const strings = <String, List<String>>{
   'Flip card': ['カードをめくる', '翻转卡片', 'Lật thẻ', '카드 뒤집기'],
   'This is the first card.': ['最初のカードです。', '这是第一张卡片。', 'Đây là thẻ đầu tiên.', '첫 번째 카드예요.'],
   // The study screen's answers, on its buttons and swipe stamps.
-  'Replay': ['もう一度', '再看一次', 'Xem lại', '다시 보기'],
+  'Go back': ['前のカード', '上一张', 'Thẻ trước', '다시 보기'],
   'Did you remember this sign?': ['この看板、覚えていましたか?', '你记住这个招牌了吗?', 'Bạn có nhớ biển hiệu này không?', '이 간판을 기억했나요?'],
   'Show answer': ['答えを見る', '看答案', 'Xem đáp án', '정답 보기'],
   // A sign's own page.
@@ -199,7 +199,7 @@ const strings = <String, List<String>>{
   'More signs like this': ['関連する看板をもっと見る', '了解更多相关招牌', 'Thêm biển hiệu liên quan', '관련 간판 더 알아보기'],
   'Study this word': ['この単語で学習する', '用这个词学习', 'Học từ này', '이 단어로 학습하기'],
   'Know it': ['覚えた', '记住了', 'Nhớ rồi', '외웠어요'],
-  'Replay: {n}': ['もう一度: {n}', '再看一次: {n}', 'Xem lại: {n}', '다시 보기: {n}'],
+  'Go back: {n}': ['前のカード: {n}', '上一张: {n}', 'Thẻ trước: {n}', '다시 보기: {n}'],
   'Know it: {n}': ['覚えた: {n}', '记住了: {n}', 'Nhớ rồi: {n}', '외웠어요: {n}'],
   // results
   'Perfect!': ['パーフェクト!', '全对!', 'Hoàn hảo!', '완벽해요!'],

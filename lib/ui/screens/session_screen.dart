@@ -302,7 +302,7 @@ class _TopBar extends StatelessWidget {
                 left: true,
                 icon: Icons.replay_rounded,
                 count: replay,
-                label: context.t('Replay: {n}', {'n': replay}),
+                label: context.t('Go back: {n}', {'n': replay}),
               ),
               const Spacer(),
               _CountBadge(
@@ -333,7 +333,7 @@ class _RenderPassThrough extends RenderProxyBox {
   bool hitTest(BoxHitTestResult result, {required Offset position}) => false;
 }
 
-/// A count sticking out from the left or right edge of the screen: Replays
+/// A count sticking out from the left or right edge of the screen: Go backs
 /// on dark glass at the left, Know its in lime at the right.
 class _CountBadge extends StatelessWidget {
   const _CountBadge({required this.left, required this.icon, required this.count, required this.label});
@@ -422,7 +422,7 @@ class _AnswerPanel extends StatelessWidget {
         SizedBox(
           height: _buttons(short),
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: _PanelAnswer(lime: false, label: context.t('Replay'), onTap: onReplay)),
+            Expanded(child: _PanelAnswer(lime: false, label: context.t('Go back'), onTap: onReplay)),
             const SizedBox(width: 10),
             Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               SizedBox.square(
@@ -454,7 +454,7 @@ class _AnswerPanel extends StatelessWidget {
   }
 }
 
-/// A tall answer button: Replay outlined in lime, Know it filled with lime.
+/// A tall answer button: Go back outlined in lime, Know it filled with lime.
 class _PanelAnswer extends StatelessWidget {
   const _PanelAnswer({required this.lime, required this.label, required this.onTap});
 
