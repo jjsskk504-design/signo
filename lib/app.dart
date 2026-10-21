@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,9 +34,15 @@ class SignSwipeApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: onboarded ? const HomeScreen() : const OnboardingScreen(),
       // Web: the first touch unlocks sound on phone browsers.
-      builder: (context, child) => Listener(
-        onPointerDown: (_) => webUnlockAudio(),
-        child: CelebrationListener(navigatorKey: navigatorKey, child: child!),
+      // Status bar icons that suit the theme on every screen that doesn't set
+      // its own (the dark study and camera screens do), so they don't stay
+      // white after leaving those.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: Listener(
+          onPointerDown: (_) => webUnlockAudio(),
+          child: CelebrationListener(navigatorKey: navigatorKey, child: child!),
+        ),
       ),
     );
   }
