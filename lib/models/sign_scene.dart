@@ -59,6 +59,7 @@ class SceneCompanion {
     required this.overHeightShare,
     required this.minHeightShare,
     this.mark,
+    this.chin = .55,
   });
 
   final String asset;
@@ -81,6 +82,10 @@ class SceneCompanion {
   /// The question mark, in shares of her picture (it may sit above it).
   final SceneMark? mark;
 
+  /// How far down her picture her chin is (a share of its height): her head
+  /// and face above it are kept clear of the card's words.
+  final double chin;
+
   double get aspectRatio => width / height;
 
   factory SceneCompanion.fromJson(Map<String, dynamic> json) => SceneCompanion(
@@ -92,5 +97,6 @@ class SceneCompanion {
         overHeightShare: (json['overHeightShare'] as num).toDouble(),
         minHeightShare: (json['minHeightShare'] as num).toDouble(),
         mark: json['mark'] == null ? null : SceneMark.fromJson(json['mark'] as Map<String, dynamic>),
+        chin: (json['chin'] as num?)?.toDouble() ?? .55,
       );
 }

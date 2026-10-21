@@ -237,6 +237,9 @@ void _startStudy(BuildContext context, WidgetRef ref) {
 class _TodayCard extends ConsumerWidget {
   const _TodayCard();
 
+  /// The bottom row's margins and the room between the words and the arrow.
+  static const side = 18.0, bottom = 18.0, gap = 14.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(homeStatsProvider);
@@ -260,8 +263,12 @@ class _TodayCard extends ConsumerWidget {
           // A fixed frame, so the card keeps its size as the sign changes.
           aspectRatio: 1.04,
           child: LayoutBuilder(builder: (context, box) {
-            final geometry = todayGeometry(ref, next, box.biggest);
             final startLabel = hasWork ? context.t('Start swiping') : context.t('Learn more signs');
+            // The words take the bottom row beside the arrow; her face is
+            // kept above them.
+            final wordsWidth = box.maxWidth - _TodayCard.side * 2 - _TodayArrow.size - _TodayCard.gap;
+            final wordsHeight = _TodayWords.heightFor(context, wordsWidth, hasWork: hasWork, todo: todo);
+            final geometry = todayGeometry(ref, next, box.biggest, clearBelow: _TodayCard.bottom + wordsHeight + _TodayCard.gap);
             return Stack(fit: StackFit.expand, children: [
               ColoredBox(color: scheme.surfaceContainerHigh),
               AnimatedSwitcher(
@@ -271,27 +278,18 @@ class _TodayCard extends ConsumerWidget {
                 layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
                 child: _NextSignPicture(key: ValueKey(next?.id), card: next, geometry: geometry),
               ),
-              // A soft black shade under the words at the bottom.
+              // Black rising to clear from the bottom, under the words.
               const IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      stops: [.5, .78, 1],
-                      colors: [Color(0x00000000), Color(0x8C000000), Color(0xE6000000)],
+                      stops: [.42, .7, 1],
+                      colors: [Color(0x00000000), Color(0x99000000), Color(0xF0000000)],
                     ),
                   ),
                 ),
-              ),
-              // The words at the bottom right, clear of her (she stands at the
-              // bottom left) and of the arrow.
-              Positioned(
-                key: const ValueKey('today-words'),
-                left: geometry.wordsLeft,
-                right: _TodayArrow.room,
-                bottom: 18,
-                child: _TodayWords(hasWork: hasWork, todo: todo),
               ),
               // The whole picture is the button: a tap starts today's study.
               Positioned.fill(
@@ -304,11 +302,24 @@ class _TodayCard extends ConsumerWidget {
                   ),
                 ),
               ),
-              // The arrow does the same, over the picture.
+              // The bottom row: the words at the left, the arrow (which does
+              // the same as a tap on the picture) at the right.
               Positioned(
-                right: 14,
-                bottom: 16,
-                child: _TodayArrow(label: startLabel, onPressed: () => _startStudy(context, ref)),
+                left: _TodayCard.side,
+                right: _TodayCard.side,
+                bottom: _TodayCard.bottom,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Expanded(
+                    child: IgnorePointer(
+                      child: Align(
+                        alignment: Alignment.bottomLeft,
+                        child: KeyedSubtree(key: const ValueKey('today-words'), child: _TodayWords(hasWork: hasWork, todo: todo)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: _TodayCard.gap),
+                  _TodayArrow(label: startLabel, onPressed: () => _startStudy(context, ref)),
+                ]),
               ),
               Positioned(
                 top: 14,
@@ -451,7 +462,7 @@ class _ActionTile extends StatelessWidget {
 /// in front, where the sign is (for the scan corners) and where the words
 /// may start so they keep clear of her.
 class TodayGeometry {
-  const TodayGeometry({this.scene, this.sceneRect, this.photo, this.keep, this.companion, this.layout, this.sign, this.wordsLeft = 18});
+  const TodayGeometry({this.scene, this.sceneRect, this.photo, this.keep, this.companion, this.layout, this.sign});
 
   final SignScene? scene;
   final Rect? sceneRect;
@@ -460,21 +471,23 @@ class TodayGeometry {
   final SceneCompanion? companion;
   final CompanionLayout? layout;
 
-  /// The sign in the card, for the scan corners; null when unknown.
+  /// Where the scan corners go: round the whole signboard, inside the card;
+  /// null when the board is not known.
   final Rect? sign;
-
-  /// Where the words at the bottom start: right of her, or the card's own
-  /// margin where nothing of her is beside them.
-  final double wordsLeft;
-
-  /// The words' height that the card keeps free below a scene.
-  static const wordsRoom = 92.0;
 }
 
-/// [card]'s picture laid out in a card of [size] (see [TodayGeometry]).
-TodayGeometry todayGeometry(WidgetRef ref, SignCard? card, Size size) {
+/// [board] with a little room for the corners, kept inside a card of [size].
+Rect? _cornersFor(Rect? board, Size size) {
+  if (board == null) return null;
+  final inside = (Offset.zero & size).deflate(6);
+  final r = board.inflate(6).intersect(inside);
+  return r.width > 24 && r.height > 24 ? r : null;
+}
+
+/// [card]'s picture laid out in a card of [size] (see [TodayGeometry]); her
+/// face stays [clearBelow] or more above the card's bottom, over the words.
+TodayGeometry todayGeometry(WidgetRef ref, SignCard? card, Size size, {double clearBelow = 0}) {
   if (card == null) return const TodayGeometry();
-  const margin = 18.0, gap = 12.0;
   Rect box(Rect frame, List<double> b) =>
       Rect.fromLTWH(frame.left + b[0] * frame.width, frame.top + b[1] * frame.height, b[2] * frame.width, b[3] * frame.height);
 
@@ -484,40 +497,31 @@ TodayGeometry todayGeometry(WidgetRef ref, SignCard? card, Size size) {
     // below it the words go there, else beside her.
     final width = math.min(size.width, size.height * scene.aspectRatio);
     final rect = Rect.fromLTWH((size.width - width) / 2, 0, width, width / scene.aspectRatio);
-    final below = rect.bottom <= size.height - TodayGeometry.wordsRoom;
-    final right = scene.figureRight;
-    return TodayGeometry(
-      scene: scene,
-      sceneRect: rect,
-      sign: scene.sign == null ? null : box(rect, scene.sign!),
-      wordsLeft: below || right == null ? margin : math.max(margin, rect.left + right * rect.width + gap),
-    );
+    return TodayGeometry(scene: scene, sceneRect: rect, sign: _cornersFor(scene.sign == null ? null : box(rect, scene.sign!), size));
   }
 
   final photo = card.photo == null ? null : ref.watch(photoProvider(card.photo!));
   final companion = ref.watch(companionProvider).valueOrNull;
   final keep = photo == null ? null : signFocus(card, photo);
   if (companion == null) {
+    final board = photo?.board;
     Rect? sign;
-    if (photo != null) {
+    if (photo != null && board != null) {
       final shown = PhotoFill.place(photo, size, fill: true, minShown: 0, keep: keep);
-      final boxes = [
-        for (final b in signAreas(card, photo)) box(shown, [b.left, b.top, b.width, b.height])
-      ];
-      sign = boxes.isEmpty ? null : boxes.reduce((a, b) => a.expandToInclude(b));
+      sign = box(shown, [board.left, board.top, board.width, board.height]);
     }
-    return TodayGeometry(photo: photo, keep: keep, sign: sign);
+    return TodayGeometry(photo: photo, keep: keep, sign: _cornersFor(sign, size));
   }
   // She keeps to the bottom-left corner here, the words beside her.
-  final layout =
-      companionLayout(companion, photo, size, keep: keep, sign: photo == null ? const [] : signAreas(card, photo), mirror: false);
+  final board = photo?.board;
+  final layout = companionLayout(companion, photo, size,
+      keep: keep, sign: photo == null ? const [] : (board != null ? [board] : signAreas(card, photo)), mirror: false, clearBelow: clearBelow);
   return TodayGeometry(
     photo: photo,
     keep: keep,
     companion: companion,
     layout: layout,
-    sign: layout.sign,
-    wordsLeft: math.max(margin, layout.height * companion.aspectRatio + gap),
+    sign: board == null ? null : _cornersFor(layout.sign, size),
   );
 }
 
@@ -536,8 +540,7 @@ class _NextSignPicture extends StatelessWidget {
     final card = this.card;
     if (card == null) return const SizedBox.expand();
     final g = geometry;
-    final corners =
-        g.sign == null ? null : Positioned.fromRect(rect: g.sign!.inflate(10), child: const ScanCorners(key: ValueKey('today-scan-frame')));
+    final corners = g.sign == null ? null : Positioned.fromRect(rect: g.sign!, child: const ScanCorners(key: ValueKey('today-scan-frame')));
     final scene = g.scene;
     if (scene != null) {
       return Stack(fit: StackFit.expand, children: [
@@ -573,11 +576,22 @@ class _NextSignPicture extends StatelessWidget {
       Positioned(
         key: const ValueKey('scene-companion'),
         left: 0,
-        bottom: 0,
+        // Raised, where she is small, so her face stays above the words;
+        // her cut-off edge then fades out into the shade.
+        bottom: layout.lift,
         height: layout.height,
         width: layout.height * companion.aspectRatio,
         child: ExcludeSemantics(
-          child: Image.asset(companion.asset, fit: BoxFit.fill, errorBuilder: (context, error, stack) => const SizedBox.shrink()),
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) => LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: layout.lift > 0 ? const [.62, 1] : const [1, 1],
+              colors: const [Colors.white, Colors.transparent],
+            ).createShader(bounds),
+            child: Image.asset(companion.asset, fit: BoxFit.fill, errorBuilder: (context, error, stack) => const SizedBox.shrink()),
+          ),
         ),
       ),
     ]);
@@ -632,23 +646,46 @@ class _CornersPainter extends CustomPainter {
 }
 
 /// The day's words on today's card: how many signs to read, or that today's
-/// study is done with "done" in lime, and a line under it. Smaller on a
-/// narrow card, so they fit beside her.
+/// study is done with "done" in lime, and a line under it. A little smaller
+/// on a narrow card.
 class _TodayWords extends StatelessWidget {
   const _TodayWords({required this.hasWork, required this.todo});
 
   final bool hasWork;
   final int todo;
 
+  static (TextStyle, TextStyle) _styles(BuildContext context, double width) {
+    final theme = Theme.of(context);
+    final scale = width >= 220 ? 1.0 : (width >= 160 ? .9 : .8);
+    return (
+      theme.textTheme.headlineSmall!.copyWith(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 25 * scale, height: 1.2),
+      theme.textTheme.bodyMedium!
+          .copyWith(color: Colors.white.withValues(alpha: .84), fontSize: 14 * math.max(scale, .9), letterSpacing: -.2, height: 1.35),
+    );
+  }
+
+  /// How tall the words come out at [width], to keep her face above them.
+  static double heightFor(BuildContext context, double width, {required bool hasWork, required int todo}) {
+    if (width <= 0) return 0;
+    final (title, line) = _styles(context, width);
+    final scaler = MediaQuery.textScalerOf(context);
+    double h(String text, TextStyle style, int lines) =>
+        (TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, maxLines: lines, textScaler: scaler)
+              ..layout(maxWidth: width))
+            .height;
+    final head = hasWork
+        ? keepWords(context.tn(todo, '{n} sign to read today', '{n} signs to read today'))
+        : '${keepWords(context.t("Today's study is"))} ${keepWords(context.t('done!'))}  ';
+    final sub = hasWork
+        ? keepWords(context.t('Read the signs around you and learn what they mean!'))
+        : keepWords(context.t('Come back tomorrow, or learn a few more.'));
+    return h(head, title, 2) + 6 + h(sub, line, 3);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return LayoutBuilder(builder: (context, box) {
-      final w = box.maxWidth;
-      final scale = w >= 220 ? 1.0 : (w >= 160 ? .86 : .74);
-      final title =
-          theme.textTheme.headlineSmall!.copyWith(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 25 * scale, height: 1.2);
-      final line = theme.textTheme.bodyMedium!.copyWith(color: Colors.white.withValues(alpha: .84), fontSize: 13 * math.max(scale, .86), letterSpacing: -.2);
+      final (title, line) = _styles(context, box.maxWidth);
       // Japanese and Chinese run the words together; the others take a space.
       final joined = const {'ja', 'zh'}.contains(context.lang.split('-').first);
       return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -715,20 +752,23 @@ class _TodayArrow extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
 
-  /// The room the words leave for it on the right.
-  static const room = 78.0;
+  /// Its diameter.
+  static const size = 56.0;
 
   @override
-  Widget build(BuildContext context) => Material(
+  Widget build(BuildContext context) => SizedBox.square(
         key: const ValueKey('today-arrow'),
-        color: Colors.black.withValues(alpha: .38),
-        shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .55), width: 1.2)),
-        child: IconButton(
-          tooltip: label,
-          iconSize: 26,
-          padding: const EdgeInsets.all(12),
-          icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-          onPressed: onPressed,
+        dimension: size,
+        child: Material(
+          color: Colors.black.withValues(alpha: .38),
+          shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .55), width: 1.2)),
+          child: IconButton(
+            tooltip: label,
+            iconSize: 26,
+            padding: EdgeInsets.zero,
+            icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+            onPressed: onPressed,
+          ),
         ),
       );
 }
@@ -743,7 +783,7 @@ class _TodayArrow extends StatelessWidget {
 /// its text, or none of the sign's own ([sign]). [height] is hers.
 /// How [companionLayout] places her and the photo; [sign] is where the
 /// card's own sign is drawn (null without a photo).
-typedef CompanionLayout = ({EdgeInsets room, bool fill, double height, bool mirror, Rect? sign});
+typedef CompanionLayout = ({EdgeInsets room, bool fill, double height, bool mirror, Rect? sign, double lift});
 
 CompanionLayout companionLayout(
   SceneCompanion companion,
@@ -752,10 +792,14 @@ CompanionLayout companionLayout(
   List<List<NRect>>? keep,
   List<NRect> sign = const [],
   bool? mirror,
+  double clearBelow = 0,
 }) {
+  // How far she is raised so her chin stays [clearBelow] above the bottom.
+  double liftFor(double height) => math.max(0, clearBelow - (1 - companion.chin) * height);
   final beside = EdgeInsets.only(left: size.width * companion.photoLeft);
   if (photo == null) {
-    return (room: beside, fill: false, height: size.height * companion.heightShare, mirror: false, sign: null);
+    final height = size.height * companion.heightShare;
+    return (room: beside, fill: false, height: height, mirror: false, sign: null, lift: liftFor(height));
   }
   var room = EdgeInsets.zero;
   var fullSize = false;
@@ -775,7 +819,7 @@ CompanionLayout companionLayout(
 
   Rect herAt(double share, bool right) {
     final height = size.height * share, width = height * companion.aspectRatio;
-    return Rect.fromLTWH(right ? size.width - width : 0, size.height - height, width, height);
+    return Rect.fromLTWH(right ? size.width - width : 0, size.height - height - liftFor(height), width, height);
   }
 
   bool clearOf(List<Rect> rects, double share, bool right) {
@@ -815,5 +859,6 @@ CompanionLayout companionLayout(
   }
 
   final signRect = signs.isEmpty ? null : signs.reduce((a, b) => a.expandToInclude(b));
-  return (room: room, fill: true, height: size.height * share, mirror: right, sign: signRect);
+  final height = size.height * share;
+  return (room: room, fill: true, height: height, mirror: right, sign: signRect, lift: liftFor(height));
 }
