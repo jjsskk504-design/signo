@@ -351,8 +351,9 @@ class _Summary extends ConsumerWidget {
               const SizedBox(width: 12),
               Flexible(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                // As many lines as it needs (longer languages, large text), never cut.
                 Text(context.t('Categories collected'),
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: p.text.withValues(alpha: .85))),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: p.text.withValues(alpha: .85))),
                 Text.rich(maxLines: 1, TextSpan(children: [
                   TextSpan(text: '$started', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: p.text, height: 1.15)),
                   TextSpan(text: ' / ${decks.length}', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: p.muted, height: 1.15)),
