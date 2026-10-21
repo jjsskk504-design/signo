@@ -66,7 +66,13 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     if (!(ref.read(sessionProvider)?.canUndo ?? false)) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(context.t('This is the first card.')), duration: const Duration(seconds: 1)));
+        ..showSnackBar(SnackBar(
+          content: Text(context.t('This is the first card.')),
+          duration: const Duration(seconds: 1),
+          // Above the answer panel, so the buttons stay in sight and in reach.
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.fromLTRB(16, 0, 16, _AnswerPanel.heightFor(MediaQuery.sizeOf(context).height < 700) + 24),
+        ));
       return;
     }
     ref.read(swipeSoundProvider).play(known: false);
