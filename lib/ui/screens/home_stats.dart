@@ -92,10 +92,10 @@ class HomeFigures extends ConsumerWidget {
   }
 }
 
-/// A count of signs, short: "20개", "20枚", "20 signs".
+/// A count of signs, short: "20개", "20枚", "20 signs", "1 sign".
 String _count(BuildContext context, int n) {
   final cjk = const {'ko', 'ja', 'zh'}.contains(context.lang.split('-').first);
-  return '$n${cjk ? '' : ' '}${context.t('signs')}';
+  return '$n${cjk ? '' : ' '}${n == 1 ? context.t('sign') : context.t('signs')}';
 }
 
 /// One figure of [HomeFigures]: an icon in a soft round and a label, the
@@ -289,7 +289,7 @@ class _CategoryTile extends ConsumerWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(localized(deck.title, lang),
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
-                    Text(context.t('{n} signs', {'n': collected}),
+                    Text(context.tn(collected, '{n} sign', '{n} signs'),
                         maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
                   ]),
                 ),

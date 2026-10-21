@@ -620,7 +620,7 @@ class _CategoryCard extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: p.text)),
         const SizedBox(height: 2),
-        Text(context.t('{n} signs / goal {total}', {'n': collected, 'total': total}),
+        Text(context.tn(collected, '{n} sign / goal {total}', '{n} signs / goal {total}', {'total': total}),
             maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: p.muted, fontSize: 13)),
         const SizedBox(height: 8),
         Row(children: [
