@@ -309,7 +309,8 @@ class _TodayCard extends ConsumerWidget {
             ),
             Positioned(
               left: 18,
-              right: 14,
+              // Room for the arrow on the right.
+              right: 74,
               bottom: 16,
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Expanded(
@@ -337,6 +338,20 @@ class _TodayCard extends ConsumerWidget {
                 child: Material(
                   type: MaterialType.transparency,
                   child: InkWell(key: const ValueKey('today-start'), onTap: () => _startStudy(context, ref)),
+                ),
+              ),
+            ),
+            // The arrow does the same, over the picture.
+            Positioned(
+              right: 14,
+              bottom: 16,
+              child: Material(
+                color: Colors.white.withValues(alpha: .16),
+                shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .35))),
+                child: IconButton(
+                  tooltip: hasWork ? context.t('Start swiping') : context.t('Learn more signs'),
+                  icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+                  onPressed: () => _startStudy(context, ref),
                 ),
               ),
             ),
