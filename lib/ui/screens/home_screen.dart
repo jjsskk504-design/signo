@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../l10n/keep_words.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -144,7 +145,7 @@ class _HomeTab extends ConsumerWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                   children: [
-                    _Header(onProfile: onProfile),
+                    const _Header(),
                     const SizedBox(height: 16),
                     const _TodayCard(),
                     const SizedBox(height: 12),
@@ -164,71 +165,44 @@ class _HomeTab extends ConsumerWidget {
   }
 }
 
-/// The app's mark and name with its line, search and the profile, over a
-/// glowing curve.
+/// The app's mark and name with its line, and search. (The profile is in
+/// the bottom tabs.)
 class _Header extends StatelessWidget {
-  const _Header({required this.onProfile});
-
-  final VoidCallback onProfile;
+  const _Header();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final name = theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.8, height: 1.1);
-    return Stack(clipBehavior: Clip.none, children: [
-      const Positioned(left: 0, right: -16, top: -12, bottom: -14, child: HeaderGlow(key: ValueKey('header-glow'))),
-      Row(children: [
-        Column(mainAxisSize: MainAxisSize.min, children: [
-          const BrandLogo(key: ValueKey('brand-logo')),
-          const SizedBox(height: 6),
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(2))),
+    return Row(children: [
+      const BrandLogo(key: ValueKey('brand-logo'), size: 56),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text.rich(
+            TextSpan(style: name, children: [
+              const TextSpan(text: 'Sign'),
+              TextSpan(text: 'o', style: TextStyle(color: scheme.primary)),
+            ]),
+            semanticsLabel: 'Signo',
+          ),
+          const SizedBox(height: 2),
+          Text(context.t('Read the signs of the world'), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
         ]),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text.rich(
-              TextSpan(style: name, children: [
-                const TextSpan(text: 'Sign'),
-                TextSpan(text: 'o', style: TextStyle(color: scheme.primary)),
-              ]),
-              semanticsLabel: 'Signo',
-            ),
-            const SizedBox(height: 2),
-            Text(context.t('Read the signs of the world'), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-          ]),
-        ),
-        SizedBox.square(
-          dimension: 46,
-          child: IconButton(
-            tooltip: context.t('Search signs'),
-            style: IconButton.styleFrom(
-              backgroundColor: scheme.onSurface.withValues(alpha: .04),
-              side: BorderSide(color: scheme.onSurface.withValues(alpha: .14)),
-            ),
-            icon: const Icon(Icons.search_rounded, size: 24),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
+      ),
+      SizedBox.square(
+        dimension: 54,
+        child: IconButton(
+          tooltip: context.t('Search signs'),
+          style: IconButton.styleFrom(
+            backgroundColor: scheme.onSurface.withValues(alpha: .06),
+            side: BorderSide(color: scheme.onSurface.withValues(alpha: .16)),
           ),
+          icon: const Icon(Icons.search_rounded, size: 26),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
         ),
-        const SizedBox(width: 10),
-        Tooltip(
-          message: context.t('Profile'),
-          child: InkResponse(
-            onTap: onProfile,
-            radius: 26,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: scheme.primaryContainer,
-                border: Border.all(color: scheme.primary.withValues(alpha: .35)),
-              ),
-              child: Icon(Icons.person_rounded, color: scheme.primary, size: 28),
-            ),
-          ),
-        ),
-      ]),
+      ),
     ]);
   }
 }
@@ -285,107 +259,89 @@ class _TodayCard extends ConsumerWidget {
           key: const ValueKey('today-frame'),
           // A fixed frame, so the card keeps its size as the sign changes.
           aspectRatio: 1.04,
-          child: Stack(fit: StackFit.expand, children: [
-            ColoredBox(color: scheme.surfaceContainerHigh),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 350),
-              // Both pictures fill the frame while they cross-fade (the default
-              // layout lets a photo shrink to its pixels).
-              layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
-              child: _NextSignPicture(key: ValueKey(next?.id), card: next),
-            ),
-            // A shade under the words at the bottom.
-            const IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [.48, 1],
-                    colors: [Color(0x00000000), Color(0xD9000000)],
+          child: LayoutBuilder(builder: (context, box) {
+            final geometry = todayGeometry(ref, next, box.biggest);
+            final startLabel = hasWork ? context.t('Start swiping') : context.t('Learn more signs');
+            return Stack(fit: StackFit.expand, children: [
+              ColoredBox(color: scheme.surfaceContainerHigh),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                // Both pictures fill the frame while they cross-fade (the default
+                // layout lets a photo shrink to its pixels).
+                layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
+                child: _NextSignPicture(key: ValueKey(next?.id), card: next, geometry: geometry),
+              ),
+              // A soft black shade under the words at the bottom.
+              const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: [.5, .78, 1],
+                      colors: [Color(0x00000000), Color(0x8C000000), Color(0xE6000000)],
+                    ),
                   ),
                 ),
               ),
-            ),
-            Positioned(
-              left: 18,
-              // Room for the arrow on the right.
-              right: 74,
-              bottom: 16,
-              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(
-                      hasWork ? context.tn(todo, '{n} sign to read today', '{n} signs to read today') : context.t("Today's study is done!"),
-                      style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      hasWork
-                          ? context.t('Read the signs around you and learn what they mean!')
-                          : context.t('Come back tomorrow, or learn a few more.'),
-                      style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82)),
-                    ),
+              // The words at the bottom right, clear of her (she stands at the
+              // bottom left) and of the arrow.
+              Positioned(
+                key: const ValueKey('today-words'),
+                left: geometry.wordsLeft,
+                right: _TodayArrow.room,
+                bottom: 18,
+                child: _TodayWords(hasWork: hasWork, todo: todo),
+              ),
+              // The whole picture is the button: a tap starts today's study.
+              Positioned.fill(
+                child: Semantics(
+                  button: true,
+                  label: startLabel,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(key: const ValueKey('today-start'), onTap: () => _startStudy(context, ref)),
+                  ),
+                ),
+              ),
+              // The arrow does the same, over the picture.
+              Positioned(
+                right: 14,
+                bottom: 16,
+                child: _TodayArrow(label: startLabel, onPressed: () => _startStudy(context, ref)),
+              ),
+              Positioned(
+                top: 14,
+                left: 14,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
+                  decoration: ShapeDecoration(
+                      color: scheme.brightness == Brightness.dark ? AppTheme.lime : scheme.primary, shape: const StadiumBorder()),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.track_changes_rounded, size: 16, color: scheme.onPrimary),
+                    const SizedBox(width: 5),
+                    Text(context.t("Today's sign"),
+                        style: theme.textTheme.labelMedium?.copyWith(color: scheme.onPrimary, fontWeight: FontWeight.w800)),
                   ]),
                 ),
-              ]),
-            ),
-            // The whole picture is the button: a tap starts today's study.
-            Positioned.fill(
-              child: Semantics(
-                button: true,
-                label: hasWork ? context.t('Start swiping') : context.t('Learn more signs'),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(key: const ValueKey('today-start'), onTap: () => _startStudy(context, ref)),
+              ),
+              if (next != null)
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: PopupMenuButton<void>(
+                    icon: const Icon(Icons.more_vert_rounded,
+                        color: Colors.white, shadows: [Shadow(color: Color(0x99000000), blurRadius: 6)]),
+                    itemBuilder: (_) => [
+                      PopupMenuItem<void>(
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CardDetailPage(cardId: next.id))),
+                        child: Text(context.t('See this sign')),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-            // The arrow does the same, over the picture.
-            Positioned(
-              right: 14,
-              bottom: 16,
-              child: Material(
-                color: Colors.white.withValues(alpha: .16),
-                shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .35))),
-                child: IconButton(
-                  tooltip: hasWork ? context.t('Start swiping') : context.t('Learn more signs'),
-                  icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                  onPressed: () => _startStudy(context, ref),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 14,
-              left: 14,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
-                decoration: ShapeDecoration(
-                    color: scheme.brightness == Brightness.dark ? AppTheme.lime : scheme.primary, shape: const StadiumBorder()),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.track_changes_rounded, size: 16, color: scheme.onPrimary),
-                  const SizedBox(width: 5),
-                  Text(context.t("Today's sign"),
-                      style: theme.textTheme.labelMedium?.copyWith(color: scheme.onPrimary, fontWeight: FontWeight.w800)),
-                ]),
-              ),
-            ),
-            if (next != null)
-              Positioned(
-                top: 6,
-                right: 6,
-                child: PopupMenuButton<void>(
-                  icon:
-                      const Icon(Icons.more_vert_rounded, color: Colors.white, shadows: [Shadow(color: Color(0x99000000), blurRadius: 6)]),
-                  itemBuilder: (_) => [
-                    PopupMenuItem<void>(
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CardDetailPage(cardId: next.id))),
-                      child: Text(context.t('See this sign')),
-                    ),
-                  ],
-                ),
-              ),
-          ]),
+            ]);
+          }),
         ),
       ),
     );
@@ -490,79 +446,291 @@ class _ActionTile extends StatelessWidget {
   }
 }
 
-/// The picture of the sign to read next: its scene when there is one, else
-/// the sign's own photo filling the frame with the same woman cut out in
-/// front of it. Nothing to study: just the frame.
-class _NextSignPicture extends ConsumerWidget {
-  const _NextSignPicture({super.key, required this.card});
+/// How today's card lays out its picture in a card of a given size: the
+/// scene (at its own shape across the top) or the sign's own photo with her
+/// in front, where the sign is (for the scan corners) and where the words
+/// may start so they keep clear of her.
+class TodayGeometry {
+  const TodayGeometry({this.scene, this.sceneRect, this.photo, this.keep, this.companion, this.layout, this.sign, this.wordsLeft = 18});
+
+  final SignScene? scene;
+  final Rect? sceneRect;
+  final SignPhoto? photo;
+  final List<List<NRect>>? keep;
+  final SceneCompanion? companion;
+  final CompanionLayout? layout;
+
+  /// The sign in the card, for the scan corners; null when unknown.
+  final Rect? sign;
+
+  /// Where the words at the bottom start: right of her, or the card's own
+  /// margin where nothing of her is beside them.
+  final double wordsLeft;
+
+  /// The words' height that the card keeps free below a scene.
+  static const wordsRoom = 92.0;
+}
+
+/// [card]'s picture laid out in a card of [size] (see [TodayGeometry]).
+TodayGeometry todayGeometry(WidgetRef ref, SignCard? card, Size size) {
+  if (card == null) return const TodayGeometry();
+  const margin = 18.0, gap = 12.0;
+  Rect box(Rect frame, List<double> b) =>
+      Rect.fromLTWH(frame.left + b[0] * frame.width, frame.top + b[1] * frame.height, b[2] * frame.width, b[3] * frame.height);
+
+  final scene = ref.watch(scenesProvider).valueOrNull?[card.id];
+  if (scene != null) {
+    // The scene at its own shape across the card, at the top: with room
+    // below it the words go there, else beside her.
+    final width = math.min(size.width, size.height * scene.aspectRatio);
+    final rect = Rect.fromLTWH((size.width - width) / 2, 0, width, width / scene.aspectRatio);
+    final below = rect.bottom <= size.height - TodayGeometry.wordsRoom;
+    final right = scene.figureRight;
+    return TodayGeometry(
+      scene: scene,
+      sceneRect: rect,
+      sign: scene.sign == null ? null : box(rect, scene.sign!),
+      wordsLeft: below || right == null ? margin : math.max(margin, rect.left + right * rect.width + gap),
+    );
+  }
+
+  final photo = card.photo == null ? null : ref.watch(photoProvider(card.photo!));
+  final companion = ref.watch(companionProvider).valueOrNull;
+  final keep = photo == null ? null : signFocus(card, photo);
+  if (companion == null) {
+    Rect? sign;
+    if (photo != null) {
+      final shown = PhotoFill.place(photo, size, fill: true, minShown: 0, keep: keep);
+      final boxes = [
+        for (final b in signAreas(card, photo)) box(shown, [b.left, b.top, b.width, b.height])
+      ];
+      sign = boxes.isEmpty ? null : boxes.reduce((a, b) => a.expandToInclude(b));
+    }
+    return TodayGeometry(photo: photo, keep: keep, sign: sign);
+  }
+  // She keeps to the bottom-left corner here, the words beside her.
+  final layout =
+      companionLayout(companion, photo, size, keep: keep, sign: photo == null ? const [] : signAreas(card, photo), mirror: false);
+  return TodayGeometry(
+    photo: photo,
+    keep: keep,
+    companion: companion,
+    layout: layout,
+    sign: layout.sign,
+    wordsLeft: math.max(margin, layout.height * companion.aspectRatio + gap),
+  );
+}
+
+/// The picture of the sign to read next, as [geometry] lays it out: its
+/// scene, or the sign's own photo filling the frame with the same woman cut
+/// out in front of it; lime scan corners round the sign. Nothing to study:
+/// just the frame.
+class _NextSignPicture extends StatelessWidget {
+  const _NextSignPicture({super.key, required this.card, required this.geometry});
 
   final SignCard? card;
+  final TodayGeometry geometry;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final card = this.card;
     if (card == null) return const SizedBox.expand();
-    final scene = ref.watch(scenesProvider).valueOrNull?[card.id];
-    if (scene == null) {
-      final photo = card.photo == null ? null : ref.watch(photoProvider(card.photo!));
-      final companion = ref.watch(companionProvider).valueOrNull;
-      final keep = photo == null ? null : signFocus(card, photo);
-      if (companion == null) {
-        return photo != null ? PhotoFill(photo: photo, fill: true, minShown: 0, keep: keep) : Signboard(card: card);
-      }
-      return LayoutBuilder(builder: (context, box) {
-        final layout = companionLayout(companion, photo, box.biggest, keep: keep, sign: photo == null ? const [] : signAreas(card, photo));
-        final mark = companion.mark;
-        return Stack(fit: StackFit.expand, children: [
-          if (photo != null)
-            PhotoFill(photo: photo, padding: layout.room, fill: layout.fill, minShown: 0, keep: keep)
-          else
-            Padding(padding: layout.room, child: Signboard(card: card)),
-          // She stands at a bottom corner looking up at the sign: the left
-          // one, or the right one facing left where that hides less of it.
-          Positioned(
-            key: const ValueKey('scene-companion'),
-            left: layout.mirror ? null : 0,
-            right: layout.mirror ? 0 : null,
-            bottom: 0,
-            height: layout.height,
-            width: layout.height * companion.aspectRatio,
-            child: Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
-              ExcludeSemantics(
-                child: Transform.flip(
-                  flipX: layout.mirror,
-                  child: Image.asset(
-                    companion.asset,
-                    fit: BoxFit.fill,
-                    errorBuilder: (context, error, stack) => const SizedBox.shrink(),
-                  ),
-                ),
-              ),
-              if (mark != null) SceneQuestionMark(mark: layout.mirror ? SceneMark(x: 1 - mark.x, y: mark.y, size: mark.size) : mark),
-            ]),
-          ),
-        ]);
-      });
-    }
-    final mark = scene.mark;
-    // The picture at its own shape, so the mark lands on the same spot of it
-    // at any card size.
-    return Center(
-      child: AspectRatio(
-        aspectRatio: scene.aspectRatio,
-        child: Stack(fit: StackFit.expand, children: [
-          Image.asset(
+    final g = geometry;
+    final corners =
+        g.sign == null ? null : Positioned.fromRect(rect: g.sign!.inflate(10), child: const ScanCorners(key: ValueKey('today-scan-frame')));
+    final scene = g.scene;
+    if (scene != null) {
+      return Stack(fit: StackFit.expand, children: [
+        Positioned.fromRect(
+          rect: g.sceneRect!,
+          child: Image.asset(
             scene.asset,
             fit: BoxFit.fill,
             semanticLabel: context.t('Someone looking at the sign {text}', {'text': card.textKo}),
             // A scene that fails to load falls back to the sign itself.
             errorBuilder: (context, error, stack) => Signboard(card: card),
           ),
-          if (mark != null) SceneQuestionMark(mark: mark),
-        ]),
+        ),
+        if (corners != null) corners,
+      ]);
+    }
+    final photo = g.photo;
+    final companion = g.companion;
+    final layout = g.layout;
+    if (companion == null || layout == null) {
+      return Stack(fit: StackFit.expand, children: [
+        if (photo != null) PhotoFill(photo: photo, fill: true, minShown: 0, keep: g.keep) else Signboard(card: card),
+        if (corners != null) corners,
+      ]);
+    }
+    return Stack(fit: StackFit.expand, children: [
+      if (photo != null)
+        PhotoFill(photo: photo, padding: layout.room, fill: layout.fill, minShown: 0, keep: g.keep)
+      else
+        Padding(padding: layout.room, child: Signboard(card: card)),
+      if (corners != null) corners,
+      // She stands at the bottom-left corner looking up at the sign.
+      Positioned(
+        key: const ValueKey('scene-companion'),
+        left: 0,
+        bottom: 0,
+        height: layout.height,
+        width: layout.height * companion.aspectRatio,
+        child: ExcludeSemantics(
+          child: Image.asset(companion.asset, fit: BoxFit.fill, errorBuilder: (context, error, stack) => const SizedBox.shrink()),
+        ),
       ),
-    );
+    ]);
   }
+}
+
+/// Lime scan corners round a sign, with a soft glow, as the camera frames
+/// a sign it reads.
+class ScanCorners extends StatelessWidget {
+  const ScanCorners({super.key});
+
+  static const lime = Color(0xFFB9F64A);
+
+  @override
+  Widget build(BuildContext context) => const IgnorePointer(child: CustomPaint(painter: _CornersPainter()));
+}
+
+class _CornersPainter extends CustomPainter {
+  const _CornersPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final arm = math.min(30.0, size.shortestSide * .3), r = math.min(10.0, arm * .4);
+    final path = Path();
+    void corner(Offset at, double dx, double dy) {
+      path
+        ..moveTo(at.dx, at.dy + dy * arm)
+        ..lineTo(at.dx, at.dy + dy * r)
+        ..quadraticBezierTo(at.dx, at.dy, at.dx + dx * r, at.dy)
+        ..lineTo(at.dx + dx * arm, at.dy);
+    }
+
+    corner(Offset.zero, 1, 1);
+    corner(Offset(size.width, 0), -1, 1);
+    corner(Offset(0, size.height), 1, -1);
+    corner(Offset(size.width, size.height), -1, -1);
+    Paint stroke(double width) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(
+      path,
+      stroke(7)
+        ..color = ScanCorners.lime.withValues(alpha: .55)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+    canvas.drawPath(path, stroke(4)..color = ScanCorners.lime);
+  }
+
+  @override
+  bool shouldRepaint(_CornersPainter old) => false;
+}
+
+/// The day's words on today's card: how many signs to read, or that today's
+/// study is done with "done" in lime, and a line under it. Smaller on a
+/// narrow card, so they fit beside her.
+class _TodayWords extends StatelessWidget {
+  const _TodayWords({required this.hasWork, required this.todo});
+
+  final bool hasWork;
+  final int todo;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return LayoutBuilder(builder: (context, box) {
+      final w = box.maxWidth;
+      final scale = w >= 220 ? 1.0 : (w >= 160 ? .86 : .74);
+      final title =
+          theme.textTheme.headlineSmall!.copyWith(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 25 * scale, height: 1.2);
+      final line = theme.textTheme.bodyMedium!.copyWith(color: Colors.white.withValues(alpha: .84), fontSize: 13 * math.max(scale, .86), letterSpacing: -.2);
+      // Japanese and Chinese run the words together; the others take a space.
+      final joined = const {'ja', 'zh'}.contains(context.lang.split('-').first);
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        if (hasWork)
+          Text(keepWords(context.tn(todo, '{n} sign to read today', '{n} signs to read today')), style: title, maxLines: 2)
+        else
+          Text.rich(
+            TextSpan(style: title, children: [
+              TextSpan(text: keepWords(context.t("Today's study is"))),
+              TextSpan(text: '${joined ? '' : ' '}${keepWords(context.t('done!'))}', style: const TextStyle(color: ScanCorners.lime)),
+              WidgetSpan(alignment: PlaceholderAlignment.top, child: _Sparkle(size: title.fontSize! * .8)),
+            ]),
+            semanticsLabel: context.t("Today's study is done!"),
+            maxLines: 2,
+          ),
+        const SizedBox(height: 6),
+        Text(
+          hasWork
+              ? keepWords(context.t('Read the signs around you and learn what they mean!'))
+              : keepWords(context.t('Come back tomorrow, or learn a few more.')),
+          style: line,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ]);
+    });
+  }
+}
+
+/// Three short lime strokes beside "done!".
+class _Sparkle extends StatelessWidget {
+  const _Sparkle({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(child: CustomPaint(size: Size.square(size), painter: const _SparklePainter()));
+}
+
+class _SparklePainter extends CustomPainter {
+  const _SparklePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final paint = Paint()
+      ..color = ScanCorners.lime
+      ..strokeWidth = s * .12
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(s * .15, s * .1), Offset(s * .3, s * .45), paint);
+    canvas.drawLine(Offset(s * .5, s * .2), Offset(s * .7, s * .5), paint);
+    canvas.drawLine(Offset(s * .55, s * .72), Offset(s * .95, s * .6), paint);
+  }
+
+  @override
+  bool shouldRepaint(_SparklePainter old) => false;
+}
+
+/// The round arrow at today's card's bottom right: see-through black, a
+/// thin light edge, a white arrow.
+class _TodayArrow extends StatelessWidget {
+  const _TodayArrow({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  /// The room the words leave for it on the right.
+  static const room = 78.0;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        key: const ValueKey('today-arrow'),
+        color: Colors.black.withValues(alpha: .38),
+        shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .55), width: 1.2)),
+        child: IconButton(
+          tooltip: label,
+          iconSize: 26,
+          padding: const EdgeInsets.all(12),
+          icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
+          onPressed: onPressed,
+        ),
+      );
 }
 
 /// How the woman and a card's own sign photo share a card of [size]. The photo is cropped to fill the card as far as it can with the
@@ -573,16 +741,21 @@ class _NextSignPicture extends ConsumerWidget {
 /// mark clear of its readable areas when she can; at the bottom-left corner,
 /// or the bottom-right one facing left ([mirror]) where that hides none of
 /// its text, or none of the sign's own ([sign]). [height] is hers.
-({EdgeInsets room, bool fill, double height, bool mirror}) companionLayout(
+/// How [companionLayout] places her and the photo; [sign] is where the
+/// card's own sign is drawn (null without a photo).
+typedef CompanionLayout = ({EdgeInsets room, bool fill, double height, bool mirror, Rect? sign});
+
+CompanionLayout companionLayout(
   SceneCompanion companion,
   SignPhoto? photo,
   Size size, {
   List<List<NRect>>? keep,
   List<NRect> sign = const [],
+  bool? mirror,
 }) {
   final beside = EdgeInsets.only(left: size.width * companion.photoLeft);
   if (photo == null) {
-    return (room: beside, fill: false, height: size.height * companion.heightShare, mirror: false);
+    return (room: beside, fill: false, height: size.height * companion.heightShare, mirror: false, sign: null);
   }
   var room = EdgeInsets.zero;
   var fullSize = false;
@@ -631,7 +804,8 @@ class _NextSignPicture extends ConsumerWidget {
   var share = companion.heightShare;
   if (!fullSize) {
     share = fit(false);
-    if (!clearOf(areas, share, false)) {
+    // [mirror] false keeps her at the bottom-left corner come what may.
+    if (mirror != false && !clearOf(areas, share, false)) {
       final other = fit(true);
       if (clearOf(areas, other, true) || (!clearOf(signs, share, false) && clearOf(signs, other, true))) {
         right = true;
@@ -640,51 +814,6 @@ class _NextSignPicture extends ConsumerWidget {
     }
   }
 
-  return (room: room, fill: true, height: size.height * share, mirror: right);
-}
-
-/// The white question mark beside her head, placed by [SceneMark] in
-/// shares of the picture (a scene, or her cut-out picture), with a soft shadow so it reads on bright
-/// backgrounds too. It pops in when a scene appears.
-class SceneQuestionMark extends StatelessWidget {
-  const SceneQuestionMark({super.key, required this.mark});
-
-  final SceneMark mark;
-
-  /// The question-mark glyph is this share of its icon's height.
-  static const _glyphShare = .72;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      final size = mark.size * box.maxHeight / _glyphShare;
-      // The mark may sit just outside the picture it is placed on.
-      return Stack(clipBehavior: Clip.none, children: [
-        Positioned(
-          key: const ValueKey('scene-mark'),
-          left: mark.x * box.maxWidth - size / 2,
-          top: mark.y * box.maxHeight - size / 2,
-          width: size,
-          height: size,
-          child: ExcludeSemantics(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 450),
-              curve: Curves.easeOutBack,
-              builder: (context, t, child) => Opacity(
-                opacity: t.clamp(0.0, 1.0),
-                child: Transform.scale(scale: .6 + .4 * t, child: child),
-              ),
-              child: Icon(
-                Icons.question_mark_rounded,
-                size: size,
-                color: Colors.white,
-                shadows: const [Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 1))],
-              ),
-            ),
-          ),
-        ),
-      ]);
-    });
-  }
+  final signRect = signs.isEmpty ? null : signs.reduce((a, b) => a.expandToInclude(b));
+  return (room: room, fill: true, height: size.height * share, mirror: right, sign: signRect);
 }

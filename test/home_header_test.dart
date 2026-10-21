@@ -3,13 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/pump_app.dart';
 
-/// The home header as designed: the camera logo with its underline, the
-/// name Signo with its o in the accent, and a glowing curve behind.
+/// The home header as designed: the camera logo, the name Signo with its o
+/// in the accent, and search on the right; no underline, glow or profile
+/// button (the profile is in the bottom tabs).
 void main() {
-  testWidgets('logo, Signo with an accented o, and the glow', (tester) async {
+  testWidgets('logo, Signo with an accented o, and search alone on the right', (tester) async {
     await pumpApp(tester);
     expect(find.byKey(const ValueKey('brand-logo')), findsOneWidget);
-    expect(find.byKey(const ValueKey('header-glow')), findsOneWidget);
+    expect(find.byKey(const ValueKey('header-glow')), findsNothing);
+    expect(find.byKey(const ValueKey('header-profile')), findsNothing);
+    expect(find.byTooltip('Search signs'), findsOneWidget);
 
     final name = find.text('Signo', findRichText: true);
     expect(name, findsOneWidget);

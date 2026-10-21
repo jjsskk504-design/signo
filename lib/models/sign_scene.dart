@@ -1,7 +1,7 @@
 /// A scene for the home card: the same woman looking at a card's sign where
 /// it hangs (assets/content/scenes.json, keyed by card id).
 class SignScene {
-  const SignScene({required this.asset, required this.width, required this.height, this.mark});
+  const SignScene({required this.asset, required this.width, required this.height, this.mark, this.sign, this.figureRight});
 
   final String asset;
   final int width;
@@ -11,6 +11,14 @@ class SignScene {
   /// none), so its place and size can be tuned in the data.
   final SceneMark? mark;
 
+  /// The sign's box [left, top, width, height] in shares of the picture,
+  /// where the home card draws its scan corners.
+  final List<double>? sign;
+
+  /// How far right she reaches, as a share of the picture's width, so the
+  /// card's words keep clear of her.
+  final double? figureRight;
+
   double get aspectRatio => width / height;
 
   factory SignScene.fromJson(Map<String, dynamic> json) => SignScene(
@@ -18,6 +26,8 @@ class SignScene {
         width: json['width'] as int,
         height: json['height'] as int,
         mark: json['mark'] == null ? null : SceneMark.fromJson(json['mark'] as Map<String, dynamic>),
+        sign: (json['sign'] as List?)?.map((v) => (v as num).toDouble()).toList(),
+        figureRight: (json['figureRight'] as num?)?.toDouble(),
       );
 }
 
