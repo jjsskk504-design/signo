@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/sign_photo.dart';
 import '../../scan/quality/frame_analyzer.dart' show NRect;
 import 'photo_image.dart';
@@ -116,7 +117,7 @@ class PhotoFill extends StatelessWidget {
             decoration: BoxDecoration(boxShadow: [if (edge == null) const BoxShadow(color: Color(0x66000000), blurRadius: 18)]),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(radius),
-              child: PhotoImage(photo, fit: BoxFit.fill, semanticLabel: 'Korean sign photo'),
+              child: PhotoImage(photo, fit: BoxFit.fill, semanticLabel: context.t('Korean sign photo')),
             ),
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/sign_card.dart';
 import '../../state/providers.dart';
 import 'photo_image.dart';
@@ -27,8 +28,8 @@ class Signboard extends ConsumerWidget {
         child: Padding(
           padding: EdgeInsets.all(compact ? 4 : 10),
           child: photo != null
-              ? PhotoImage(photo, semanticLabel: 'Korean sign photo')
-              : Image.asset(asset!, fit: BoxFit.contain, semanticLabel: 'Korean sign photo'),
+              ? PhotoImage(photo, semanticLabel: context.t('Korean sign photo'))
+              : Image.asset(asset!, fit: BoxFit.contain, semanticLabel: context.t('Korean sign photo')),
         ),
       );
     }

@@ -219,6 +219,7 @@ const strings = <String, List<String>>{
   'Signs to review': ['復習する看板', '要复习的招牌', 'Biển cần ôn', '복습할 간판'],
   "The community isn't open yet": ['コミュニティはまだ準備中です', '社区尚未开放', 'Cộng đồng chưa mở', '커뮤니티는 아직 준비 중이에요'],
   'Sharing signs with other learners is coming soon.': ['ほかの学習者と看板を共有できるようになるまで、もう少しお待ちください。', '与其他学习者分享招牌的功能即将上线。', 'Tính năng chia sẻ biển hiệu với người học khác sắp ra mắt.', '다른 학습자와 간판을 공유하는 기능이 곧 열려요.'],
+  'Korean sign photo': ['韓国の看板写真', '韩国招牌照片', 'Ảnh biển hiệu Hàn Quốc', '한국 간판 사진'],
   'Keep going': ['続ける', '继续', 'Học tiếp', '계속하기'],
   "You've studied every sign for now.": ['今学べる看板はすべて学びました。', '目前所有招牌都学完了。', 'Bạn đã học hết các biển hiện có.', '지금 배울 수 있는 간판을 모두 학습했어요.'],
   'Back to home': ['ホームに戻る', '返回首页', 'Về trang chủ', '홈으로'],
