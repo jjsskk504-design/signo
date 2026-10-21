@@ -1,6 +1,6 @@
 {
-    "name": "SignSwipe",
-    "short_name": "SignSwipe",
+    "name": "Signo",
+    "short_name": "Signo",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F2F2EE",

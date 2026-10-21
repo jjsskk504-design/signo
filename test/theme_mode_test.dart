@@ -10,7 +10,7 @@ import 'support/pump_app.dart';
 /// The app is dark by default, as the web prototype shows it, and the
 /// screen theme can be chosen in settings: dark, light or as the device.
 void main() {
-  Brightness brightness(WidgetTester tester) => Theme.of(tester.element(find.text('SignSwipe').first)).brightness;
+  Brightness brightness(WidgetTester tester) => Theme.of(tester.element(find.text('Signo').first)).brightness;
 
   testWidgets('dark by default, whatever the device is set to', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;

@@ -486,7 +486,7 @@ const strings = <String, List<String>>{
   'Camera access is off': ['カメラへのアクセスがオフです', '相机权限已关闭', 'Quyền camera đang tắt', '카메라 권한이 꺼져 있어요'],
   'Allow camera access in Settings to scan signs.': ['看板をスキャンするには設定でカメラを許可してください。', '请在设置中允许使用相机来扫描招牌。', 'Hãy cho phép camera trong Cài đặt để quét biển.', '간판을 찍으려면 설정에서 카메라를 허용해 주세요.'],
   'No camera found': ['カメラが見つかりません', '找不到相机', 'Không tìm thấy camera', '카메라를 찾지 못했어요'],
-  'This device has no camera SignSwipe can use.': ['この端末には使用できるカメラがありません。', '此设备没有可用的相机。', 'Thiết bị này không có camera dùng được.', '이 기기에는 쓸 수 있는 카메라가 없어요.'],
+  'This device has no camera Signo can use.': ['この端末には使用できるカメラがありません。', '此设备没有可用的相机。', 'Thiết bị này không có camera dùng được.', '이 기기에는 쓸 수 있는 카메라가 없어요.'],
   'Try closing and opening the camera again.': ['カメラを閉じてもう一度開いてください。', '请关闭后重新打开相机。', 'Hãy đóng và mở lại camera.', '카메라를 닫았다가 다시 열어 보세요.'],
   'The photo may be blurry': ['写真がぶれているかもしれません', '照片可能模糊了', 'Ảnh có thể bị mờ', '사진이 흔들렸을 수 있어요'],
   'Hold still and try again.': ['しっかり構えてもう一度撮ってください。', '请拿稳后再拍一次。', 'Hãy giữ yên và chụp lại.', '흔들리지 않게 다시 찍어 보세요.'],

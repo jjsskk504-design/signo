@@ -25,7 +25,7 @@ class SignSwipeApp extends ConsumerWidget {
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     final theme = ref.watch(settingsProvider.select((s) => s.theme));
     return MaterialApp(
-      title: 'SignSwipe',
+      title: 'Signo',
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(lang),
