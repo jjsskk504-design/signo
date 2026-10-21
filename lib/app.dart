@@ -23,12 +23,18 @@ class SignSwipeApp extends ConsumerWidget {
     ref.watch(pronouncerProvider);
     final onboarded = ref.watch(settingsProvider.select((s) => s.onboarded));
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
+    final theme = ref.watch(settingsProvider.select((s) => s.theme));
     return MaterialApp(
       title: 'SignSwipe',
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(lang),
       darkTheme: AppTheme.dark(lang),
+      themeMode: switch (theme) {
+        'light' => ThemeMode.light,
+        'system' => ThemeMode.system,
+        _ => ThemeMode.dark,
+      },
       locale: localeFor(lang),
       supportedLocales: [for (final l in appLanguages) localeFor(l)],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

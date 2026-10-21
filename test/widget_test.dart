@@ -159,6 +159,8 @@ void main() {
     await tester.pumpAndSettle();
     final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
 
+    await tester.ensureVisible(find.byKey(const ValueKey('setting-session-size')));
+    await tester.pumpAndSettle();
     await tester.tap(find.descendant(of: find.byKey(const ValueKey('setting-session-size')), matching: find.text('30')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const ValueKey('setting-daily-new')));

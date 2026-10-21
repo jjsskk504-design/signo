@@ -10,9 +10,14 @@ class AppSettings {
     this.speechRate = 1.0,
     this.uiLanguage = 'en',
     this.onboarded = false,
+    this.theme = 'dark',
   });
 
   static const sessionSizes = [10, 20, 30];
+
+  /// Screen themes: dark (the default, as the web prototype), light, or as
+  /// the device is set.
+  static const themes = ['dark', 'light', 'system'];
 
   /// App languages (FR-SET-01), named in their own language. Scanned signs
   /// are translated into this language.
@@ -48,6 +53,9 @@ class AppSettings {
   /// Whether the swipe tutorial has been completed (FR-ONB-03).
   final bool onboarded;
 
+  /// One of [themes].
+  final String theme;
+
   AppSettings copyWith({
     int? sessionSize,
     int? dailyNewLimit,
@@ -58,6 +66,7 @@ class AppSettings {
     double? speechRate,
     String? uiLanguage,
     bool? onboarded,
+    String? theme,
   }) =>
       AppSettings(
         sessionSize: sessionSize ?? this.sessionSize,
@@ -69,6 +78,7 @@ class AppSettings {
         speechRate: speechRate ?? this.speechRate,
         uiLanguage: uiLanguage ?? this.uiLanguage,
         onboarded: onboarded ?? this.onboarded,
+        theme: theme ?? this.theme,
       );
 
   Map<String, dynamic> toJson() => {
@@ -81,6 +91,7 @@ class AppSettings {
         'speechRate': speechRate,
         'uiLanguage': uiLanguage,
         'onboarded': onboarded,
+        'theme': theme,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -95,6 +106,7 @@ class AppSettings {
       speechRate: (json['speechRate'] as num?)?.toDouble() ?? d.speechRate,
       uiLanguage: json['uiLanguage'] as String? ?? d.uiLanguage,
       onboarded: json['onboarded'] as bool? ?? d.onboarded,
+      theme: themes.contains(json['theme']) ? json['theme'] as String : d.theme,
     );
   }
 }

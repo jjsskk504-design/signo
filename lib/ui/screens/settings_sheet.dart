@@ -94,6 +94,24 @@ class _SettingsSheet extends ConsumerWidget {
                 _Card(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     _Head(
+                      icon: Icons.dark_mode_outlined,
+                      title: context.t('Screen theme'),
+                      subtitle: context.t('Dark, light, or as your phone is set.'),
+                    ),
+                    const SizedBox(height: 12),
+                    _Segments(
+                      key: const ValueKey('setting-theme'),
+                      values: const [0, 1, 2],
+                      selected: AppSettings.themes.indexOf(s.theme),
+                      label: (i) => context.t(const ['Dark', 'Light', 'Device'][i]),
+                      onChanged: (i) => notifier.update((x) => x.copyWith(theme: AppSettings.themes[i])),
+                    ),
+                  ]),
+                ),
+                gap,
+                _Card(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    _Head(
                       icon: Icons.crop_portrait_rounded,
                       title: context.t('Cards per session'),
                       subtitle: context.t('How many cards to study in one go.'),
@@ -333,9 +351,12 @@ class _Toggle extends StatelessWidget {
 /// A row of choices in one rounded track; the chosen one is filled lime
 /// with a check.
 class _Segments extends StatelessWidget {
-  const _Segments({super.key, required this.values, required this.selected, required this.onChanged});
+  const _Segments({super.key, required this.values, required this.selected, required this.onChanged, this.label});
 
   final List<int> values;
+
+  /// The words for a value; the number itself when null.
+  final String Function(int)? label;
   final int selected;
   final ValueChanged<int> onChanged;
 
@@ -364,14 +385,21 @@ class _Segments extends StatelessWidget {
                   customBorder: const StadiumBorder(),
                   onTap: () => onChanged(n),
                   child: Center(
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (n == selected) ...[Icon(Icons.check_rounded, size: 20, color: scheme.onPrimary), const SizedBox(width: 6)],
-                      Text('$n',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: n == selected ? scheme.onPrimary : scheme.onSurface,
-                          )),
-                    ]),
+                    // Longer words shrink to fit their segment.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          if (n == selected) ...[Icon(Icons.check_rounded, size: 20, color: scheme.onPrimary), const SizedBox(width: 6)],
+                          Text(label?.call(n) ?? '$n',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: n == selected ? scheme.onPrimary : scheme.onSurface,
+                              )),
+                        ]),
+                      ),
+                    ),
                   ),
                 ),
               ),
