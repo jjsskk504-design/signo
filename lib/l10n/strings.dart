@@ -215,6 +215,7 @@ const strings = <String, List<String>>{
   'tomorrow': ['明日', '明天', 'ngày mai', '내일'],
   'Signs to review': ['復習する看板', '要复习的招牌', 'Biển cần ôn', '복습할 간판'],
   'Keep going': ['続ける', '继续', 'Học tiếp', '계속하기'],
+  "You've studied every sign for now.": ['今学べる看板はすべて学びました。', '目前所有招牌都学完了。', 'Bạn đã học hết các biển hiện có.', '지금 배울 수 있는 간판을 모두 학습했어요.'],
   'Back to home': ['ホームに戻る', '返回首页', 'Về trang chủ', '홈으로'],
   // onboarding
   'Choose your language': ['言語を選んでください', '选择你的语言', 'Chọn ngôn ngữ của bạn', '언어를 선택하세요'],
