@@ -120,6 +120,9 @@ void main() {
 
   testWidgets('deck page lists signs and opens a sign', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    // Room for all four rows (the Korean name has a line of its own).
+    await tester.binding.setSurfaceSize(const Size(800, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final p = await SharedPreferences.getInstance();
     await tester.pumpWidget(ProviderScope(
       overrides: [
