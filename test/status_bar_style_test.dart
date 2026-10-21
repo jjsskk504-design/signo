@@ -9,8 +9,8 @@ import 'support/pump_app.dart';
 void main() {
   SystemUiOverlayStyle? styleAtTop(WidgetTester tester) => tester.binding.renderViews.first.debugLayer!.find<SystemUiOverlayStyle>(const Offset(20, 10));
 
-  testWidgets('dark icons on home, light on the study screen, dark again after it', (tester) async {
-    await pumpApp(tester);
+  testWidgets('light theme: dark icons on home, light on the study screen, dark again after it', (tester) async {
+    await pumpApp(tester, prefs: {'settings.v1': '{"onboarded":true,"haptics":false,"theme":"light"}'});
     expect(styleAtTop(tester)?.statusBarIconBrightness, Brightness.dark);
 
     await tester.tap(find.text('Start swiping'));
@@ -20,5 +20,10 @@ void main() {
     await tester.tap(find.byTooltip('End session'));
     await tester.pumpAndSettle();
     expect(styleAtTop(tester)?.statusBarIconBrightness, Brightness.dark);
+  });
+
+  testWidgets('dark theme (the default): light icons on home', (tester) async {
+    await pumpApp(tester);
+    expect(styleAtTop(tester)?.statusBarIconBrightness, Brightness.light);
   });
 }
