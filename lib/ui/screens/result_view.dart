@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../domain/review_when.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -107,12 +108,13 @@ class ResultView extends ConsumerWidget {
   }
 
   static String _relative(BuildContext context, DateTime due, DateTime now) {
-    final d = due.difference(now);
-    if (d.inMinutes < 1) return context.t('now');
-    if (d.inMinutes < 60) return context.t('in {n} min', {'n': d.inMinutes});
-    if (d.inHours < 24) return context.t('in {n} h', {'n': d.inHours});
-    final days = d.inHours ~/ 24;
-    return days == 1 ? context.t('tomorrow') : context.t('in {n} days', {'n': days});
+    final when = reviewWhen(due, now);
+    return switch (when.unit) {
+      ReviewUnit.now => context.t('now'),
+      ReviewUnit.minutes => context.t('in {n} min', {'n': when.n}),
+      ReviewUnit.hours => context.t('in {n} h', {'n': when.n}),
+      ReviewUnit.days => when.n == 1 ? context.t('tomorrow') : context.t('in {n} days', {'n': when.n}),
+    };
   }
 }
 
