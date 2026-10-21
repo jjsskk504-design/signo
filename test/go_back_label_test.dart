@@ -11,7 +11,7 @@ void main() {
     expect(tr('zh-Hans', 'Go back'), '上一张');
     expect(tr('vi', 'Go back'), 'Thẻ trước');
     expect(tr('ko', 'Go back'), '다시 보기', reason: 'the name the Korean screens already use');
-    expect(tr('ja', 'Go back: {n}', {'n': 2}), '前のカード: 2');
+    expect(tr('ja', 'Go back: {n}', {'n': 2}), '前のカード：2');
   });
 
   testWidgets('the study screen shows it', (tester) async {
