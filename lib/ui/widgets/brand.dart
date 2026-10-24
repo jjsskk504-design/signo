@@ -57,8 +57,8 @@ class _FramePainter extends CustomPainter {
   bool shouldRepaint(_FramePainter old) => old.color != color;
 }
 
-/// A glowing curve in the accent colour, rising from the middle of the
-/// bottom edge to the top right corner, behind the home header.
+/// A glowing curve in the accent colour, sweeping in from the left edge
+/// and down toward the middle of the bottom, behind the home header.
 class HeaderGlow extends StatelessWidget {
   const HeaderGlow({super.key});
 
@@ -82,35 +82,34 @@ class _GlowPainter extends CustomPainter {
       Offset.zero & size,
       Paint()
         ..shader = RadialGradient(
-          center: Alignment.topLeft,
-          radius: 1.1,
-          colors: [color.withValues(alpha: .10), color.withValues(alpha: 0)],
+          center: const Alignment(-1, -.6),
+          radius: .9,
+          colors: [color.withValues(alpha: .09), color.withValues(alpha: 0)],
         ).createShader(Offset.zero & size),
     );
-    // The beam: from beyond the left edge down to the right, brightest in
-    // its middle and fading at both ends.
-    final from = Offset(-w * .02, h * .05), to = Offset(w * .3, h * 1.05);
+    // The curve: in from the left edge near the top, sweeping down under
+    // the mark and fading out toward the middle of the bottom.
+    final path = Path()
+      ..moveTo(-w * .01, h * .08)
+      ..cubicTo(w * .06, h * .55, w * .2, h * .92, w * .5, h * 1.02);
     final shader = LinearGradient(
-      colors: [color.withValues(alpha: 0), color.withValues(alpha: .55), color.withValues(alpha: 0)],
+      colors: [color.withValues(alpha: .9), color.withValues(alpha: .55), color.withValues(alpha: 0)],
       stops: const [0, .45, 1],
-    ).createShader(Rect.fromPoints(from, to));
-    final beam = Path()
-      ..moveTo(from.dx, from.dy)
-      ..lineTo(to.dx, to.dy);
+    ).createShader(Rect.fromLTWH(0, 0, w * .5, h));
     canvas.drawPath(
-      beam,
+      path,
       Paint()
         ..shader = shader
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 14
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+        ..strokeWidth = 8
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
     canvas.drawPath(
-      beam,
+      path,
       Paint()
         ..shader = shader
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
+        ..strokeWidth = 1.6,
     );
   }
 
