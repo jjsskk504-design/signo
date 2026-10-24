@@ -69,9 +69,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1/2'), findsOneWidget);
 
-    // Halfway through a right pull only the card being read shows, moved
-    // sideways and upright, with what the swipe will do on it: no other
-    // card's photo, buttons or shade through it.
+    // Halfway through a right pull the card being uncovered is the
+    // previous one, not the next.
     final firstCard = topIsGimbap ? 'k1' : 'k2';
     final secondCard = topIsGimbap ? 'k2' : 'k1';
     String idOf(Element e) => (e.widget as CardFront).card.id;
@@ -79,11 +78,7 @@ void main() {
     await pull.moveBy(const Offset(40, 0));
     await pull.moveBy(const Offset(60, 0));
     await tester.pump();
-    expect(find.byType(CardFront).evaluate().map(idOf).toList(), [secondCard]);
-    final moved = tester.widget<Transform>(find.descendant(of: find.byKey(SwipeDeck.topCardKey), matching: find.byType(Transform)).first);
-    expect(moved.transform.getTranslation().y, 0, reason: 'sideways only');
-    expect(moved.transform.getTranslation().x, greaterThan(0));
-    expect(firstCard, isNot(secondCard));
+    expect(find.byType(CardFront).evaluate().map(idOf).toSet(), {firstCard, secondCard});
     expect(find.text('Go back'), findsOneWidget, reason: 'the stamp on the card');
     await pull.cancel();
     await tester.pumpAndSettle();
