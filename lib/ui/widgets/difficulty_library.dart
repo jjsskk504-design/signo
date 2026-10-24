@@ -6,6 +6,7 @@ import '../../l10n/strings.dart';
 import '../../models/sign_card.dart';
 import '../../state/providers.dart';
 import '../screens/study_plan_sheet.dart';
+import '../theme.dart';
 import 'sign_collection.dart' show CollectionPalette;
 
 /// One difficulty's signs and how far the learner has come with them.
@@ -70,12 +71,16 @@ class DifficultyLibrary extends ConsumerWidget {
   }
 }
 
+/// One difficulty on a softly lit card: its icon in a rounded square of its
+/// colour, the name and what it holds, and 집중 학습 at the top right; the
+/// three figures between thin rules; a lime bar for the share at the foot.
 class _DifficultyCard extends StatelessWidget {
   const _DifficultyCard({required this.stats, required this.p});
 
   final DifficultyStats stats;
   final CollectionPalette p;
 
+  /// Green, yellow and coral.
   static const _colors = {
     SignDifficulty.easy: Color(0xFF4EDB68),
     SignDifficulty.medium: Color(0xFFF6C744),
@@ -88,51 +93,186 @@ class _DifficultyCard extends StatelessWidget {
     final (name, about) = difficultyWords(stats.difficulty);
     final color = _colors[stats.difficulty]!;
     final total = stats.cards.length;
-    return Container(
-      key: ValueKey('difficulty-${stats.difficulty.name}'),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-      decoration: BoxDecoration(color: p.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: p.border)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: color.withValues(alpha: .16), borderRadius: BorderRadius.circular(12)),
-            child: Icon(Icons.signal_cellular_alt_rounded, color: color, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(context.t(name), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: p.text)),
-              Text(context.t(about), style: theme.textTheme.bodySmall?.copyWith(color: p.muted)),
-            ]),
-          ),
-        ]),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: _Figure(label: context.t('Signs'), value: '$total', p: p)),
-          Expanded(child: _Figure(label: context.t('Marked "I know it"'), value: '${stats.understood}', p: p)),
-          Expanded(child: _Figure(label: context.t('Known share'), value: '${(stats.share * 100).round()}%', p: p, accent: true)),
-        ]),
-        const SizedBox(height: 10),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(99),
-          child: LinearProgressIndicator(value: stats.share, minHeight: 6, color: p.accent, backgroundColor: p.track),
+    final percent = '${(stats.share * 100).round()}%';
+    final radius = BorderRadius.circular(24);
+    return LayoutBuilder(builder: (context, box) {
+      // On a phone the figures take the card's whole width; on a wider
+      // card they line up under the title.
+      final wide = box.maxWidth >= 480;
+      final focus = _FocusButton(
+        key: ValueKey('focus-${stats.difficulty.name}'),
+        p: p,
+        onPressed: total == 0
+            ? null
+            : () => showStudyPlanSheet(context, cards: stats.cards, title: context.t('Focus on {name}', {'name': context.t(name)})),
+      );
+      return Container(
+        key: ValueKey('difficulty-${stats.difficulty.name}'),
+        padding: EdgeInsets.fromLTRB(wide ? 20 : 16, wide ? 18 : 16, wide ? 20 : 16, wide ? 18 : 16),
+        decoration: BoxDecoration(
+          // A faint glow of the difficulty's colour from the top left.
+          gradient: p.dark
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color.alphaBlend(color.withValues(alpha: .07), const Color(0xFF111A14)), const Color(0xFF0C120E)],
+                )
+              : null,
+          color: p.dark ? null : p.card,
+          borderRadius: radius,
+          border: Border.all(color: p.dark ? p.accent.withValues(alpha: .16) : p.border),
+          boxShadow: p.dark ? const [BoxShadow(color: Color(0x40000000), blurRadius: 18, offset: Offset(0, 8))] : null,
         ),
-        const SizedBox(height: 10),
-        Align(
-          alignment: Alignment.centerRight,
-          child: OutlinedButton.icon(
-            key: ValueKey('focus-${stats.difficulty.name}'),
-            style: OutlinedButton.styleFrom(foregroundColor: p.text, side: BorderSide(color: p.accent.withValues(alpha: .7))),
-            onPressed: total == 0
-                ? null
-                : () => showStudyPlanSheet(context, cards: stats.cards, title: context.t('Focus on {name}', {'name': context.t(name)})),
-            icon: Icon(Icons.local_fire_department_rounded, color: p.accent, size: 20),
-            label: Text(context.t('Focused study')),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _DifficultyIcon(color: color),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(context.t(name), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: p.text)),
+                  const SizedBox(height: 2),
+                  Text(context.t(about), style: theme.textTheme.bodySmall?.copyWith(color: p.muted, height: 1.35)),
+                ]),
+              ),
+            ),
+            const SizedBox(width: 10),
+            // Smaller on a narrow phone rather than crowding the title.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth * .42),
+              child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.topRight, child: focus),
+            ),
+          ]),
+          SizedBox(height: wide ? 18 : 16),
+          Padding(
+            padding: EdgeInsets.only(left: wide ? _DifficultyIcon.size + 14 : 0),
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: _Figure(label: context.t('Signs'), value: '$total', p: p)),
+                _Rule(p: p),
+                Expanded(child: _Figure(label: context.t('Marked "I know it"'), value: '${stats.understood}', p: p)),
+                _Rule(p: p),
+                Expanded(child: _Figure(label: context.t('Known share'), value: percent, p: p, accent: true)),
+              ]),
+            ),
           ),
+          SizedBox(height: wide ? 18 : 16),
+          Row(children: [
+            Expanded(child: _ShareBar(share: stats.share, p: p)),
+            const SizedBox(width: 12),
+            ExcludeSemantics(
+              child: Text(percent,
+                  style: theme.textTheme.labelMedium?.copyWith(color: p.muted, fontFeatures: const [FontFeature.tabularFigures()])),
+            ),
+          ]),
+        ]),
+      );
+    });
+  }
+}
+
+/// The difficulty's bars in a rounded square of its colour.
+class _DifficultyIcon extends StatelessWidget {
+  const _DifficultyIcon({required this.color});
+
+  final Color color;
+
+  static const size = 52.0;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [color.withValues(alpha: .34), color.withValues(alpha: .16)],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withValues(alpha: .35)),
         ),
+        child: Icon(Icons.signal_cellular_alt_rounded, color: color, size: 28),
+      );
+}
+
+/// 집중 학습: a lime-edged pill on dark glass, the flame before the words
+/// and a small chevron after them.
+class _FocusButton extends StatelessWidget {
+  const _FocusButton({super.key, required this.p, required this.onPressed});
+
+  final CollectionPalette p;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = onPressed != null;
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: p.text,
+        backgroundColor: p.dark ? Colors.black.withValues(alpha: .22) : null,
+        side: BorderSide(color: p.accent.withValues(alpha: on ? .85 : .3), width: 1.3),
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
+        minimumSize: const Size(0, 42),
+        tapTargetSize: MaterialTapTargetSize.padded,
+      ),
+      onPressed: onPressed,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.local_fire_department_rounded, color: p.accent.withValues(alpha: on ? 1 : .4), size: 20),
+        const SizedBox(width: 6),
+        Text(context.t('Focused study'), style: const TextStyle(fontWeight: FontWeight.w800)),
+        const SizedBox(width: 2),
+        Icon(Icons.chevron_right_rounded, size: 20, color: p.text.withValues(alpha: on ? .8 : .3)),
       ]),
+    );
+  }
+}
+
+/// A thin upright rule between two figures.
+class _Rule extends StatelessWidget {
+  const _Rule({required this.p});
+
+  final CollectionPalette p;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 1,
+        margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        color: p.text.withValues(alpha: .1),
+      );
+}
+
+/// The share as a bar: lime as far as [share] reaches over a dark green
+/// track; nothing filled at 0.
+class _ShareBar extends StatelessWidget {
+  const _ShareBar({required this.share, required this.p});
+
+  final double share;
+  final CollectionPalette p;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = share.clamp(0.0, 1.0);
+    return Container(
+      key: const ValueKey('difficulty-bar'),
+      height: 8,
+      decoration: BoxDecoration(color: p.track, borderRadius: BorderRadius.circular(99)),
+      alignment: Alignment.centerLeft,
+      child: value == 0
+          ? null
+          : FractionallySizedBox(
+              key: const ValueKey('difficulty-bar-fill'),
+              widthFactor: value,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: p.dark ? [AppTheme.limeDeep, AppTheme.lime] : [p.accent, p.accent]),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -148,14 +288,20 @@ class _Figure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(value,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w900,
-            color: accent ? p.accent : p.text,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          )),
-      Text(label, maxLines: 2, style: theme.textTheme.labelSmall?.copyWith(color: p.muted)),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(value,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w900,
+              color: accent ? p.accent : p.text,
+              height: 1.15,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            )),
+      ),
+      const SizedBox(height: 2),
+      Text(label, maxLines: 2, style: theme.textTheme.labelMedium?.copyWith(color: p.muted, height: 1.3)),
     ]);
   }
 }
