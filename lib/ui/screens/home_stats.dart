@@ -22,11 +22,21 @@ class HomeFigures extends ConsumerWidget {
     final today = s.today.clamp(0, goal);
     void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     final divider = VerticalDivider(width: 1, thickness: 1, indent: 14, endIndent: 14, color: scheme.onSurface.withValues(alpha: .1));
-    return Material(
-      color: scheme.surfaceContainerLowest,
+    final dark = scheme.brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: dark
+            ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF14231A), Color(0xFF0C140F)])
+            : null,
+        color: dark ? null : scheme.surfaceContainerLowest,
+        boxShadow: dark ? [BoxShadow(color: scheme.primary.withValues(alpha: .10), blurRadius: 16)] : null,
+      ),
+      child: Material(
+      color: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: scheme.onSurface.withValues(alpha: .1)),
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: dark ? scheme.primary.withValues(alpha: .38) : scheme.onSurface.withValues(alpha: .1)),
       ),
       clipBehavior: Clip.antiAlias,
       child: IntrinsicHeight(
@@ -82,6 +92,7 @@ class HomeFigures extends ConsumerWidget {
           ),
         ]),
       ),
+      ),
     );
   }
 }
@@ -127,7 +138,7 @@ class _Stat extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 12, 8, 12),
+        padding: const EdgeInsets.fromLTRB(12, 14, 10, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // Icon and label shrink together on a narrow phone, never wrap.
           FittedBox(
@@ -135,40 +146,43 @@ class _Stat extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: .15)),
-                child: Icon(icon, size: 17, color: color),
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: .18)),
+                child: Icon(icon, size: 19, color: color),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 7),
               Text(label, maxLines: 1, style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
             ]),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(value,
                   maxLines: 1,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w900,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   )),
               if (more) Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
             ]),
           ),
           if (progress != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Container(
-              height: 5,
-              decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(99)),
+              height: 6,
+              decoration: BoxDecoration(color: scheme.onSurface.withValues(alpha: .12), borderRadius: BorderRadius.circular(99)),
               alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: progress.clamp(0.0, 1.0),
-                heightFactor: 1,
-                child: DecoratedBox(decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(99))),
-              ),
+              // Nothing filled at 0.
+              child: progress <= 0
+                  ? null
+                  : FractionallySizedBox(
+                      widthFactor: progress.clamp(0.0, 1.0),
+                      heightFactor: 1,
+                      child: DecoratedBox(decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(99))),
+                    ),
             ),
           ],
           if (caption != null) ...[

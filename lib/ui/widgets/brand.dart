@@ -77,26 +77,40 @@ class _GlowPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    final path = Path()
-      ..moveTo(w * .46, h)
-      ..cubicTo(w * .66, h * .62, w * .78, h * .12, w * 1.04, h * .02);
-    // The curve fades in from its low end.
-    final shader = LinearGradient(colors: [color.withValues(alpha: 0), color, color.withValues(alpha: .7)], stops: const [0, .55, 1])
-        .createShader(Rect.fromLTWH(w * .46, 0, w * .58, h));
+    // A faint lime glow in the top left corner.
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = RadialGradient(
+          center: Alignment.topLeft,
+          radius: 1.1,
+          colors: [color.withValues(alpha: .10), color.withValues(alpha: 0)],
+        ).createShader(Offset.zero & size),
+    );
+    // The beam: from beyond the left edge down to the right, brightest in
+    // its middle and fading at both ends.
+    final from = Offset(-w * .02, h * .05), to = Offset(w * .3, h * 1.05);
+    final shader = LinearGradient(
+      colors: [color.withValues(alpha: 0), color.withValues(alpha: .55), color.withValues(alpha: 0)],
+      stops: const [0, .45, 1],
+    ).createShader(Rect.fromPoints(from, to));
+    final beam = Path()
+      ..moveTo(from.dx, from.dy)
+      ..lineTo(to.dx, to.dy);
     canvas.drawPath(
-      path,
+      beam,
       Paint()
         ..shader = shader
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 7
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+        ..strokeWidth = 14
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
     );
     canvas.drawPath(
-      path,
+      beam,
       Paint()
         ..shader = shader
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
+        ..strokeWidth = 1.4,
     );
   }
 
