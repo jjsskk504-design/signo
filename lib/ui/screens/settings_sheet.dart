@@ -61,7 +61,7 @@ class _SettingsSheet extends ConsumerWidget {
                 ),
                 // The sheet's title.
                 Row(children: [
-                  _IconTile(icon: Icons.settings_rounded, size: 58),
+                  SheetIconTile(icon: Icons.settings_rounded, size: 58),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -72,13 +72,13 @@ class _SettingsSheet extends ConsumerWidget {
                   ),
                 ]),
                 const SizedBox(height: 16),
-                _Card(
+                SheetCard(
                   child: LayoutBuilder(builder: (context, box) {
                     final language = _LanguagePicker(
                       value: s.uiLanguage,
                       onChanged: (v) => notifier.update((x) => x.copyWith(uiLanguage: v)),
                     );
-                    final head = _Head(
+                    final head = SheetHead(
                       icon: Icons.language_rounded,
                       title: context.t('Language'),
                       subtitle: context.t('Card meanings and scanned signs use this language'),
@@ -91,15 +91,15 @@ class _SettingsSheet extends ConsumerWidget {
                   }),
                 ),
                 gap,
-                _Card(
+                SheetCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    _Head(
+                    SheetHead(
                       icon: Icons.dark_mode_outlined,
                       title: context.t('Screen theme'),
                       subtitle: context.t('Dark, light, or as your phone is set.'),
                     ),
                     const SizedBox(height: 12),
-                    _Segments(
+                    SheetSegments(
                       key: const ValueKey('setting-theme'),
                       values: const [0, 1, 2],
                       selected: AppSettings.themes.indexOf(s.theme),
@@ -109,15 +109,15 @@ class _SettingsSheet extends ConsumerWidget {
                   ]),
                 ),
                 gap,
-                _Card(
+                SheetCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    _Head(
+                    SheetHead(
                       icon: Icons.crop_portrait_rounded,
-                      title: context.t('Cards per session'),
-                      subtitle: context.t('How many cards to study in one go.'),
+                      title: context.t('Daily goal'),
+                      subtitle: context.t('How many signs to study a day, all in one session.'),
                     ),
                     const SizedBox(height: 12),
-                    _Segments(
+                    SheetSegments(
                       key: const ValueKey('setting-session-size'),
                       values: AppSettings.sessionSizes,
                       selected: s.sessionSize,
@@ -126,15 +126,15 @@ class _SettingsSheet extends ConsumerWidget {
                   ]),
                 ),
                 gap,
-                _Card(
+                SheetCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    _Head(
+                    SheetHead(
                       icon: Icons.image_outlined,
                       title: context.t('New signs per day'),
                       subtitle: context.t('How many new signs to learn each day.'),
                     ),
                     const SizedBox(height: 12),
-                    _Segments(
+                    SheetSegments(
                       key: const ValueKey('setting-daily-new'),
                       values: const [10, 20, 40],
                       selected: s.dailyNewLimit,
@@ -233,8 +233,8 @@ class _SettingsSheet extends ConsumerWidget {
 }
 
 /// A setting's rounded card: a soft dark-green fill and a thin edge.
-class _Card extends StatelessWidget {
-  const _Card({required this.child, this.padding = const EdgeInsets.fromLTRB(14, 14, 14, 14)});
+class SheetCard extends StatelessWidget {
+  const SheetCard({super.key, required this.child, this.padding = const EdgeInsets.fromLTRB(14, 14, 14, 14)});
 
   final Widget child;
   final EdgeInsets padding;
@@ -256,8 +256,8 @@ class _Card extends StatelessWidget {
 }
 
 /// A lime icon in a rounded dark-green square.
-class _IconTile extends StatelessWidget {
-  const _IconTile({required this.icon, this.size = 48});
+class SheetIconTile extends StatelessWidget {
+  const SheetIconTile({super.key, required this.icon, this.size = 48});
 
   final IconData icon;
   final double size;
@@ -279,8 +279,8 @@ class _IconTile extends StatelessWidget {
 }
 
 /// A setting's icon, name and a line on what it does.
-class _Head extends StatelessWidget {
-  const _Head({required this.icon, required this.title, required this.subtitle});
+class SheetHead extends StatelessWidget {
+  const SheetHead({super.key, required this.icon, required this.title, required this.subtitle});
 
   final IconData icon;
   final String title;
@@ -290,7 +290,7 @@ class _Head extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Row(children: [
-      _IconTile(icon: icon),
+      SheetIconTile(icon: icon),
       const SizedBox(width: 14),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -324,10 +324,10 @@ class _Toggle extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: () => onChanged(!value),
-          child: _Card(
+          child: SheetCard(
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             child: Row(children: [
-              Expanded(child: _Head(icon: icon, title: title, subtitle: subtitle)),
+              Expanded(child: SheetHead(icon: icon, title: title, subtitle: subtitle)),
               const SizedBox(width: 8),
               Switch(
                 value: value,
@@ -350,8 +350,8 @@ class _Toggle extends StatelessWidget {
 
 /// A row of choices in one rounded track; the chosen one is filled lime
 /// with a check.
-class _Segments extends StatelessWidget {
-  const _Segments({super.key, required this.values, required this.selected, required this.onChanged, this.label});
+class SheetSegments extends StatelessWidget {
+  const SheetSegments({super.key, required this.values, required this.selected, required this.onChanged, this.label});
 
   final List<int> values;
 
@@ -466,7 +466,7 @@ class _Link extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
-        child: _Card(
+        child: SheetCard(
           padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
           child: Row(children: [
             Icon(icon, color: scheme.primary, size: 26),

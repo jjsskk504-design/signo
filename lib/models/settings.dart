@@ -11,9 +11,18 @@ class AppSettings {
     this.uiLanguage = 'en',
     this.onboarded = false,
     this.theme = 'dark',
+    this.goalMinutes = 0,
   });
 
-  static const sessionSizes = [10, 20, 30];
+  /// Signs a day (today's goal), which is also how many one session
+  /// studies; any other number from 1 to [maxSessionSize] can be typed in.
+  static const sessionSizes = [5, 10, 16, 20, 30];
+  static const maxSessionSize = 100;
+
+  /// Goal times to choose from before a session, in minutes (0: none); any
+  /// other from 1 to [maxGoalMinutes] can be typed in.
+  static const goalTimes = [0, 5, 10, 15];
+  static const maxGoalMinutes = 180;
 
   /// Screen themes: dark (the default, as the web prototype), light, or as
   /// the device is set.
@@ -56,6 +65,9 @@ class AppSettings {
   /// One of [themes].
   final String theme;
 
+  /// The goal time last chosen for a session, in minutes; 0 for none.
+  final int goalMinutes;
+
   AppSettings copyWith({
     int? sessionSize,
     int? dailyNewLimit,
@@ -67,6 +79,7 @@ class AppSettings {
     String? uiLanguage,
     bool? onboarded,
     String? theme,
+    int? goalMinutes,
   }) =>
       AppSettings(
         sessionSize: sessionSize ?? this.sessionSize,
@@ -79,6 +92,7 @@ class AppSettings {
         uiLanguage: uiLanguage ?? this.uiLanguage,
         onboarded: onboarded ?? this.onboarded,
         theme: theme ?? this.theme,
+        goalMinutes: goalMinutes ?? this.goalMinutes,
       );
 
   Map<String, dynamic> toJson() => {
@@ -92,12 +106,13 @@ class AppSettings {
         'uiLanguage': uiLanguage,
         'onboarded': onboarded,
         'theme': theme,
+        'goalMinutes': goalMinutes,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     const d = AppSettings();
     return AppSettings(
-      sessionSize: json['sessionSize'] as int? ?? d.sessionSize,
+      sessionSize: ((json['sessionSize'] as int?) ?? d.sessionSize).clamp(1, maxSessionSize),
       dailyNewLimit: json['dailyNewLimit'] as int? ?? d.dailyNewLimit,
       showRomanHint: json['showRomanHint'] as bool? ?? d.showRomanHint,
       autoPlayAudio: json['autoPlayAudio'] as bool? ?? d.autoPlayAudio,
@@ -107,6 +122,7 @@ class AppSettings {
       uiLanguage: json['uiLanguage'] as String? ?? d.uiLanguage,
       onboarded: json['onboarded'] as bool? ?? d.onboarded,
       theme: themes.contains(json['theme']) ? json['theme'] as String : d.theme,
+      goalMinutes: ((json['goalMinutes'] as int?) ?? d.goalMinutes).clamp(0, maxGoalMinutes),
     );
   }
 }

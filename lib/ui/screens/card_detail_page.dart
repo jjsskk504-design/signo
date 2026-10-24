@@ -13,7 +13,9 @@ import '../../state/session_controller.dart';
 import '../../state/tts.dart';
 import '../../state/wordbook.dart';
 import '../theme.dart';
+import '../../domain/study_stats.dart';
 import '../widgets/card_faces.dart' show signFocus;
+import '../widgets/difficulty_library.dart' show difficultyWords;
 import '../widgets/photo_fill.dart';
 import '../widgets/photo_image.dart';
 import '../widgets/sign_editor_sheet.dart';
@@ -146,6 +148,7 @@ class CardDetailPage extends ConsumerWidget {
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 if (deck != null) _Tag(localized(deck.title, lang)),
+                _LevelTag(card: card),
                 StatusChip(statusOf(p)),
                 Text(nextReview(), style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
               ]),
@@ -207,6 +210,63 @@ class CardDetailPage extends ConsumerWidget {
     if (ok != true || !context.mounted) return;
     ref.read(mySignsProvider.notifier).remove(card.id);
     Navigator.of(context).pop();
+  }
+}
+
+/// The sign's difficulty as a tag; a tap lets the learner change it.
+class _LevelTag extends ConsumerWidget {
+  const _LevelTag({required this.card});
+
+  final SignCard card;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final level = ref.watch(cardLevelsProvider)[card.id] ?? card.level;
+    final now = SignDifficulty.ofLevel(level);
+    return Material(
+      key: const ValueKey('level-tag'),
+      color: scheme.surfaceContainerHigh,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: () async {
+          final picked = await showDialog<SignDifficulty>(
+            context: context,
+            builder: (context) => SimpleDialog(
+              title: Text(context.t('Difficulty')),
+              children: [
+                for (final d in SignDifficulty.values)
+                  SimpleDialogOption(
+                    key: ValueKey('level-${d.name}'),
+                    onPressed: () => Navigator.of(context).pop(d),
+                    child: Row(children: [
+                      Icon(d == now ? Icons.radio_button_checked : Icons.radio_button_off, color: scheme.primary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(context.t(difficultyWords(d).$1), style: Theme.of(context).textTheme.titleSmall),
+                          Text(context.t(difficultyWords(d).$2), style: Theme.of(context).textTheme.bodySmall),
+                        ]),
+                      ),
+                    ]),
+                  ),
+              ],
+            ),
+          );
+          if (picked != null) ref.read(signLevelsProvider.notifier).set(card.id, picked.level);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.signal_cellular_alt_rounded, size: 14, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 4),
+            Text(context.t(difficultyWords(now).$1), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            Icon(Icons.arrow_drop_down_rounded, size: 18, color: scheme.onSurfaceVariant),
+          ]),
+        ),
+      ),
+    );
   }
 }
 

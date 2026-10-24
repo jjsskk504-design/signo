@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/study_log.dart';
+import '../domain/study_stats.dart';
 import '../models/card_progress.dart';
 import '../models/settings.dart';
 
@@ -27,7 +28,41 @@ class ProgressRepository {
   String get _studyDaysKey => _k('studyDays.v1');
   String get _dailyKey => _k('daily.v1');
   String get _logKey => _k('studyLog.v1');
+  String get _sessionsKey => _k('studySessions.v1');
   static const _settingsKey = 'settings.v1';
+  static const _levelsKey = 'signLevels.v1';
+
+  /// How many session records are kept (the oldest go first).
+  static const keptSessions = 1000;
+
+  List<StudySessionRecord> loadSessions() {
+    final raw = _prefs.getString(_sessionsKey);
+    if (raw == null) return const [];
+    try {
+      return [for (final j in jsonDecode(raw) as List) StudySessionRecord.fromJson(j as Map<String, dynamic>)];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> saveSessions(List<StudySessionRecord> records) {
+    final kept = records.length > keptSessions ? records.sublist(records.length - keptSessions) : records;
+    return _prefs.setString(_sessionsKey, jsonEncode([for (final r in kept) r.toJson()]));
+  }
+
+  /// The levels the learner chose for signs (card id → 1–3), shared by the
+  /// device like the signs themselves.
+  Map<String, int> loadLevels() {
+    final raw = _prefs.getString(_levelsKey);
+    if (raw == null) return const {};
+    try {
+      return {for (final e in (jsonDecode(raw) as Map).entries) e.key as String: e.value as int};
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  Future<void> saveLevels(Map<String, int> levels) => _prefs.setString(_levelsKey, jsonEncode(levels));
 
   StudyLog loadLog() {
     final raw = _prefs.getString(_logKey);
@@ -83,7 +118,7 @@ class ProgressRepository {
       _prefs.setString(_settingsKey, jsonEncode(settings.toJson()));
 
   Future<void> clearAll() async {
-    for (final k in [_progressKey, _studyDaysKey, _dailyKey, _logKey]) {
+    for (final k in [_progressKey, _studyDaysKey, _dailyKey, _logKey, _sessionsKey]) {
       await _prefs.remove(k);
     }
   }

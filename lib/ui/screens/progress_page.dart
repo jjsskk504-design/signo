@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/progress_repository.dart' show dayKey;
 import '../../domain/study_log.dart';
+import '../../domain/study_stats.dart';
+import 'result_view.dart' show durationText;
 import '../../l10n/strings.dart';
 import '../../state/providers.dart';
 
@@ -19,6 +21,7 @@ class MissionStats {
     required this.week,
     required this.weekXp,
     required this.log,
+    this.goal = StudyLog.missionGoal,
   });
 
   final int today;
@@ -32,7 +35,10 @@ class MissionStats {
   final int weekXp;
   final StudyLog log;
 
-  bool get missionDone => today >= StudyLog.missionGoal;
+  /// Today's goal of signs, as the learner set it.
+  final int goal;
+
+  bool get missionDone => today >= goal;
 }
 
 final missionStatsProvider = Provider<MissionStats>((ref) {
@@ -53,6 +59,7 @@ final missionStatsProvider = Provider<MissionStats>((ref) {
     week: week,
     weekXp: weekXp,
     log: log,
+    goal: ref.watch(settingsProvider.select((s) => s.sessionSize)),
   );
 });
 
@@ -92,11 +99,11 @@ class MissionCard extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  s.missionDone ? context.t('Mission complete!') : context.t("Today's mission: {n} signs", {'n': StudyLog.missionGoal}),
+                  s.missionDone ? context.t('Mission complete!') : context.t("Today's mission: {n} signs", {'n': s.goal}),
                   style: theme.textTheme.titleMedium,
                 ),
               ),
-              Text('${min(s.today, StudyLog.missionGoal)}/${StudyLog.missionGoal}',
+              Text('${min(s.today, s.goal)}/${s.goal}',
                   style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()])),
             ]),
             const SizedBox(height: 12),
@@ -106,7 +113,7 @@ class MissionCard extends ConsumerWidget {
               decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(99)),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
-                widthFactor: min(1.0, s.today / StudyLog.missionGoal),
+                widthFactor: min(1.0, s.today / s.goal),
                 heightFactor: 1,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -234,9 +241,14 @@ class ProgressPage extends ConsumerWidget {
             Card(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 16, 12, 10),
-                child: SizedBox(height: 170, child: _WeekChart(week: s.week, lang: lang)),
+                child: SizedBox(
+                  height: 170,
+                  child: WeekBars(values: [for (final (d, n) in s.week) (d, n.toDouble())], goal: s.goal.toDouble(), lang: lang),
+                ),
               ),
             ),
+            const SizedBox(height: 20),
+            const StudyAnalysis(),
             const SizedBox(height: 20),
             Text(context.t('Badges'), style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
@@ -257,7 +269,7 @@ class ProgressPage extends ConsumerWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+  const _Stat({super.key, required this.label, required this.value});
 
   final String label;
   final String value;
@@ -278,13 +290,15 @@ class _Stat extends StatelessWidget {
   }
 }
 
-/// Bars for the signs studied on each of the last 7 days, with the mission
-/// goal as a dashed line.
-class _WeekChart extends StatelessWidget {
-  const _WeekChart({required this.week, required this.lang});
+/// Bars for one figure on each of the last 7 days, with a goal as a dashed
+/// line when there is one. [format] writes a value over its bar.
+class WeekBars extends StatelessWidget {
+  const WeekBars({super.key, required this.values, required this.lang, this.goal, this.format});
 
-  final List<(DateTime, int)> week;
+  final List<(DateTime, double)> values;
   final String lang;
+  final double? goal;
+  final String Function(double)? format;
 
   static const _weekdays = {
     'ko': ['월', '화', '수', '목', '금', '토', '일'],
@@ -299,38 +313,40 @@ class _WeekChart extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final names = _weekdays[lang] ?? _weekdays['en']!;
-    final top = max(StudyLog.missionGoal, week.map((d) => d.$2).fold(0, max)).toDouble();
+    final g = goal;
+    String text(double v) => format?.call(v) ?? '${v.round()}';
+    final top = max(max(g ?? 0, 1.0), values.map((d) => d.$2).fold(0.0, max));
     return LayoutBuilder(builder: (context, c) {
       final barArea = c.maxHeight - 40;
-      final goalY = barArea * (1 - StudyLog.missionGoal / top) + 18;
       return Stack(children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          top: goalY,
-          child: Row(children: [
-            Expanded(child: CustomPaint(size: const Size(double.infinity, 1), painter: _Dash(scheme.outline))),
-            const SizedBox(width: 4),
-            Text('${StudyLog.missionGoal}', style: theme.textTheme.labelSmall?.copyWith(color: scheme.outline)),
-          ]),
-        ),
+        if (g != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: barArea * (1 - g / top) + 18,
+            child: Row(children: [
+              Expanded(child: CustomPaint(size: const Size(double.infinity, 1), painter: _Dash(scheme.outline))),
+              const SizedBox(width: 4),
+              Text(text(g), style: theme.textTheme.labelSmall?.copyWith(color: scheme.outline)),
+            ]),
+          ),
         // Room on the right for the goal line's label.
         Padding(
-          padding: const EdgeInsets.only(right: 22),
+          padding: EdgeInsets.only(right: g == null ? 0 : 22),
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          for (final (day, n) in week)
+          for (final (day, n) in values)
             Expanded(
               child: Semantics(
-                label: '${names[day.weekday - 1]} $n',
+                label: '${names[day.weekday - 1]} ${text(n)}',
                 excludeSemantics: true,
                 child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  Text('$n', style: theme.textTheme.labelSmall),
+                  FittedBox(child: Text(text(n), style: theme.textTheme.labelSmall)),
                   const SizedBox(height: 2),
                   Container(
                     height: max(3, barArea * n / top),
                     margin: const EdgeInsets.symmetric(horizontal: 7),
                     decoration: BoxDecoration(
-                      color: n >= StudyLog.missionGoal ? scheme.primary : scheme.primary.withValues(alpha: .45),
+                      color: g == null || n >= g ? scheme.primary : scheme.primary.withValues(alpha: .45),
                       borderRadius: BorderRadius.circular(6),
                     ),
                   ),
@@ -343,6 +359,131 @@ class _WeekChart extends StatelessWidget {
         ),
       ]);
     });
+  }
+}
+
+/// Study as measured (FR-PRG): today's and all-time signs, the signs to
+/// study again, the share marked "I know it", the last session, and day by
+/// day the time studied, the time per sign and that share. Only what was
+/// recorded; a day without study shows nothing.
+class StudyAnalysis extends ConsumerWidget {
+  const StudyAnalysis({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final lang = Localizations.localeOf(context).languageCode;
+    final s = ref.watch(missionStatsProvider);
+    final records = ref.watch(sessionRecordsProvider);
+    final progress = ref.watch(progressProvider);
+    final cards = ref.watch(allCardsProvider);
+    final now = ref.watch(clockProvider)();
+    final known = cards.where((c) => markedKnown(progress.of(c.id))).length;
+    final toStudy = cards.where((c) => markedToStudy(progress.of(c.id))).length;
+    final days = studyByDay(records, now);
+    final last = records.lastOrNull;
+
+    Widget chart(String title, String caption, List<(DateTime, double)> values, String Function(double) format, {Key? key}) => Column(
+          key: key,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 14),
+            Text(title, style: theme.textTheme.titleMedium),
+            Text(caption, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            const SizedBox(height: 8),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 16, 12, 10),
+                child: SizedBox(height: 150, child: WeekBars(values: values, lang: lang, format: format)),
+              ),
+            ),
+          ],
+        );
+
+    return Column(key: const ValueKey('study-analysis'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(context.t('Study analysis'), style: theme.textTheme.titleLarge),
+      const SizedBox(height: 4),
+      Text(context.t('From the sessions you studied. "I know it" is your own marking, not a test score.'),
+          style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: _Stat(key: const ValueKey('analysis-today'), label: context.t('Signs today'), value: '${s.today}')),
+        const SizedBox(width: 8),
+        Expanded(child: _Stat(key: const ValueKey('analysis-total'), label: context.t('Signs studied in all'), value: '${s.log.everStudied.length}')),
+      ]),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: _Stat(key: const ValueKey('analysis-review'), label: context.t('Signs to study again'), value: '$toStudy')),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _Stat(
+            key: const ValueKey('analysis-known-share'),
+            label: context.t('Marked "I know it"'),
+            value: cards.isEmpty ? '–' : '${(known * 100 / cards.length).round()}% ($known/${cards.length})',
+          ),
+        ),
+      ]),
+      if (last != null) ...[
+        const SizedBox(height: 14),
+        Text(context.t('Last session'), style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Card(
+          key: const ValueKey('analysis-last'),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Wrap(spacing: 18, runSpacing: 8, children: [
+              _Pair(context.t('Goal time'), last.goalSeconds == null ? context.t('None') : context.t('{n} min', {'n': last.goalSeconds! ~/ 60})),
+              _Pair(context.t('Time studied'), durationText(context, last.active)),
+              _Pair(context.t('Signs checked'), '${last.checked}'),
+              _Pair(context.t('Marked "I know it"'), '${last.known}'),
+              _Pair(context.t('Marked "Study later"'), '${last.toStudy}'),
+              _Pair(context.t('Time per sign'),
+                  last.secondsPerSign == null ? '–' : durationText(context, Duration(milliseconds: (last.secondsPerSign! * 1000).round()))),
+              if (last.goalSeconds != null) _Pair(context.t('Reached the goal time'), last.reachedGoal ? context.t('Reached') : context.t('Not reached')),
+            ]),
+          ),
+        ),
+      ],
+      chart(
+        context.t('Time studied per day'),
+        context.t('Minutes, last 7 days'),
+        [for (final d in days) (d.day, d.ms / 60000)],
+        (v) => v == 0 ? '0' : (v < 10 ? v.toStringAsFixed(1) : '${v.round()}'),
+        key: const ValueKey('chart-time'),
+      ),
+      chart(
+        context.t('Time per sign'),
+        context.t('Seconds, last 7 days'),
+        [for (final d in days) (d.day, d.secondsPerSign ?? 0)],
+        (v) => v == 0 ? '–' : '${v.round()}',
+        key: const ValueKey('chart-per-sign'),
+      ),
+      chart(
+        context.t('Marked "I know it" over time'),
+        context.t('Share of all signs after each day\'s last session, %'),
+        [for (final d in days) (d.day, (d.understoodShare ?? 0) * 100)],
+        (v) => v == 0 ? '–' : '${v.round()}',
+        key: const ValueKey('chart-known-share'),
+      ),
+    ]);
+  }
+}
+
+/// A label over its value, in the last session's card.
+class _Pair extends StatelessWidget {
+  const _Pair(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      Text(label, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      Text(value, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+    ]);
   }
 }
 

@@ -42,3 +42,15 @@ Future<void> pumpApp(
   ));
   if (settle) await tester.pumpAndSettle();
 }
+
+/// Opens today's study from home as a learner does: [button] ("Start
+/// swiping" unless given), then 학습 시작 on the plan sheet.
+Future<void> startStudy(WidgetTester tester, [Finder? button]) async {
+  await tester.tap(button ?? find.text('Start swiping'));
+  await tester.pumpAndSettle();
+  final start = find.byKey(const ValueKey('plan-start'));
+  await tester.ensureVisible(start);
+  await tester.pumpAndSettle();
+  await tester.tap(start);
+  await tester.pumpAndSettle();
+}

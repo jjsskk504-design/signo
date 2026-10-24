@@ -10,6 +10,7 @@ import '../data/progress_repository.dart';
 import '../domain/glossary.dart';
 import '../domain/leitner_scheduler.dart';
 import '../domain/study_log.dart';
+import '../domain/study_stats.dart';
 import '../models/card_progress.dart';
 import '../models/deck.dart';
 import '../models/settings.dart';
@@ -231,13 +232,14 @@ class ProgressNotifier extends Notifier<ProgressState> {
   ProgressState _logStudy(ProgressState s, String wordId, DateTime now) {
     final day = dayKey(now);
     final days = {...s.studyDays, day};
-    final log = s.log.study(wordId, day).award(streak: computeStreak(days, now), day: day).prune(now);
+    final log = s.log.study(wordId, day, goal: ref.read(settingsProvider).sessionSize).award(streak: computeStreak(days, now), day: day).prune(now);
     return s.copyWith(studyDays: days, log: log);
   }
 
   void _celebrate(ProgressState before, DateTime now) {
     final day = dayKey(now);
-    final mission = state.log.missionDoneOn(day) && !before.log.missionDoneOn(day);
+    final goal = ref.read(settingsProvider).sessionSize;
+    final mission = state.log.missionDoneOn(day, goal) && !before.log.missionDoneOn(day, goal);
     final badges = [for (final b in state.log.badges.keys) if (!before.log.badges.containsKey(b)) b];
     if (mission || badges.isNotEmpty) {
       ref.read(celebrationProvider.notifier).state = Celebration(missionDone: mission, badges: badges);
@@ -253,6 +255,7 @@ class ProgressNotifier extends Notifier<ProgressState> {
   }
 
   Future<void> resetAll() async {
+    ref.invalidate(sessionRecordsProvider);
     await _repo.clearAll();
     state = ProgressState(cards: const {}, studyDays: const {}, today: DailyCounts(dayKey(_now())), log: const StudyLog());
   }
@@ -266,6 +269,43 @@ class ProgressNotifier extends Notifier<ProgressState> {
       ..saveLog(s.log);
   }
 }
+
+// ---------------------------------------------------------------------------
+// Study sessions as measured, and the levels the learner chose
+
+/// Every finished study session, oldest first, kept on the device under
+/// the current account.
+final sessionRecordsProvider = NotifierProvider<SessionRecordsNotifier, List<StudySessionRecord>>(SessionRecordsNotifier.new);
+
+class SessionRecordsNotifier extends Notifier<List<StudySessionRecord>> {
+  @override
+  List<StudySessionRecord> build() => ref.watch(progressRepositoryProvider).loadSessions();
+
+  void add(StudySessionRecord r) {
+    state = [...state, r];
+    ref.read(progressRepositoryProvider).saveSessions(state);
+  }
+}
+
+/// Levels the learner set for signs by hand (card id → 1–3).
+final signLevelsProvider = NotifierProvider<SignLevelsNotifier, Map<String, int>>(SignLevelsNotifier.new);
+
+class SignLevelsNotifier extends Notifier<Map<String, int>> {
+  @override
+  Map<String, int> build() => ref.watch(progressRepositoryProvider).loadLevels();
+
+  void set(String cardId, int level) {
+    state = {...state, cardId: level.clamp(1, 3)};
+    ref.read(progressRepositoryProvider).saveLevels(state);
+  }
+}
+
+/// Each sign's level as the learner sees it (see [levelOf]).
+final cardLevelsProvider = Provider<Map<String, int>>((ref) {
+  final own = ref.watch(signLevelsProvider);
+  final mine = {for (final s in ref.watch(mySignsProvider)) s.card.id};
+  return {for (final c in ref.watch(allCardsProvider)) c.id: levelOf(c, own, photographed: mine.contains(c.id))};
+});
 
 // ---------------------------------------------------------------------------
 // Derived stats for the home screen (FR-PRG-01)

@@ -16,6 +16,7 @@ import 'card_detail_page.dart';
 import 'home_stats.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
+import 'study_plan_sheet.dart';
 import 'tabs.dart';
 import 'wordbook_page.dart';
 import '../widgets/brand.dart';
@@ -245,16 +246,9 @@ void openSession(BuildContext context, bool Function() start, {required String e
   }
 }
 
-/// Starts today's study, or a few more signs once it is done.
-void _startStudy(BuildContext context, WidgetRef ref) {
-  final stats = ref.read(homeStatsProvider);
-  final session = ref.read(sessionProvider.notifier);
-  if (stats.dueCount > 0 || stats.newRemainingToday > 0) {
-    openSession(context, session.start, emptyMessage: context.t('Nothing to study right now.'));
-  } else {
-    openSession(context, session.startExtra, emptyMessage: context.t("You've seen every sign. Come back for your next review!"));
-  }
-}
+/// Today's study, or a few more signs once it is done: first the plan
+/// (the signs, today's goal and a goal time), then the study itself.
+void _startStudy(BuildContext context, WidgetRef ref) => showStudyPlanSheet(context);
 
 /// Today's sign (C-25), as large as the column: the sign to read next, as a
 /// scene of someone looking at it when there is one

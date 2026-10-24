@@ -15,6 +15,9 @@ class SwipeDeckController {
   /// Asks for the previous card, as a right swipe does.
   void back() => _state?._goBack();
 
+  /// Flies the top card out to the right as one to study again.
+  void studyLater() => _state?._flyOut(false, dy: -40);
+
   /// Toggles the top card between front and back.
   void flip() => _state?._toggleFlip();
 

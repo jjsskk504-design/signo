@@ -31,6 +31,7 @@ class LeitnerScheduler {
       dueAt: now.add(mastered ? masteredRecheck : intervals[box]),
       reviewCount: p.reviewCount + 1,
       lastReviewedAt: now,
+      lastKnown: true,
     );
   }
 
@@ -42,6 +43,7 @@ class LeitnerScheduler {
         lapses: p.isNew ? p.lapses : p.lapses + 1,
         reviewCount: p.reviewCount + 1,
         lastReviewedAt: now,
+        lastKnown: false,
       );
 
   static CardState _stateFor(int box) => box <= 2 ? CardState.learning : CardState.review;

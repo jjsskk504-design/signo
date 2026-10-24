@@ -12,8 +12,7 @@ import 'support/pump_app.dart';
 void main() {
   Future<void> openSession(WidgetTester tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('Start swiping'));
-    await tester.pumpAndSettle();
+    await startStudy(tester);
   }
 
   Matrix4 zoomOf(WidgetTester tester) => tester.widget<Transform>(find.byKey(CardZoomed.transformKey).last).transform;
@@ -65,7 +64,7 @@ void main() {
   testWidgets('the buttons still answer while zoomed in, and the next card starts unzoomed', (tester) async {
     await openSession(tester);
     await pinch(tester, from: 40, to: 120);
-    await tester.tap(find.text('Know it'));
+    await tester.tap(find.text('I know it'));
     await tester.pumpAndSettle();
     expect(find.text('1/2'), findsOneWidget);
     expect(scale(tester), 1);

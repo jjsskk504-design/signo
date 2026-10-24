@@ -11,6 +11,7 @@ class CardProgress {
     this.lapses = 0,
     this.reviewCount = 0,
     this.lastReviewedAt,
+    this.lastKnown,
   });
 
   final String cardId;
@@ -20,6 +21,10 @@ class CardProgress {
   final int lapses;
   final int reviewCount;
   final DateTime? lastReviewedAt;
+
+  /// The learner's last answer: true for "아는 간판", false for "학습할
+  /// 간판"; null before one was kept (older records) or before any.
+  final bool? lastKnown;
 
   bool get isNew => box == 0 && reviewCount == 0;
 
@@ -32,6 +37,7 @@ class CardProgress {
     int? lapses,
     int? reviewCount,
     DateTime? lastReviewedAt,
+    bool? lastKnown,
   }) =>
       CardProgress(
         cardId: cardId,
@@ -41,6 +47,7 @@ class CardProgress {
         lapses: lapses ?? this.lapses,
         reviewCount: reviewCount ?? this.reviewCount,
         lastReviewedAt: lastReviewedAt ?? this.lastReviewedAt,
+        lastKnown: lastKnown ?? this.lastKnown,
       );
 
   Map<String, dynamic> toJson() => {
@@ -51,6 +58,7 @@ class CardProgress {
         'lapses': lapses,
         'reviewCount': reviewCount,
         'lastReviewedAt': lastReviewedAt?.toIso8601String(),
+        if (lastKnown != null) 'lastKnown': lastKnown,
       };
 
   factory CardProgress.fromJson(Map<String, dynamic> json) => CardProgress(
@@ -64,6 +72,7 @@ class CardProgress {
         lapses: json['lapses'] as int? ?? 0,
         reviewCount: json['reviewCount'] as int? ?? 0,
         lastReviewedAt: _date(json['lastReviewedAt']),
+        lastKnown: json['lastKnown'] as bool?,
       );
 
   static DateTime? _date(Object? v) => v == null ? null : DateTime.parse(v as String);

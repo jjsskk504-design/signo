@@ -7,6 +7,7 @@ import '../../state/providers.dart';
 import '../../state/session_controller.dart';
 import '../theme.dart';
 import '../widgets/sign_tile.dart';
+import 'session_screen.dart' show clockText;
 
 /// SCR-05: session summary (FR-SWP-11).
 class ResultView extends ConsumerWidget {
@@ -66,6 +67,8 @@ class ResultView extends ConsumerWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 16),
+                SessionTimeSummary(session: session),
                 if (nextDue != null) ...[
                   const SizedBox(height: 16),
                   Text(
@@ -87,7 +90,7 @@ class ResultView extends ConsumerWidget {
                     // Today's study first; once that is done, more new signs
                     // as on home ("Learn more signs").
                     final sessions = ref.read(sessionProvider.notifier);
-                    if (sessions.start() || sessions.startExtra()) return;
+                    if (sessions.start(goal: session.goal) || sessions.startExtra(goal: session.goal)) return;
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t("You've studied every sign for now."))));
                     Navigator.of(context).pop();
                   },
@@ -116,6 +119,73 @@ class ResultView extends ConsumerWidget {
       ReviewUnit.days => when.n == 1 ? context.t('tomorrow') : context.t('in {n} days', {'n': when.n}),
     };
   }
+}
+
+/// How this session went in time, as measured: the goal time, the time
+/// actually studied, the signs looked at and how they were marked, the
+/// time per sign and whether the goal time was reached.
+class SessionTimeSummary extends ConsumerWidget {
+  const SessionTimeSummary({super.key, required this.session});
+
+  final SessionState session;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final now = ref.read(clockProvider)();
+    final studied = session.elapsed(now);
+    final checked = session.checkedCount;
+    final goal = session.goal;
+    final perSign = checked == 0 ? null : Duration(milliseconds: studied.inMilliseconds ~/ checked);
+    Widget row(String label, String value, {Key? key, Color? color}) => Padding(
+          key: key,
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(children: [
+            Expanded(child: Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))),
+            Text(value,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                )),
+          ]),
+        );
+    return Card(
+      key: const ValueKey('session-time-summary'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Icons.timer_outlined, size: 20, color: AppTheme.lime),
+            const SizedBox(width: 6),
+            Text(context.t('This session'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          ]),
+          const SizedBox(height: 6),
+          row(context.t('Goal time'), goal == null ? context.t('None') : context.t('{n} min', {'n': goal.inMinutes})),
+          row(context.t('Time studied'), durationText(context, studied), key: const ValueKey('summary-studied')),
+          row(context.t('Signs checked'), context.tn(checked, '{n} sign', '{n} signs')),
+          row(context.t('Marked "I know it"'), context.tn(session.knownCount, '{n} sign', '{n} signs')),
+          row(context.t('Marked "Study later"'), context.tn(session.unknownCount, '{n} sign', '{n} signs')),
+          row(context.t('Time per sign'), perSign == null ? '–' : durationText(context, perSign)),
+          if (goal != null)
+            row(
+              context.t('Reached the goal time'),
+              studied >= goal ? context.t('Reached') : context.t('Not reached ({left} left)', {'left': clockText(goal - studied)}),
+              key: const ValueKey('summary-goal'),
+              color: studied >= goal ? scheme.primary : null,
+            ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// "4분 32초", "4 min 32 s", "32 s".
+String durationText(BuildContext context, Duration d) {
+  final m = d.inMinutes, s = d.inSeconds % 60;
+  if (m == 0) return context.t('{s} s', {'s': s});
+  return context.t('{m} min {s} s', {'m': m, 's': s});
 }
 
 class _Stat extends StatelessWidget {

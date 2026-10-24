@@ -5,6 +5,7 @@ import '../../l10n/strings.dart';
 import '../../domain/study_log.dart';
 import '../../state/providers.dart';
 import '../theme.dart';
+import '../widgets/difficulty_library.dart';
 import '../widgets/sign_collection.dart';
 import 'community/community_page.dart';
 import 'progress_page.dart';
@@ -48,7 +49,11 @@ class StudyTab extends ConsumerWidget {
                 data: (decks) => Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 560),
-                    child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [SignCollection(decks: decks)]),
+                    child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [
+                      SignCollection(decks: decks),
+                      const SizedBox(height: 26),
+                      const DifficultyLibrary(),
+                    ]),
                   ),
                 ),
               ),
@@ -260,7 +265,7 @@ class _ProfileMission extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final dark = scheme.brightness == Brightness.dark;
-    const goal = StudyLog.missionGoal;
+    final goal = stats.goal;
     final today = stats.today.clamp(0, goal);
     final level = stats.level;
     final radius = BorderRadius.circular(26);
@@ -331,7 +336,7 @@ class _ProfileMission extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text.rich(TextSpan(children: [
                     TextSpan(text: '$today', style: TextStyle(color: scheme.primary)),
-                    const TextSpan(text: '/$goal'),
+                    TextSpan(text: '/$goal'),
                   ]),
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w900,
