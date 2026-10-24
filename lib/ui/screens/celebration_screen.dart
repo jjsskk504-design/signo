@@ -186,7 +186,7 @@ class _CelebrationScreenState extends ConsumerState<CelebrationScreen> with Sing
                       if (c.missionDone) ...[
                         const SizedBox(height: 6),
                         Text(
-                          context.t("You studied {n} signs today. +{bonus} XP", {'n': StudyLog.missionGoal, 'bonus': StudyLog.missionBonus}),
+                          context.t("You studied {n} signs today. +{bonus} XP", {'n': ref.read(settingsProvider).sessionSize, 'bonus': StudyLog.missionBonus}),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleMedium,
                         ),

@@ -28,9 +28,8 @@ void main() {
 
   testWidgets('one sign collected toward a goal', (tester) async {
     await pumpApp(tester, decks: [deck]);
-    await tester.tap(find.text('Start swiping'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Know it'));
+    await startStudy(tester);
+    await tester.tap(find.text('I know it'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Back to home'));
     await tester.pumpAndSettle();

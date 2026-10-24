@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import '../../l10n/strings.dart';
@@ -29,10 +31,66 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   final _deck = SwipeDeckController();
   final _focus = FocusNode();
 
+  /// The study clock stops while the app is in the background.
+  late final AppLifecycleListener _life;
+
+  /// Redraws the time once a second.
+  Timer? _tick;
+
+  /// The goal time's notice was shown for this session.
+  SessionState? _noticed;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onStateChange: (s) {
+      final session = ref.read(sessionProvider.notifier);
+      if (s == AppLifecycleState.resumed) {
+        session.resume();
+      } else if (s == AppLifecycleState.hidden || s == AppLifecycleState.paused) {
+        session.pause();
+      }
+    });
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
+  }
+
   @override
   void dispose() {
+    _tick?.cancel();
+    _life.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  void _onTick() {
+    final s = ref.read(sessionProvider);
+    if (!mounted || s == null || s.isFinished || s.runningSince == null) return;
+    setState(() {});
+    final started = _noticed?.startedAt;
+    if (s.reachedGoal(ref.read(clockProvider)()) && started != s.startedAt) {
+      _noticed = s;
+      _goalReached(s.goal!);
+    }
+  }
+
+  /// The goal time is up: say so, and let the learner go on or end here.
+  /// Nothing is ended for them; every answer so far is kept either way.
+  Future<void> _goalReached(Duration goal) async {
+    if (ref.read(settingsProvider).haptics) HapticFeedback.mediumImpact();
+    final stop = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const ValueKey('goal-reached'),
+        icon: const Icon(Icons.timer_rounded, color: AppTheme.lime),
+        title: Text(context.t('Goal time reached!')),
+        content: Text(context.t('You studied for your goal of {m} min. Keep going, or end here and see how it went.', {'m': goal.inMinutes})),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(context.t('End study'))),
+          FilledButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.t('Keep studying'))),
+        ],
+      ),
+    );
+    if (stop == true && mounted) ref.read(sessionProvider.notifier).stop();
   }
 
   void _onCommit(bool known) {
@@ -108,11 +166,12 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     if (session.isFinished) {
       return ResultView(session: session);
     }
+    final now = ref.watch(clockProvider)();
 
     final answered = session.results.length;
     final total = answered + session.queue.length;
-    final known = session.results.where((r) => r.known).length;
-    final replay = session.reviewIds.length;
+    final known = session.knownCount;
+    final toStudy = session.unknownCount;
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     final decks = [...?ref.watch(decksProvider).valueOrNull, ref.watch(myDeckProvider)];
     final current = session.current;
@@ -127,7 +186,12 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       data: AppTheme.study(lang),
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
-        child: Focus(
+        // Leaving keeps what was studied: the session goes to the records.
+        child: PopScope(
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop) ref.read(sessionProvider.notifier).leave();
+          },
+          child: Focus(
           focusNode: _focus,
           autofocus: true,
           onKeyEvent: _onKey,
@@ -174,9 +238,15 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                       total: total,
                       category: deck == null ? '' : localized(deck.title, lang),
                       categoryIcon: categoryLook[deck?.id]?.$1 ?? Icons.photo_camera_rounded,
-                      replay: replay,
+                      toStudy: toStudy,
                       known: known,
+                      replay: session.reviewIds.length,
+                      elapsed: session.elapsed(now),
+                      goal: session.goal,
+                      remaining: session.remaining(now),
                       onClose: () => Navigator.of(context).pop(),
+                      onBack: _deck.back,
+                      canGoBack: session.canUndo,
                     ),
                   ),
                   Positioned(
@@ -185,7 +255,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     bottom: safe.bottom + 12,
                     child: _AnswerPanel(
                       short: short,
-                      onReplay: _deck.back,
+                      onStudyLater: _deck.studyLater,
                       onFlip: _deck.flip,
                       onKnown: () => _deck.swipe(known: true),
                     ),
@@ -195,24 +265,38 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
             ),
           ),
         ),
+        ),
       ),
     );
   }
 }
 
+/// "02:05" or "1:02:05".
+String clockText(Duration d) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final h = d.inHours, m = d.inMinutes % 60, s = d.inSeconds % 60;
+  return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
+}
+
 /// Over the top of the photo: close, a lime progress bar and the count, the
 /// sign's category as a chip, and two badges at the screen's edges counting
 /// this session's cards looked at again (left, like its button; each card
-/// once) and Know its (right).
+/// once) and Know its (right), with the study time between them.
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.done,
     required this.total,
     required this.category,
     required this.categoryIcon,
-    required this.replay,
+    required this.toStudy,
     required this.known,
+    required this.replay,
+    required this.elapsed,
     required this.onClose,
+    this.goal,
+    this.remaining,
+    required this.onBack,
+    this.canGoBack = true,
   });
 
   /// Height below the status bar.
@@ -222,9 +306,24 @@ class _TopBar extends StatelessWidget {
   final int total;
   final String category;
   final IconData categoryIcon;
-  final int replay;
+
+  /// Signs marked "학습할 간판" this session.
+  final int toStudy;
   final int known;
+
+  /// Cards gone back to this session (each once).
+  final int replay;
+
+  /// Time studied so far, the goal time and what is left of it.
+  final Duration elapsed;
+  final Duration? goal;
+  final Duration? remaining;
   final VoidCallback onClose;
+
+  /// Back to the card before ("다시 보기"); on the first card it says
+  /// there is none ([canGoBack] false dims it).
+  final VoidCallback onBack;
+  final bool canGoBack;
 
   @override
   Widget build(BuildContext context) {
@@ -275,6 +374,32 @@ class _TopBar extends StatelessWidget {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     )),
               ),
+              const SizedBox(width: 8),
+              // 다시 보기, with how many cards were gone back to.
+              Semantics(
+                container: true,
+                button: true,
+                excludeSemantics: true,
+                label: context.t('Go back: {n}', {'n': replay}),
+                onTap: onBack,
+                child: Badge(
+                  isLabelVisible: replay > 0,
+                  backgroundColor: AppTheme.lime,
+                  textColor: AppTheme.onLime,
+                  label: Text('$replay'),
+                  child: IconButton(
+                    key: const ValueKey('session-back'),
+                    tooltip: context.t('Go back'),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black.withValues(alpha: .45),
+                      side: BorderSide(color: Colors.white.withValues(alpha: .14)),
+                      disabledBackgroundColor: Colors.black.withValues(alpha: .25),
+                    ),
+                    icon: Icon(Icons.undo_rounded, color: Colors.white.withValues(alpha: canGoBack ? 1 : .4), size: 22),
+                    onPressed: onBack,
+                  ),
+                ),
+              ),
             ]),
           ),
           const SizedBox(height: 6),
@@ -307,10 +432,15 @@ class _TopBar extends StatelessWidget {
               _CountBadge(
                 left: true,
                 icon: Icons.replay_rounded,
-                count: replay,
-                label: context.t('Go back: {n}', {'n': replay}),
+                count: toStudy,
+                label: context.t('To study: {n}', {'n': toStudy}),
               ),
-              const Spacer(),
+              Expanded(
+                child: Center(
+                  // One line, a little smaller on a narrow screen.
+                  child: FittedBox(fit: BoxFit.scaleDown, child: _StudyClock(elapsed: elapsed, goal: goal, remaining: remaining)),
+                ),
+              ),
               _CountBadge(
                 left: false,
                 icon: Icons.check_rounded,
@@ -339,8 +469,63 @@ class _RenderPassThrough extends RenderProxyBox {
   bool hitTest(BoxHitTestResult result, {required Offset position}) => false;
 }
 
-/// A count sticking out from the left or right edge of the screen: Go backs
-/// on dark glass at the left, Know its in lime at the right.
+/// The study time on dark glass like the category chip: the time so far
+/// and, with a goal, the goal and what is left of it (lime once reached).
+class _StudyClock extends StatelessWidget {
+  const _StudyClock({required this.elapsed, this.goal, this.remaining});
+
+  final Duration elapsed;
+  final Duration? goal;
+  final Duration? remaining;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final g = goal;
+    final reached = g != null && remaining == Duration.zero;
+    final style = theme.textTheme.labelLarge?.copyWith(
+      color: Colors.white,
+      fontWeight: FontWeight.w800,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final label = g == null
+        ? context.t('Studied {time}', {'time': clockText(elapsed)})
+        : context.t('Studied {time} of {goal}, {left} left', {'time': clockText(elapsed), 'goal': clockText(g), 'left': clockText(remaining!)});
+    return Semantics(
+      key: const ValueKey('study-clock'),
+      container: true,
+      label: label,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
+        decoration: ShapeDecoration(
+          color: Colors.black.withValues(alpha: .5),
+          shape: StadiumBorder(side: BorderSide(color: (reached ? AppTheme.lime : Colors.white).withValues(alpha: reached ? .8 : .16))),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.timer_outlined, size: 16, color: AppTheme.lime),
+          const SizedBox(width: 5),
+          Text(clockText(elapsed), style: style),
+          if (g != null) ...[
+            Text(' / ${clockText(g)}', style: style?.copyWith(color: Colors.white.withValues(alpha: .7))),
+            Container(width: 1, height: 14, margin: const EdgeInsets.symmetric(horizontal: 8), color: Colors.white.withValues(alpha: .25)),
+            Text(
+              reached ? context.t('Goal reached') : context.t('{left} left', {'left': clockText(remaining!)}),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: reached ? AppTheme.lime : Colors.white.withValues(alpha: .8),
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// A count sticking out from the left or right edge of the screen: signs to
+/// study again on dark glass at the left, Know its in lime at the right.
 class _CountBadge extends StatelessWidget {
   const _CountBadge({required this.left, required this.icon, required this.count, required this.label});
 
@@ -381,16 +566,18 @@ class _CountBadge extends StatelessWidget {
   }
 }
 
-/// FR-SWP-06 / NFR-UX-01: the swipes are buttons too, in a dark panel that
-/// asks whether the sign was remembered: 다시 보기 (back to the card before,
-/// like a right swipe) on the left, Know it (like a left swipe) in lime on
-/// the right, and the answer (the flip) between. NFR-UX-04: colour plus mark plus text.
+/// FR-SWP-06 / NFR-UX-01: the answers are buttons too, in a dark panel that
+/// asks whether the sign was remembered: 학습할 간판 (study it again; it goes
+/// on the review list) on the left, 아는 간판 (like a left swipe) in lime on
+/// the right, and the answer (the flip) between. Going back to the card
+/// before is a right swipe or the top bar's button. NFR-UX-04: colour plus
+/// mark plus text.
 class _AnswerPanel extends StatelessWidget {
-  const _AnswerPanel({required this.short, required this.onReplay, required this.onFlip, required this.onKnown});
+  const _AnswerPanel({required this.short, required this.onStudyLater, required this.onFlip, required this.onKnown});
 
   /// A short screen: slightly smaller buttons.
   final bool short;
-  final VoidCallback onReplay;
+  final VoidCallback onStudyLater;
   final VoidCallback onFlip;
   final VoidCallback onKnown;
 
@@ -428,7 +615,7 @@ class _AnswerPanel extends StatelessWidget {
         SizedBox(
           height: _buttons(short),
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: _PanelAnswer(lime: false, label: context.t('Go back'), onTap: onReplay)),
+            Expanded(child: _PanelAnswer(key: const ValueKey('answer-study-later'), lime: false, label: context.t('Study later'), onTap: onStudyLater)),
             const SizedBox(width: 10),
             Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               SizedBox.square(
@@ -452,7 +639,7 @@ class _AnswerPanel extends StatelessWidget {
               ),
             ]),
             const SizedBox(width: 10),
-            Expanded(child: _PanelAnswer(lime: true, label: context.t('Know it'), onTap: onKnown)),
+            Expanded(child: _PanelAnswer(key: const ValueKey('answer-known'), lime: true, label: context.t('I know it'), onTap: onKnown)),
           ]),
         ),
       ]),
@@ -460,9 +647,9 @@ class _AnswerPanel extends StatelessWidget {
   }
 }
 
-/// A tall answer button: Go back outlined in lime, Know it filled with lime.
+/// A tall answer button: 학습할 간판 outlined in lime, 아는 간판 filled with lime.
 class _PanelAnswer extends StatelessWidget {
-  const _PanelAnswer({required this.lime, required this.label, required this.onTap});
+  const _PanelAnswer({super.key, required this.lime, required this.label, required this.onTap});
 
   final bool lime;
   final String label;

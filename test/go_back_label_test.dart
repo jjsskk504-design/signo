@@ -16,9 +16,8 @@ void main() {
 
   testWidgets('the study screen shows it', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('Start swiping'));
-    await tester.pumpAndSettle();
-    expect(find.text('Go back'), findsOneWidget);
+    await startStudy(tester);
+    expect(find.byTooltip('Go back'), findsOneWidget);
     expect(find.text('Replay'), findsNothing);
     expect(find.bySemanticsLabel('Go back: 0'), findsOneWidget);
   });

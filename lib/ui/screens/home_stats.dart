@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/study_log.dart';
 import '../../l10n/strings.dart';
 import '../../models/deck.dart';
 import '../../models/sign_card.dart';
@@ -24,7 +23,7 @@ class HomeFigures extends ConsumerWidget {
     final s = ref.watch(missionStatsProvider);
     final collected = ref.watch(collectionProvider).collected;
     final scheme = Theme.of(context).colorScheme;
-    final goal = StudyLog.missionGoal;
+    final goal = s.goal;
     final today = s.today.clamp(0, goal);
     void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     final divider = VerticalDivider(width: 1, thickness: 1, indent: 14, endIndent: 14, color: scheme.onSurface.withValues(alpha: .1));

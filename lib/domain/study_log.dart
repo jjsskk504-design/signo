@@ -6,12 +6,12 @@ import 'dart:math';
 /// * A word counts once per day, however often it is opened or answered:
 ///   [words] keeps the set of word ids studied on each day.
 /// * Each word studied for the first time that day gives [xpPerWord] XP.
-/// * Reaching [missionGoal] words in a day completes the daily mission and
-///   gives [missionBonus] XP once that day.
+/// * Reaching the day's goal (the learner's own, [missionGoal] unless set)
+///   completes the daily mission and gives [missionBonus] XP once that day.
 /// * Days roll over by the local date, so the mission starts from zero
 ///   every day; the streak comes from the days actually studied.
 class StudyLog {
-  const StudyLog({this.words = const {}, this.xp = const {}, this.badges = const {}, this.everStudied = const {}});
+  const StudyLog({this.words = const {}, this.xp = const {}, this.badges = const {}, this.everStudied = const {}, this.missions = const {}});
 
   static const missionGoal = 20;
   static const xpPerWord = 10;
@@ -29,26 +29,34 @@ class StudyLog {
   /// Every word id ever studied.
   final Set<String> everStudied;
 
+  /// Days on which the mission was completed, with the goal of that day.
+  final Set<String> missions;
+
   int countOn(String day) => words[day]?.length ?? 0;
 
-  bool missionDoneOn(String day) => countOn(day) >= missionGoal;
+  bool missionDoneOn(String day, [int goal = missionGoal]) => missions.contains(day) || countOn(day) >= goal;
 
   int get totalXp => xp.values.fold(0, (a, b) => a + b);
 
-  int get missionsDone => words.values.where((s) => s.length >= missionGoal).length;
+  /// Days the mission was completed (before goals could be set: days with
+  /// [missionGoal] words).
+  int get missionsDone => {...missions, for (final e in words.entries) if (e.value.length >= missionGoal) e.key}.length;
 
-  /// Records that [wordId] was studied on [day]. Returns the same log when
-  /// it was already studied that day (no double counting).
-  StudyLog study(String wordId, String day) {
+  /// Records that [wordId] was studied on [day], toward that day's [goal].
+  /// Returns the same log when it was already studied that day (no double
+  /// counting).
+  StudyLog study(String wordId, String day, {int goal = missionGoal}) {
     final today = words[day] ?? const <String>{};
     if (today.contains(wordId)) return this;
     final count = today.length + 1;
-    final gained = xpPerWord + (count == missionGoal ? missionBonus : 0);
+    final done = count >= goal && !missionDoneOn(day, goal);
+    final gained = xpPerWord + (done ? missionBonus : 0);
     return StudyLog(
       words: {...words, day: {...today, wordId}},
       xp: {...xp, day: (xp[day] ?? 0) + gained},
       badges: badges,
       everStudied: {...everStudied, wordId},
+      missions: done ? {...missions, day} : missions,
     );
   }
 
@@ -57,7 +65,7 @@ class StudyLog {
   StudyLog award({required int streak, required String day}) {
     final earned = {for (final b in StudyBadge.all) if (!badges.containsKey(b.id) && b.earned(this, streak)) b.id: day};
     if (earned.isEmpty) return this;
-    return StudyLog(words: words, xp: xp, badges: {...badges, ...earned}, everStudied: everStudied);
+    return StudyLog(words: words, xp: xp, badges: {...badges, ...earned}, everStudied: everStudied, missions: missions);
   }
 
   /// Keeps per-day word lists for the last [days] days (experience,
@@ -69,7 +77,7 @@ class StudyLog {
         if (!DateTime.parse(e.key).isBefore(DateTime(cutoff.year, cutoff.month, cutoff.day))) e.key: e.value,
     };
     if (keep.length == words.length) return this;
-    return StudyLog(words: keep, xp: xp, badges: badges, everStudied: everStudied);
+    return StudyLog(words: keep, xp: xp, badges: badges, everStudied: everStudied, missions: missions);
   }
 
   Map<String, dynamic> toJson() => {
@@ -77,6 +85,7 @@ class StudyLog {
         'xp': xp,
         'badges': badges,
         'ever': everStudied.toList(),
+        if (missions.isNotEmpty) 'missions': missions.toList()..sort(),
       };
 
   factory StudyLog.fromJson(Map<String, dynamic> j) => StudyLog(
@@ -86,6 +95,7 @@ class StudyLog {
         xp: {for (final e in (j['xp'] as Map? ?? const {}).entries) e.key as String: e.value as int},
         badges: {for (final e in (j['badges'] as Map? ?? const {}).entries) e.key as String: e.value as String},
         everStudied: {for (final w in j['ever'] as List? ?? const []) w as String},
+        missions: {for (final d in j['missions'] as List? ?? const []) d as String},
       );
 }
 
@@ -126,7 +136,7 @@ class StudyBadge {
 
   static final all = <StudyBadge>[
     StudyBadge('first-word', '🌱', 'First word', 'Study your first sign.', (l, _) => l.everStudied.isNotEmpty),
-    StudyBadge('first-mission', '🎯', 'Mission complete', "Finish a day's mission of 20 signs.", (l, _) => l.missionsDone >= 1),
+    StudyBadge('first-mission', '🎯', 'Mission complete', "Finish a day's mission.", (l, _) => l.missionsDone >= 1),
     StudyBadge('streak-3', '🔥', '3-day streak', 'Study 3 days in a row.', (_, s) => s >= 3),
     StudyBadge('streak-7', '🏅', '7-day streak', 'Study 7 days in a row.', (_, s) => s >= 7),
     StudyBadge('streak-30', '🏆', '30-day streak', 'Study 30 days in a row.', (_, s) => s >= 30),

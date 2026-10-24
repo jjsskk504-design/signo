@@ -6,7 +6,9 @@ import '../models/sign_card.dart';
 /// Builds the card queue for one study session (PRD §7.4 "세션 구성").
 ///
 /// 1. Due review cards first, oldest due date first.
-/// 2. Then new cards, easiest level first, up to [newLimit]. With a [seed]
+/// 2. Then new cards, up to [newLimit]: those listed in [first] (the
+///    learner's newest photographed signs) in that order, then the others,
+///    easiest level first. With a [seed]
 ///    each card gets its own place for that seed, so studying one card
 ///    leaves the others in the same order; otherwise they are shuffled.
 /// 3. Shuffle lightly so no deck appears more than twice in a row.
@@ -23,6 +25,7 @@ class SessionBuilder {
     required int newLimit,
     Random? random,
     int? seed,
+    List<String> first = const [],
   }) {
 
     final due = cards.where((c) => progress[c.id]?.isDue(now) ?? false).toList()
@@ -36,6 +39,10 @@ class SessionBuilder {
     }
     // Stable sort after that: the same order within a level.
     _stableSortBy(fresh, (c) => c.level);
+    if (first.isNotEmpty) {
+      final rank = {for (var i = 0; i < first.length; i++) first[i]: i};
+      _stableSortBy(fresh, (c) => rank[c.id] ?? first.length);
+    }
 
     final picked = <SignCard>[
       ...due.take(sessionSize),

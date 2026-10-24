@@ -15,6 +15,9 @@ class SwipeDeckController {
   /// Asks for the previous card, as a right swipe does.
   void back() => _state?._goBack();
 
+  /// Flies the top card out to the right as one to study again.
+  void studyLater() => _state?._flyOut(false, dy: -40);
+
   /// Toggles the top card between front and back.
   void flip() => _state?._toggleFlip();
 
@@ -426,7 +429,7 @@ class _Stamp extends StatelessWidget {
                   Icon(known ? Icons.check : Icons.replay, color: color, size: 28, weight: 900),
                   const SizedBox(width: 4),
                   Text(
-                    known ? context.t('Know it') : context.t('Go back'),
+                    known ? context.t('I know it') : context.t('Go back'),
                     style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                   ),
                 ],

@@ -13,8 +13,7 @@ void main() {
     await pumpApp(tester, prefs: {'settings.v1': '{"onboarded":true,"haptics":false,"theme":"light"}'});
     expect(styleAtTop(tester)?.statusBarIconBrightness, Brightness.dark);
 
-    await tester.tap(find.text('Start swiping'));
-    await tester.pumpAndSettle();
+    await startStudy(tester);
     expect(styleAtTop(tester)?.statusBarIconBrightness, Brightness.light);
 
     await tester.tap(find.byTooltip('End session'));

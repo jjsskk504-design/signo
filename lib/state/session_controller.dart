@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/progress_repository.dart';
 import '../domain/session_builder.dart';
+import '../domain/study_stats.dart';
 import '../models/settings.dart';
 import '../models/sign_card.dart';
 import 'providers.dart';
@@ -19,6 +20,7 @@ List<SignCard> plannedQueue({
   required AppSettings settings,
   required DateTime now,
   bool extra = false,
+  List<String> recent = const [],
 }) {
   final day = dayKey(now);
   final newToday = progress.today.day == day ? progress.today.newCards : 0;
@@ -29,8 +31,13 @@ List<SignCard> plannedQueue({
     sessionSize: settings.sessionSize,
     newLimit: extra ? settings.sessionSize : (settings.dailyNewLimit - newToday).clamp(0, settings.dailyNewLimit),
     seed: daySeed(now),
+    first: recent,
   );
 }
+
+/// The learner's photographed signs, newest first: among new signs they
+/// come before the others.
+List<String> recentIds(Ref ref) => [for (final s in ref.read(mySignsProvider)) s.card.id];
 
 /// The sign to read next: the first of today's session, or of an extra one
 /// once today's study is done. Null when there is nothing left to study.
@@ -88,6 +95,12 @@ class SessionState {
     required this.requeuedIds,
     this.history = const [],
     this.reviewIds = const {},
+    required this.startedAt,
+    this.goal,
+    this.activeBefore = Duration.zero,
+    this.runningSince,
+    this.stopped = false,
+    this.recorded = false,
   });
 
   /// Remaining cards; `queue.first` is the card on top of the stack.
@@ -106,9 +119,40 @@ class SessionState {
   /// the answers, so taking an answer back does not change it.
   final Set<String> reviewIds;
 
+  final DateTime startedAt;
+
+  /// The goal time the learner chose; null for none.
+  final Duration? goal;
+
+  /// Study time measured before [runningSince]: the clock stops while the
+  /// app is in the background.
+  final Duration activeBefore;
+
+  /// When the clock last started; null while it is stopped.
+  final DateTime? runningSince;
+
+  /// Ended by the learner before the last card ("학습 종료").
+  final bool stopped;
+
+  /// The session has been saved to the study records.
+  final bool recorded;
+
   SignCard? get current => queue.firstOrNull;
-  bool get isFinished => queue.isEmpty;
+  bool get isFinished => queue.isEmpty || stopped;
   bool get canUndo => history.isNotEmpty;
+
+  /// Time spent studying so far.
+  Duration elapsed(DateTime now) => activeBefore + (runningSince == null ? Duration.zero : now.difference(runningSince!));
+
+  /// Goal time left (never below zero); null without a goal.
+  Duration? remaining(DateTime now) {
+    final g = goal;
+    if (g == null) return null;
+    final left = g - elapsed(now);
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  bool reachedGoal(DateTime now) => goal != null && elapsed(now) >= goal!;
 
   /// First answer per card decides the session score.
   Iterable<SwipeResult> get firstAnswers {
@@ -118,7 +162,36 @@ class SessionState {
 
   int get knownCount => firstAnswers.where((r) => r.known).length;
   int get unknownCount => firstAnswers.where((r) => !r.known).length;
+
+  /// Signs looked at and answered this session, each once.
+  int get checkedCount => firstAnswers.length;
   List<SignCard> get missedCards => [for (final r in firstAnswers) if (!r.known) r.card];
+
+  SessionState copyWith({
+    List<SignCard>? queue,
+    List<SwipeResult>? results,
+    Set<String>? requeuedIds,
+    List<SwipeHistoryEntry>? history,
+    Set<String>? reviewIds,
+    Duration? activeBefore,
+    DateTime? Function()? runningSince,
+    bool? stopped,
+    bool? recorded,
+  }) =>
+      SessionState(
+        queue: queue ?? this.queue,
+        results: results ?? this.results,
+        plannedCount: plannedCount,
+        requeuedIds: requeuedIds ?? this.requeuedIds,
+        history: history ?? this.history,
+        reviewIds: reviewIds ?? this.reviewIds,
+        startedAt: startedAt,
+        goal: goal,
+        activeBefore: activeBefore ?? this.activeBefore,
+        runningSince: runningSince == null ? this.runningSince : runningSince(),
+        stopped: stopped ?? this.stopped,
+        recorded: recorded ?? this.recorded,
+      );
 }
 
 final sessionProvider = NotifierProvider<SessionController, SessionState?>(SessionController.new);
@@ -127,87 +200,101 @@ class SessionController extends Notifier<SessionState?> {
   /// FR-SWP-07: how far back "Again" (and undo) can go: the whole session.
   static const maxUndo = 500;
 
+  DateTime _now() => ref.read(clockProvider)();
+
   @override
   SessionState? build() => null;
 
+  SessionState _begin(List<SignCard> queue, Duration? goal) {
+    final now = _now();
+    return SessionState(
+      queue: queue,
+      results: const [],
+      plannedCount: queue.length,
+      requeuedIds: const {},
+      startedAt: now,
+      goal: goal == null || goal <= Duration.zero ? null : goal,
+      runningSince: now,
+    );
+  }
+
   /// Starts a session over [deckIds], or every deck when null.
   /// Returns false when there is nothing to study right now.
-  bool start({Set<String>? deckIds}) {
+  bool start({Set<String>? deckIds, Duration? goal}) {
     ref.read(progressProvider.notifier).todayCounts(); // rolls the day over
     final queue = plannedQueue(
       cards: ref.read(allCardsProvider).where((c) => deckIds == null || deckIds.contains(c.deckId)).toList(),
       progress: ref.read(progressProvider),
       settings: ref.read(settingsProvider),
-      now: ref.read(clockProvider)(),
+      now: _now(),
+      recent: recentIds(ref),
     );
     if (queue.isEmpty) {
       state = null;
       return false;
     }
-    state = SessionState(queue: queue, results: const [], plannedCount: queue.length, requeuedIds: const {});
+    state = _begin(queue, goal);
     return true;
   }
 
   /// Starts a session over exactly [cards], in this order ("Study this word"
-  /// on a sign's own page).
-  bool startWith(List<SignCard> cards) {
+  /// on a sign's own page, or the signs picked for today).
+  bool startWith(List<SignCard> cards, {Duration? goal}) {
     if (cards.isEmpty) return false;
     ref.read(progressProvider.notifier).todayCounts(); // rolls the day over
-    state = SessionState(queue: [...cards], results: const [], plannedCount: cards.length, requeuedIds: const {});
+    state = _begin([...cards], goal);
     return true;
   }
 
   /// Starts an extra session with new cards, ignoring today's new-card limit
   /// ("더 학습하기" on the done screen).
-  bool startExtra({Set<String>? deckIds}) {
+  bool startExtra({Set<String>? deckIds, Duration? goal}) {
     final queue = plannedQueue(
       cards: ref.read(allCardsProvider).where((c) => deckIds == null || deckIds.contains(c.deckId)).toList(),
       progress: ref.read(progressProvider),
       settings: ref.read(settingsProvider),
-      now: ref.read(clockProvider)(),
+      now: _now(),
       extra: true,
+      recent: recentIds(ref),
     );
     if (queue.isEmpty) return false;
-    state = SessionState(queue: queue, results: const [], plannedCount: queue.length, requeuedIds: const {});
+    state = _begin(queue, goal);
     return true;
   }
 
   void answer({required bool known, required bool flipped}) {
     final s = state;
     final card = s?.current;
-    if (s == null || card == null) return;
+    if (s == null || card == null || s.stopped) return;
 
     final undo = ref.read(progressProvider.notifier).record(card, known: known, flipped: flipped);
     final requeue = !known && !s.requeuedIds.contains(card.id);
     final result = SwipeResult(card: card, known: known, flipped: flipped);
 
     final history = [...s.history, SwipeHistoryEntry(result, undo, requeue)];
-    state = SessionState(
+    state = s.copyWith(
       queue: [...s.queue.skip(1), if (requeue) card],
       results: [...s.results, result],
-      plannedCount: s.plannedCount,
       requeuedIds: requeue ? {...s.requeuedIds, card.id} : s.requeuedIds,
       history: history.length > maxUndo ? history.sublist(history.length - maxUndo) : history,
-      reviewIds: s.reviewIds,
     );
+    if (state!.isFinished) _record();
   }
 
   /// Restores the last swiped card to the top of the stack.
   SwipeResult? undo() {
     final s = state;
-    if (s == null || s.history.isEmpty) return null;
+    if (s == null || s.history.isEmpty || s.isFinished) return null;
     final last = s.history.last;
     ref.read(progressProvider.notifier).undo(last.undo);
 
     final queue = [...s.queue];
     if (last.requeued) queue.removeLast();
-    state = SessionState(
+    state = s.copyWith(
       queue: [last.result.card, ...queue],
       results: s.results.sublist(0, s.results.length - 1),
-      plannedCount: s.plannedCount,
       requeuedIds: last.requeued ? ({...s.requeuedIds}..remove(last.result.card.id)) : s.requeuedIds,
       history: s.history.sublist(0, s.history.length - 1),
-      reviewIds: s.reviewIds,
     );
     return last.result;
   }
@@ -217,19 +304,66 @@ class SessionController extends Notifier<SessionState?> {
   /// Null on the first card, where there is nothing to go back to.
   SignCard? goBack() {
     final s = state;
-    if (s == null || s.history.isEmpty) return null;
+    if (s == null || s.history.isEmpty || s.isFinished) return null;
     final card = undo()!.card;
-    final now = state!;
-    state = SessionState(
-      queue: now.queue,
-      results: now.results,
-      plannedCount: now.plannedCount,
-      requeuedIds: now.requeuedIds,
-      history: now.history,
-      reviewIds: {...now.reviewIds, card.id},
-    );
+    state = state!.copyWith(reviewIds: {...state!.reviewIds, card.id});
     return card;
   }
 
-  void end() => state = null;
+  /// Stops the clock (the app went to the background).
+  void pause() {
+    final s = state;
+    if (s == null || s.runningSince == null || s.isFinished) return;
+    state = s.copyWith(activeBefore: s.elapsed(_now()), runningSince: () => null);
+  }
+
+  /// Starts the clock again.
+  void resume() {
+    final s = state;
+    if (s == null || s.runningSince != null || s.isFinished) return;
+    state = s.copyWith(runningSince: _now);
+  }
+
+  /// "학습 종료": ends the session here, keeping every answer given, and
+  /// shows its result.
+  void stop() {
+    final s = state;
+    if (s == null || s.isFinished) return;
+    state = s.copyWith(stopped: true);
+    _record();
+  }
+
+  /// Leaving the study screen: a session with answers that was not
+  /// finished is saved to the records as far as it went.
+  void leave() {
+    final s = state;
+    if (s != null && !s.recorded && s.results.isNotEmpty) _record();
+  }
+
+  void end() {
+    leave();
+    state = null;
+  }
+
+  /// Saves the session to the study records once, with the clock stopped.
+  void _record() {
+    final s = state;
+    if (s == null || s.recorded) return;
+    final now = _now();
+    final active = s.elapsed(now);
+    state = s.copyWith(activeBefore: active, runningSince: () => null, recorded: true);
+    if (s.results.isEmpty) return;
+    final progress = ref.read(progressProvider);
+    final cards = ref.read(allCardsProvider);
+    ref.read(sessionRecordsProvider.notifier).add(StudySessionRecord(
+          start: s.startedAt,
+          goalSeconds: s.goal?.inSeconds,
+          activeMs: active.inMilliseconds,
+          checked: s.checkedCount,
+          known: s.knownCount,
+          toStudy: s.unknownCount,
+          understood: cards.where((c) => markedKnown(progress.of(c.id))).length,
+          total: cards.length,
+        ));
+  }
 }

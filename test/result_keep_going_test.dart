@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/sign_card.dart';
+import 'package:sign_swipe/ui/screens/celebration_screen.dart';
 import 'package:sign_swipe/ui/screens/result_view.dart';
 
 import 'support/pump_app.dart';
@@ -23,11 +24,17 @@ void main() {
   );
 
   Future<void> finishSession(WidgetTester tester) async {
-    while (find.text('Know it').evaluate().isNotEmpty && find.byType(ResultView).evaluate().isEmpty) {
-      await tester.tap(find.text('Know it'));
+    while (find.text('I know it').evaluate().isNotEmpty && find.byType(ResultView).evaluate().isEmpty) {
+      await tester.tap(find.text('I know it'));
       await tester.pumpAndSettle();
     }
-    // Today's mission badge, when it shows, comes first.
+    // Today's mission (reached at the daily goal, here the session's size),
+    // when it shows, comes first.
+    final celebration = find.byType(CelebrationScreen);
+    if (celebration.evaluate().isNotEmpty) {
+      await tester.tap(find.descendant(of: celebration, matching: find.text('Keep going')));
+      await tester.pumpAndSettle();
+    }
     if (find.byType(Dialog).evaluate().isNotEmpty) {
       await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Keep going')));
       await tester.pumpAndSettle();
@@ -36,8 +43,7 @@ void main() {
 
   testWidgets('after today\'s new signs, Keep going starts more of them', (tester) async {
     await pumpApp(tester, decks: [deck], prefs: {'settings.v1': '{"onboarded":true,"haptics":false,"sessionSize":10,"dailyNewLimit":10}'});
-    await tester.tap(find.text('Start swiping'));
-    await tester.pumpAndSettle();
+    await startStudy(tester);
     expect(find.text('0/10'), findsOneWidget);
 
     await finishSession(tester);
@@ -51,8 +57,7 @@ void main() {
 
   testWidgets('with nothing left at all, Keep going says so and goes home', (tester) async {
     await pumpApp(tester, decks: [deck], prefs: {'settings.v1': '{"onboarded":true,"haptics":false,"sessionSize":20,"dailyNewLimit":20}'});
-    await tester.tap(find.text('Start swiping'));
-    await tester.pumpAndSettle();
+    await startStudy(tester);
     await finishSession(tester);
     expect(find.text('Session complete'), findsOneWidget);
 

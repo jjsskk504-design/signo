@@ -23,10 +23,9 @@ void main() {
 
   testWidgets('12 new signs (120 XP, level 2): 20 / 200 XP on home and on the profile', (tester) async {
     await pumpApp(tester, decks: [deck], prefs: {'settings.v1': '{"onboarded":true,"haptics":false,"sessionSize":20,"dailyNewLimit":20}'});
-    await tester.tap(find.text('Start swiping'));
-    await tester.pumpAndSettle();
+    await startStudy(tester);
     while (find.byType(ResultView).evaluate().isEmpty) {
-      await tester.tap(find.text('Know it'));
+      await tester.tap(find.text('I know it'));
       await tester.pumpAndSettle();
     }
     await tester.tap(find.text('Back to home'));
