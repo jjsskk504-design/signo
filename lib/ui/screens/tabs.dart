@@ -5,7 +5,6 @@ import '../../l10n/strings.dart';
 import '../../domain/study_log.dart';
 import '../../state/providers.dart';
 import '../theme.dart';
-import '../widgets/difficulty_library.dart';
 import '../widgets/sign_collection.dart';
 import 'community/community_page.dart';
 import 'progress_page.dart';
@@ -49,11 +48,7 @@ class StudyTab extends ConsumerWidget {
                 data: (decks) => Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 560),
-                    child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [
-                      SignCollection(decks: decks),
-                      const SizedBox(height: 26),
-                      const DifficultyLibrary(),
-                    ]),
+                    child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [SignCollection(decks: decks)]),
                   ),
                 ),
               ),
