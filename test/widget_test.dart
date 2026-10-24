@@ -142,7 +142,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('focus-easy')));
     await tester.pumpAndSettle();
     expect(find.text('Focus on Easy'), findsOneWidget);
-    expect(find.byKey(const ValueKey('plan-sign-k1')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('plan-signs')), matching: find.textContaining('김밥')), findsOneWidget);
     await tester.tapAt(const Offset(200, 20)); // closes the sheet
     await tester.pumpAndSettle();
 

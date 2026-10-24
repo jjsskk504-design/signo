@@ -17,8 +17,9 @@ void main() {
     await tester.tap(find.text('Start swiping'));
     await tester.pumpAndSettle();
     expect(find.text("Today's study"), findsOneWidget);
-    expect(find.byKey(const ValueKey('plan-sign-k1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('plan-sign-k2')), findsOneWidget);
+    final signs = find.byKey(const ValueKey('plan-signs'));
+    expect(find.descendant(of: signs, matching: find.textContaining('김밥')), findsOneWidget);
+    expect(find.descendant(of: signs, matching: find.textContaining('커피')), findsOneWidget);
     await tester.tap(find.descendant(of: find.byKey(const ValueKey('plan-time')), matching: find.text('5 min')));
     await tester.pumpAndSettle();
     final start = find.byKey(const ValueKey('plan-start'));
