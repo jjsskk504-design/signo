@@ -165,13 +165,18 @@ const categoryLook = <String, (IconData, Color, String)>{
   'travel': (Icons.luggage, Color(0xFF59C3F5), 'trv-hotel'),
 };
 
-/// The colour round each category's card: neon green, gold, blue and
-/// coral for the first four, the category's own colour for the others.
+/// Each category's own neon colour, for its card's edge and glow, its icon
+/// and its words; no two alike.
 const categoryEdge = <String, Color>{
-  'spots': Color(0xFF7CF25A),
-  'food': Color(0xFFF2C94C),
-  'menu': Color(0xFF5B9CF6),
-  'transit': Color(0xFFF2615B),
+  'spots': Color(0xFF65F542), // neon green
+  'food': Color(0xFFFFC83D), // gold
+  'menu': Color(0xFF36A8FF), // blue
+  'transit': Color(0xFFFF5B62), // coral red
+  'notices': Color(0xFFC65CFF), // purple
+  'pay': Color(0xFFFF8A3D), // orange
+  'services': Color(0xFFFF5FB4), // pink
+  'medical': Color(0xFF2EE6C5), // mint
+  'travel': Color(0xFF8F9BFF), // periwinkle
 };
 
 void _openScan(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanPage()));
@@ -627,7 +632,7 @@ class _CategoryCard extends ConsumerWidget {
       photo: photo,
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DeckPage(deckId: deck.id))),
       icon: look?.$1 ?? Icons.style,
-      color: look?.$2 ?? p.accent,
+      color: categoryEdge[deck.id] ?? look?.$2 ?? p.accent,
       edge: categoryEdge[deck.id] ?? look?.$2 ?? p.accent,
       body: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(localized(deck.title, lang),
@@ -645,7 +650,12 @@ class _CategoryCard extends ConsumerWidget {
               style: theme.textTheme.titleMedium?.copyWith(color: p.accent, fontWeight: FontWeight.w900, fontFeatures: const [FontFeature.tabularFigures()])),
         ]),
         const SizedBox(height: 12),
-        _WordChips(words: [for (final c in deck.cards) c.textKo], p: p),
+        _WordChips(
+          words: [for (final c in deck.cards) c.textKo],
+          p: p,
+          icon: look?.$1,
+          color: categoryEdge[deck.id] ?? look?.$2 ?? p.accent,
+        ),
       ]),
     );
   }
@@ -654,12 +664,17 @@ class _CategoryCard extends ConsumerWidget {
 /// A category's main words as small pills, as many as fit on one line,
 /// then "+n" for the rest.
 class _WordChips extends StatelessWidget {
-  const _WordChips({required this.words, required this.p});
+  const _WordChips({required this.words, required this.p, this.icon, this.color});
 
   final List<String> words;
   final CollectionPalette p;
 
-  static const _gap = 8.0, _pad = 12.0;
+  /// The category's icon before each word, in [color]; the pills' edge is
+  /// a faint [color] too.
+  final IconData? icon;
+  final Color? color;
+
+  static const _gap = 8.0, _pad = 12.0, _icon = 15.0, _iconGap = 5.0;
 
   @override
   Widget build(BuildContext context) {
@@ -673,14 +688,20 @@ class _WordChips extends StatelessWidget {
       return w;
     }
 
-    Widget pill(String s) => Container(
+    final tint = color;
+    // A word's pill; "+n" has no icon.
+    double wordWidth(String s) => width(s) + (icon == null ? 0 : _icon + _iconGap + 2);
+    Widget pill(String s, {bool word = true}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: _pad, vertical: 6),
           decoration: BoxDecoration(
             color: p.dark ? Colors.black.withValues(alpha: .28) : p.text.withValues(alpha: .05),
             borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: p.text.withValues(alpha: .12)),
+            border: Border.all(color: tint == null ? p.text.withValues(alpha: .12) : tint.withValues(alpha: .35)),
           ),
-          child: Text(s, maxLines: 1, softWrap: false, style: style),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (word && icon != null) ...[Icon(icon, size: _icon, color: tint ?? p.accent), const SizedBox(width: _iconGap)],
+            Text(s, maxLines: 1, softWrap: false, style: style),
+          ]),
         );
 
     return LayoutBuilder(builder: (context, box) {
@@ -688,7 +709,7 @@ class _WordChips extends StatelessWidget {
       var used = 0.0;
       for (var i = 0; i < words.length; i++) {
         final rest = words.length - i - 1;
-        final next = used + (shown.isEmpty ? 0 : _gap) + width(words[i]);
+        final next = used + (shown.isEmpty ? 0 : _gap) + wordWidth(words[i]);
         final room = rest > 0 ? box.maxWidth - _gap - width('+$rest') : box.maxWidth;
         if (next > room) break;
         shown.add(words[i]);
@@ -696,9 +717,10 @@ class _WordChips extends StatelessWidget {
       }
       final rest = words.length - shown.length;
       if (shown.isEmpty && rest > 0 && width('+$rest') > box.maxWidth) return const SizedBox.shrink();
+      // A gap between the pills, none after the last.
       return Row(children: [
-        for (final w in shown) ...[pill(w), const SizedBox(width: _gap)],
-        if (rest > 0) pill('+$rest'),
+        for (var i = 0; i < shown.length; i++) ...[if (i > 0) const SizedBox(width: _gap), pill(shown[i])],
+        if (rest > 0) ...[if (shown.isNotEmpty) const SizedBox(width: _gap), pill('+$rest', word: false)],
       ]);
     });
   }
@@ -789,7 +811,7 @@ class _TileState extends State<_Tile> {
     final motion = still ? Duration.zero : const Duration(milliseconds: 240);
     final radius = BorderRadius.circular(24);
     final ground = p.dark ? const Color(0xFF0D1410) : p.card;
-    final lift = still ? 0.0 : (_pressed ? -1.0 : (lit ? -4.0 : 0.0));
+    final lift = still ? 0.0 : (_pressed ? -1.0 : (lit ? -3.0 : 0.0));
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
