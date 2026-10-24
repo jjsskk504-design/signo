@@ -130,7 +130,8 @@ void main() {
     await tester.ensureVisible(easy);
     await tester.pumpAndSettle();
     expect(find.descendant(of: easy, matching: find.text('2')), findsOneWidget);
-    expect(find.descendant(of: easy, matching: find.text('0%')), findsOneWidget);
+    expect(find.descendant(of: easy, matching: find.text('0%')), findsWidgets);
+    expect(find.descendant(of: easy, matching: find.byKey(const ValueKey('difficulty-bar-fill'))), findsNothing, reason: 'nothing filled at 0%');
 
     // Its focused study opens the plan with those signs.
     await tester.tap(find.byKey(const ValueKey('focus-easy')));
