@@ -176,7 +176,8 @@ class _Header extends StatelessWidget {
     final scheme = theme.colorScheme;
     final name = theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.8, height: 1.1);
     return Stack(clipBehavior: Clip.none, children: [
-      const Positioned(left: 0, right: -16, top: -12, bottom: -14, child: HeaderGlow(key: ValueKey('header-glow'))),
+      const Positioned(left: -16, right: -16, top: -12, bottom: 0, child: HeaderGlow(key: ValueKey('header-glow'))),
+      Column(mainAxisSize: MainAxisSize.min, children: [
       Row(children: [
         Column(mainAxisSize: MainAxisSize.min, children: [
           const BrandLogo(key: ValueKey('brand-logo')),
@@ -198,35 +199,40 @@ class _Header extends StatelessWidget {
           ]),
         ),
         SizedBox.square(
-          dimension: 46,
+          dimension: 50,
           child: IconButton(
             tooltip: context.t('Search signs'),
             style: IconButton.styleFrom(
-              backgroundColor: scheme.onSurface.withValues(alpha: .04),
-              side: BorderSide(color: scheme.onSurface.withValues(alpha: .14)),
+              backgroundColor: scheme.onSurface.withValues(alpha: .05),
+              side: BorderSide(color: scheme.onSurface.withValues(alpha: .16), width: 1.2),
             ),
-            icon: const Icon(Icons.search_rounded, size: 24),
+            icon: const Icon(Icons.search_rounded, size: 26),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Tooltip(
           message: context.t('Profile'),
           child: InkResponse(
             onTap: onProfile,
-            radius: 26,
+            radius: 27,
             child: Container(
-              width: 48,
-              height: 48,
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: scheme.primaryContainer,
-                border: Border.all(color: scheme.primary.withValues(alpha: .35)),
+                border: Border.all(color: scheme.primary, width: 1.8),
+                boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: .18), blurRadius: 12)],
               ),
               child: Icon(Icons.person_rounded, color: scheme.primary, size: 28),
             ),
           ),
         ),
+      ]),
+      const SizedBox(height: 14),
+      // A hairline under the header, across the column.
+      Container(key: const ValueKey('header-rule'), height: 1, color: scheme.onSurface.withValues(alpha: .08)),
       ]),
     ]);
   }
@@ -269,14 +275,18 @@ class _TodayCard extends ConsumerWidget {
     return Container(
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: Colors.white.withValues(alpha: .12)),
+        border: Border.all(color: scheme.primary.withValues(alpha: .55), width: 1.2),
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: .10), blurRadius: 18)],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(26),
         child: AspectRatio(
           key: const ValueKey('today-frame'),
           // A fixed frame, so the card keeps its size as the sign changes.
-          aspectRatio: 1.04,
+          aspectRatio: 1.2,
           child: Stack(fit: StackFit.expand, children: [
             ColoredBox(color: scheme.surfaceContainerHigh),
             AnimatedSwitcher(
@@ -293,30 +303,32 @@ class _TodayCard extends ConsumerWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    stops: [.48, 1],
-                    colors: [Color(0x00000000), Color(0xD9000000)],
+                    stops: [.45, .75, 1],
+                    colors: [Color(0x00000000), Color(0x99000000), Color(0xE6000000)],
                   ),
                 ),
               ),
             ),
             Positioned(
-              left: 18,
+              left: 20,
               // Room for the arrow on the right.
-              right: 74,
-              bottom: 16,
+              right: 84,
+              bottom: 18,
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(
-                      hasWork ? context.tn(todo, '{n} sign to read today', '{n} signs to read today') : context.t("Today's study is done!"),
-                      style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                    _TodayTitle(
+                      text: hasWork ? context.tn(todo, '{n} sign to read today', '{n} signs to read today') : context.t("Today's study is done!"),
+                      count: hasWork ? todo : null,
+                      style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 26, height: 1.2),
+                      accent: AppTheme.lime,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Text(
                       hasWork
                           ? context.t('Read the signs around you and learn what they mean!')
                           : context.t('Come back tomorrow, or learn a few more.'),
-                      style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .82)),
+                      style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: .86), height: 1.3),
                     ),
                   ]),
                 ),
@@ -335,30 +347,34 @@ class _TodayCard extends ConsumerWidget {
             ),
             // The arrow does the same, over the picture.
             Positioned(
-              right: 14,
-              bottom: 16,
-              child: Material(
-                color: Colors.white.withValues(alpha: .16),
-                shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .35))),
-                child: IconButton(
-                  tooltip: hasWork ? context.t('Start swiping') : context.t('Learn more signs'),
-                  icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                  onPressed: () => _startStudy(context, ref),
+              right: 16,
+              bottom: 18,
+              child: SizedBox.square(
+                dimension: 58,
+                child: Material(
+                  color: Colors.black.withValues(alpha: .35),
+                  shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: .6), width: 1.5)),
+                  child: IconButton(
+                    tooltip: hasWork ? context.t('Start swiping') : context.t('Learn more signs'),
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 28),
+                    onPressed: () => _startStudy(context, ref),
+                  ),
                 ),
               ),
             ),
             Positioned(
-              top: 14,
-              left: 14,
+              top: 16,
+              left: 16,
               child: Container(
-                padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
+                padding: const EdgeInsets.fromLTRB(10, 7, 14, 7),
                 decoration: ShapeDecoration(
                     color: scheme.brightness == Brightness.dark ? AppTheme.lime : scheme.primary, shape: const StadiumBorder()),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.track_changes_rounded, size: 16, color: scheme.onPrimary),
-                  const SizedBox(width: 5),
+                  Icon(Icons.track_changes_rounded, size: 18, color: scheme.onPrimary),
+                  const SizedBox(width: 6),
                   Text(context.t("Today's sign"),
-                      style: theme.textTheme.labelMedium?.copyWith(color: scheme.onPrimary, fontWeight: FontWeight.w800)),
+                      style: theme.textTheme.labelLarge?.copyWith(color: scheme.onPrimary, fontWeight: FontWeight.w800)),
                 ]),
               ),
             ),
@@ -380,6 +396,34 @@ class _TodayCard extends ConsumerWidget {
           ]),
         ),
       ),
+    );
+  }
+}
+
+/// Today's line in white with its count ("5개", "5 signs") in lime; the
+/// whole line in white when there is no count in it.
+class _TodayTitle extends StatelessWidget {
+  const _TodayTitle({required this.text, required this.count, required this.style, required this.accent});
+
+  final String text;
+  final int? count;
+  final TextStyle? style;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = count;
+    // The count and the word after it, if it sits at the end ("간판 5개"),
+    // else the number alone.
+    final match = n == null ? null : (RegExp('$n\\S*\$').firstMatch(text) ?? RegExp('$n').firstMatch(text));
+    if (match == null) return Text(text, style: style);
+    return Text.rich(
+      TextSpan(style: style, children: [
+        TextSpan(text: text.substring(0, match.start)),
+        TextSpan(text: match.group(0), style: TextStyle(color: accent)),
+        TextSpan(text: text.substring(match.end)),
+      ]),
+      semanticsLabel: text,
     );
   }
 }
