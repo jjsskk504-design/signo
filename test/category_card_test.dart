@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sign_swipe/ui/screens/deck_page.dart';
+import 'package:sign_swipe/ui/widgets/sign_collection.dart' show categoryEdge, categoryLook;
 
 import 'support/pump_app.dart';
 
@@ -45,16 +46,26 @@ void main() {
   testWidgets('under the mouse it lifts a few pixels, and settles back', (tester) async {
     final f = await food(tester);
     // The card's own content moves; its slot in the list does not.
-    final icon = find.descendant(of: f, matching: find.byIcon(Icons.restaurant));
+    final icon = find.descendant(of: f, matching: find.byIcon(Icons.restaurant)).first;
     final before = tester.getRect(icon);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(tester.getCenter(f));
     await tester.pumpAndSettle();
-    expect(before.top - tester.getRect(icon).top, inInclusiveRange(3, 5));
+    expect(before.top - tester.getRect(icon).top, closeTo(3, .5));
     await mouse.moveTo(const Offset(1, 1));
     await tester.pumpAndSettle();
     expect(tester.getRect(icon).top, before.top);
+  });
+
+  test('every category has its own colour, the five asked for as given', () {
+    expect(categoryEdge.keys.toSet(), containsAll(categoryLook.keys), reason: 'none left without one');
+    expect(categoryEdge.values.toSet(), hasLength(categoryEdge.length), reason: 'no two alike');
+    expect(categoryEdge['spots'], const Color(0xFF65F542));
+    expect(categoryEdge['food'], const Color(0xFFFFC83D));
+    expect(categoryEdge['menu'], const Color(0xFF36A8FF));
+    expect(categoryEdge['transit'], const Color(0xFFFF5B62));
+    expect(categoryEdge['notices'], const Color(0xFFC65CFF));
   });
 }
