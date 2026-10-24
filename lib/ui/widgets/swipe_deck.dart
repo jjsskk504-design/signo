@@ -1,4 +1,3 @@
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
@@ -16,7 +15,7 @@ class SwipeDeckController {
   void back() => _state?._goBack();
 
   /// Flies the top card out to the right as one to study again.
-  void studyLater() => _state?._flyOut(false, dy: -40);
+  void studyLater() => _state?._flyOut(false);
 
   /// Toggles the top card between front and back.
   void flip() => _state?._toggleFlip();
@@ -77,14 +76,7 @@ class SwipeDeck extends StatefulWidget {
   /// FR-SWP-05: fling velocity threshold in logical px/s.
   static const velocityThreshold = 900.0;
 
-  static const maxRotation = 15 * pi / 180;
-
   static const topCardKey = ValueKey('swipe-deck-top');
-
-  /// How far the top card has faded (0–1): starts after 15 % of the width
-  /// and is fully transparent at the card's own width.
-  static double fadeFor(double dx, double width) =>
-      width <= 0 ? 0 : ((dx.abs() - .15 * width) / (.85 * width)).clamp(0.0, 1.0);
 
   @override
   State<SwipeDeck> createState() => _SwipeDeckState();
@@ -96,8 +88,9 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
   Animation<Offset>? _tween;
   bool _flipped = false;
 
-  /// The top card has flown out to the right and the previous card, now
-  /// uncovered, waits to become the top card.
+  /// The top card has flown out to the right: nothing is drawn until the
+  /// previous card has become the top card, which then slides in from the
+  /// left.
   bool _holdPrevious = false;
   bool _busy = false;
   double _width = 1;
@@ -134,10 +127,17 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
       _flipped = false;
       _zoom = 1;
       _pan = Offset.zero;
-      // The previous card has become the top card: stop drawing it on top.
+      // The previous card has become the top card: it slides in from the
+      // left, the side it went out on, alone on the screen.
       if (_holdPrevious) {
         _holdPrevious = false;
-        _drag = Offset.zero;
+        _drag = Offset(-_width * 1.1, 0);
+        _busy = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          await _animateTo(Offset.zero, const Duration(milliseconds: 260), Curves.easeOut);
+          if (mounted) setState(() => _busy = false);
+        });
       }
     }
   }
@@ -164,12 +164,12 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     widget.onFlip?.call(_flipped);
   }
 
-  Future<void> _flyOut(bool known, {double dy = 0}) async {
+  Future<void> _flyOut(bool known) async {
     if (_busy || widget.itemCount == 0) return;
     _busy = true;
     final flipped = _flipped;
     widget.onCommit?.call(known);
-    await _animateTo(Offset((known ? -1 : 1) * _width * 1.6, dy), const Duration(milliseconds: 320), Curves.easeOut);
+    await _animateTo(Offset((known ? -1 : 1) * _width * 1.1, 0), const Duration(milliseconds: 280), Curves.easeOut);
     if (!mounted) return;
     setState(() {
       _drag = Offset.zero;
@@ -179,10 +179,10 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     widget.onSwiped(known, flipped);
   }
 
-  void _swipeProgrammatically(bool known) => known || widget.onBack == null ? _flyOut(known, dy: -40) : _goBack();
+  void _swipeProgrammatically(bool known) => known || widget.onBack == null ? _flyOut(known) : _goBack();
 
-  /// The top card settles back in place and [SwipeDeck.onBack] brings the
-  /// previous card in over it.
+  /// The top card goes out to the right and [SwipeDeck.onBack] brings the
+  /// previous card back, which then slides in from the left.
   Future<void> _goBack() async {
     if (_busy) return;
     final back = widget.onBack;
@@ -196,9 +196,9 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
       back();
       return;
     }
-    // Like any swipe the card flies out (fading), uncovering the previous
-    // card, which stays drawn until it becomes the top card.
-    await _animateTo(Offset(_width * 1.6, _drag.dy == 0 ? -40 : _drag.dy), const Duration(milliseconds: 320), Curves.easeOut);
+    // Like any swipe the card goes out to the side; the screen stays empty
+    // until the previous card comes in.
+    await _animateTo(Offset(_width * 1.1, 0), const Duration(milliseconds: 280), Curves.easeOut);
     if (!mounted) return;
     setState(() {
       _holdPrevious = true;
@@ -207,13 +207,12 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     back();
   }
 
-  bool get _pullingBack => widget.onBack != null && (_drag.dx > 0 || _holdPrevious);
 
   Future<void> _animateIn(bool fromKnown) async {
     _busy = true;
     setState(() {
       _flipped = false;
-      _drag = Offset((fromKnown ? -1 : 1) * _width * 1.6, -40);
+      _drag = Offset((fromKnown ? -1 : 1) * _width * 1.1, 0);
     });
     await _animateTo(Offset.zero, const Duration(milliseconds: 300), Curves.easeOutBack);
     if (mounted) setState(() => _busy = false);
@@ -242,7 +241,8 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
       });
       return;
     }
-    setState(() => _drag += Offset(d.focalPointDelta.dx, d.focalPointDelta.dx.abs() * -0.05));
+    // Sideways only.
+    setState(() => _drag += Offset(d.focalPointDelta.dx, 0));
   }
 
   void _onScaleEnd(ScaleEndDetails d) {
@@ -266,14 +266,6 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     return Offset(p.dx.clamp(-mx, mx), p.dy.clamp(-my, my));
   }
 
-  /// The previous card under the top one while it is pulled right, so the
-  /// card that comes back is the one being uncovered. Like the next card on
-  /// a left swipe it waits a step back in the stack and grows into place.
-  Widget _buildPrevious(BuildContext context, double progress) => _BackCard(
-        depth: _holdPrevious ? 0 : 1 - progress,
-        child: IgnorePointer(child: widget.previousBuilder!(context)),
-      );
-
   void _onDragEnd(double vx) {
     if (_busy) return;
     final passedDistance = _drag.dx.abs() > _width * SwipeDeck.distanceThreshold;
@@ -283,7 +275,7 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
         _goBack();
         return;
       }
-      _flyOut(_drag.dx < 0, dy: _drag.dy);
+      _flyOut(_drag.dx < 0);
     } else {
       _animateTo(Offset.zero, const Duration(milliseconds: 220), Curves.easeOutBack);
     }
@@ -294,59 +286,32 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
     return LayoutBuilder(builder: (context, constraints) {
       _width = constraints.maxWidth;
       _size = constraints.biggest;
-      final pulling = _pullingBack;
-      final showPrevious = pulling && widget.previousBuilder != null;
       final progress = (_drag.dx.abs() / (_width * SwipeDeck.distanceThreshold)).clamp(0.0, 1.0);
-      final visible = min(widget.itemCount, 3);
-
+      // Only the card being read is drawn: it moves out to the side over the
+      // plain background, and the next one shows once it is gone. (Cards
+      // under it would show their own photo, buttons and shades through.)
       return Stack(
-        clipBehavior: Clip.none,
+        clipBehavior: Clip.hardEdge,
         children: [
-          // Pulling right uncovers the previous card instead of the next ones.
-          if (!showPrevious)
-            for (var i = visible - 1; i >= 1; i--)
-              _BackCard(
-                depth: i - progress,
-                child: IgnorePointer(child: widget.cardBuilder(context, i, false)),
-              ),
-          if (showPrevious) _buildPrevious(context, progress),
-          if (visible > 0 && !_holdPrevious) _buildTop(context, progress, pulling),
+          if (widget.itemCount > 0 && !_holdPrevious) _buildTop(context, progress),
         ],
       );
     });
   }
 
-  Widget _buildTop(BuildContext context, double progress, bool pulling) {
-    // With no previous card a right pull only gives a little.
-    final stuck = pulling && widget.previousBuilder == null;
-    final drag = stuck ? Offset(_drag.dx * .25, 0) : _drag;
-    final angle = (drag.dx / _width).clamp(-1.0, 1.0) * SwipeDeck.maxRotation;
-    final fade = stuck ? 0.0 : SwipeDeck.fadeFor(drag.dx, _width);
-    Widget card = Stack(
+  Widget _buildTop(BuildContext context, double progress) {
+    // A right pull with nothing before this card only gives a little.
+    final stuck = _drag.dx > 0 && (widget.onBack == null ? false : widget.previousBuilder == null);
+    final drag = stuck ? Offset(_drag.dx * .25, 0) : Offset(_drag.dx, 0);
+    // The answer the swipe gives, shown on the card while it is pulled.
+    final answering = _drag.dx.abs() > 4 && !stuck;
+    final card = Stack(
       fit: StackFit.expand,
       children: [
         CardZoom(scale: _zoom, offset: _pan, child: widget.cardBuilder(context, 0, _flipped)),
-        if (drag.dx < 0) _Stamp(known: true, opacity: progress),
-        if (drag.dx > 0 && !stuck) _Stamp(known: false, opacity: progress),
+        if (answering) _Stamp(known: drag.dx < 0, back: widget.onBack != null, opacity: progress),
       ],
     );
-    if (fade > 0) {
-      // The leading edge fades first, like a gradient, then the whole card.
-      final toRight = drag.dx > 0;
-      card = Opacity(
-        opacity: 1 - fade,
-        child: ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (rect) => LinearGradient(
-            begin: toRight ? Alignment.centerLeft : Alignment.centerRight,
-            end: toRight ? Alignment.centerRight : Alignment.centerLeft,
-            colors: [Colors.white, Colors.white.withValues(alpha: 1 - fade)],
-            stops: [1 - .8 * fade, 1],
-          ).createShader(rect),
-          child: card,
-        ),
-      );
-    }
     return Positioned.fill(
       child: GestureDetector(
         key: SwipeDeck.topCardKey,
@@ -355,86 +320,45 @@ class _SwipeDeckState extends State<SwipeDeck> with SingleTickerProviderStateMix
         onScaleStart: _onScaleStart,
         onScaleUpdate: _onScaleUpdate,
         onScaleEnd: _onScaleEnd,
-        child: Transform.translate(
-          offset: drag,
-          child: Transform.rotate(
-            angle: angle,
-            alignment: Alignment.bottomCenter,
-            child: card,
-          ),
-        ),
+        child: Transform.translate(offset: drag, child: card),
       ),
     );
   }
 }
 
-/// A card further down the stack, scaled and shifted by [depth] (PRD §8.1).
-/// It shows only as it comes forward (depth 1 → 0): at rest the screen shows
-/// just the top card, with no stack edges below it.
-class _BackCard extends StatelessWidget {
-  const _BackCard({required this.depth, required this.child});
-
-  final double depth;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned.fill(
-      child: Transform.translate(
-        offset: Offset(0, 14 * depth),
-        child: Transform.scale(
-          scale: 1 - 0.05 * depth,
-          alignment: Alignment.bottomCenter,
-          child: Opacity(opacity: (1 - depth).clamp(0.0, 1.0), child: child),
-        ),
-      ),
-    );
-  }
-}
-
-/// "✓ GOT IT" / "↺ AGAIN" (back to the previous card) stamp that fades in
-/// while dragging (FR-SWP-04), on the side the card is heading to, above the
-/// matching button.
+/// What a swipe will do, while the card is pulled: a small pill at the top
+/// of the card, lime "아는 간판" for a left swipe, white "다시 보기" (back to
+/// the card before) for a right one; gone again when the pull is let go.
 class _Stamp extends StatelessWidget {
-  const _Stamp({required this.known, required this.opacity});
+  const _Stamp({required this.known, required this.back, required this.opacity});
 
   final bool known;
-  final double opacity;
 
-  static const knownColor = AppTheme.lime;
-  static const unknownColor = Colors.white;
+  /// A right swipe goes back to the card before (else it is "don't know").
+  final bool back;
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
-    final color = known ? knownColor : unknownColor;
+    final color = known ? AppTheme.lime : Colors.white;
+    final label = known ? context.t('I know it') : (back ? context.t('Go back') : context.t('Study later'));
     return IgnorePointer(
       child: Align(
-        // High enough to sit on the photo, low enough to stay on a short
-        // card, which is centred in the deck.
-        alignment: known ? const Alignment(-0.75, -0.4) : const Alignment(0.75, -0.4),
+        alignment: const Alignment(0, -0.62),
         child: Opacity(
-          opacity: opacity,
-          child: Transform.rotate(
-            angle: known ? -0.2 : 0.2,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.6),
-                border: Border.all(color: color, width: 4),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(known ? Icons.check : Icons.replay, color: color, size: 28, weight: 900),
-                  const SizedBox(width: 4),
-                  Text(
-                    known ? context.t('I know it') : context.t('Go back'),
-                    style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.5),
-                  ),
-                ],
-              ),
+          opacity: (0.35 + 0.65 * opacity).clamp(0.0, 1.0),
+          child: Container(
+            key: ValueKey(known ? 'swipe-stamp-known' : 'swipe-stamp-other'),
+            padding: const EdgeInsets.fromLTRB(12, 6, 14, 6),
+            decoration: ShapeDecoration(
+              color: Colors.black.withValues(alpha: .62),
+              shape: StadiumBorder(side: BorderSide(color: color.withValues(alpha: .9), width: 1.5)),
             ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(known ? Icons.check_rounded : Icons.replay_rounded, color: color, size: 18),
+              const SizedBox(width: 6),
+              Text(label, style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w800)),
+            ]),
           ),
         ),
       ),
