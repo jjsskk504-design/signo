@@ -117,32 +117,30 @@ void main() {
     expect(lit.color, flame);
   });
 
-  testWidgets('the home figures and recommended categories: real numbers, and each opens its page', (tester) async {
+  testWidgets('the home figures and the signs by difficulty: real numbers, and each opens its page', (tester) async {
     await pumpApp(tester);
     expect(find.text("Today's goal"), findsOneWidget);
     expect(find.text('0/20'), findsOneWidget);
     expect(find.text('Lv 1'), findsWidgets);
-    expect(find.text('Recommended categories'), findsOneWidget);
+    expect(find.text('Recommended categories'), findsNothing, reason: 'the signs by difficulty in their place');
+    expect(find.text('By difficulty'), findsOneWidget);
 
-    // A category card opens that category.
-    await tester.ensureVisible(find.byKey(const ValueKey('recommended-food')));
+    // Both sample signs are easy and new: two signs, none marked known.
+    final easy = find.byKey(const ValueKey('difficulty-easy'));
+    await tester.ensureVisible(easy);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('recommended-food')));
-    await tester.pumpAndSettle();
-    expect(find.text('Study this deck'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    expect(find.descendant(of: easy, matching: find.text('2')), findsOneWidget);
+    expect(find.descendant(of: easy, matching: find.text('0%')), findsOneWidget);
 
-    // See all goes to the study tab.
-    await tester.ensureVisible(find.byKey(const ValueKey('categories-see-all')));
+    // Its focused study opens the plan with those signs.
+    await tester.tap(find.byKey(const ValueKey('focus-easy')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('categories-see-all')));
+    expect(find.text('Focus on Easy'), findsOneWidget);
+    expect(find.byKey(const ValueKey('plan-sign-k1')), findsOneWidget);
+    await tester.tapAt(const Offset(200, 20)); // closes the sheet
     await tester.pumpAndSettle();
-    expect(find.text('My sign collection'), findsOneWidget);
 
     // Signs collected opens the collected list.
-    await tester.tap(find.byKey(const ValueKey('tab-home')));
-    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const ValueKey('stat-collected')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('stat-collected')));
