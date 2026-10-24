@@ -151,7 +151,7 @@ class _Cheer extends StatelessWidget {
           ),
           Text.rich(
             TextSpan(
-              style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1),
+              style: theme.textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1.2),
               children: [
                 TextSpan(text: title.substring(0, cut)),
                 TextSpan(text: title.substring(cut), style: TextStyle(color: scheme.primary)),
@@ -265,7 +265,7 @@ class _Tally extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
+      padding: const EdgeInsets.fromLTRB(18, 20, 14, 20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
         gradient: LinearGradient(
@@ -278,14 +278,14 @@ class _Tally extends StatelessWidget {
       ),
       child: Row(children: [
         Container(
-          width: 52,
-          height: 52,
+          width: 60,
+          height: 60,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: color.withValues(alpha: .16),
             border: Border.all(color: color.withValues(alpha: .35)),
           ),
-          child: Icon(icon, color: color, size: 28),
+          child: Icon(icon, color: color, size: 32),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -294,7 +294,7 @@ class _Tally extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text('$value',
-                  style: theme.textTheme.displaySmall?.copyWith(color: color, fontWeight: FontWeight.w900, height: 1.05)),
+                  style: theme.textTheme.displaySmall?.copyWith(color: color, fontWeight: FontWeight.w900, height: 1.05, fontSize: 44)),
             ),
             Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
           ]),
