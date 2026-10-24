@@ -607,4 +607,8 @@ const strings = <String, List<String>>{
   'Read slowly; there\'s no rush to understand.': ['ゆっくり読んでも大丈夫。急がなくていいんです。', '慢慢读就好，理解不用着急。', 'Cứ đọc chậm thôi, không cần vội hiểu.', '천천히 읽어도 괜찮아요. 서두르지 않아도 돼요.'],
   'The street is your textbook today.': ['今日は街があなたの教科書です。', '今天，街道就是你的课本。', 'Hôm nay, con phố là sách giáo khoa của bạn.', '오늘은 거리가 나의 교과서예요.'],
   'What looked strange yesterday looks familiar today.': ['昨日はなじみのなかった文字が、今日は見慣れて見えます。', '昨天还陌生的字，今天已经变得熟悉。', 'Điều hôm qua còn lạ, hôm nay đã quen thuộc.', '어제는 낯설던 글자가 오늘은 익숙해 보여요.'],
+  // The result screen.
+  'You studied again today!': ['今日もしっかり学習しました！', '今天也坚持学习了！', 'Hôm nay bạn lại học đều đặn!', '오늘도 꾸준히 학습했어요!'],
+  'Next review starts {when}': ['次の復習は{when}に始まります', '下次复习将在{when}开始', 'Lần ôn tới bắt đầu {when}', '다음 복습 {when} 시작돼요'],
+  'You can review them now': ['今すぐ復習できます', '现在就可以复习', 'Bạn có thể ôn ngay bây giờ', '지금 바로 복습할 수 있어요'],
 };
