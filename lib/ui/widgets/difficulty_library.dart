@@ -56,17 +56,18 @@ class DifficultyLibrary extends ConsumerWidget {
     final stats = ref.watch(difficultyStatsProvider);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        Icon(Icons.signal_cellular_alt_rounded, color: p.accent, size: 24),
-        const SizedBox(width: 10),
+        Icon(Icons.signal_cellular_alt_rounded, color: p.accent, size: 28),
+        const SizedBox(width: 12),
         Expanded(
-          child: Text(context.t('By difficulty'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: p.text)),
+          child: Text(context.t('By difficulty'),
+              style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: p.text, letterSpacing: -.5)),
         ),
       ]),
-      const SizedBox(height: 4),
+      const SizedBox(height: 6),
       Text(context.t("The share of signs you marked \"I know it\". You can change a sign's difficulty on its page."),
-          style: theme.textTheme.bodySmall?.copyWith(color: p.muted)),
-      const SizedBox(height: 10),
-      for (final s in stats) Padding(padding: const EdgeInsets.only(bottom: 12), child: _DifficultyCard(stats: s, p: p)),
+          style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
+      const SizedBox(height: 18),
+      for (final s in stats) Padding(padding: const EdgeInsets.only(bottom: 16), child: _DifficultyCard(stats: s, p: p)),
     ]);
   }
 }
@@ -80,10 +81,10 @@ class _DifficultyCard extends StatelessWidget {
   final DifficultyStats stats;
   final CollectionPalette p;
 
-  /// Green, yellow and coral.
+  /// Green, gold and coral: the icon and the card's edge and glow.
   static const _colors = {
-    SignDifficulty.easy: Color(0xFF4EDB68),
-    SignDifficulty.medium: Color(0xFFF6C744),
+    SignDifficulty.easy: Color(0xFF6BE35A),
+    SignDifficulty.medium: Color(0xFFF2C94C),
     SignDifficulty.hard: Color(0xFFF2615B),
   };
 
@@ -110,18 +111,26 @@ class _DifficultyCard extends StatelessWidget {
         key: ValueKey('difficulty-${stats.difficulty.name}'),
         padding: EdgeInsets.fromLTRB(wide ? 20 : 16, wide ? 18 : 16, wide ? 20 : 16, wide ? 18 : 16),
         decoration: BoxDecoration(
-          // A faint glow of the difficulty's colour from the top left.
+          // Dark glass tinted with the difficulty's colour, strongest at the
+          // top left.
           gradient: p.dark
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color.alphaBlend(color.withValues(alpha: .07), const Color(0xFF111A14)), const Color(0xFF0C120E)],
+                  colors: [
+                    Color.alphaBlend(color.withValues(alpha: .10), const Color(0xE60E1511)),
+                    Color.alphaBlend(color.withValues(alpha: .03), const Color(0xE60A0F0C)),
+                  ],
                 )
               : null,
           color: p.dark ? null : p.card,
           borderRadius: radius,
-          border: Border.all(color: p.dark ? p.accent.withValues(alpha: .16) : p.border),
-          boxShadow: p.dark ? const [BoxShadow(color: Color(0x40000000), blurRadius: 18, offset: Offset(0, 8))] : null,
+          // The difficulty's colour round the card, with a soft glow of it.
+          border: Border.all(color: color.withValues(alpha: p.dark ? .78 : .9), width: 1.6),
+          boxShadow: [
+            BoxShadow(color: color.withValues(alpha: p.dark ? .22 : .18), blurRadius: 16),
+            if (p.dark) const BoxShadow(color: Color(0x40000000), blurRadius: 18, offset: Offset(0, 8)),
+          ],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -185,13 +194,15 @@ class _DifficultyIcon extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
+          // A dark square of the colour (dark green, olive, dark red).
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [color.withValues(alpha: .34), color.withValues(alpha: .16)],
+            colors: [Color.alphaBlend(color.withValues(alpha: .26), const Color(0xFF0B110D)), Color.alphaBlend(color.withValues(alpha: .12), const Color(0xFF0B110D))],
           ),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withValues(alpha: .35)),
+          border: Border.all(color: color.withValues(alpha: .45)),
+          boxShadow: [BoxShadow(color: color.withValues(alpha: .18), blurRadius: 10)],
         ),
         child: Icon(Icons.signal_cellular_alt_rounded, color: color, size: 28),
       );
@@ -257,8 +268,8 @@ class _ShareBar extends StatelessWidget {
     final value = share.clamp(0.0, 1.0);
     return Container(
       key: const ValueKey('difficulty-bar'),
-      height: 8,
-      decoration: BoxDecoration(color: p.track, borderRadius: BorderRadius.circular(99)),
+      height: 10,
+      decoration: BoxDecoration(color: p.dark ? const Color(0xFF1B2A21) : p.track, borderRadius: BorderRadius.circular(99)),
       alignment: Alignment.centerLeft,
       child: value == 0
           ? null
@@ -270,6 +281,8 @@ class _ShareBar extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(colors: p.dark ? [AppTheme.limeDeep, AppTheme.lime] : [p.accent, p.accent]),
                   borderRadius: BorderRadius.circular(99),
+                  // A faint lime glow along the filled part.
+                  boxShadow: p.dark ? [BoxShadow(color: AppTheme.lime.withValues(alpha: .35), blurRadius: 8)] : null,
                 ),
               ),
             ),
