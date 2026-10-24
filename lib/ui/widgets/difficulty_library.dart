@@ -112,7 +112,7 @@ class _DifficultyCard extends StatelessWidget {
         Row(children: [
           Expanded(child: _Figure(label: context.t('Signs'), value: '$total', p: p)),
           Expanded(child: _Figure(label: context.t('Marked "I know it"'), value: '${stats.understood}', p: p)),
-          Expanded(child: _Figure(label: context.t('Share'), value: '${(stats.share * 100).round()}%', p: p, accent: true)),
+          Expanded(child: _Figure(label: context.t('Known share'), value: '${(stats.share * 100).round()}%', p: p, accent: true)),
         ]),
         const SizedBox(height: 10),
         ClipRRect(

@@ -83,13 +83,12 @@ void main() {
     await pull.cancel();
     await tester.pumpAndSettle();
 
-    // A left pull stamps Know it.
+    // A left pull stamps I know it.
     final push = await tester.startGesture(tester.getCenter(find.byKey(SwipeDeck.topCardKey)));
     await push.moveBy(const Offset(-40, 0));
     await push.moveBy(const Offset(-60, 0));
     await tester.pump();
-    expect(find.text('Know it'), findsOneWidget, reason: 'the stamp on the card');
-    expect(find.text('I know it'), findsOneWidget, reason: 'the button');
+    expect(find.text('I know it'), findsNWidgets(2), reason: 'the stamp on the card, as the button says');
     await push.cancel();
     await tester.pumpAndSettle();
 

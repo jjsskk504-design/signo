@@ -108,8 +108,8 @@ void main() {
     }
     final body = find.textContaining('Spread to zoom in');
     final text = tester.widget<Text>(body).data!;
-    expect(text, contains('Know it'));
-    expect(text, contains('Go back'));
+    expect(text, contains('I know it'));
+    expect(text, contains('Study later'));
     expect(text, isNot(contains('✓')));
   });
 }

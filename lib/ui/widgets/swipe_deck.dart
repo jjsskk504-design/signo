@@ -429,7 +429,7 @@ class _Stamp extends StatelessWidget {
                   Icon(known ? Icons.check : Icons.replay, color: color, size: 28, weight: 900),
                   const SizedBox(width: 4),
                   Text(
-                    known ? context.t('Know it') : context.t('Go back'),
+                    known ? context.t('I know it') : context.t('Go back'),
                     style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.5),
                   ),
                 ],

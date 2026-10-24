@@ -42,7 +42,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     (
       icon: Icons.pinch_outlined,
       title: 'Zoom with two fingers',
-      body: 'Spread to zoom in, pinch to zoom out. Drag a zoomed photo to move it; to move between cards, zoom out or tap Know it / Go back below.',
+      body: 'Spread to zoom in, pinch to zoom out. Drag a zoomed photo to move it; to move between cards, zoom out or tap I know it / Study later below.',
       pinch: true,
     ),
   ];
