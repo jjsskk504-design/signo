@@ -17,6 +17,7 @@ import 'home_stats.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
 import 'study_plan_sheet.dart';
+import '../widgets/difficulty_library.dart';
 import 'tabs.dart';
 import 'wordbook_page.dart';
 import '../widgets/brand.dart';
@@ -53,7 +54,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: IndexedStack(
         index: _tab < _camera ? _tab : _tab - 1,
         children: [
-          _HomeTab(onProfile: () => _go(4), onStudy: () => _go(1)),
+          _HomeTab(onProfile: () => _go(4)),
           const StudyTab(),
           const WordbookPage(),
           const ProfileTab(),
@@ -118,14 +119,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
 /// The home tab (FR-PRG-01): the app's name, today's sign with the woman
 /// looking at it, today's goal, streak, level and signs collected, the
-/// camera and swipe study as two big actions, and categories to study next.
+/// camera and swipe study as two big actions, and the signs by difficulty.
 class _HomeTab extends ConsumerWidget {
-  const _HomeTab({required this.onProfile, required this.onStudy});
+  const _HomeTab({required this.onProfile});
 
   final VoidCallback onProfile;
-
-  /// Opens the study tab ("see all" categories).
-  final VoidCallback onStudy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -153,7 +151,7 @@ class _HomeTab extends ConsumerWidget {
                     const SizedBox(height: 12),
                     const _HomeActions(),
                     const SizedBox(height: 22),
-                    RecommendedCategories(decks: decks, onSeeAll: onStudy),
+                    const DifficultyLibrary(),
                   ],
                 ),
               ),

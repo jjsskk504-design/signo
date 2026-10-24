@@ -2,13 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/strings.dart';
-import '../../models/deck.dart';
-import '../../models/sign_card.dart';
-import '../../state/providers.dart';
-import '../widgets/photo_image.dart';
 import '../widgets/sign_collection.dart';
 import 'collected_page.dart';
-import 'deck_page.dart';
 import 'progress_page.dart';
 
 /// Under today's sign on the home tab: today's goal (the daily mission),
@@ -185,117 +180,6 @@ class _Stat extends StatelessWidget {
             ),
           ],
         ]),
-      ),
-    );
-  }
-}
-
-/// Categories to study next, as a row of photo cards: those with the most
-/// still to collect first, finished ones last. Each opens its category;
-/// "See all" goes to the study tab.
-class RecommendedCategories extends ConsumerWidget {
-  const RecommendedCategories({super.key, required this.decks, required this.onSeeAll});
-
-  final List<Deck> decks;
-  final VoidCallback onSeeAll;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = ref.watch(collectionProvider);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    double share(Deck d) => d.cards.isEmpty ? 1 : (c.perDeck[d.id] ?? 0) / d.cards.length;
-    // A stable sort: categories as far along keep their usual order.
-    final order = [...decks.indexed]..sort((a, b) {
-        final byShare = share(a.$2).compareTo(share(b.$2));
-        return byShare != 0 ? byShare : a.$1.compareTo(b.$1);
-      });
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(
-            child: Text(context.t('Recommended categories'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
-        TextButton(
-          key: const ValueKey('categories-see-all'),
-          style: TextButton.styleFrom(foregroundColor: scheme.onSurfaceVariant),
-          onPressed: onSeeAll,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(context.t('See all')),
-            const SizedBox(width: 2),
-            const Icon(Icons.chevron_right_rounded, size: 20),
-          ]),
-        ),
-      ]),
-      const SizedBox(height: 6),
-      SizedBox(
-        height: 172,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          itemCount: order.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 10),
-          itemBuilder: (context, i) => _CategoryTile(deck: order[i].$2, collected: c.perDeck[order[i].$2.id] ?? 0),
-        ),
-      ),
-    ]);
-  }
-}
-
-class _CategoryTile extends ConsumerWidget {
-  const _CategoryTile({required this.deck, required this.collected});
-
-  final Deck deck;
-  final int collected;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
-    final look = categoryLook[deck.id];
-    final color = look?.$2 ?? scheme.primary;
-    final photoCard = deck.cards.where((c) => c.id == look?.$3 && c.photo != null).firstOrNull ??
-        deck.cards.where((c) => c.photo != null).firstOrNull;
-    final photo = photoCard == null ? null : ref.watch(photoProvider(photoCard.photo!));
-    return SizedBox(
-      width: 152,
-      child: Material(
-        color: scheme.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: scheme.onSurface.withValues(alpha: .1)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: ValueKey('recommended-${deck.id}'),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DeckPage(deckId: deck.id))),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(
-              child: photo != null
-                  ? PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 320)
-                  : ColoredBox(color: color.withValues(alpha: .15), child: Icon(look?.$1 ?? Icons.style, color: color, size: 36)),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-              child: Row(children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(color: color.withValues(alpha: .18), borderRadius: BorderRadius.circular(10)),
-                  child: Icon(look?.$1 ?? Icons.style, color: color, size: 20),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(localized(deck.title, lang),
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
-                    Text(context.tn(collected, '{n} sign', '{n} signs'),
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
-                  ]),
-                ),
-              ]),
-            ),
-          ]),
-        ),
       ),
     );
   }
