@@ -17,6 +17,7 @@ import 'home_stats.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
 import 'study_plan_sheet.dart';
+import '../../state/header_quote.dart';
 import '../widgets/difficulty_library.dart';
 import 'tabs.dart';
 import 'wordbook_page.dart';
@@ -43,6 +44,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanPage()));
       return;
     }
+    // Coming back to home: another quote under the name.
+    if (tab == 0 && _tab != 0) ref.read(headerQuoteProvider.notifier).next();
     setState(() => _tab = tab);
   }
 
@@ -163,50 +166,44 @@ class _HomeTab extends ConsumerWidget {
   }
 }
 
-/// The app's mark and name with its line, search and the profile, over a
-/// glowing curve.
-class _Header extends StatelessWidget {
+/// The app's mark and name with a quote under it that changes with each
+/// visit, search and the profile, over a lime curve sweeping down from the
+/// left.
+class _Header extends ConsumerWidget {
   const _Header({required this.onProfile});
 
   final VoidCallback onProfile;
 
+  /// The two round buttons' size.
+  static const button = 54.0;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final name = theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.8, height: 1.1);
-    return Stack(clipBehavior: Clip.none, children: [
-      const Positioned(left: -16, right: -16, top: -12, bottom: 0, child: HeaderGlow(key: ValueKey('header-glow'))),
-      Column(mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [
-        Column(mainAxisSize: MainAxisSize.min, children: [
-          const BrandLogo(key: ValueKey('brand-logo')),
-          const SizedBox(height: 6),
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(2))),
-        ]),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text.rich(
-              TextSpan(style: name, children: [
-                const TextSpan(text: 'Sign'),
-                TextSpan(text: 'o', style: TextStyle(color: scheme.primary)),
-              ]),
-              semanticsLabel: 'Signo',
-            ),
-            const SizedBox(height: 2),
-            Text(context.t('Read the signs of the world'), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-          ]),
-        ),
+    final quote = context.t(studyQuotes[ref.watch(headerQuoteProvider)]);
+    return LayoutBuilder(builder: (context, box) {
+      // On a phone the quote takes the width under the name and the buttons
+      // (up to two lines); on a wider screen one line beside them.
+      final wide = box.maxWidth >= 520;
+      final mark = wide ? 64.0 : 56.0;
+      final name = theme.textTheme.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w900,
+        letterSpacing: -1,
+        height: 1.05,
+        fontSize: wide ? 38 : 32,
+      );
+      final line = _HeaderQuote(text: quote, lines: wide ? 1 : 2);
+      final buttons = Row(mainAxisSize: MainAxisSize.min, children: [
         SizedBox.square(
-          dimension: 50,
+          dimension: button,
           child: IconButton(
             tooltip: context.t('Search signs'),
             style: IconButton.styleFrom(
-              backgroundColor: scheme.onSurface.withValues(alpha: .05),
-              side: BorderSide(color: scheme.onSurface.withValues(alpha: .16), width: 1.2),
+              backgroundColor: Colors.black.withValues(alpha: .28),
+              side: BorderSide(color: scheme.onSurface.withValues(alpha: .22), width: 1.3),
             ),
-            icon: const Icon(Icons.search_rounded, size: 26),
+            icon: const Icon(Icons.search_rounded, size: 28),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
           ),
         ),
@@ -215,26 +212,90 @@ class _Header extends StatelessWidget {
           message: context.t('Profile'),
           child: InkResponse(
             onTap: onProfile,
-            radius: 27,
+            radius: button / 2,
             child: Container(
-              width: 52,
-              height: 52,
+              width: button,
+              height: button,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: scheme.primaryContainer,
-                border: Border.all(color: scheme.primary, width: 1.8),
-                boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: .18), blurRadius: 12)],
+                color: Colors.black.withValues(alpha: .28),
+                border: Border.all(color: scheme.primary, width: 2),
+                boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: .22), blurRadius: 14)],
               ),
-              child: Icon(Icons.person_rounded, color: scheme.primary, size: 28),
+              child: Icon(Icons.person_rounded, color: scheme.primary, size: 30),
             ),
           ),
         ),
-      ]),
-      const SizedBox(height: 14),
-      // A hairline under the header, across the column.
-      Container(key: const ValueKey('header-rule'), height: 1, color: scheme.onSurface.withValues(alpha: .08)),
-      ]),
-    ]);
+      ]);
+      return Stack(clipBehavior: Clip.none, children: [
+        const Positioned(left: -16, right: -16, top: -12, bottom: -18, child: HeaderGlow(key: ValueKey('header-glow'))),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              BrandLogo(key: const ValueKey('brand-logo'), size: mark),
+              SizedBox(width: wide ? 20 : 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text.rich(
+                      TextSpan(style: name, children: [
+                        const TextSpan(text: 'Sign'),
+                        TextSpan(text: 'o', style: TextStyle(color: scheme.primary)),
+                      ]),
+                      semanticsLabel: 'Signo',
+                    ),
+                  ),
+                  if (wide) ...[const SizedBox(height: 4), line],
+                ]),
+              ),
+              const SizedBox(width: 12),
+              buttons,
+            ]),
+            if (!wide) Padding(padding: EdgeInsets.only(left: mark + 14, top: 6), child: line),
+          ]),
+        ),
+      ]);
+    });
+  }
+}
+
+/// The header's quote between lime quotation marks, at a fixed height of
+/// [lines] lines so the header never jumps, fading from one to the next.
+class _HeaderQuote extends StatelessWidget {
+  const _HeaderQuote({required this.text, required this.lines});
+
+  final String text;
+  final int lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final style = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurface.withValues(alpha: .82), height: 1.35, fontSize: 14);
+    final mark = TextStyle(color: scheme.primary, fontWeight: FontWeight.w900, fontSize: 18, height: 1);
+    final height = (style?.fontSize ?? 14) * (style?.height ?? 1.35) * MediaQuery.textScalerOf(context).scale(1) * lines + 2;
+    return SizedBox(
+      key: const ValueKey('header-quote'),
+      height: height,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 450),
+        layoutBuilder: (current, previous) => Stack(alignment: Alignment.topLeft, children: [...previous, if (current != null) current]),
+        child: Text.rich(
+          key: ValueKey(text),
+          TextSpan(style: style, children: [
+            TextSpan(text: '“ ', style: mark),
+            TextSpan(text: text),
+            TextSpan(text: ' ”', style: mark),
+          ]),
+          semanticsLabel: text,
+          maxLines: lines,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
   }
 }
 
