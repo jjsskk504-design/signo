@@ -47,7 +47,8 @@ class StudyTab extends ConsumerWidget {
                 error: (e, _) => Center(child: Text('${context.t('Could not load signs.')}\n$e', textAlign: TextAlign.center)),
                 data: (decks) => Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
+                    // Wider than the other tabs, for the category cards and their photos.
+                    constraints: const BoxConstraints(maxWidth: 720),
                     child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [SignCollection(decks: decks)]),
                   ),
                 ),
