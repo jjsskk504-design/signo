@@ -244,7 +244,8 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
         ]),
       ),
       body: r.lines.isEmpty
-          ? ListView(padding: const EdgeInsets.all(16), children: [
+          // The last button clears the system navigation bar.
+          ? ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
               AspectRatio(
                 aspectRatio: r.size.width / r.size.height,
                 child: ClipRRect(borderRadius: BorderRadius.circular(16), child: photo),
