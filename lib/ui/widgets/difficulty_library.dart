@@ -75,7 +75,10 @@ class DifficultyLibrary extends ConsumerWidget {
 /// One difficulty on a softly lit card: its icon in a rounded square of its
 /// colour, the name and what it holds, and 집중 학습 at the top right; the
 /// three figures between thin rules; a lime bar for the share at the foot.
-class _DifficultyCard extends StatelessWidget {
+/// The whole card is a button that does what 집중 학습 does: under the mouse
+/// (or keyboard focus) its edge and glow brighten and it lifts a little;
+/// pressed (by mouse or finger) it sinks a little.
+class _DifficultyCard extends StatefulWidget {
   const _DifficultyCard({required this.stats, required this.p});
 
   final DifficultyStats stats;
@@ -89,47 +92,64 @@ class _DifficultyCard extends StatelessWidget {
   };
 
   @override
+  State<_DifficultyCard> createState() => _DifficultyCardState();
+}
+
+class _DifficultyCardState extends State<_DifficultyCard> {
+  bool _hover = false;
+  bool _focused = false;
+  bool _pressed = false;
+
+  static const _motion = Duration(milliseconds: 240);
+
+  @override
   Widget build(BuildContext context) {
+    final stats = widget.stats;
+    final p = widget.p;
     final theme = Theme.of(context);
     final (name, about) = difficultyWords(stats.difficulty);
-    final color = _colors[stats.difficulty]!;
+    final color = _DifficultyCard._colors[stats.difficulty]!;
     final total = stats.cards.length;
     final percent = '${(stats.share * 100).round()}%';
     final radius = BorderRadius.circular(24);
+    // One way to the focused study for the card, its button and the keys.
+    final VoidCallback? open = total == 0
+        ? null
+        : () => showStudyPlanSheet(context, cards: stats.cards, title: context.t('Focus on {name}', {'name': context.t(name)}));
+    final lit = open != null && (_hover || _focused || _pressed);
+    final still = MediaQuery.disableAnimationsOf(context);
+    final motion = still ? Duration.zero : _motion;
     return LayoutBuilder(builder: (context, box) {
       // On a phone the figures take the card's whole width; on a wider
       // card they line up under the title.
       final wide = box.maxWidth >= 480;
-      final focus = _FocusButton(
-        key: ValueKey('focus-${stats.difficulty.name}'),
-        p: p,
-        onPressed: total == 0
-            ? null
-            : () => showStudyPlanSheet(context, cards: stats.cards, title: context.t('Focus on {name}', {'name': context.t(name)})),
-      );
-      return Container(
+      final focus = _FocusButton(key: ValueKey('focus-${stats.difficulty.name}'), p: p, onPressed: open);
+      final card = AnimatedContainer(
         key: ValueKey('difficulty-${stats.difficulty.name}'),
+        duration: motion,
+        curve: Curves.easeOut,
         padding: EdgeInsets.fromLTRB(wide ? 20 : 16, wide ? 18 : 16, wide ? 20 : 16, wide ? 18 : 16),
         decoration: BoxDecoration(
           // Dark glass tinted with the difficulty's colour, strongest at the
-          // top left.
+          // top left; a touch lighter when lit.
           gradient: p.dark
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color.alphaBlend(color.withValues(alpha: .10), const Color(0xE60E1511)),
-                    Color.alphaBlend(color.withValues(alpha: .03), const Color(0xE60A0F0C)),
+                    Color.alphaBlend(color.withValues(alpha: lit ? .15 : .10), const Color(0xE60E1511)),
+                    Color.alphaBlend(color.withValues(alpha: lit ? .06 : .03), const Color(0xE60A0F0C)),
                   ],
                 )
               : null,
-          color: p.dark ? null : p.card,
+          color: p.dark ? null : Color.alphaBlend(color.withValues(alpha: lit ? .06 : 0), p.card),
           borderRadius: radius,
-          // The difficulty's colour round the card, with a soft glow of it.
-          border: Border.all(color: color.withValues(alpha: p.dark ? .78 : .9), width: 1.6),
+          // The difficulty's colour round the card, with a soft glow of it;
+          // brighter when lit.
+          border: Border.all(color: color.withValues(alpha: lit ? 1 : (p.dark ? .78 : .9)), width: 1.6),
           boxShadow: [
-            BoxShadow(color: color.withValues(alpha: p.dark ? .22 : .18), blurRadius: 16),
-            if (p.dark) const BoxShadow(color: Color(0x40000000), blurRadius: 18, offset: Offset(0, 8)),
+            BoxShadow(color: color.withValues(alpha: lit ? .42 : (p.dark ? .22 : .18)), blurRadius: lit ? 24 : 16),
+            BoxShadow(color: Color(p.dark ? 0x40000000 : 0x14000000), blurRadius: lit ? 24 : 18, offset: Offset(0, lit ? 12 : 8)),
           ],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -176,6 +196,46 @@ class _DifficultyCard extends StatelessWidget {
             ),
           ]),
         ]),
+      );
+      // Lifted a few pixels when lit, pressed in a little on a tap; still
+      // with reduced motion.
+      final lift = still || open == null ? 0.0 : (_pressed ? -1.0 : (lit ? -4.0 : 0.0));
+      final scale = still || !_pressed ? 1.0 : .985;
+      return Semantics(
+        container: true,
+        button: open != null,
+        label: context.t('Focus on {name}', {'name': context.t(name)}),
+        child: FocusableActionDetector(
+          enabled: open != null,
+          onShowFocusHighlight: (on) => setState(() => _focused = on),
+          // Enter and Space open it, as a tap does.
+          actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => open?.call())},
+          child: MouseRegion(
+            cursor: open == null ? MouseCursor.defer : SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _hover = true),
+            onExit: (_) => setState(() => _hover = false),
+            child: GestureDetector(
+            // The card's own taps only: one on 집중 학습 is the button's, so
+            // the study opens once.
+            behavior: HitTestBehavior.opaque,
+            onTapDown: open == null ? null : (_) => setState(() => _pressed = true),
+            onTapUp: open == null ? null : (_) => setState(() => _pressed = false),
+            onTapCancel: open == null ? null : () => setState(() => _pressed = false),
+            onTap: open,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: lift),
+              duration: motion,
+              curve: Curves.easeOut,
+              builder: (context, dy, child) => Transform.translate(offset: Offset(0, dy), child: child),
+              child: AnimatedScale(
+                duration: still ? Duration.zero : const Duration(milliseconds: 120),
+                scale: scale,
+                child: card,
+              ),
+            ),
+          ),
+          ),
+        ),
       );
     });
   }
@@ -228,6 +288,17 @@ class _FocusButton extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
         minimumSize: const Size(0, 42),
         tapTargetSize: MaterialTapTargetSize.padded,
+      ).copyWith(
+        // A lime wash under the mouse, a stronger one while pressed.
+        overlayColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.pressed)
+            ? p.accent.withValues(alpha: .22)
+            : states.contains(WidgetState.hovered) || states.contains(WidgetState.focused)
+                ? p.accent.withValues(alpha: .1)
+                : null),
+        side: WidgetStateProperty.resolveWith((states) => BorderSide(
+              color: p.accent.withValues(alpha: !on ? .3 : (states.contains(WidgetState.hovered) ? 1 : .85)),
+              width: states.contains(WidgetState.hovered) ? 1.8 : 1.3,
+            )),
       ),
       onPressed: onPressed,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
