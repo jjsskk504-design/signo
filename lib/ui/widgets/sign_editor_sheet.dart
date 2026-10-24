@@ -63,8 +63,10 @@ class _SignEditorState extends State<_SignEditor> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Above the keyboard when it is up, and above the system navigation bar
+    // (the gesture handle) when it is not.
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(widget.title, style: theme.textTheme.titleLarge),
         const SizedBox(height: 16),

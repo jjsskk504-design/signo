@@ -61,12 +61,16 @@ class ResultView extends ConsumerWidget {
                   _Cheer(perfect: knownCount == total, streak: streak),
                   const SizedBox(height: 22),
                   LayoutBuilder(builder: (context, box) {
+                    // Half a phone's width leaves the label little room beside
+                    // the icon, so the icon gets smaller there.
+                    final compact = box.maxWidth < 420;
                     final a = _Tally(
                       key: const ValueKey('result-known'),
                       color: known,
                       icon: Icons.lightbulb_rounded,
                       value: knownCount,
                       label: context.t('Knew'),
+                      compact: compact,
                     );
                     final b = _Tally(
                       key: const ValueKey('result-review'),
@@ -74,10 +78,17 @@ class ResultView extends ConsumerWidget {
                       icon: Icons.filter_none_rounded,
                       value: session.unknownCount,
                       label: context.t('To review'),
+                      compact: compact,
                     );
                     // Side by side, or one over the other on the narrowest phones.
                     if (box.maxWidth < 300) return Column(children: [a, const SizedBox(height: 12), b]);
-                    return Row(children: [Expanded(child: a), const SizedBox(width: 14), Expanded(child: b)]);
+                    // The same height, even when only one label takes two lines.
+                    return IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [Expanded(child: a), const SizedBox(width: 14), Expanded(child: b)],
+                      ),
+                    );
                   }),
                   const SizedBox(height: 16),
                   SessionTimeSummary(session: session),
@@ -253,12 +264,15 @@ class _ConfettiPainter extends CustomPainter {
 /// One count on dark glass edged in [color]: its icon in a round, the
 /// number large, the label under it.
 class _Tally extends StatelessWidget {
-  const _Tally({super.key, required this.color, required this.icon, required this.value, required this.label});
+  const _Tally({super.key, required this.color, required this.icon, required this.value, required this.label, this.compact = false});
 
   final Color color;
   final IconData icon;
   final int value;
   final String label;
+
+  /// A smaller icon, for a card half a phone wide.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -278,16 +292,16 @@ class _Tally extends StatelessWidget {
       ),
       child: Row(children: [
         Container(
-          width: 60,
-          height: 60,
+          width: compact ? 46 : 60,
+          height: compact ? 46 : 60,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: color.withValues(alpha: .16),
             border: Border.all(color: color.withValues(alpha: .35)),
           ),
-          child: Icon(icon, color: color, size: 32),
+          child: Icon(icon, color: color, size: compact ? 26 : 32),
         ),
-        const SizedBox(width: 14),
+        SizedBox(width: compact ? 10 : 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             FittedBox(
@@ -296,7 +310,8 @@ class _Tally extends StatelessWidget {
               child: Text('$value',
                   style: theme.textTheme.displaySmall?.copyWith(color: color, fontWeight: FontWeight.w900, height: 1.05, fontSize: 44)),
             ),
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
+            // A second line rather than "…" when the label does not fit.
+            Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
           ]),
         ),
       ]),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/sign_card.dart';
@@ -16,23 +17,25 @@ void main() {
       SignCard(id: 'c$i', deckId: 'food', textKo: '간판$i', romanization: 'ganpan$i', meaning: {'en': 'sign $i'}),
   ]);
 
-  Future<void> finish(WidgetTester tester, {required int later, Size size = const Size(420, 1600)}) async {
+  Future<void> finish(WidgetTester tester, {required int later, Size size = const Size(420, 1600), bool korean = false}) async {
     var now = DateTime(2026, 10, 24, 9);
-    await pumpApp(tester, decks: [deck], size: size, overrides: [clockProvider.overrideWithValue(() => now)],
-        prefs: {'settings.v1': '{"onboarded":true,"haptics":false,"sessionSize":20,"dailyNewLimit":20}'});
-    await startStudy(tester);
+    String t(String en, String ko) => korean ? ko : en;
+    await pumpApp(tester, decks: [deck], size: size, overrides: [clockProvider.overrideWithValue(() => now)], prefs: {
+      'settings.v1': '{"onboarded":true,"haptics":false,"sessionSize":20,"dailyNewLimit":20${korean ? ',"uiLanguage":"ko"' : ''}}',
+    });
+    await startStudy(tester, korean ? find.text('스와이프 학습').first : null);
     for (var i = 0; i < later; i++) {
-      await tester.tap(find.text('Study later'));
+      await tester.tap(find.text(t('Study later', '학습할 간판')));
       await tester.pumpAndSettle();
     }
     // Six signs, under the daily goal of 20: no mission screen on the way.
-    for (var i = 0; i < 30 && find.text('Session complete').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 30 && find.text(t('Session complete', '학습 완료')).evaluate().isEmpty; i++) {
       now = now.add(const Duration(seconds: 5));
-      await tester.tap(find.text('I know it'));
+      await tester.tap(find.text(t('I know it', '아는 간판')));
       await tester.pumpAndSettle();
       final dialog = find.byType(Dialog);
       if (dialog.evaluate().isNotEmpty) {
-        await tester.tap(find.descendant(of: dialog, matching: find.text('Keep going')));
+        await tester.tap(find.descendant(of: dialog, matching: find.text(t('Keep going', '계속하기'))));
         await tester.pumpAndSettle();
       }
     }
@@ -65,6 +68,20 @@ void main() {
     await tester.tap(rows.first);
     await tester.pumpAndSettle();
     expect(find.byType(CardDetailPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('on a phone the counts keep their whole labels', (tester) async {
+    // An iPhone's width in Korean: "알았어요" and "복습할 카드" whole, not "알았어…".
+    await finish(tester, later: 1, size: const Size(375, 1600), korean: true);
+    expect(find.text('학습 완료'), findsOneWidget);
+    for (final key in ['result-known', 'result-review']) {
+      final texts = find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(RichText));
+      expect(texts, findsWidgets);
+      for (final p in tester.renderObjectList<RenderParagraph>(texts)) {
+        expect(p.didExceedMaxLines, isFalse, reason: '"${p.text.toPlainText()}" is cut short in $key');
+      }
+    }
     expect(tester.takeException(), isNull);
   });
 
