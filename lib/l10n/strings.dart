@@ -142,6 +142,7 @@ const strings = <String, List<String>>{
   'See all': ['すべて見る', '查看全部', 'Xem tất cả', '전체 보기'],
   'Show less': ['閉じる', '收起', 'Thu gọn', '접기'],
   'Show categories': ['開く', '展开', 'Mở rộng', '펼치기'],
+  'All categories': ['すべてのカテゴリ', '全部类别', 'Tất cả danh mục', '전체 카테고리'],
   '{n} sign / goal {total}': ['看板 {n}枚 / 目標 {total}枚', '招牌 {n} 个 / 目标 {total} 个', '{n} biển / mục tiêu {total}', '간판 {n}개 / 목표 {total}개'],
   '{n} signs / goal {total}': ['看板 {n}枚 / 目標 {total}枚', '招牌 {n} 个 / 目标 {total} 个', '{n} biển / mục tiêu {total}', '간판 {n}개 / 목표 {total}개'],
   'Add your own cards from signs you photograph.': ['自分で撮った看板でカードを追加しよう。', '用你拍的招牌添加卡片吧。', 'Thêm thẻ từ biển hiệu bạn tự chụp.', '직접 찍은 간판으로 카드를 추가해보세요.'],
