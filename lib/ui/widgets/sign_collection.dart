@@ -192,9 +192,23 @@ class SignCollection extends ConsumerStatefulWidget {
   ConsumerState<SignCollection> createState() => _SignCollectionState();
 }
 
+/// How much of the category list shows: the first few ("See all" shows the
+/// rest), all of them ("Show less" folds them away), or none ("Show
+/// categories" brings them all back).
+enum _CategoryView { first, all, folded }
+
 class _SignCollectionState extends ConsumerState<SignCollection> {
   static const _shown = 6;
-  bool _all = false;
+
+  /// The one value the list and its button follow. Kept while the study
+  /// tab stays open, as the other tabs keep theirs.
+  _CategoryView _view = _CategoryView.first;
+
+  _CategoryView get _next => switch (_view) {
+        _CategoryView.first => _CategoryView.all,
+        _CategoryView.all => _CategoryView.folded,
+        _CategoryView.folded => _CategoryView.all,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +216,20 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
     final theme = Theme.of(context);
     final c = ref.watch(collectionProvider);
     final decks = widget.decks;
-    final visible = _all ? decks : decks.take(_shown);
+    final visible = switch (_view) {
+      _CategoryView.first => decks.take(_shown),
+      _CategoryView.all => decks,
+      _CategoryView.folded => const <Deck>[],
+    };
+    // With few categories there is nothing more to see: the button only folds.
+    final few = decks.length <= _shown;
+    final view = few && _view == _CategoryView.first ? _CategoryView.all : _view;
+    final (label, arrow) = switch (view) {
+      _CategoryView.first => (context.t('See all'), Icons.chevron_right),
+      _CategoryView.all => (context.t('Show less'), Icons.expand_less),
+      _CategoryView.folded => (context.t('Show categories'), Icons.expand_more),
+    };
+    final still = MediaQuery.disableAnimationsOf(context);
     final narrow = MediaQuery.sizeOf(context).width < 380;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -230,26 +257,54 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
           Expanded(
               child: Text(context.t('Categories'),
                   style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: p.text, letterSpacing: -.5))),
-          if (decks.length > _shown)
-            TextButton(
-              key: const ValueKey('collection-all'),
-              style: TextButton.styleFrom(foregroundColor: p.text.withValues(alpha: .78)),
-              onPressed: () => setState(() => _all = !_all),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(_all ? context.t('Show less') : context.t('See all'),
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: p.text.withValues(alpha: .78))),
-                const SizedBox(width: 2),
-                Icon(_all ? Icons.expand_less : Icons.chevron_right, size: 22, color: p.text),
-              ]),
-            ),
+          TextButton(
+            key: const ValueKey('collection-all'),
+            style: TextButton.styleFrom(foregroundColor: p.text.withValues(alpha: .78)),
+            onPressed: () => setState(() => _view = few && view == _CategoryView.all ? _CategoryView.folded : _next),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(label, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: p.text.withValues(alpha: .78))),
+              const SizedBox(width: 2),
+              Icon(arrow, size: 22, color: p.text),
+            ]),
+          ),
         ]),
-        const SizedBox(height: 12),
-        for (final d in visible)
-          Padding(padding: const EdgeInsets.only(bottom: 16), child: _CategoryCard(deck: d, collected: c.perDeck[d.id] ?? 0, p: p)),
-        _MySignsCard(p: p),
+        // The cards grow and shrink to their height, clipped, so nothing
+        // below is covered while they move.
+        // With reduced motion they simply appear and go.
+        ClipRect(
+          child: _Resize(
+            still: still,
+            child: view == _CategoryView.folded
+                ? const SizedBox(key: ValueKey('categories-folded'), width: double.infinity)
+                : Padding(
+                    key: const ValueKey('categories-list'),
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      for (final d in visible)
+                        Padding(
+                            padding: const EdgeInsets.only(bottom: 16), child: _CategoryCard(deck: d, collected: c.perDeck[d.id] ?? 0, p: p)),
+                      _MySignsCard(p: p),
+                    ]),
+                  ),
+          ),
+        ),
       ],
     );
   }
+}
+
+/// [child] growing and shrinking to its height, from the top; at once when
+/// [still] (a zero-length AnimatedSize trips over its own layout).
+class _Resize extends StatelessWidget {
+  const _Resize({required this.still, required this.child});
+
+  final bool still;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => still
+      ? child
+      : AnimatedSize(duration: const Duration(milliseconds: 280), curve: Curves.easeInOut, alignment: Alignment.topCenter, child: child);
 }
 
 /// The totals on a softly lit card: the photo stack and the signs collected
