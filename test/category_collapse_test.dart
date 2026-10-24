@@ -44,7 +44,7 @@ void main() {
       // 1. At first every category shows, with Show less.
       expect(cards(), 9);
       expect(summary, findsNothing);
-      expect(find.descendant(of: button, matching: find.text('Show less')), findsOneWidget);
+      expect(find.byTooltip('Show less'), findsOneWidget);
       expect(find.descendant(of: button, matching: find.byIcon(Icons.expand_less)), findsOneWidget);
 
       for (var round = 0; round < 3; round++) {
@@ -53,7 +53,7 @@ void main() {
         expect(cards(), 0);
         expect(find.text('My Signs'), findsNothing);
         expect(summary, findsOneWidget);
-        expect(find.descendant(of: button, matching: find.text('Show categories')), findsOneWidget);
+        expect(find.byTooltip('Show categories'), findsOneWidget);
         expect(find.descendant(of: button, matching: find.byIcon(Icons.expand_more)), findsOneWidget);
         // 5. Its totals are the real ones: 2 of 9 signs, 22%.
         expect(find.descendant(of: summary, matching: find.text('All categories')), findsOneWidget);

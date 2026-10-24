@@ -234,21 +234,32 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
               child: Text(context.t('Categories'),
                   style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: p.text, letterSpacing: -.5))),
           TextButton(
-            key: const ValueKey('collection-all'),
-            style: TextButton.styleFrom(foregroundColor: p.text.withValues(alpha: .78)),
-            onPressed: () => setState(() => _folded = !_folded),
+            key: const ValueKey('collection-overview'),
+            style: TextButton.styleFrom(foregroundColor: p.text, padding: const EdgeInsets.symmetric(horizontal: 8)),
+            onPressed: () => showCategoryProgress(context),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(label, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: p.text.withValues(alpha: .78))),
+              Text(context.t('See all'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: p.text)),
               const SizedBox(width: 2),
-              Icon(arrow, size: 22, color: p.text),
+              Icon(Icons.chevron_right_rounded, size: 24, color: p.text),
             ]),
+          ),
+          // Fold the cards into one summary card, and back.
+          IconButton(
+            key: const ValueKey('collection-all'),
+            tooltip: label,
+            style: IconButton.styleFrom(
+              backgroundColor: p.text.withValues(alpha: .06),
+              side: BorderSide(color: p.text.withValues(alpha: .14)),
+            ),
+            icon: Icon(arrow, size: 22, color: p.text),
+            onPressed: () => setState(() => _folded = !_folded),
           ),
         ]),
         // The cards, or the summary in their place, cross-fading while the
         // height follows, clipped so nothing below is covered as it moves.
         // With reduced motion they simply swap.
         Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: 14),
           child: ClipRect(
             child: _Resize(
               still: still,
@@ -987,13 +998,13 @@ class _TileState extends State<_Tile> {
           decoration: BoxDecoration(
             borderRadius: radius,
             boxShadow: [
-              BoxShadow(color: edge.withValues(alpha: lit ? .4 : (p.dark ? .2 : .14)), blurRadius: lit ? 24 : 16),
+              BoxShadow(color: edge.withValues(alpha: lit ? .55 : (p.dark ? .32 : .18)), blurRadius: lit ? 26 : 18),
               BoxShadow(color: Color(p.dark ? 0x40000000 : 0x14000000), blurRadius: lit ? 24 : 18, offset: Offset(0, lit ? 12 : 8)),
             ],
           ),
           foregroundDecoration: BoxDecoration(
             borderRadius: radius,
-            border: Border.all(color: edge.withValues(alpha: lit ? 1 : .75), width: 1.6),
+            border: Border.all(color: edge.withValues(alpha: lit ? 1 : .9), width: 2),
           ),
           child: Material(
             color: ground,
@@ -1006,7 +1017,12 @@ class _TileState extends State<_Tile> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [edge.withValues(alpha: lit ? .12 : .07), edge.withValues(alpha: 0)],
+                  stops: const [0, .55, 1],
+                  colors: [
+                    edge.withValues(alpha: p.dark ? (lit ? .22 : .16) : (lit ? .12 : .08)),
+                    edge.withValues(alpha: p.dark ? .05 : .02),
+                    Colors.black.withValues(alpha: p.dark ? .25 : 0),
+                  ],
                 ),
               ),
               child: InkWell(
@@ -1017,9 +1033,14 @@ class _TileState extends State<_Tile> {
                 child: LayoutBuilder(builder: (context, box) {
                   // Small phones: a smaller icon and photo, so the counts keep their room.
                   final small = box.maxWidth < 330;
+                  // The icon: large on a wide card, smaller on a phone so the words keep room.
+                  final icon = small ? 50.0 : (box.maxWidth < 480 ? 58.0 : 72.0);
                   // A phone-width card gives the photo less, so the counts stay whole.
-                  final photoWidth = box.maxWidth * (box.maxWidth < 420 ? .3 : .38);
+                  // Whole pixels: a fractional edge shows as a faint line on the web.
+                  final photoWidth = (box.maxWidth * (box.maxWidth < 420 ? .3 : .4)).roundToDouble();
                   return Stack(children: [
+                    // Faint light lines sweeping across the card's middle.
+                    Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _CardLight(edge, dark: p.dark)))),
                     if (photo != null) ...[
                       Positioned(
                         top: 0,
@@ -1029,45 +1050,40 @@ class _TileState extends State<_Tile> {
                         // A little darker in dark mode, so the photo stays behind the
                         // text: a shade over it, not a colour filter, which in the web
                         // build tinted the whole list behind the cards too.
-                        child: Stack(fit: StackFit.expand, children: [
-                          PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 400),
-                          if (p.dark) const ColoredBox(color: Color(0x1F000000)),
-                        ]),
-                      ),
-                      // The photo fades into the card towards the text.
-                      Positioned(
-                        top: 0,
-                        bottom: 0,
-                        right: 0,
-                        width: photoWidth,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [ground, ground.withValues(alpha: .6), ground.withValues(alpha: 0)],
-                              stops: const [0, .22, .5],
-                            ),
-                          ),
+                        // The photo itself fades out towards the text, so the
+                        // card's own tinted glass shows through with no seam.
+                        child: ShaderMask(
+                          blendMode: BlendMode.dstIn,
+                          shaderCallback: (bounds) => const LinearGradient(
+                            colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0x99FFFFFF), Color(0xFFFFFFFF)],
+                            stops: [0, .08, .3, .58],
+                          ).createShader(bounds),
+                          child: Stack(fit: StackFit.expand, children: [
+                            PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 500),
+                            if (p.dark) const ColoredBox(color: Color(0x1F000000)),
+                          ]),
                         ),
                       ),
                     ],
                     Padding(
-                      padding: EdgeInsets.fromLTRB(small ? 14 : 18, 18, 12, 18),
+                      padding: EdgeInsets.fromLTRB(small ? 14 : 20, 16, 12, 16),
                       child: Row(children: [
                         Container(
-                          width: small ? 52 : 64,
-                          height: small ? 52 : 64,
+                          width: icon,
+                          height: icon,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [color.withValues(alpha: p.dark ? .26 : .18), color.withValues(alpha: p.dark ? .12 : .08)],
+                              colors: [color.withValues(alpha: p.dark ? .3 : .2), color.withValues(alpha: p.dark ? .12 : .08)],
                             ),
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: color.withValues(alpha: .4)),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: color.withValues(alpha: .55), width: 1.4),
+                            boxShadow: [BoxShadow(color: color.withValues(alpha: .25), blurRadius: 12)],
                           ),
-                          child: Icon(widget.icon, color: color, size: small ? 28 : 34),
+                          child: Icon(widget.icon, color: color, size: icon * .53),
                         ),
-                        SizedBox(width: small ? 12 : 16),
+                        SizedBox(width: small ? 12 : 18),
                         Expanded(child: widget.body),
                         // Keep the text and the percentage on the plain part of the
                         // card: up to the photo, which the arrow sits on.
@@ -1100,6 +1116,40 @@ class _TileState extends State<_Tile> {
       ),
     );
   }
+}
+
+/// A few faint lines of [color] sweeping down across a card, like light on
+/// glass.
+class _CardLight extends CustomPainter {
+  _CardLight(this.color, {required this.dark});
+
+  final Color color;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    for (var i = 0; i < 3; i++) {
+      final dx = i * w * .035;
+      final path = Path()
+        ..moveTo(w * .32 + dx, -2)
+        ..cubicTo(w * .46 + dx, h * .08, w * .52 + dx, h * .5, w * .7 + dx, h * .62);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..shader = LinearGradient(colors: [
+            color.withValues(alpha: 0),
+            color.withValues(alpha: (dark ? .28 : .16) - i * .07),
+            color.withValues(alpha: 0),
+          ]).createShader(Rect.fromLTWH(w * .3, 0, w * .45, h)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CardLight old) => old.color != color || old.dark != dark;
 }
 
 /// A dashed square with a camera and a plus: add a photo of a sign.
