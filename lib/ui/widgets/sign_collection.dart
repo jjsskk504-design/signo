@@ -165,6 +165,15 @@ const categoryLook = <String, (IconData, Color, String)>{
   'travel': (Icons.luggage, Color(0xFF59C3F5), 'trv-hotel'),
 };
 
+/// The colour round each category's card: neon green, gold, blue and
+/// coral for the first four, the category's own colour for the others.
+const categoryEdge = <String, Color>{
+  'spots': Color(0xFF7CF25A),
+  'food': Color(0xFFF2C94C),
+  'menu': Color(0xFF5B9CF6),
+  'transit': Color(0xFFF2615B),
+};
+
 void _openScan(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanPage()));
 
 /// "My sign collection" (home): the totals, then one card per category and
@@ -211,26 +220,27 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
         _Summary(collection: c, decks: decks, p: p),
         const SizedBox(height: 26),
         Row(children: [
-          Icon(Icons.grid_view_rounded, color: p.accent, size: 24),
-          const SizedBox(width: 10),
+          Icon(Icons.grid_view_rounded, color: p.accent, size: 30),
+          const SizedBox(width: 12),
           Expanded(
-              child:
-                  Text(context.t('Categories'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: p.text))),
+              child: Text(context.t('Categories'),
+                  style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: p.text, letterSpacing: -.5))),
           if (decks.length > _shown)
             TextButton(
               key: const ValueKey('collection-all'),
-              style: TextButton.styleFrom(foregroundColor: p.muted),
+              style: TextButton.styleFrom(foregroundColor: p.text.withValues(alpha: .78)),
               onPressed: () => setState(() => _all = !_all),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(_all ? context.t('Show less') : context.t('See all')),
+                Text(_all ? context.t('Show less') : context.t('See all'),
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: p.text.withValues(alpha: .78))),
                 const SizedBox(width: 2),
-                Icon(_all ? Icons.expand_less : Icons.chevron_right, size: 20),
+                Icon(_all ? Icons.expand_less : Icons.chevron_right, size: 22, color: p.text),
               ]),
             ),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         for (final d in visible)
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: _CategoryCard(deck: d, collected: c.perDeck[d.id] ?? 0, p: p)),
+          Padding(padding: const EdgeInsets.only(bottom: 16), child: _CategoryCard(deck: d, collected: c.perDeck[d.id] ?? 0, p: p)),
         _MySignsCard(p: p),
       ],
     );
@@ -398,16 +408,18 @@ class _LimeBar extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(color: p.track, borderRadius: BorderRadius.circular(99)),
       alignment: Alignment.centerLeft,
-      child: FractionallySizedBox(
-        widthFactor: value.clamp(0.0, 1.0),
-        heightFactor: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: p.dark ? [AppTheme.limeDeep, AppTheme.lime] : [p.accent, p.accent]),
-            borderRadius: BorderRadius.circular(99),
-          ),
-        ),
-      ),
+      child: value <= 0
+          ? null
+          : FractionallySizedBox(
+              widthFactor: value.clamp(0.0, 1.0),
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: p.dark ? [AppTheme.limeDeep, AppTheme.lime] : [p.accent, p.accent]),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -610,31 +622,29 @@ class _CategoryCard extends ConsumerWidget {
     final total = deck.cards.length;
     final share = total == 0 ? 0.0 : collected / total;
     return _Tile(
+      key: ValueKey('category-card-${deck.id}'),
       p: p,
       photo: photo,
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DeckPage(deckId: deck.id))),
       icon: look?.$1 ?? Icons.style,
       color: look?.$2 ?? p.accent,
+      edge: categoryEdge[deck.id] ?? look?.$2 ?? p.accent,
       body: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(localized(deck.title, lang),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: p.text)),
+            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: p.text, letterSpacing: -.3)),
         const SizedBox(height: 2),
         Text(context.tn(collected, '{n} sign / goal {total}', '{n} signs / goal {total}', {'total': total}),
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: p.muted, fontSize: 13)),
-        const SizedBox(height: 8),
-        Row(children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(99),
-              child: LinearProgressIndicator(value: share, minHeight: 6, color: p.accent, backgroundColor: p.track),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Text('${(share * 100).round()}%', style: theme.textTheme.labelLarge?.copyWith(color: p.accent, fontWeight: FontWeight.w800)),
-        ]),
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
         const SizedBox(height: 10),
+        Row(children: [
+          Expanded(child: _LimeBar(value: share, p: p)),
+          const SizedBox(width: 12),
+          Text('${(share * 100).round()}%',
+              style: theme.textTheme.titleMedium?.copyWith(color: p.accent, fontWeight: FontWeight.w900, fontFeatures: const [FontFeature.tabularFigures()])),
+        ]),
+        const SizedBox(height: 12),
         _WordChips(words: [for (final c in deck.cards) c.textKo], p: p),
       ]),
     );
@@ -649,7 +659,7 @@ class _WordChips extends StatelessWidget {
   final List<String> words;
   final CollectionPalette p;
 
-  static const _gap = 6.0, _pad = 10.0;
+  static const _gap = 8.0, _pad = 12.0;
 
   @override
   Widget build(BuildContext context) {
@@ -664,11 +674,11 @@ class _WordChips extends StatelessWidget {
     }
 
     Widget pill(String s) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: _pad, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: _pad, vertical: 6),
           decoration: BoxDecoration(
-            color: p.text.withValues(alpha: .06),
+            color: p.dark ? Colors.black.withValues(alpha: .28) : p.text.withValues(alpha: .05),
             borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: p.text.withValues(alpha: .08)),
+            border: Border.all(color: p.text.withValues(alpha: .12)),
           ),
           child: Text(s, maxLines: 1, softWrap: false, style: style),
         );
@@ -716,6 +726,7 @@ class _MySignsCard extends ConsumerWidget {
           : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DeckPage(deckId: MySignsRepository.deckId))),
       icon: Icons.photo_camera,
       color: p.muted,
+      edge: p.accent.withValues(alpha: .5),
       trailing: _AddBox(p: p, onTap: () => _openScan(context)),
       body: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(localized(deck.title, lang), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: p.text)),
@@ -731,15 +742,21 @@ class _MySignsCard extends ConsumerWidget {
   }
 }
 
-/// The shared layout of a category row.
-class _Tile extends StatelessWidget {
+/// The shared layout of a category row: dark glass edged in [edge] with a
+/// soft glow of it, the icon and [body] at the left, the category's photo
+/// filling the right side and fading into the card, a round arrow on it.
+/// The whole card opens it; under the mouse (or keyboard focus) its edge
+/// brightens and it lifts a little, and pressed it sinks a little.
+class _Tile extends StatefulWidget {
   const _Tile(
-      {required this.p,
+      {super.key,
+      required this.p,
       required this.photo,
       required this.onTap,
       required this.icon,
       required this.color,
       required this.body,
+      required this.edge,
       this.trailing});
 
   final CollectionPalette p;
@@ -747,86 +764,159 @@ class _Tile extends StatelessWidget {
   final VoidCallback onTap;
   final IconData icon;
   final Color color;
+  final Color edge;
   final Widget body;
   final Widget? trailing;
 
   @override
+  State<_Tile> createState() => _TileState();
+}
+
+class _TileState extends State<_Tile> {
+  bool _hover = false;
+  bool _focus = false;
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    final photo = this.photo;
-    return Material(
-      color: p.card,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.border)),
-      child: InkWell(
-        onTap: onTap,
-        child: LayoutBuilder(builder: (context, box) {
-          // Small phones: a smaller icon and photo, so the counts keep their room.
-          final small = box.maxWidth < 330;
-          // A phone-width card gives the photo less, so the counts stay whole.
-          final photoWidth = box.maxWidth * (box.maxWidth < 420 ? .29 : .38);
-          return Stack(children: [
-            if (photo != null) ...[
-              Positioned(
-                top: 0,
-                bottom: 0,
-                right: 0,
-                width: photoWidth,
-                // A little darker in dark mode, so the photo stays behind the
-                // text: a shade over it, not a colour filter, which in the web
-                // build tinted the whole list behind the cards too.
-                child: Stack(fit: StackFit.expand, children: [
-                  PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 400),
-                  if (p.dark) const ColoredBox(color: Color(0x1F000000)),
-                ]),
-              ),
-              // The photo fades into the card towards the text.
-              Positioned(
-                top: 0,
-                bottom: 0,
-                right: 0,
-                width: photoWidth,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [p.card, p.card.withValues(alpha: .6), p.card.withValues(alpha: 0)],
-                      stops: const [0, .22, .5],
-                    ),
-                  ),
-                ),
-              ),
+    final p = widget.p;
+    final photo = widget.photo;
+    final edge = widget.edge;
+    final color = widget.color;
+    final trailing = widget.trailing;
+    final lit = _hover || _focus || _pressed;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final motion = still ? Duration.zero : const Duration(milliseconds: 240);
+    final radius = BorderRadius.circular(24);
+    final ground = p.dark ? const Color(0xFF0D1410) : p.card;
+    final lift = still ? 0.0 : (_pressed ? -1.0 : (lit ? -4.0 : 0.0));
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: TweenAnimationBuilder<double>(
+      tween: Tween(end: lift),
+      duration: motion,
+      curve: Curves.easeOut,
+      builder: (context, dy, child) => Transform.translate(offset: Offset(0, dy), child: child),
+      child: AnimatedScale(
+        scale: still || !_pressed ? 1 : .985,
+        duration: still ? Duration.zero : const Duration(milliseconds: 120),
+        child: AnimatedContainer(
+          duration: motion,
+          curve: Curves.easeOut,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: [
+              BoxShadow(color: edge.withValues(alpha: lit ? .4 : (p.dark ? .2 : .14)), blurRadius: lit ? 24 : 16),
+              BoxShadow(color: Color(p.dark ? 0x40000000 : 0x14000000), blurRadius: lit ? 24 : 18, offset: Offset(0, lit ? 12 : 8)),
             ],
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
-              child: Row(children: [
-                Container(
-                  width: small ? 48 : 58,
-                  height: small ? 48 : 58,
-                  decoration: BoxDecoration(color: color.withValues(alpha: p.dark ? .18 : .13), borderRadius: BorderRadius.circular(16)),
-                  child: Icon(icon, color: color, size: small ? 26 : 30),
+          ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(color: edge.withValues(alpha: lit ? 1 : .75), width: 1.6),
+          ),
+          child: Material(
+            color: ground,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(borderRadius: radius),
+            child: Ink(
+              decoration: BoxDecoration(
+                // A faint wash of the edge colour from the top left; a touch
+                // stronger when lit.
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [edge.withValues(alpha: lit ? .12 : .07), edge.withValues(alpha: 0)],
                 ),
-                SizedBox(width: small ? 12 : 14),
-                Expanded(child: body),
-                // Keep the text and the percentage on the plain part of the
-                // card: up to the photo, which the chevron sits on.
-                SizedBox(width: trailing == null ? math.max(12.0, photoWidth - 38) : 12),
-                if (trailing != null) trailing!,
-                const SizedBox(width: 4),
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: photo == null
-                      ? null
-                      : BoxDecoration(
-                          color: const Color(0x8C000000),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white.withValues(alpha: .18)),
+              ),
+              child: InkWell(
+                onTap: widget.onTap,
+                onFocusChange: (on) => setState(() => _focus = on),
+                onHighlightChanged: (on) => setState(() => _pressed = on),
+                mouseCursor: SystemMouseCursors.click,
+                child: LayoutBuilder(builder: (context, box) {
+                  // Small phones: a smaller icon and photo, so the counts keep their room.
+                  final small = box.maxWidth < 330;
+                  // A phone-width card gives the photo less, so the counts stay whole.
+                  final photoWidth = box.maxWidth * (box.maxWidth < 420 ? .3 : .38);
+                  return Stack(children: [
+                    if (photo != null) ...[
+                      Positioned(
+                        top: 0,
+                        bottom: 0,
+                        right: 0,
+                        width: photoWidth,
+                        // A little darker in dark mode, so the photo stays behind the
+                        // text: a shade over it, not a colour filter, which in the web
+                        // build tinted the whole list behind the cards too.
+                        child: Stack(fit: StackFit.expand, children: [
+                          PhotoImage(photo, fit: BoxFit.cover, cacheWidth: 400),
+                          if (p.dark) const ColoredBox(color: Color(0x1F000000)),
+                        ]),
+                      ),
+                      // The photo fades into the card towards the text.
+                      Positioned(
+                        top: 0,
+                        bottom: 0,
+                        right: 0,
+                        width: photoWidth,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [ground, ground.withValues(alpha: .6), ground.withValues(alpha: 0)],
+                              stops: const [0, .22, .5],
+                            ),
+                          ),
                         ),
-                  child: Icon(Icons.chevron_right_rounded, size: 24, color: photo == null ? p.muted : Colors.white),
-                ),
-              ]),
+                      ),
+                    ],
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(small ? 14 : 18, 18, 12, 18),
+                      child: Row(children: [
+                        Container(
+                          width: small ? 52 : 64,
+                          height: small ? 52 : 64,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [color.withValues(alpha: p.dark ? .26 : .18), color.withValues(alpha: p.dark ? .12 : .08)],
+                            ),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: color.withValues(alpha: .4)),
+                          ),
+                          child: Icon(widget.icon, color: color, size: small ? 28 : 34),
+                        ),
+                        SizedBox(width: small ? 12 : 16),
+                        Expanded(child: widget.body),
+                        // Keep the text and the percentage on the plain part of the
+                        // card: up to the photo, which the arrow sits on.
+                        SizedBox(width: trailing == null ? math.max(12.0, photoWidth - 46) : 12),
+                        if (trailing != null) trailing,
+                        const SizedBox(width: 4),
+                        // The arrow: a button of its own doing what the card does,
+                        // so a tap on it opens the category once.
+                        Material(
+                          color: photo == null ? Colors.transparent : const Color(0x99000000),
+                          shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: photo == null ? 0 : .5), width: 1.4)),
+                          child: InkResponse(
+                            onTap: widget.onTap,
+                            radius: 24,
+                            child: SizedBox.square(
+                              dimension: small ? 40 : 46,
+                              child: Icon(Icons.chevron_right_rounded, size: 28, color: photo == null ? p.muted : Colors.white),
+                            ),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ]);
+                }),
+              ),
             ),
-          ]);
-        }),
+          ),
+        ),
+      ),
       ),
     );
   }
