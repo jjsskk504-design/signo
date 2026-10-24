@@ -3,15 +3,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/strings.dart';
+import '../../models/deck.dart';
 import '../../models/settings.dart';
 import '../../models/sign_card.dart';
 import '../../state/providers.dart';
 import '../../state/session_controller.dart';
 import 'session_screen.dart';
+import '../widgets/sign_collection.dart' show categoryEdge, categoryLook;
 import 'settings_sheet.dart' show SheetCard, SheetHead, SheetIconTile, SheetSegments;
 
-/// Today's study before it starts: the signs it will go through (each can
-/// be left out), today's goal of signs and the goal time, then 학습 시작.
+/// Today's study before it starts: today's goal of signs, the goal time and
+/// the category to study (all of them, or one), then 학습 시작. The signs
+/// themselves are picked for the learner and only shown.
 /// [cards] limits the signs to choose from (a difficulty's focused study);
 /// every sign when null.
 Future<void> showStudyPlanSheet(BuildContext context, {List<SignCard>? cards, String? title}) =>
@@ -24,9 +27,10 @@ Future<void> showStudyPlanSheet(BuildContext context, {List<SignCard>? cards, St
 
 /// The signs a session started now would go through, [size] of them:
 /// today's (due reviews first, then new signs, the newest photographed
-/// first), or more new ones once today's are done.
-List<SignCard> planFor(WidgetRef ref, {List<SignCard>? cards, required int size}) {
-  final List<SignCard> from = cards ?? ref.read(allCardsProvider);
+/// first), or more new ones once today's are done; only those of [deckId]
+/// when given.
+List<SignCard> planFor(WidgetRef ref, {List<SignCard>? cards, required int size, String? deckId}) {
+  final List<SignCard> from = [for (final c in cards ?? ref.read(allCardsProvider)) if (deckId == null || c.deckId == deckId) c];
   final settings = ref.read(settingsProvider).copyWith(sessionSize: size);
   final progress = ref.read(progressProvider);
   final now = ref.read(clockProvider)();
@@ -48,19 +52,36 @@ class StudyPlanSheet extends ConsumerStatefulWidget {
 }
 
 class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
-  /// Signs left out of today's plan by the learner.
-  final _skipped = <String>{};
+  /// The category chosen; null for all of them.
+  String? _deck;
   late List<SignCard> _plan;
 
   @override
   void initState() {
     super.initState();
-    _plan = planFor(ref, cards: widget.cards, size: ref.read(settingsProvider).sessionSize);
+    _plan = _planned();
   }
+
+  List<SignCard> _planned() => planFor(ref, cards: widget.cards, size: ref.read(settingsProvider).sessionSize, deckId: _deck);
 
   void _setGoal(int n) {
     ref.read(settingsProvider.notifier).update((s) => s.copyWith(sessionSize: n));
-    setState(() => _plan = planFor(ref, cards: widget.cards, size: n));
+    setState(() => _plan = _planned());
+  }
+
+  void _setDeck(String? id) => setState(() {
+        _deck = id;
+        _plan = _planned();
+      });
+
+  /// The categories with signs to offer: the app's, then the learner's own.
+  List<Deck> _decks() {
+    final List<SignCard> from = widget.cards ?? ref.read(allCardsProvider);
+    final ids = {for (final c in from) c.deckId};
+    return [
+      for (final d in [...?ref.read(decksProvider).valueOrNull, ref.read(myDeckProvider)])
+        if (ids.contains(d.id)) d,
+    ];
   }
 
   Future<int?> _askNumber({required String title, required String unit, required int initial, required int max}) {
@@ -94,7 +115,7 @@ class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
   }
 
   void _start() {
-    final picked = [for (final c in _plan) if (!_skipped.contains(c.id)) c];
+    final picked = _plan;
     final minutes = ref.read(settingsProvider).goalMinutes;
     final navigator = Navigator.of(context);
     if (!ref.read(sessionProvider.notifier).startWith(picked, goal: minutes > 0 ? Duration(minutes: minutes) : null)) return;
@@ -110,7 +131,7 @@ class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
     final scheme = theme.colorScheme;
     final dark = scheme.brightness == Brightness.dark;
     final lang = s.uiLanguage;
-    final picked = _plan.where((c) => !_skipped.contains(c.id)).length;
+    final picked = _plan.length;
     const custom = -1;
     final goalCustom = !AppSettings.sessionSizes.contains(s.sessionSize);
     final timeCustom = !AppSettings.goalTimes.contains(s.goalMinutes);
@@ -147,7 +168,7 @@ class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(widget.title ?? context.t("Today's study"),
                         style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
-                    Text(context.t('Pick the signs, your goal and a goal time.'),
+                    Text(context.t('Set your goal, a goal time and a category.'),
                         style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                   ]),
                 ),
@@ -210,25 +231,60 @@ class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
               SheetCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   SheetHead(
-                    icon: Icons.style_rounded,
-                    title: context.t('Signs to study ({n})', {'n': picked}),
-                    subtitle: context.t('Signs you have not studied, those you marked to study again and your newest photos come first. Tap one to leave it out.'),
+                    icon: Icons.grid_view_rounded,
+                    title: context.t('Category to study'),
+                    subtitle: context.t('Pick one, and its signs are chosen for you: those not studied yet and those to study again first.'),
                   ),
                   const SizedBox(height: 12),
-                  if (_plan.isEmpty)
-                    Text(context.t('Nothing to study right now.'), style: theme.textTheme.bodyMedium)
-                  else
-                    Wrap(spacing: 8, runSpacing: 8, children: [
-                      for (final c in _plan)
-                        FilterChip(
-                          key: ValueKey('plan-sign-${c.id}'),
-                          selected: !_skipped.contains(c.id),
-                          showCheckmark: true,
-                          label: Text(c.textKo),
-                          tooltip: localized(c.meaning, lang),
-                          onSelected: (on) => setState(() => on ? _skipped.remove(c.id) : _skipped.add(c.id)),
-                        ),
-                    ]),
+                  // One choice: all categories, or one of them.
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    ChoiceChip(
+                      key: const ValueKey('plan-category-all'),
+                      selected: _deck == null,
+                      avatar: Icon(Icons.apps_rounded, size: 18, color: _deck == null ? scheme.onPrimary : scheme.primary),
+                      label: Text(context.t('All categories')),
+                      showCheckmark: false,
+                      onSelected: (_) => _setDeck(null),
+                    ),
+                    for (final d in _decks())
+                      () {
+                        final color = categoryEdge[d.id] ?? categoryLook[d.id]?.$2 ?? scheme.primary;
+                        final on = _deck == d.id;
+                        return ChoiceChip(
+                          key: ValueKey('plan-category-${d.id}'),
+                          selected: on,
+                          avatar: Icon(categoryLook[d.id]?.$1 ?? Icons.photo_camera_rounded, size: 18, color: on ? scheme.onPrimary : color),
+                          label: Text(localized(d.title, lang)),
+                          showCheckmark: false,
+                          side: BorderSide(color: on ? Colors.transparent : color.withValues(alpha: .5)),
+                          onSelected: (_) => _setDeck(d.id),
+                        );
+                      }(),
+                  ]),
+                  const SizedBox(height: 14),
+                  // The signs it will go through, to see, not to pick.
+                  Container(
+                    key: const ValueKey('plan-signs'),
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                    decoration: BoxDecoration(
+                      color: scheme.onSurface.withValues(alpha: .04),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: scheme.onSurface.withValues(alpha: .08)),
+                    ),
+                    child: _plan.isEmpty
+                        ? Text(context.t('Nothing to study right now.'), style: theme.textTheme.bodyMedium)
+                        : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(context.t('Signs to study ({n})', {'n': picked}),
+                                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: scheme.primary)),
+                            const SizedBox(height: 4),
+                            Text(
+                              [for (final c in _plan) c.textKo].join(' · '),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
+                            ),
+                          ]),
+                  ),
                 ]),
               ),
               const SizedBox(height: 16),

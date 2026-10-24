@@ -554,7 +554,6 @@ const strings = <String, List<String>>{
   'Not reached ({left} left)': ['未達成（残り {left}）', '未达成（还差 {left}）', 'Chưa đạt (còn {left})', '미달성 ({left} 남음)'],
   'Not reached': ['未達成', '未达成', 'Chưa đạt', '미달성'],
   'OK': ['OK', '确定', 'OK', '확인'],
-  'Pick the signs, your goal and a goal time.': ['看板と目標、目標時間を選びましょう。', '选择招牌、目标和目标时间。', 'Chọn biển, mục tiêu và thời gian.', '학습할 간판과 목표, 목표 시간을 정하세요.'],
   'Reached the goal time': ['目標時間の達成', '是否达成目标时间', 'Đạt thời gian mục tiêu', '목표 시간 달성'],
   'Reached': ['達成', '已达成', 'Đã đạt', '달성'],
   'Seconds, last 7 days': ['秒・直近7日', '秒，最近 7 天', 'Giây, 7 ngày qua', '초, 최근 7일'],
@@ -566,7 +565,6 @@ const strings = <String, List<String>>{
   'Signs to study ({n})': ['学ぶ看板（{n}）', '要学习的招牌（{n}）', 'Biển sẽ học ({n})', '학습할 간판 ({n}개)'],
   'Signs today': ['今日の学習看板', '今天学习的招牌', 'Biển hôm nay', '오늘 학습한 간판'],
   'Signs': ['看板', '招牌', 'Biển', '간판 수'],
-  'Signs you have not studied, those you marked to study again and your newest photos come first. Tap one to leave it out.': ['まだ学んでいない看板、もう一度学ぶ看板、最近撮った看板が先です。タップで外せます。', '优先安排没学过的、标为待学习的和最近拍摄的招牌。点按可移除。', 'Biển chưa học, biển cần học lại và ảnh mới chụp được ưu tiên. Chạm để bỏ.', '아직 학습하지 않은 간판, 다시 학습할 간판, 최근 촬영한 간판이 먼저예요. 누르면 뺄 수 있어요.'],
   'Start studying': ['学習スタート', '开始学习', 'Bắt đầu học', '학습 시작'],
   'Study analysis': ['学習分析', '学习分析', 'Phân tích học tập', '학습 분석'],
   'Studied {time} of {goal}, {left} left': ['{goal}中{time}学習、残り{left}', '已学习 {time} / {goal}，还剩 {left}', 'Đã học {time} / {goal}, còn {left}', '{goal} 중 {time} 학습, {left} 남음'],
@@ -611,4 +609,8 @@ const strings = <String, List<String>>{
   'You studied again today!': ['今日もしっかり学習しました！', '今天也坚持学习了！', 'Hôm nay bạn lại học đều đặn!', '오늘도 꾸준히 학습했어요!'],
   'Next review starts {when}': ['次の復習は{when}に始まります', '下次复习将在{when}开始', 'Lần ôn tới bắt đầu {when}', '다음 복습 {when} 시작돼요'],
   'You can review them now': ['今すぐ復習できます', '现在就可以复习', 'Bạn có thể ôn ngay bây giờ', '지금 바로 복습할 수 있어요'],
+  // The study plan by category.
+  'Set your goal, a goal time and a category.': ['目標と目標時間、カテゴリを決めましょう。', '设定目标、目标时间和类别。', 'Đặt mục tiêu, thời gian và danh mục.', '목표와 목표 시간, 카테고리를 정하세요.'],
+  'Category to study': ['学ぶカテゴリ', '学习的类别', 'Danh mục để học', '학습할 카테고리'],
+  'Pick one, and its signs are chosen for you: those not studied yet and those to study again first.': ['選ぶとそのカテゴリの看板が自動で決まります。まだ学んでいない看板と、もう一度学ぶ看板が先です。', '选择后会自动挑选该类别的招牌，未学过的和需要再学的优先。', 'Chọn một danh mục, biển sẽ được chọn sẵn: biển chưa học và biển cần học lại trước.', '카테고리를 고르면 그 카테고리 간판이 자동으로 정해져요. 아직 학습하지 않은 간판과 다시 학습할 간판이 먼저예요.'],
 };

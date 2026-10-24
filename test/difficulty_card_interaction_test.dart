@@ -32,7 +32,7 @@ void main() {
       await tester.tapAt(tester.getRect(f).bottomLeft + const Offset(30, -12));
       await tester.pumpAndSettle();
       expect(find.text(title), findsOneWidget);
-      expect(find.byKey(ValueKey('plan-sign-$sign')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('plan-signs')), matching: find.textContaining('가$sign')), findsOneWidget);
     });
   }
 
