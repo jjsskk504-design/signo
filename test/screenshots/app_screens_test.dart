@@ -146,13 +146,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    // The last categories show after "See all".
-    final seeAll = find.byKey(const ValueKey('collection-all'));
-    await tester.scrollUntilVisible(seeAll, 200);
-    await tester.ensureVisible(seeAll);
-    await tester.pumpAndSettle();
-    await tester.tap(seeAll);
-    await tester.pumpAndSettle();
+    // Every category shows, the last ones further down.
     await tester.scrollUntilVisible(find.text('Health & Medical'), 200);
     await tester.ensureVisible(find.text('Health & Medical'));
     await tester.pumpAndSettle();

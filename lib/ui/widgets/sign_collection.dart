@@ -192,23 +192,11 @@ class SignCollection extends ConsumerStatefulWidget {
   ConsumerState<SignCollection> createState() => _SignCollectionState();
 }
 
-/// How much of the category list shows: the first few ("See all" shows the
-/// rest), all of them ("Show less" folds them away), or none ("Show
-/// categories" brings them all back).
-enum _CategoryView { first, all, folded }
-
 class _SignCollectionState extends ConsumerState<SignCollection> {
-  static const _shown = 6;
-
-  /// The one value the list and its button follow. Kept while the study
-  /// tab stays open, as the other tabs keep theirs.
-  _CategoryView _view = _CategoryView.first;
-
-  _CategoryView get _next => switch (_view) {
-        _CategoryView.first => _CategoryView.all,
-        _CategoryView.all => _CategoryView.folded,
-        _CategoryView.folded => _CategoryView.all,
-      };
+  /// The one value the categories follow: every category card, or folded
+  /// into one summary card in their place (never both, never neither).
+  /// Kept while the study tab stays open, as the other tabs keep theirs.
+  bool _folded = false;
 
   @override
   Widget build(BuildContext context) {
@@ -216,19 +204,7 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
     final theme = Theme.of(context);
     final c = ref.watch(collectionProvider);
     final decks = widget.decks;
-    final visible = switch (_view) {
-      _CategoryView.first => decks.take(_shown),
-      _CategoryView.all => decks,
-      _CategoryView.folded => const <Deck>[],
-    };
-    // With few categories there is nothing more to see: the button only folds.
-    final few = decks.length <= _shown;
-    final view = few && _view == _CategoryView.first ? _CategoryView.all : _view;
-    final (label, arrow) = switch (view) {
-      _CategoryView.first => (context.t('See all'), Icons.chevron_right),
-      _CategoryView.all => (context.t('Show less'), Icons.expand_less),
-      _CategoryView.folded => (context.t('Show categories'), Icons.expand_more),
-    };
+    final (label, arrow) = _folded ? (context.t('Show categories'), Icons.expand_more) : (context.t('Show less'), Icons.expand_less);
     final still = MediaQuery.disableAnimationsOf(context);
     final narrow = MediaQuery.sizeOf(context).width < 380;
     return Column(
@@ -260,7 +236,7 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
           TextButton(
             key: const ValueKey('collection-all'),
             style: TextButton.styleFrom(foregroundColor: p.text.withValues(alpha: .78)),
-            onPressed: () => setState(() => _view = few && view == _CategoryView.all ? _CategoryView.folded : _next),
+            onPressed: () => setState(() => _folded = !_folded),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(label, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: p.text.withValues(alpha: .78))),
               const SizedBox(width: 2),
@@ -268,27 +244,154 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
             ]),
           ),
         ]),
-        // The cards grow and shrink to their height, clipped, so nothing
-        // below is covered while they move.
-        // With reduced motion they simply appear and go.
-        ClipRect(
-          child: _Resize(
-            still: still,
-            child: view == _CategoryView.folded
-                ? const SizedBox(key: ValueKey('categories-folded'), width: double.infinity)
-                : Padding(
-                    key: const ValueKey('categories-list'),
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      for (final d in visible)
-                        Padding(
-                            padding: const EdgeInsets.only(bottom: 16), child: _CategoryCard(deck: d, collected: c.perDeck[d.id] ?? 0, p: p)),
-                      _MySignsCard(p: p),
-                    ]),
-                  ),
+        // The cards, or the summary in their place, cross-fading while the
+        // height follows, clipped so nothing below is covered as it moves.
+        // With reduced motion they simply swap.
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: ClipRect(
+            child: _Resize(
+              still: still,
+              child: AnimatedSwitcher(
+                duration: still ? Duration.zero : const Duration(milliseconds: 220),
+                // The old one fades out quickly, so the two barely overlap.
+                reverseDuration: still ? Duration.zero : const Duration(milliseconds: 90),
+                layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, if (current != null) current]),
+                child: _folded
+                    ? _CategoriesSummary(
+                        key: const ValueKey('categories-summary'),
+                        decks: decks,
+                        collection: c,
+                        p: p,
+                        onExpand: () => setState(() => _folded = false),
+                      )
+                    : Column(key: const ValueKey('categories-list'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        for (final d in decks)
+                          Padding(
+                              padding: const EdgeInsets.only(bottom: 16), child: _CategoryCard(deck: d, collected: c.perDeck[d.id] ?? 0, p: p)),
+                        _MySignsCard(p: p),
+                      ]),
+              ),
+            ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The categories folded into one card: their icons in their colours (the
+/// first four, then "+n"), all of them with the signs collected out of
+/// their signs, and the overall share with a lime bar. A tap unfolds them;
+/// the arrow opens the collection by category, as the summary above does.
+class _CategoriesSummary extends StatelessWidget {
+  const _CategoriesSummary({super.key, required this.decks, required this.collection, required this.p, required this.onExpand});
+
+  final List<Deck> decks;
+  final Collection collection;
+  final CollectionPalette p;
+  final VoidCallback onExpand;
+
+  static const _icons = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = collection;
+    final radius = BorderRadius.circular(24);
+    final shown = decks.take(_icons).toList();
+    final more = decks.length - shown.length;
+    final percent = '${(c.overall * 100).round()}%';
+    Widget chip(Widget child, {Color? color}) => Container(
+          width: 44,
+          height: 44,
+          margin: const EdgeInsets.only(right: 6),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: (color ?? p.text).withValues(alpha: p.dark ? .14 : .1),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: (color ?? p.text).withValues(alpha: .45)),
+          ),
+          child: child,
+        );
+    final icons = Row(mainAxisSize: MainAxisSize.min, children: [
+      for (final d in shown)
+        () {
+          final color = categoryEdge[d.id] ?? categoryLook[d.id]?.$2 ?? p.accent;
+          return chip(Icon(categoryLook[d.id]?.$1 ?? Icons.style, size: 22, color: color), color: color);
+        }(),
+      if (more > 0)
+        chip(Text('+$more', style: theme.textTheme.titleSmall?.copyWith(color: p.text, fontWeight: FontWeight.w800))),
+    ]);
+    final counts = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      Text(context.t('All categories'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: p.text)),
+      const SizedBox(height: 2),
+      Text(context.tn(c.officialCollected, '{n} sign / goal {total}', '{n} signs / goal {total}', {'total': c.officialTotal}),
+          maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
+    ]);
+    final share = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      Text(context.t('Collected overall'), style: theme.textTheme.titleSmall?.copyWith(color: p.text, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: _LimeBar(value: c.overall, p: p, height: 8)),
+        const SizedBox(width: 10),
+        Text(percent, style: theme.textTheme.titleMedium?.copyWith(color: p.accent, fontWeight: FontWeight.w900)),
+      ]),
+    ]);
+    final arrow = Material(
+      color: p.dark ? Colors.black.withValues(alpha: .3) : p.text.withValues(alpha: .05),
+      shape: CircleBorder(side: BorderSide(color: p.text.withValues(alpha: .25), width: 1.2)),
+      child: InkResponse(
+        key: const ValueKey('categories-summary-open'),
+        onTap: () => showCategoryProgress(context),
+        radius: 24,
+        child: SizedBox.square(dimension: 44, child: Icon(Icons.chevron_right_rounded, size: 26, color: p.text)),
+      ),
+    );
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [BoxShadow(color: p.accent.withValues(alpha: p.dark ? .16 : .1), blurRadius: 16)],
+      ),
+      child: Material(
+        color: p.dark ? const Color(0xFF0D1410) : p.card,
+        shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: p.accent.withValues(alpha: .55), width: 1.4)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onExpand,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
+            child: LayoutBuilder(builder: (context, box) {
+              // Wide: icons, counts and share in one row. A phone: the icons
+              // over the counts, the share below, the arrow at the right.
+              if (box.maxWidth >= 640) {
+                return Row(children: [
+                  icons,
+                  const SizedBox(width: 12),
+                  Expanded(flex: 5, child: counts),
+                  Container(width: 1, height: 44, margin: const EdgeInsets.symmetric(horizontal: 16), color: p.text.withValues(alpha: .12)),
+                  Expanded(flex: 6, child: share),
+                  const SizedBox(width: 16),
+                  arrow,
+                ]);
+              }
+              return Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: icons),
+                    const SizedBox(height: 12),
+                    counts,
+                    const SizedBox(height: 12),
+                    share,
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                arrow,
+              ]);
+            }),
+          ),
+        ),
+      ),
     );
   }
 }
