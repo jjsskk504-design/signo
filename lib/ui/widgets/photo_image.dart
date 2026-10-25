@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/sign_photo.dart';
 import 'file_image_stub.dart' if (dart.library.io) 'file_image_io.dart';
 
-export 'file_image_stub.dart' if (dart.library.io) 'file_image_io.dart' show deleteLocalFile, initLocalFiles, keepLocalFile;
+export 'file_image_stub.dart' if (dart.library.io) 'file_image_io.dart' show deleteLocalFile, initLocalFiles, keepLocalFile, keepPhotoBytes;
 
 /// A bundled or user-taken sign photo. Callers choose [fit]; card and list
 /// views use [BoxFit.contain] so the photo is never cropped.
