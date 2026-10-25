@@ -112,6 +112,11 @@ class CommunityError implements Exception {
         'too_large' => 'The photo is too large.',
         'not_yours' => 'You can only change your own posts.',
         'not_found' => 'This post was deleted.',
+        'no_server' => "The community isn't available in this copy of the app.",
+        'community_unavailable' => 'Sign in to Claude to use the community here.',
+        'read_only' => 'You can read posts here, but you need Contributor access to post, like or comment.',
+        'one_account' => 'This Claude account already has a community name. Sign in with it.',
+        'quota' => 'The community storage is full.',
         _ => 'Something went wrong. Try again.',
       };
 
@@ -145,7 +150,9 @@ class CommunityApi {
     try {
       json = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
     } catch (_) {
-      throw CommunityError('server_error', res.statusCode);
+      // A plain web host answers its own "not found" page: no community
+      // server behind this copy of the app (the prototype file, say).
+      throw CommunityError(res.statusCode == 404 ? 'no_server' : 'server_error', res.statusCode);
     }
     if (res.statusCode >= 400) throw CommunityError(json['error'] as String? ?? 'server_error', res.statusCode);
     return json;

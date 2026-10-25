@@ -87,7 +87,8 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
         _hadLocation = hadLocation;
         _checked = false;
       });
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Could not prepare the photo: $e');
       if (mounted) _say("Couldn't open the photo.");
     } finally {
       if (mounted) setState(() => _preparing = false);

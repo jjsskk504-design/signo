@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/providers.dart' show sharedPreferencesProvider;
 import 'community_api.dart';
+import 'page_community_stub.dart' if (dart.library.js_interop) 'page_community_web.dart';
 
 /// The community server's address. The web app is served by that server,
-/// so it uses its own origin; the phone app uses the address saved in the
+/// so it uses its own origin, or none where the page keeps the community
+/// itself (the Artifact build); the phone app uses the address saved in the
 /// community screen (or COMMUNITY_URL given at build time).
 final communityServerProvider = NotifierProvider<CommunityServerNotifier, String?>(CommunityServerNotifier.new);
 
@@ -17,7 +19,7 @@ class CommunityServerNotifier extends Notifier<String?> {
 
   @override
   String? build() {
-    if (kIsWeb) return Uri.base.origin;
+    if (kIsWeb) return pageCommunityClient() != null ? '' : Uri.base.origin;
     final saved = ref.watch(sharedPreferencesProvider).getString(_key);
     if (saved != null && saved.isNotEmpty) return saved;
     return _fromBuild.isEmpty ? null : _fromBuild;
@@ -83,7 +85,7 @@ class AccountNotifier extends Notifier<Member?> {
 final communityApiProvider = Provider<CommunityApi?>((ref) {
   final base = ref.watch(communityServerProvider);
   if (base == null) return null;
-  return CommunityApi(base, token: ref.watch(accountProvider)?.token);
+  return CommunityApi(base, token: ref.watch(accountProvider)?.token, client: pageCommunityClient());
 });
 
 /// Whose learning data is in use: '' on this device without an account,
