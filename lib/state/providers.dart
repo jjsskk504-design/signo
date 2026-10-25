@@ -68,6 +68,11 @@ class MySignsNotifier extends Notifier<List<MySign>> {
 
   void add(MySign sign) => _set([sign, ...state]);
 
+  /// Whether a card with this Korean text is saved already. My Signs keeps
+  /// one card per sign, so the same sign saved again (the same photo picked
+  /// twice) is not a second card to study.
+  bool hasText(String korean) => state.any((s) => s.card.textKo == korean.trim());
+
   void update(SignCard card) =>
       _set([for (final s in state) s.card.id == card.id ? MySign(card: card, photo: s.photo, created: s.created) : s]);
 

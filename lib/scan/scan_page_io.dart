@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../l10n/strings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart' show Geolocator;
 import 'package:image_picker/image_picker.dart';
 
 import '../data/my_signs_repository.dart';
@@ -164,7 +165,18 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
                 icon: Icons.no_photography_outlined,
                 title: context.t('Camera access is off'),
                 body: context.t('Allow camera access in Settings to scan signs.'),
-                action: _galleryAction(),
+                // The app's page in Settings; back from it, the camera starts
+                // again by itself (see didChangeAppLifecycleState).
+                action: Column(mainAxisSize: MainAxisSize.min, children: [
+                  FilledButton.icon(
+                    key: const ValueKey('scan-open-settings'),
+                    onPressed: Geolocator.openAppSettings,
+                    icon: const Icon(Icons.settings_outlined),
+                    label: Text(context.t('Open Settings')),
+                  ),
+                  const SizedBox(height: 10),
+                  _galleryAction(),
+                ]),
               ),
             ScanStatus.noCamera => _Message(
                 icon: Icons.no_photography_outlined,
@@ -687,6 +699,11 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
     final line = widget.result.lines[i];
     final draft = await showSignEditor(context, korean: line.text, meaning: _translations[i] ?? '');
     if (draft == null || !mounted) return;
+    if (ref.read(mySignsProvider.notifier).hasText(draft.korean)) {
+      setState(() => _saved.add(i));
+      _snack('Already in My Signs');
+      return;
+    }
     final photo = await _keepPhoto();
     final now = DateTime.now();
     final card = SignCard(
@@ -791,7 +808,7 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
                   ]),
                   if (lang == 'ko') ...[
                     const SizedBox(height: 8),
-                    _saved.contains(i)
+                    _saved.contains(i) || ref.watch(mySignsProvider).any((s) => s.card.textKo == line.text.trim())
                         ? OutlinedButton(onPressed: null, child: Text(context.t('Saved to My Signs ✓')))
                         : FilledButton.icon(
                             icon: const Icon(Icons.bookmark_add_outlined),
