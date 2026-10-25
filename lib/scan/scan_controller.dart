@@ -117,6 +117,9 @@ class ScanController extends ChangeNotifier {
     released = false;
     try {
       final cams = await availableCameras();
+      // The screen closed while the cameras were looked up: [dispose] had no
+      // camera to let go yet, so open none (it would stay open unused).
+      if (_disposed) return;
       if (cams.isEmpty) {
         _set(ScanStatus.noCamera);
         return;

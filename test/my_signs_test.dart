@@ -90,6 +90,18 @@ void main() {
       expect(again.read(photoProvider('my-photo-1'))!.file, '/nowhere/my-photo-1.jpg');
     });
 
+    test('know a sign already saved, so it is not saved twice', () async {
+      final c = await container();
+      final n = c.read(mySignsProvider.notifier);
+      expect(n.hasText('누리약국'), isFalse);
+      n.add(mySign('my-1'));
+      expect(n.hasText('누리약국'), isTrue);
+      expect(n.hasText(' 누리약국 '), isTrue, reason: 'as typed in the editor');
+      expect(n.hasText('누리'), isFalse);
+      n.remove('my-1');
+      expect(n.hasText('누리약국'), isFalse, reason: 'free to save again once deleted');
+    });
+
     test('join the study pool and the My Signs deck', () async {
       final c = await container();
       c.read(mySignsProvider.notifier).add(mySign('my-1'));
