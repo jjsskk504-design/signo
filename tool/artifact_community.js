@@ -1,0 +1,386 @@
+// The community for the Artifact build, which has no server: the community
+// server's API (server/community_server.mjs) answered in the page, as
+// window.signoCommunity.request(method, url, auth, body) → {status, body}.
+//
+// Where things live, in the artifact's capabilities:
+//   members/<viewer>          a member's public name and number (each viewer
+//                             writes only their own; everyone reads)
+//   data/users/<viewer>/secret  the password and recovery-code hashes and the
+//                             sign-in tokens: private to that viewer, so no
+//                             one else ever reads them
+//   posts, likes, saves, comments  shared, like the server's tables
+//   assets                    the photos (as JPEG, metadata stripped)
+// An account is tied to the Claude account that made it: the name and
+// password sign in again on any device that opens the artifact as the same
+// person. Inlined into the page by tool/build_artifact.mjs.
+(() => {
+  const REGIONS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+  const LIMITS = { name: [2, 20], password: [6, 72], text: [1, 60], meaning: [0, 200], comment: [1, 500], imageBytes: 6 * 1024 * 1024 };
+  const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+  class HttpError extends Error {
+    constructor(status, code) {
+      super(code);
+      this.status = status;
+      this.code = code;
+    }
+  }
+  const bad = (code) => new HttpError(400, code);
+
+  // The capabilities, once: null where this view has none (signed out, an
+  // older viewer, a copy of the page outside claude.ai).
+  let caps;
+  const capabilities = () =>
+    (caps ??= (async () => {
+      const use = (n) => (window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null));
+      const [db, assets, user] = await Promise.all([use('db'), use('assets'), use('user')]);
+      const viewer = user ? await user.id().catch(() => null) : null;
+      return { db, assets, viewer };
+    })());
+
+  const enc = new TextEncoder();
+  const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+  const sha256 = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+  const now = () => new Date().toISOString();
+  // Numbers the app reads as ints: time-based, well inside 2^53.
+  const newId = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
+
+  async function hashPassword(password, salt = randomHex(16)) {
+    const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 150000 }, key, 256);
+    return { salt, hash: hex(bits) };
+  }
+  const checkPassword = async (password, salt, hash) => (await hashPassword(password, salt)).hash === hash;
+
+  function newRecoveryCode() {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    let code = '';
+    for (let i = 0; i < 16; i++) {
+      if (i && i % 4 === 0) code += '-';
+      code += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+    }
+    return code;
+  }
+  const normalizeCode = (c) => String(c ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  function text(value, [min, max], code) {
+    const s = typeof value === 'string' ? value.trim() : '';
+    if (s.length < min || s.length > max) throw bad(code);
+    return s;
+  }
+  function checkNewPassword(password) {
+    const p = typeof password === 'string' ? password : '';
+    if (p.length < LIMITS.password[0] || p.length > LIMITS.password[1]) throw bad('password');
+    return p;
+  }
+
+  /** A JPEG without its metadata (EXIF with GPS position, XMP, comments),
+   * as the server stores it. Throws when [b] is not a JPEG. */
+  function stripJpegMetadata(b) {
+    if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) throw new Error('not a JPEG');
+    const out = [b.subarray(0, 2)];
+    let i = 2;
+    while (i + 4 <= b.length) {
+      if (b[i] !== 0xff) throw new Error('bad JPEG marker');
+      const marker = b[i + 1];
+      if (marker === 0xda) {
+        out.push(b.subarray(i));
+        return new Blob(out, { type: 'image/jpeg' });
+      }
+      const end = i + 2 + ((b[i + 2] << 8) | b[i + 3]);
+      if (end > b.length) throw new Error('truncated JPEG');
+      if (!((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe)) out.push(b.subarray(i, end));
+      i = end;
+    }
+    throw new Error('JPEG has no image data');
+  }
+
+  async function need() {
+    const c = await capabilities();
+    if (!c.db || !c.viewer) throw new HttpError(503, 'community_unavailable');
+    return c;
+  }
+  const secretPath = (viewer) => `data/users/${viewer}/secret`;
+
+  /** The signed-in member behind [auth], or null. */
+  async function current(auth) {
+    const m = /^Bearer ([0-9a-f]{64})$/.exec(auth ?? '');
+    if (!m) return null;
+    const { db, viewer } = await need();
+    const [member, secret] = await Promise.all([db.doc(`members/${viewer}`).get(), db.doc(secretPath(viewer)).get()]);
+    if (!member.exists || !secret.exists) return null;
+    if (!(secret.data().tokens ?? []).includes(await sha256(m[1]))) return null;
+    return { ...member.data(), token: m[1] };
+  }
+  async function requireUser(auth) {
+    const u = await current(auth);
+    if (!u) throw new HttpError(401, 'login_required');
+    return u;
+  }
+
+  async function issueToken(secret) {
+    const token = randomHex(32);
+    const tokens = [...(secret.tokens ?? []).slice(-9), await sha256(token)];
+    return { token, tokens };
+  }
+
+  // Wrong recovery codes: at most 5 tries per 15 minutes on this page.
+  const resetFailures = [];
+  function checkResetAllowed() {
+    const recent = resetFailures.filter((t) => Date.now() - t < 15 * 60 * 1000);
+    resetFailures.length = 0;
+    resetFailures.push(...recent);
+    if (recent.length >= 5) throw new HttpError(429, 'too_many_tries');
+    return () => resetFailures.push(Date.now());
+  }
+
+  // ---------------------------------------------------------------------
+  // Posts
+
+  /** Likes, comments and this member's likes and saves for [ids]. */
+  async function countsFor(db, ids, me) {
+    const likes = new Map(), comments = new Map(), liked = new Set(), saved = new Set();
+    for (let i = 0; i < ids.length; i += 30) {
+      const chunk = ids.slice(i, i + 30);
+      const [l, c] = await Promise.all([
+        db.collection('likes').where('post', 'in', chunk).limit(1000).get(),
+        db.collection('comments').where('post', 'in', chunk).limit(1000).get(),
+      ]);
+      for (const d of l.docs) {
+        const { post, member } = d.data();
+        likes.set(post, (likes.get(post) ?? 0) + 1);
+        if (member === me) liked.add(post);
+      }
+      for (const d of c.docs) comments.set(d.data().post, (comments.get(d.data().post) ?? 0) + 1);
+    }
+    if (me) for (const d of (await db.collection('saves').where('member', '==', me).limit(1000).get()).docs) saved.add(d.data().post);
+    return { likes, comments, liked, saved };
+  }
+
+  function present(p, counts, me) {
+    return {
+      id: p.id, text: p.text, meaning: p.meaning, region: p.region ?? null,
+      image: `/_blob/${p.image}`, created: p.created, author: p.author,
+      likes: counts.likes.get(p.id) ?? 0, comments: counts.comments.get(p.id) ?? 0,
+      liked: counts.liked.has(p.id), saved: counts.saved.has(p.id), mine: me !== 0 && p.authorNum === me,
+    };
+  }
+
+  async function postDoc(db, id) {
+    const d = await db.doc(`posts/${id}`).get();
+    if (!d.exists) throw new HttpError(404, 'not_found');
+    return d.data();
+  }
+  async function onePost(db, id, me) {
+    const p = await postDoc(db, id);
+    return present(p, await countsFor(db, [p.id], me), me);
+  }
+
+  async function listPosts(db, { sort, region, saved, mine }, me) {
+    let q = db.collection('posts');
+    if (region) q = q.where('region', '==', region);
+    if (mine) q = q.where('authorNum', '==', me);
+    let posts = (await q.orderBy('created', 'desc').limit(sort === 'popular' ? 1000 : 300).get()).docs.map((d) => d.data());
+    const counts = await countsFor(db, posts.map((p) => p.id), me);
+    if (saved) posts = posts.filter((p) => counts.saved.has(p.id));
+    let out = posts.map((p) => present(p, counts, me));
+    if (sort === 'popular') out.sort((a, b) => b.likes * 2 + b.comments - (a.likes * 2 + a.comments) || (a.created < b.created ? 1 : -1));
+    return out.slice(0, 100);
+  }
+
+  async function removeAll(db, collection, field, value) {
+    for (const d of (await db.collection(collection).where(field, '==', value).limit(1000).get()).docs) await db.doc(`${collection}/${d.id}`).delete();
+  }
+
+  // ---------------------------------------------------------------------
+  // Routes, as on the server
+
+  const routes = [
+    ['POST', /^\/api\/auth\/signup$/, async (b) => {
+      const { db, viewer } = await need();
+      const name = text(b.name, LIMITS.name, 'name');
+      if (!/^[\p{L}\p{N}_]+$/u.test(name)) throw bad('name');
+      const password = checkNewPassword(b.password);
+      if ((await db.doc(`members/${viewer}`).get()).exists) throw new HttpError(409, 'one_account');
+      if (!(await db.collection('members').where('nameKey', '==', name.toLowerCase()).limit(1).get()).empty) throw new HttpError(409, 'name_taken');
+      const num = newId();
+      const { salt, hash } = await hashPassword(password);
+      const recoveryCode = newRecoveryCode();
+      const recovery = await hashPassword(normalizeCode(recoveryCode));
+      const { token, tokens } = await issueToken({});
+      await db.doc(secretPath(viewer)).set({ salt, hash, recoverySalt: recovery.salt, recoveryHash: recovery.hash, tokens });
+      await db.doc(`members/${viewer}`).set({ num, name, nameKey: name.toLowerCase(), created: now() });
+      return [201, { token, user: { id: num, name }, recoveryCode }];
+    }],
+    ['POST', /^\/api\/auth\/login$/, async (b) => {
+      const { db, viewer } = await need();
+      const name = typeof b.name === 'string' ? b.name.trim().toLowerCase() : '';
+      const [member, secret] = await Promise.all([db.doc(`members/${viewer}`).get(), db.doc(secretPath(viewer)).get()]);
+      const m = member.exists ? member.data() : null, s = secret.exists ? secret.data() : null;
+      if (!m || !s || m.nameKey !== name || !(await checkPassword(String(b.password ?? ''), s.salt, s.hash))) throw new HttpError(401, 'bad_login');
+      const { token, tokens } = await issueToken(s);
+      await db.doc(secretPath(viewer)).update({ tokens });
+      return [200, { token, user: { id: m.num, name: m.name } }];
+    }],
+    ['POST', /^\/api\/auth\/reset$/, async (b) => {
+      const { db, viewer } = await need();
+      const failed = checkResetAllowed();
+      const password = checkNewPassword(b.password);
+      const name = typeof b.name === 'string' ? b.name.trim().toLowerCase() : '';
+      const [member, secret] = await Promise.all([db.doc(`members/${viewer}`).get(), db.doc(secretPath(viewer)).get()]);
+      const m = member.exists ? member.data() : null, s = secret.exists ? secret.data() : null;
+      const ok = m && s && m.nameKey === name && s.recoveryHash && (await checkPassword(normalizeCode(b.recoveryCode), s.recoverySalt, s.recoveryHash));
+      if (!ok) {
+        failed();
+        throw new HttpError(401, 'bad_recovery');
+      }
+      const { salt, hash } = await hashPassword(password);
+      const recoveryCode = newRecoveryCode();
+      const recovery = await hashPassword(normalizeCode(recoveryCode));
+      // Every other sign-in ends.
+      const { token, tokens } = await issueToken({});
+      await db.doc(secretPath(viewer)).set({ salt, hash, recoverySalt: recovery.salt, recoveryHash: recovery.hash, tokens });
+      return [200, { token, user: { id: m.num, name: m.name }, recoveryCode }];
+    }],
+    ['POST', /^\/api\/auth\/recovery-code$/, async (b, auth) => {
+      await requireUser(auth);
+      const { db, viewer } = await need();
+      const s = (await db.doc(secretPath(viewer)).get()).data();
+      if (!(await checkPassword(String(b.password ?? ''), s.salt, s.hash))) throw new HttpError(401, 'bad_password');
+      const recoveryCode = newRecoveryCode();
+      const recovery = await hashPassword(normalizeCode(recoveryCode));
+      await db.doc(secretPath(viewer)).update({ recoverySalt: recovery.salt, recoveryHash: recovery.hash });
+      return [200, { recoveryCode }];
+    }],
+    ['POST', /^\/api\/auth\/logout$/, async (_b, auth) => {
+      const u = await requireUser(auth);
+      const { db, viewer } = await need();
+      const s = (await db.doc(secretPath(viewer)).get()).data();
+      const gone = await sha256(u.token);
+      await db.doc(secretPath(viewer)).update({ tokens: (s.tokens ?? []).filter((t) => t !== gone) });
+      return [200, { ok: true }];
+    }],
+    ['GET', /^\/api\/me$/, async (_b, auth) => {
+      const u = await requireUser(auth);
+      return [200, { user: { id: u.num, name: u.name } }];
+    }],
+    ['GET', /^\/api\/regions$/, async () => [200, { regions: REGIONS }]],
+    ['GET', /^\/api\/posts$/, async (_b, auth, _m, url) => {
+      const { db } = await need();
+      const me = (await current(auth))?.num ?? 0;
+      const saved = url.searchParams.get('saved') === '1', mine = url.searchParams.get('mine') === '1';
+      if ((saved || mine) && !me) throw new HttpError(401, 'login_required');
+      const region = url.searchParams.get('region') || null;
+      if (region && !REGIONS.includes(region)) throw bad('region');
+      return [200, { posts: await listPosts(db, { sort: url.searchParams.get('sort'), region, saved, mine }, me) }];
+    }],
+    ['POST', /^\/api\/posts$/, async (b, auth) => {
+      const u = await requireUser(auth);
+      const { db, assets } = await need();
+      const postText = text(b.text, LIMITS.text, 'text');
+      const meaning = text(b.meaning ?? '', LIMITS.meaning, 'meaning');
+      const region = b.region == null || b.region === '' ? null : String(b.region);
+      if (region && !REGIONS.includes(region)) throw bad('region');
+      if (typeof b.image !== 'string') throw bad('image');
+      let jpeg;
+      try {
+        jpeg = stripJpegMetadata(Uint8Array.from(atob(b.image), (ch) => ch.charCodeAt(0)));
+      } catch {
+        throw bad('image');
+      }
+      if (jpeg.size > LIMITS.imageBytes) throw new HttpError(413, 'too_large');
+      if (!assets) throw new HttpError(403, 'read_only');
+      const image = (await assets.upload(jpeg, { type: 'image/jpeg' })).id;
+      const id = newId();
+      await db.doc(`posts/${id}`).set({ id, text: postText, meaning, region, image, created: now(), author: u.name, authorNum: u.num });
+      return [201, { post: await onePost(db, id, u.num) }];
+    }],
+    ['GET', /^\/api\/posts\/(\d+)$/, async (_b, auth, m) => {
+      const { db } = await need();
+      return [200, { post: await onePost(db, Number(m[1]), (await current(auth))?.num ?? 0) }];
+    }],
+    ['DELETE', /^\/api\/posts\/(\d+)$/, async (_b, auth, m) => {
+      const u = await requireUser(auth);
+      const { db, assets } = await need();
+      const p = await postDoc(db, Number(m[1]));
+      if (p.authorNum !== u.num) throw new HttpError(403, 'not_yours');
+      await db.doc(`posts/${p.id}`).delete();
+      for (const c of ['likes', 'saves', 'comments']) await removeAll(db, c, 'post', p.id);
+      await assets?.delete(p.image).catch(() => {});
+      return [200, { ok: true }];
+    }],
+    ['PUT', /^\/api\/posts\/(\d+)\/(like|save)$/, async (_b, auth, m) => {
+      const u = await requireUser(auth);
+      const { db } = await need();
+      const p = await postDoc(db, Number(m[1]));
+      const collection = m[2] === 'like' ? 'likes' : 'saves';
+      await db.doc(`${collection}/${p.id}_${u.num}`).set({ post: p.id, member: u.num });
+      return [200, { post: await onePost(db, p.id, u.num) }];
+    }],
+    ['DELETE', /^\/api\/posts\/(\d+)\/(like|save)$/, async (_b, auth, m) => {
+      const u = await requireUser(auth);
+      const { db } = await need();
+      const p = await postDoc(db, Number(m[1]));
+      await db.doc(`${m[2] === 'like' ? 'likes' : 'saves'}/${p.id}_${u.num}`).delete();
+      return [200, { post: await onePost(db, p.id, u.num) }];
+    }],
+    ['GET', /^\/api\/posts\/(\d+)\/comments$/, async (_b, auth, m) => {
+      const { db } = await need();
+      const me = (await current(auth))?.num ?? 0;
+      const p = await postDoc(db, Number(m[1]));
+      const list = (await db.collection('comments').where('post', '==', p.id).orderBy('created').limit(1000).get()).docs.map((d) => d.data());
+      return [200, { comments: list.map((c) => ({ id: c.id, body: c.body, created: c.created, author: c.author, mine: me !== 0 && c.authorNum === me })) }];
+    }],
+    ['POST', /^\/api\/posts\/(\d+)\/comments$/, async (b, auth, m) => {
+      const u = await requireUser(auth);
+      const { db } = await need();
+      const p = await postDoc(db, Number(m[1]));
+      const body = text(b.body, LIMITS.comment, 'body');
+      const id = newId(), created = now();
+      await db.doc(`comments/${id}`).set({ id, post: p.id, body, created, author: u.name, authorNum: u.num });
+      return [201, { comment: { id, body, created, author: u.name, mine: true } }];
+    }],
+    ['DELETE', /^\/api\/comments\/(\d+)$/, async (_b, auth, m) => {
+      const u = await requireUser(auth);
+      const { db } = await need();
+      const c = await db.doc(`comments/${Number(m[1])}`).get();
+      if (!c.exists) throw new HttpError(404, 'not_found');
+      if (c.data().authorNum !== u.num) throw new HttpError(403, 'not_yours');
+      await db.doc(`comments/${c.id}`).delete();
+      return [200, { ok: true }];
+    }],
+  ];
+
+  async function handle(method, href, auth, body) {
+    const url = new URL(href, location.href);
+    try {
+      for (const [m, re, fn] of routes) {
+        const match = re.exec(url.pathname);
+        if (match && m === method) {
+          let b = {};
+          if (body) {
+            try {
+              b = JSON.parse(body);
+            } catch {
+              throw bad('bad_json');
+            }
+          }
+          const [status, out] = await fn(b, auth, match, url);
+          return { status, body: JSON.stringify(out) };
+        }
+      }
+      throw new HttpError(404, 'not_found');
+    } catch (e) {
+      if (e instanceof HttpError) return { status: e.status, body: JSON.stringify({ error: e.code }) };
+      // The store's own refusals: a viewer who may only read, a full store.
+      const code = e?.code === 'invalid_argument' || e?.code === 'not_granted' ? 'read_only'
+        : e?.code === 'quota_exceeded' || e?.code === 'quota_or_state' ? 'quota'
+        : 'server_error';
+      console.error('Community:', e);
+      return { status: code === 'server_error' ? 500 : 403, body: JSON.stringify({ error: code }) };
+    }
+  }
+
+  window.signoCommunity = { request: (method, url, auth, body) => handle(method, url, auth, body) };
+})();

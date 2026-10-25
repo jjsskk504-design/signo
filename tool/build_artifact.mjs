@@ -60,11 +60,13 @@ if (!canvasKit.includes('window.CanvasKitInit')) throw new Error('canvaskit.js c
 put('canvaskit/canvaskit_classic.js', canvasKit);
 copy('canvaskit/canvaskit.wasm');
 
-// Fonts the engine asks fonts.gstatic.com for: Roboto and every Noto Sans KR
-// piece (it loads only the pieces the text on screen needs).
+// Fonts the engine asks fonts.gstatic.com for: Roboto, every Noto Sans KR
+// piece and every Noto Color Emoji piece (about 2 MB; without them 🎯, 🎉
+// and the like show as empty boxes). It loads only the pieces the text on
+// screen needs.
 const main = readFileSync(join(web, 'main.dart.js'), 'utf8');
 const fontPaths = [
-  ...new Set(main.match(/(?:roboto|notosanskr)\/v\d+\/[\w-]+(?:\.\d+)?\.woff2/g)),
+  ...new Set(main.match(/(?:roboto|notosanskr|notocoloremoji)\/v\d+\/[\w-]+(?:\.\d+)?\.woff2/g)),
   // The pieces the language names (日本語, 简体中文) need; the rest of the
   // Chinese and Japanese fonts are left out to keep the Artifact small.
   'notosanssc/v37/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaG9_FnYkldv7JjxkkgFsFSSOPMOkySAZ73y9ViAt3acb8NexQ2w.117.woff2',
@@ -98,6 +100,9 @@ if (!existsSync(ocr)) {
   writeFileSync(ocr, Buffer.from(await res.arrayBuffer()));
 }
 put('ocr/kor.wasm', readFileSync(ocr));
+
+// The community, kept by the page in the artifact's storage (no server).
+const community = readFileSync(join(project, 'tool', 'artifact_community.js'), 'utf8');
 
 const built = new Date().toLocaleString('ko-KR', { hour12: false });
 put('index.html', `<title>Signo</title>
@@ -168,6 +173,8 @@ put('index.html', `<title>Signo</title>
   })();
   window.flutterCanvasKitLoaded.catch(showError);
 </script>
+<script>
+${community}</script>
 <script src="main.dart.js"></script>
 `);
 

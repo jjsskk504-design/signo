@@ -84,14 +84,13 @@ abstract final class PhotoQuality {
   /// didn't run (the web build).
   static Future<PhotoQualityReport> check(Uint8List bytes, {List<NRect>? textBoxes, ui.Size? photoSize}) async {
     // Reduce big photos, but never enlarge small ones: enlarging softens
-    // edges just like blur does.
+    // edges just like blur does. The size comes with the decode, which the
+    // web supports too (it has no ImageDescriptor.width); the codec takes
+    // the buffer over.
     final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-    final descriptor = await ui.ImageDescriptor.encoded(buffer);
-    final codec = await descriptor.instantiateCodec(targetWidth: min(analysisWidth, descriptor.width));
+    final codec = await ui.instantiateImageCodecWithSize(buffer, getTargetSize: (w, h) => ui.TargetImageSize(width: min(analysisWidth, w)));
     final image = (await codec.getNextFrame()).image;
     codec.dispose();
-    descriptor.dispose();
-    buffer.dispose();
     try {
       final rgba = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
       final frame = grayFromRgba(rgba.buffer.asUint8List(), image.width, image.height);

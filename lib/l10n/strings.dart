@@ -615,4 +615,10 @@ const strings = <String, List<String>>{
   'Set your goal, a goal time and a category.': ['目標と目標時間、カテゴリを決めましょう。', '设定目标、目标时间和类别。', 'Đặt mục tiêu, thời gian và danh mục.', '목표와 목표 시간, 카테고리를 정하세요.'],
   'Category to study': ['学ぶカテゴリ', '学习的类别', 'Danh mục để học', '학습할 카테고리'],
   'Pick one, and its signs are chosen for you: those not studied yet and those to study again first.': ['選ぶとそのカテゴリの看板が自動で決まります。まだ学んでいない看板と、もう一度学ぶ看板が先です。', '选择后会自动挑选该类别的招牌，未学过的和需要再学的优先。', 'Chọn một danh mục, biển sẽ được chọn sẵn: biển chưa học và biển cần học lại trước.', '카테고리를 고르면 그 카테고리 간판이 자동으로 정해져요. 아직 학습하지 않은 간판과 다시 학습할 간판이 먼저예요.'],
+  // The community kept by the Artifact page.
+  "The community isn't available in this copy of the app.": ['このアプリではコミュニティを使えません。', '此版本的应用无法使用社区。', 'Phiên bản ứng dụng này không dùng được cộng đồng.', '이 버전의 앱에서는 커뮤니티를 쓸 수 없어요.'],
+  'Sign in to Claude to use the community here.': ['ここでコミュニティを使うにはClaudeにログインしてください。', '要在这里使用社区，请登录 Claude。', 'Hãy đăng nhập Claude để dùng cộng đồng ở đây.', '여기서 커뮤니티를 쓰려면 Claude에 로그인해 주세요.'],
+  'You can read posts here, but you need Contributor access to post, like or comment.': ['投稿は読めますが、投稿・いいね・コメントには参加（Contributor）権限が必要です。', '可以浏览帖子，但发帖、点赞和评论需要参与者（Contributor）权限。', 'Bạn xem được bài đăng, nhưng cần quyền Người tham gia (Contributor) để đăng, thích hoặc bình luận.', '글은 볼 수 있지만, 글쓰기·좋아요·댓글에는 참여(Contributor) 권한이 필요해요.'],
+  'This Claude account already has a community name. Sign in with it.': ['このClaudeアカウントにはすでにコミュニティ名があります。その名前でログインしてください。', '这个 Claude 账号已有社区名称，请用它登录。', 'Tài khoản Claude này đã có tên cộng đồng. Hãy đăng nhập bằng tên đó.', '이 Claude 계정에는 이미 커뮤니티 이름이 있어요. 그 이름으로 로그인해 주세요.'],
+  'The community storage is full.': ['コミュニティの保存容量がいっぱいです。', '社区存储空间已满。', 'Bộ nhớ cộng đồng đã đầy.', '커뮤니티 저장 공간이 가득 찼어요.'],
 };
