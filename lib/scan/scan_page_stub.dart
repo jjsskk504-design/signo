@@ -5,10 +5,12 @@ import 'package:image_picker/image_picker.dart';
 
 import '../l10n/strings.dart';
 import '../models/sign_card.dart';
+import '../models/sign_photo.dart';
 import '../models/word_entry.dart';
 import '../state/providers.dart';
 import '../state/wordbook.dart';
 import '../ui/theme.dart';
+import '../ui/widgets/photo_image.dart' show keepPhotoBytes;
 import '../ui/widgets/sign_info.dart' show WordBreakdown;
 import 'area_callout.dart';
 import 'photo_explorer.dart';
@@ -210,7 +212,31 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
 
   String _wordId(int i) => 'scan:web:$_stamp:${widget.result.lines[i].text}';
 
-  void _saveWord(int i, String? meaning) {
+  /// The photo kept in the browser once a word from it is saved, so the word
+  /// book shows the sign it was read from, the word outlined.
+  SignPhoto? _kept;
+
+  Future<SignPhoto?> _keepPhoto() async {
+    if (_kept != null) return _kept;
+    final r = widget.result;
+    try {
+      final key = 'web-photo-$_stamp';
+      final file = await keepPhotoBytes(r.bytes, '$key.jpg');
+      return _kept = SignPhoto(
+        key: key,
+        file: file,
+        width: r.size.width.round(),
+        height: r.size.height.round(),
+        areas: [for (final l in r.lines) PhotoAreaInfo(box: l.box, text: l.text, lang: _langOf(l.text))],
+      );
+    } catch (e) {
+      // No photo storage in this browser: the word is saved without it.
+      debugPrint('Could not keep the photo: $e');
+      return null;
+    }
+  }
+
+  Future<void> _saveWord(int i, String? meaning) async {
     final line = widget.result.lines[i];
     final words = ref.read(wordbookProvider.notifier);
     final id = _wordId(i);
@@ -219,7 +245,9 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
       _snack('Removed from my word book');
       return;
     }
-    words.save(WordEntry(id: id, text: line.text, meaning: meaning ?? '', savedAt: DateTime.now(), box: line.box));
+    final photo = await _keepPhoto();
+    if (!mounted) return;
+    words.save(WordEntry(id: id, text: line.text, meaning: meaning ?? '', savedAt: DateTime.now(), photo: photo, box: line.box));
     _snack('Saved to my word book');
   }
 

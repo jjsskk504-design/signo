@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -32,6 +33,16 @@ Future<String> keepLocalFile(String source, String name) async {
   _documents = docs;
   await Directory('$docs/$mySignsFolder').create(recursive: true);
   await File(source).copy('$docs/$mySignsFolder/$name');
+  return '$mySignsFolder/$name';
+}
+
+/// Writes [jpeg] into the My Signs folder as [name] and returns the path to
+/// store (relative to the documents folder).
+Future<String> keepPhotoBytes(Uint8List jpeg, String name) async {
+  final docs = _documents ?? (await getApplicationDocumentsDirectory()).path;
+  _documents = docs;
+  await Directory('$docs/$mySignsFolder').create(recursive: true);
+  await File('$docs/$mySignsFolder/$name').writeAsBytes(jpeg);
   return '$mySignsFolder/$name';
 }
 
