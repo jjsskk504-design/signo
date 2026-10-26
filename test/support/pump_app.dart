@@ -8,6 +8,7 @@ import 'package:sign_swipe/state/providers.dart';
 import 'package:sign_swipe/state/session_controller.dart';
 import 'package:sign_swipe/ui/screens/brand_splash.dart';
 import 'package:sign_swipe/ui/screens/session_screen.dart';
+import 'package:sign_swipe/ui/screens/tabs.dart';
 import 'package:sign_swipe/ui/widgets/sign_collection.dart';
 
 import '../fakes/sample_decks.dart';
@@ -58,16 +59,15 @@ Future<void> startStudy(WidgetTester tester, [Finder? button]) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens the home tab and scrolls to the sign collection, under today's
-/// card, the figures and the buttons. The categories start folded;
-/// [unfold] shows every category card.
+/// Opens the study tab and scrolls to the categories, under the signs by
+/// difficulty. They start folded; [unfold] shows every category card.
 Future<void> openCollection(WidgetTester tester, {bool unfold = true}) async {
-  await tester.tap(find.byKey(const ValueKey('tab-home')));
+  await tester.tap(find.byKey(const ValueKey('tab-study')));
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
-    find.byType(SignCollection),
+    find.byKey(const ValueKey('collection-all')),
     300,
-    scrollable: find.descendant(of: find.byKey(const ValueKey('home-list')), matching: find.byType(Scrollable)).first,
+    scrollable: find.descendant(of: find.byType(StudyTab), matching: find.byType(Scrollable)).first,
   );
   await tester.pumpAndSettle();
   if (unfold) {
@@ -78,6 +78,19 @@ Future<void> openCollection(WidgetTester tester, {bool unfold = true}) async {
     await tester.pumpAndSettle();
   }
 }
+
+/// Opens the home tab and scrolls to [target] on it.
+Future<void> scrollHome(WidgetTester tester, Finder target) async {
+  await tester.tap(find.byKey(const ValueKey('tab-home')));
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(target, 300,
+      scrollable: find.descendant(of: find.byKey(const ValueKey('home-list')), matching: find.byType(Scrollable)).first);
+  await tester.pumpAndSettle();
+}
+
+/// Opens home at the collection's totals.
+Future<void> openSummary(WidgetTester tester) =>
+    scrollHome(tester, find.descendant(of: find.byKey(const ValueKey('home-list')), matching: find.byType(SignCollection)));
 
 /// Opens the study tab, where the signs by difficulty are.
 Future<void> openStudy(WidgetTester tester) async {

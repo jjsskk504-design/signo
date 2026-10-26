@@ -117,7 +117,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('section-study')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('study-stats')), findsOneWidget);
+    expect(find.byKey(const ValueKey('difficulty-library')), findsOneWidget);
     expect(find.byKey(const ValueKey('community-banner')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('section-community')));

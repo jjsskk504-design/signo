@@ -181,12 +181,16 @@ const categoryEdge = <String, Color>{
 
 void _openScan(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanPage()));
 
-/// "My sign collection" (home): the totals, then one card per category and
-/// My Signs. The first six categories show until "See all".
+/// "My sign collection": the totals, then the categories (folded into the
+/// quick study card, or one card per category and My Signs). [summary] and
+/// [categories] show one part only: home has the totals, the study tab the
+/// categories.
 class SignCollection extends ConsumerStatefulWidget {
-  const SignCollection({super.key, required this.decks});
+  const SignCollection({super.key, required this.decks, this.summary = true, this.categories = true});
 
   final List<Deck> decks;
+  final bool summary;
+  final bool categories;
 
   @override
   ConsumerState<SignCollection> createState() => _SignCollectionState();
@@ -211,6 +215,7 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.summary) ...[
         Row(children: [
           Expanded(
             // One line always; it shrinks a little on the smallest phones.
@@ -227,7 +232,9 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
         Text(context.t('Collect the signs you find on the street.'), style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
         const SizedBox(height: 16),
         _Summary(collection: c, decks: decks, p: p),
-        const SizedBox(height: 26),
+        ],
+        if (widget.summary && widget.categories) const SizedBox(height: 26),
+        if (widget.categories) ...[
         Row(children: [
           Icon(Icons.grid_view_rounded, color: p.accent, size: 30),
           const SizedBox(width: 12),
@@ -281,6 +288,7 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
             ),
           ),
         ),
+        ],
       ],
     );
   }
