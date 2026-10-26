@@ -9,7 +9,7 @@ void main() {
   for (final (lang, label) in [('en', 'Categories collected'), ('vi', 'Danh mục đã sưu tầm')]) {
     testWidgets('$lang: "$label" is not cut short', (tester) async {
       await pumpApp(tester, size: const Size(390, 1400), prefs: {'settings.v1': '{"onboarded":true,"haptics":false,"uiLanguage":"$lang"}'});
-      await openCollection(tester);
+      await openSummary(tester);
       final text = tester.renderObject<RenderParagraph>(find.text(label));
       expect(text.didExceedMaxLines, isFalse);
     });

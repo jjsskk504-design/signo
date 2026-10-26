@@ -124,11 +124,11 @@ void main() {
     expect(find.text('By difficulty'), findsNothing, reason: 'on the study tab now');
     await tester.scrollUntilVisible(find.text('My sign collection'), 300,
         scrollable: find.descendant(of: find.byKey(const ValueKey('home-list')), matching: find.byType(Scrollable)).first);
-    expect(find.byKey(const ValueKey('categories-summary')), findsOneWidget, reason: 'the collection, its categories folded');
+    expect(find.byKey(const ValueKey('study-stats')), findsOneWidget, reason: 'the study figures under it');
 
     await openStudy(tester);
     expect(find.text('By difficulty'), findsOneWidget);
-    expect(find.text('My sign collection'), findsNothing, reason: 'on home now');
+    expect(find.text('My sign collection'), findsNothing, reason: 'on home');
 
     // Both sample signs are easy and new: two signs, none marked known.
     final easy = find.byKey(const ValueKey('difficulty-easy'));

@@ -38,8 +38,8 @@ Future<ProviderContainer> pumpHome(WidgetTester tester, {List<String> studied = 
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const SignSwipeApp()));
   await tester.pumpAndSettle();
-  // The collection is on the study tab.
-  await openCollection(tester);
+  // The collection's totals are on home.
+  await openSummary(tester);
   for (final id in studied) {
     container.read(progressProvider.notifier).studyWord(id);
   }

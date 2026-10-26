@@ -9,6 +9,7 @@ import '../../state/wordbook.dart';
 import '../theme.dart';
 import '../widgets/difficulty_library.dart';
 import '../widgets/section_tabs.dart';
+import '../widgets/sign_collection.dart';
 import 'community/community_page.dart';
 import 'progress_page.dart';
 import 'search_page.dart';
@@ -60,19 +61,15 @@ class StudyTab extends ConsumerWidget {
               child: decks.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => Center(child: Text('${context.t('Could not load signs.')}\n$e', textAlign: TextAlign.center)),
-                data: (_) => Center(
+                data: (decks) => Center(
                   child: ConstrainedBox(
                     // Wider than the other tabs, for the category cards and their photos.
                     constraints: const BoxConstraints(maxWidth: 720),
                     // Room under the last card for the tab bar and its camera.
                     child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 120), children: [
                       const DifficultyLibrary(framed: true),
-                      const SizedBox(height: 16),
-                      const StudyStatsCard(),
-                      const SizedBox(height: 16),
-                      const _ReadSignButton(),
-                      const SizedBox(height: 12),
-                      const _WordbookLink(),
+                      const SizedBox(height: 26),
+                      SignCollection(decks: decks, summary: false),
                     ]),
                   ),
                 ),
@@ -131,13 +128,13 @@ class StudyStatsCard extends ConsumerWidget {
               const SizedBox(height: 14),
               IntrinsicHeight(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  figure(const ValueKey('stat-today'), context.t('Studied today'), Text(context.t('{n} studied', {'n': s.today}), style: big)),
+                  figure(const ValueKey('study-today'), context.t('Studied today'), Text(context.t('{n} studied', {'n': s.today}), style: big)),
                   rule,
-                  figure(const ValueKey('stat-total'), context.t('Studied in all'),
+                  figure(const ValueKey('study-total'), context.t('Studied in all'),
                       Text(context.t('{n} studied', {'n': s.log.everStudied.length}), style: big)),
                   rule,
                   figure(
-                    const ValueKey('stat-streak'),
+                    const ValueKey('study-streak'),
                     context.t('Day streak'),
                     Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.local_fire_department_rounded, color: s.streak > 0 ? flame : scheme.onSurfaceVariant, size: 26),
@@ -156,8 +153,8 @@ class StudyStatsCard extends ConsumerWidget {
 }
 
 /// 간판 바로 인식하기: the big lime button to the camera that reads signs.
-class _ReadSignButton extends StatelessWidget {
-  const _ReadSignButton();
+class ReadSignButton extends StatelessWidget {
+  const ReadSignButton({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -195,8 +192,8 @@ class _ReadSignButton extends StatelessWidget {
 }
 
 /// The word book from the study tab: how many words are saved, opening it.
-class _WordbookLink extends ConsumerWidget {
-  const _WordbookLink();
+class WordbookLink extends ConsumerWidget {
+  const WordbookLink({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
