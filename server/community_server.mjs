@@ -20,7 +20,11 @@ const project = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 /** Regions users pick from (Korean provinces and metropolitan cities). */
 export const REGIONS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
 
-const LIMITS = { name: [2, 20], password: [6, 72], text: [1, 60], meaning: [0, 200], comment: [1, 500], imageBytes: 6 * 1024 * 1024 };
+/** What a post is: a question, a call for help, information, or anything. */
+export const CATEGORIES = ['question', 'help', 'info', 'free'];
+
+// A post's sign text and its own words are each optional, but not both.
+const LIMITS = { name: [2, 20], password: [6, 72], text: [0, 60], body: [0, 500], meaning: [0, 200], comment: [1, 500], imageBytes: 6 * 1024 * 1024 };
 
 // ---------------------------------------------------------------------------
 // Privacy: photos are stored without metadata.
@@ -87,6 +91,12 @@ export function openStore(dataDir) {
   const columns = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
   if (!columns.includes('recovery_salt')) db.exec('ALTER TABLE users ADD COLUMN recovery_salt TEXT');
   if (!columns.includes('recovery_hash')) db.exec('ALTER TABLE users ADD COLUMN recovery_hash TEXT');
+  // Categories, the post's own words and view counts came later too; older
+  // posts become "free" posts with only their sign text.
+  const postColumns = db.prepare('PRAGMA table_info(posts)').all().map(c => c.name);
+  if (!postColumns.includes('category')) db.exec("ALTER TABLE posts ADD COLUMN category TEXT NOT NULL DEFAULT 'free'");
+  if (!postColumns.includes('body')) db.exec("ALTER TABLE posts ADD COLUMN body TEXT NOT NULL DEFAULT ''");
+  if (!postColumns.includes('views')) db.exec('ALTER TABLE posts ADD COLUMN views INTEGER NOT NULL DEFAULT 0');
   return db;
 }
 
@@ -155,7 +165,8 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
     insertSession: db.prepare('INSERT INTO sessions (token_hash, user_id, created) VALUES (?, ?, ?)'),
     deleteSession: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
     sessionUser: db.prepare('SELECT u.id, u.name FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?'),
-    insertPost: db.prepare('INSERT INTO posts (user_id, text, meaning, region, image, created) VALUES (?, ?, ?, ?, ?, ?)'),
+    insertPost: db.prepare('INSERT INTO posts (user_id, text, meaning, region, image, created, category, body) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
+    viewed: db.prepare('UPDATE posts SET views = views + 1 WHERE id = ?'),
     post: db.prepare('SELECT * FROM posts WHERE id = ?'),
     deletePost: db.prepare('DELETE FROM posts WHERE id = ?'),
     like: db.prepare('INSERT OR IGNORE INTO likes (post_id, user_id) VALUES (?, ?)'),
@@ -170,7 +181,7 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
   };
 
   const postColumns = (me) => `
-    p.id, p.text, p.meaning, p.region, p.image, p.created, p.user_id, u.name AS author,
+    p.id, p.text, p.meaning, p.region, p.image, p.created, p.user_id, u.name AS author, p.category, p.body, p.views,
     (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS likes,
     (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comments,
     EXISTS(SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.user_id = ${me}) AS liked,
@@ -180,16 +191,21 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
     return {
       id: row.id, text: row.text, meaning: row.meaning, region: row.region ?? null,
       image: `/uploads/${row.image}`, created: row.created, author: row.author,
+      category: row.category ?? 'free', body: row.body ?? '', views: Number(row.views ?? 0),
       likes: Number(row.likes), comments: Number(row.comments),
       liked: Boolean(row.liked), saved: Boolean(row.saved), mine: me !== 0 && row.user_id === me,
     };
   }
 
-  function listPosts({ sort, region, saved, mine }, me) {
+  function listPosts({ sort, region, category, saved, mine }, me) {
     const where = [], args = [];
     if (region) {
       where.push('p.region = ?');
       args.push(region);
+    }
+    if (category) {
+      where.push('p.category = ?');
+      args.push(category);
     }
     if (saved) where.push(`EXISTS(SELECT 1 FROM saves s WHERE s.post_id = p.id AND s.user_id = ${me})`);
     if (mine) where.push(`p.user_id = ${me}`);
@@ -325,12 +341,18 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
       if ((saved || mine) && !me) throw new HttpError(401, 'login_required', 'Sign in first');
       const region = url.searchParams.get('region') || null;
       if (region && !REGIONS.includes(region)) throw bad('region', 'Unknown region');
-      return [200, { posts: listPosts({ sort: url.searchParams.get('sort'), region, saved, mine }, me) }];
+      const category = url.searchParams.get('category') || null;
+      if (category && !CATEGORIES.includes(category)) throw bad('category', 'Unknown category');
+      return [200, { posts: listPosts({ sort: url.searchParams.get('sort'), region, category, saved, mine }, me) }];
     }],
     ['POST', /^\/api\/posts$/, async (req) => {
       const u = requireUser(req);
       const b = await body(req);
-      const postText = text(b.text, LIMITS.text, 'text');
+      const postText = text(b.text ?? '', LIMITS.text, 'text');
+      const postBody = text(b.body ?? '', LIMITS.body, 'body');
+      if (!postText && !postBody) throw bad('content', 'Write what the post is about');
+      const category = b.category == null || b.category === '' ? 'free' : String(b.category);
+      if (!CATEGORIES.includes(category)) throw bad('category', 'Unknown category');
       const meaning = text(b.meaning ?? '', LIMITS.meaning, 'meaning');
       const region = b.region == null || b.region === '' ? null : String(b.region);
       if (region && !REGIONS.includes(region)) throw bad('region', 'Unknown region');
@@ -344,10 +366,17 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
       if (jpeg.length > LIMITS.imageBytes) throw new HttpError(413, 'too_large', 'Photo too large');
       const file = `${randomBytes(12).toString('hex')}.jpg`;
       await writeFile(join(uploads, file), jpeg);
-      const id = Number(q.insertPost.run(u.id, postText, meaning, region, file, now()).lastInsertRowid);
+      const id = Number(q.insertPost.run(u.id, postText, meaning, region, file, now(), category, postBody).lastInsertRowid);
       return [201, { post: onePost(id, u.id) }];
     }],
     ['GET', /^\/api\/posts\/(\d+)$/, async (req, m) => [200, { post: onePost(Number(m[1]), userOf(req)?.id ?? 0) }]],
+    // The post was opened: one more view, whoever opened it.
+    ['POST', /^\/api\/posts\/(\d+)\/view$/, async (req, m) => {
+      const id = Number(m[1]);
+      onePost(id, 0);
+      q.viewed.run(id);
+      return [200, { post: onePost(id, userOf(req)?.id ?? 0) }];
+    }],
     ['DELETE', /^\/api\/posts\/(\d+)$/, async (req, m) => {
       const u = requireUser(req);
       const p = q.post.get(Number(m[1]));

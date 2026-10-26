@@ -13,6 +13,7 @@ import '../../scan/quality/frame_analyzer.dart' show NRect;
 import '../../state/session_controller.dart';
 import '../theme.dart';
 import 'card_detail_page.dart';
+import 'community/community_page.dart';
 import 'home_stats.dart';
 import 'search_page.dart';
 import 'session_screen.dart';
@@ -20,14 +21,14 @@ import 'study_plan_sheet.dart';
 import '../../state/header_quote.dart';
 import '../widgets/difficulty_library.dart';
 import 'tabs.dart';
-import 'wordbook_page.dart';
 import '../widgets/brand.dart';
 import '../widgets/card_faces.dart' show signAreas, signFocus;
 import '../widgets/photo_fill.dart';
 import '../widgets/signboard.dart';
 
-/// SCR-02: the app's tabs: home, study, camera, word book and profile. The
-/// camera opens over them, full screen.
+/// SCR-02: the app's tabs: home, study, the camera, the community and me
+/// (the profile); the word book opens from study and from me. The camera
+/// opens over them, full screen.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -51,70 +52,136 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       extendBody: true,
       body: IndexedStack(
         index: _tab < _camera ? _tab : _tab - 1,
         children: [
-          _HomeTab(onProfile: () => _go(4)),
-          const StudyTab(),
-          const WordbookPage(),
-          const ProfileTab(),
+          for (final (i, page) in [
+            (0, _HomeTab(onProfile: () => _go(4))),
+            (1, StudyTab(onCommunity: () => _go(3))),
+            (3, CommunityPage(onStudy: () => _go(1), active: _tab == 3)),
+            (4, ProfileTab(onCommunity: () => _go(3))),
+          ])
+            // The tabs out of sight keep their place but stop animating.
+            TickerMode(enabled: _tab == i, child: page),
         ],
       ),
-      bottomNavigationBar: DecoratedBox(
+      bottomNavigationBar: _TabBar(selected: _tab, onSelect: _go),
+    );
+  }
+}
+
+/// The tab bar: home, study, community and me on a dark rounded bar, with
+/// the camera as a round lime button raised in the middle.
+class _TabBar extends StatelessWidget {
+  const _TabBar({required this.selected, required this.onSelect});
+
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  /// The camera button's size, and how far it rises above the bar.
+  static const _camera = 66.0, _rise = 22.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    Widget item(int index, String key, IconData icon, IconData selectedIcon, String label) => Expanded(
+          child: _TabItem(
+            key: ValueKey(key),
+            icon: icon,
+            selectedIcon: selectedIcon,
+            label: context.t(label),
+            selected: selected == index,
+            onTap: () => onSelect(index),
+          ),
+        );
+    return Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
+      DecoratedBox(
         decoration: BoxDecoration(
-          color: scheme.brightness == Brightness.dark ? const Color(0xFF0D110E) : scheme.surfaceContainerLowest,
+          color: dark ? const Color(0xFF0D110E) : scheme.surfaceContainerLowest,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
           border: Border(top: BorderSide(color: scheme.onSurface.withValues(alpha: .1))),
           boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 20, offset: Offset(0, -4))],
         ),
-        child: NavigationBarTheme(
-          data: NavigationBarThemeData(
-            backgroundColor: Colors.transparent,
-            indicatorColor: Colors.transparent,
-            surfaceTintColor: Colors.transparent,
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
             height: 68,
-            iconTheme: WidgetStateProperty.resolveWith(
-              (s) => IconThemeData(color: s.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant),
-            ),
-            labelTextStyle: WidgetStateProperty.resolveWith(
-              (s) => Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: s.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant,
-                    fontWeight: s.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w500,
-                  ),
-            ),
-          ),
-          child: NavigationBar(
-            selectedIndex: _tab,
-            onDestinationSelected: _go,
-            destinations: [
-              NavigationDestination(
-                  key: const ValueKey('tab-home'),
-                  icon: const Icon(Icons.home_outlined),
-                  selectedIcon: const Icon(Icons.home_rounded),
-                  label: context.t('Home')),
-              NavigationDestination(
-                  key: const ValueKey('tab-study'),
-                  icon: const Icon(Icons.style_outlined),
-                  selectedIcon: const Icon(Icons.style_rounded),
-                  label: context.t('Study')),
-              NavigationDestination(
-                  key: const ValueKey('tab-camera'), icon: const Icon(Icons.photo_camera_outlined), label: context.t('Camera')),
-              NavigationDestination(
-                  key: const ValueKey('tab-wordbook'),
-                  icon: const Icon(Icons.menu_book_outlined),
-                  selectedIcon: const Icon(Icons.menu_book_rounded),
-                  label: context.t('Word book')),
-              NavigationDestination(
-                  key: const ValueKey('tab-profile'),
-                  icon: const Icon(Icons.person_outline_rounded),
-                  selectedIcon: const Icon(Icons.person_rounded),
-                  label: context.t('Profile')),
-            ],
+            child: Row(children: [
+              item(0, 'tab-home', Icons.home_outlined, Icons.home_rounded, 'Home'),
+              item(1, 'tab-study', Icons.menu_book_outlined, Icons.menu_book_rounded, 'Study'),
+              // Room for the camera button above.
+              const SizedBox(width: _camera + 16),
+              item(3, 'tab-community', Icons.groups_outlined, Icons.groups_rounded, 'Community'),
+              item(4, 'tab-profile', Icons.person_outline_rounded, Icons.person_rounded, 'Me'),
+            ]),
           ),
         ),
+      ),
+      Positioned(
+        top: -_rise,
+        child: Semantics(
+          button: true,
+          label: context.t('Camera'),
+          excludeSemantics: true,
+          child: Material(
+            key: const ValueKey('tab-camera'),
+            shape: CircleBorder(side: BorderSide(color: dark ? const Color(0xFF0D110E) : scheme.surface, width: 5)),
+            color: Colors.transparent,
+            clipBehavior: Clip.antiAlias,
+            elevation: 6,
+            shadowColor: scheme.primary.withValues(alpha: .6),
+            child: Ink(
+              width: _camera,
+              height: _camera,
+              decoration: BoxDecoration(shape: BoxShape.circle, gradient: AppTheme.actionGradient(scheme)),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => onSelect(2),
+                child: Icon(Icons.photo_camera_rounded, size: 30, color: scheme.onPrimary),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// One place on the tab bar: its icon over its name, lime when open.
+class _TabItem extends StatelessWidget {
+  const _TabItem({super.key, required this.icon, required this.selectedIcon, required this.label, required this.selected, required this.onTap});
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = selected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 36,
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(selected ? selectedIcon : icon, color: color, size: 26),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label,
+                maxLines: 1,
+                style: theme.textTheme.labelSmall?.copyWith(color: color, fontWeight: selected ? FontWeight.w800 : FontWeight.w500, fontSize: 12)),
+          ),
+        ]),
       ),
     );
   }

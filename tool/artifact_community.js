@@ -9,13 +9,16 @@
 //                             sign-in tokens: private to that viewer, so no
 //                             one else ever reads them
 //   posts, likes, saves, comments  shared, like the server's tables
+//   views                     one row per post and Claude account that opened it
 //   assets                    the photos (as JPEG, metadata stripped)
 // An account is tied to the Claude account that made it: the name and
 // password sign in again on any device that opens the artifact as the same
 // person. Inlined into the page by tool/build_artifact.mjs.
 (() => {
   const REGIONS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
-  const LIMITS = { name: [2, 20], password: [6, 72], text: [1, 60], meaning: [0, 200], comment: [1, 500], imageBytes: 6 * 1024 * 1024 };
+  const CATEGORIES = ['question', 'help', 'info', 'free'];
+  // A post's sign text and its own words are each optional, but not both.
+  const LIMITS = { name: [2, 20], password: [6, 72], text: [0, 60], body: [0, 500], meaning: [0, 200], comment: [1, 500], imageBytes: 6 * 1024 * 1024 };
   const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
   class HttpError extends Error {
@@ -138,30 +141,35 @@
   // ---------------------------------------------------------------------
   // Posts
 
-  /** Likes, comments and this member's likes and saves for [ids]. */
+  /** Likes, comments, views and this member's likes and saves for [ids]. */
   async function countsFor(db, ids, me) {
-    const likes = new Map(), comments = new Map(), liked = new Set(), saved = new Set();
+    const likes = new Map(), comments = new Map(), views = new Map(), liked = new Set(), saved = new Set();
+    const add = (map, post) => map.set(post, (map.get(post) ?? 0) + 1);
     for (let i = 0; i < ids.length; i += 30) {
       const chunk = ids.slice(i, i + 30);
-      const [l, c] = await Promise.all([
+      const [l, c, v] = await Promise.all([
         db.collection('likes').where('post', 'in', chunk).limit(1000).get(),
         db.collection('comments').where('post', 'in', chunk).limit(1000).get(),
+        db.collection('views').where('post', 'in', chunk).limit(1000).get(),
       ]);
       for (const d of l.docs) {
         const { post, member } = d.data();
-        likes.set(post, (likes.get(post) ?? 0) + 1);
+        add(likes, post);
         if (member === me) liked.add(post);
       }
-      for (const d of c.docs) comments.set(d.data().post, (comments.get(d.data().post) ?? 0) + 1);
+      for (const d of c.docs) add(comments, d.data().post);
+      for (const d of v.docs) add(views, d.data().post);
     }
     if (me) for (const d of (await db.collection('saves').where('member', '==', me).limit(1000).get()).docs) saved.add(d.data().post);
-    return { likes, comments, liked, saved };
+    return { likes, comments, views, liked, saved };
   }
 
   function present(p, counts, me) {
     return {
       id: p.id, text: p.text, meaning: p.meaning, region: p.region ?? null,
       image: `/_blob/${p.image}`, created: p.created, author: p.author,
+      // Posts from before categories are free posts with only their text.
+      category: p.category ?? 'free', body: p.body ?? '', views: counts.views.get(p.id) ?? 0,
       likes: counts.likes.get(p.id) ?? 0, comments: counts.comments.get(p.id) ?? 0,
       liked: counts.liked.has(p.id), saved: counts.saved.has(p.id), mine: me !== 0 && p.authorNum === me,
     };
@@ -177,9 +185,10 @@
     return present(p, await countsFor(db, [p.id], me), me);
   }
 
-  async function listPosts(db, { sort, region, saved, mine }, me) {
+  async function listPosts(db, { sort, region, category, saved, mine }, me) {
     let q = db.collection('posts');
     if (region) q = q.where('region', '==', region);
+    if (category) q = q.where('category', '==', category);
     if (mine) q = q.where('authorNum', '==', me);
     let posts = (await q.orderBy('created', 'desc').limit(sort === 'popular' ? 1000 : 300).get()).docs.map((d) => d.data());
     const counts = await countsFor(db, posts.map((p) => p.id), me);
@@ -273,12 +282,18 @@
       if ((saved || mine) && !me) throw new HttpError(401, 'login_required');
       const region = url.searchParams.get('region') || null;
       if (region && !REGIONS.includes(region)) throw bad('region');
-      return [200, { posts: await listPosts(db, { sort: url.searchParams.get('sort'), region, saved, mine }, me) }];
+      const category = url.searchParams.get('category') || null;
+      if (category && !CATEGORIES.includes(category)) throw bad('category');
+      return [200, { posts: await listPosts(db, { sort: url.searchParams.get('sort'), region, category, saved, mine }, me) }];
     }],
     ['POST', /^\/api\/posts$/, async (b, auth) => {
       const u = await requireUser(auth);
       const { db, assets } = await need();
-      const postText = text(b.text, LIMITS.text, 'text');
+      const postText = text(b.text ?? '', LIMITS.text, 'text');
+      const body = text(b.body ?? '', LIMITS.body, 'body');
+      if (!postText && !body) throw bad('content');
+      const category = b.category == null || b.category === '' ? 'free' : String(b.category);
+      if (!CATEGORIES.includes(category)) throw bad('category');
       const meaning = text(b.meaning ?? '', LIMITS.meaning, 'meaning');
       const region = b.region == null || b.region === '' ? null : String(b.region);
       if (region && !REGIONS.includes(region)) throw bad('region');
@@ -293,12 +308,21 @@
       if (!assets) throw new HttpError(403, 'read_only');
       const image = (await assets.upload(jpeg, { type: 'image/jpeg' })).id;
       const id = newId();
-      await db.doc(`posts/${id}`).set({ id, text: postText, meaning, region, image, created: now(), author: u.name, authorNum: u.num });
+      await db.doc(`posts/${id}`).set({ id, category, body, text: postText, meaning, region, image, created: now(), author: u.name, authorNum: u.num });
       return [201, { post: await onePost(db, id, u.num) }];
     }],
     ['GET', /^\/api\/posts\/(\d+)$/, async (_b, auth, m) => {
       const { db } = await need();
       return [200, { post: await onePost(db, Number(m[1]), (await current(auth))?.num ?? 0) }];
+    }],
+    // The post was opened. Each Claude account counts once per post: the
+    // store has no safe counter, so a view is a row of its own.
+    ['POST', /^\/api\/posts\/(\d+)\/view$/, async (_b, auth, m) => {
+      const { db, viewer } = await need();
+      const p = await postDoc(db, Number(m[1]));
+      // A viewer who may only read leaves no trace; the post still opens.
+      await db.doc(`views/${p.id}_${viewer}`).set({ post: p.id }).catch(() => {});
+      return [200, { post: await onePost(db, p.id, (await current(auth))?.num ?? 0) }];
     }],
     ['DELETE', /^\/api\/posts\/(\d+)$/, async (_b, auth, m) => {
       const u = await requireUser(auth);
@@ -306,7 +330,7 @@
       const p = await postDoc(db, Number(m[1]));
       if (p.authorNum !== u.num) throw new HttpError(403, 'not_yours');
       await db.doc(`posts/${p.id}`).delete();
-      for (const c of ['likes', 'saves', 'comments']) await removeAll(db, c, 'post', p.id);
+      for (const c of ['likes', 'saves', 'comments', 'views']) await removeAll(db, c, 'post', p.id);
       await assets?.delete(p.image).catch(() => {});
       return [200, { ok: true }];
     }],

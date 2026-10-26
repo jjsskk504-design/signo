@@ -3,17 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/strings.dart';
 import '../../domain/study_log.dart';
+import '../../scan/scan_page.dart';
 import '../../state/providers.dart';
+import '../../state/wordbook.dart';
 import '../theme.dart';
+import '../widgets/difficulty_library.dart';
+import '../widgets/section_tabs.dart';
 import '../widgets/sign_collection.dart';
 import 'community/community_page.dart';
 import 'progress_page.dart';
 import 'search_page.dart';
 import 'settings_sheet.dart';
+import 'wordbook_page.dart';
 
-/// The study tab: the sign collection by category (FR-DECK-03), with search.
+/// The study tab: the study / community tabs, the signs by difficulty with
+/// 집중 학습, how today's and all study are going, reading a sign straight
+/// away, the word book, then the sign collection by category (FR-DECK-03).
 class StudyTab extends ConsumerWidget {
-  const StudyTab({super.key});
+  const StudyTab({super.key, this.onCommunity});
+
+  /// Opens the community tab.
+  final VoidCallback? onCommunity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,18 +38,24 @@ class StudyTab extends ConsumerWidget {
         child: SafeArea(
           bottom: false,
           child: Column(children: [
-            SizedBox(
-              height: kToolbarHeight,
-              child: Row(children: [
-                const SizedBox(width: 16),
-                Expanded(child: Text(context.t('Study'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
-                IconButton(
-                  tooltip: context.t('Search signs'),
-                  icon: const Icon(Icons.search_rounded),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: SectionHeader(
+                  title: context.t('Study'),
+                  community: false,
+                  onSelect: (community) {
+                    if (community) onCommunity?.call();
+                  },
+                  actions: [
+                    HeaderButton(
+                      icon: Icons.search_rounded,
+                      tooltip: context.t('Search signs'),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 4),
-              ]),
+              ),
             ),
             Expanded(
               child: decks.when(
@@ -49,7 +65,18 @@ class StudyTab extends ConsumerWidget {
                   child: ConstrainedBox(
                     // Wider than the other tabs, for the category cards and their photos.
                     constraints: const BoxConstraints(maxWidth: 720),
-                    child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [SignCollection(decks: decks)]),
+                    // Room under the last card for the tab bar and its camera.
+                    child: ListView(padding: const EdgeInsets.fromLTRB(16, 6, 16, 120), children: [
+                      const DifficultyLibrary(framed: true),
+                      const SizedBox(height: 16),
+                      const StudyStatsCard(),
+                      const SizedBox(height: 16),
+                      const _ReadSignButton(),
+                      const SizedBox(height: 12),
+                      const _WordbookLink(),
+                      const SizedBox(height: 30),
+                      SignCollection(decks: decks),
+                    ]),
                   ),
                 ),
               ),
@@ -61,11 +88,145 @@ class StudyTab extends ConsumerWidget {
   }
 }
 
+/// 학습 통계: today's signs, every sign studied so far and the streak, side
+/// by side under a stopwatch; opens the study record.
+class StudyStatsCard extends ConsumerWidget {
+  const StudyStatsCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(missionStatsProvider);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    final radius = BorderRadius.circular(24);
+    Widget figure(Key key, String label, Widget value) => Expanded(
+          child: Column(key: key, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            const SizedBox(height: 4),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: value),
+          ]),
+        );
+    final big = theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, fontFeatures: const [FontFeature.tabularFigures()]);
+    final rule = VerticalDivider(width: 28, thickness: 1, color: scheme.onSurface.withValues(alpha: .12));
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: dark ? const LinearGradient(colors: [Color(0xFF141A16), Color(0xFF111713)]) : null,
+          color: dark ? null : scheme.surfaceContainerLowest,
+          borderRadius: radius,
+          border: Border.all(color: scheme.onSurface.withValues(alpha: .1)),
+        ),
+        child: InkWell(
+          key: const ValueKey('study-stats'),
+          borderRadius: radius,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProgressPage())),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 14, 18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Icon(Icons.timer_outlined, color: scheme.primary, size: 26),
+                const SizedBox(width: 10),
+                Expanded(child: Text(context.t('Study stats'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))),
+                Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+              ]),
+              const SizedBox(height: 14),
+              IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  figure(const ValueKey('stat-today'), context.t('Studied today'), Text(context.t('{n} studied', {'n': s.today}), style: big)),
+                  rule,
+                  figure(const ValueKey('stat-total'), context.t('Studied in all'),
+                      Text(context.t('{n} studied', {'n': s.log.everStudied.length}), style: big)),
+                  rule,
+                  figure(
+                    const ValueKey('stat-streak'),
+                    context.t('Day streak'),
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.local_fire_department_rounded, color: s.streak > 0 ? flame : scheme.onSurfaceVariant, size: 26),
+                      const SizedBox(width: 4),
+                      Text(context.tn(s.streak, '{n} day', '{n} days'), style: big?.copyWith(color: s.streak > 0 ? flame : null)),
+                    ]),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 간판 바로 인식하기: the big lime button to the camera that reads signs.
+class _ReadSignButton extends StatelessWidget {
+  const _ReadSignButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(22);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: AppTheme.actionGradient(scheme),
+        borderRadius: radius,
+        boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: .3), blurRadius: 18, offset: const Offset(0, 6))],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey('read-sign'),
+          borderRadius: radius,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ScanPage())),
+          child: SizedBox(
+            height: 60,
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(Icons.document_scanner_outlined, color: scheme.onPrimary, size: 26),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(context.t('Read a sign now'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: scheme.onPrimary, fontSize: 18, fontWeight: FontWeight.w900)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The word book from the study tab: how many words are saved, opening it.
+class _WordbookLink extends ConsumerWidget {
+  const _WordbookLink();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final n = ref.watch(wordbookProvider).length;
+    return _ProfileLink(
+      key: const ValueKey('study-wordbook'),
+      icon: Icons.menu_book_rounded,
+      art: Icons.auto_stories_rounded,
+      title: context.t('My word book'),
+      subtitle: context.tn(n, '{n} word saved', '{n} words saved'),
+      onTap: () => openWordbook(context),
+    );
+  }
+}
+
+/// The word book as a page of its own, with a way back.
+void openWordbook(BuildContext context) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WordbookPage(pushed: true)));
+
 /// The profile tab: the learner's level, grade and XP, today's mission with
 /// the streak and how far the next level is, then the study record, the
 /// community and the settings as cards.
 class ProfileTab extends ConsumerWidget {
-  const ProfileTab({super.key});
+  const ProfileTab({super.key, this.onCommunity});
+
+  /// Opens the community tab.
+  final VoidCallback? onCommunity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -114,12 +275,21 @@ class ProfileTab extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 _ProfileLink(
+                  key: const ValueKey('profile-wordbook'),
+                  icon: Icons.menu_book_rounded,
+                  art: Icons.auto_stories_rounded,
+                  title: context.t('My word book'),
+                  subtitle: context.t('Words you saved, with their signs.'),
+                  onTap: () => openWordbook(context),
+                ),
+                const SizedBox(height: 12),
+                _ProfileLink(
                   key: const ValueKey('profile-community'),
                   icon: Icons.groups_rounded,
                   art: Icons.forum_rounded,
                   title: context.t('Community'),
                   subtitle: context.t('Share signs with other learners.'),
-                  onTap: () => open(const CommunityPage()),
+                  onTap: onCommunity ?? () => open(const CommunityPage()),
                 ),
                 const SizedBox(height: 12),
                 _ProfileLink(

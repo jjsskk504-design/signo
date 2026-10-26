@@ -38,8 +38,7 @@ void main() {
   for (final width in [420.0, 360.0, 900.0]) {
     testWidgets('fold and unfold, again and again, at ${width.toInt()} wide', (tester) async {
       await pumpApp(tester, decks: decks, size: Size(width, 4000), prefs: {'progress.v1': jsonEncode(studied)});
-      await tester.tap(find.byKey(const ValueKey('tab-study')));
-      await tester.pumpAndSettle();
+      await openCollection(tester);
 
       // 1. At first every category shows, with Show less.
       expect(cards(), 9);
@@ -73,8 +72,7 @@ void main() {
 
   testWidgets('a tap on the summary unfolds; its arrow opens the collection by category', (tester) async {
     await pumpApp(tester, decks: decks, size: const Size(420, 4000));
-    await tester.tap(find.byKey(const ValueKey('tab-study')));
-    await tester.pumpAndSettle();
+    await openCollection(tester);
     await press(tester);
     await tester.tap(find.byKey(const ValueKey('categories-summary-open')));
     await tester.pumpAndSettle();
@@ -90,8 +88,7 @@ void main() {
 
   testWidgets('the state holds across opening a category', (tester) async {
     await pumpApp(tester, decks: decks, size: const Size(420, 4000));
-    await tester.tap(find.byKey(const ValueKey('tab-study')));
-    await tester.pumpAndSettle();
+    await openCollection(tester);
     await tester.tap(find.byKey(const ValueKey('category-card-spots')));
     await tester.pumpAndSettle();
     expect(find.byType(DeckPage), findsOneWidget);

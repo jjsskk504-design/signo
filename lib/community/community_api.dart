@@ -19,7 +19,23 @@ class Member {
       Member(id: json['id'] as int, name: json['name'] as String, token: json['token'] as String);
 }
 
-/// A shared sign photo with the word on it.
+/// What a post is, as the server names it.
+enum PostCategory {
+  question('Question'),
+  help('Help me'),
+  info('Info'),
+  free('Chat');
+
+  const PostCategory(this.label);
+
+  /// The l10n key of its name.
+  final String label;
+
+  static PostCategory of(String? name) => values.where((c) => c.name == name).firstOrNull ?? free;
+}
+
+/// A shared sign photo: what kind of post it is, the poster's own words,
+/// the text on the sign and what it means.
 class Post {
   const Post({
     required this.id,
@@ -34,11 +50,14 @@ class Post {
     required this.liked,
     required this.saved,
     required this.mine,
+    this.category = PostCategory.free,
+    this.body = '',
+    this.views = 0,
   });
 
   final int id;
 
-  /// The text on the sign.
+  /// The text on the sign; empty when the poster asks what it says.
   final String text;
   final String meaning;
   final String? region;
@@ -52,6 +71,22 @@ class Post {
   final bool liked;
   final bool saved;
   final bool mine;
+  final PostCategory category;
+
+  /// The poster's own words: a question, a note.
+  final String body;
+
+  /// How many times the post was opened.
+  final int views;
+
+  /// The line a list shows for it: the poster's words, else the sign's text.
+  String get title => body.isNotEmpty ? body : text;
+
+  Post copyWith({int? comments, int? views}) => Post(
+        id: id, text: text, meaning: meaning, region: region, imageUrl: imageUrl, created: created, author: author,
+        likes: likes, comments: comments ?? this.comments, liked: liked, saved: saved, mine: mine,
+        category: category, body: body, views: views ?? this.views,
+      );
 
   factory Post.fromJson(Map<String, dynamic> j, String base) => Post(
         id: j['id'] as int,
@@ -66,6 +101,10 @@ class Post {
         liked: j['liked'] as bool,
         saved: j['saved'] as bool,
         mine: j['mine'] as bool,
+        // Servers from before categories send none of these.
+        category: PostCategory.of(j['category'] as String?),
+        body: j['body'] as String? ?? '',
+        views: j['views'] as int? ?? 0,
       );
 }
 
@@ -108,6 +147,9 @@ class CommunityError implements Exception {
         'name' => 'Use 2–20 letters, numbers or _ for your name.',
         'password' => 'Use at least 6 characters for your password.',
         'text' => 'Enter the text on the sign (up to 60 characters).',
+        'content' => 'Write what the post is about.',
+        'body' => 'Write up to 500 characters.',
+        'category' => 'Choose a category.',
         'image' => "This photo can't be uploaded. Try another one.",
         'too_large' => 'The photo is too large.',
         'not_yours' => 'You can only change your own posts.',
@@ -190,10 +232,11 @@ class CommunityApi {
 
   Future<List<String>> regions() async => [for (final r in (await _send('GET', '/api/regions'))['regions'] as List) r as String];
 
-  Future<List<Post>> posts({PostSort sort = PostSort.latest, String? region, bool saved = false, bool mine = false}) async {
+  Future<List<Post>> posts({PostSort sort = PostSort.latest, String? region, PostCategory? category, bool saved = false, bool mine = false}) async {
     final q = {
       if (sort == PostSort.popular) 'sort': 'popular',
       if (region != null) 'region': region,
+      if (category != null) 'category': category.name,
       if (saved) 'saved': '1',
       if (mine) 'mine': '1',
     };
@@ -205,11 +248,29 @@ class CommunityApi {
   Future<Post> post(int id) async => Post.fromJson((await _send('GET', '/api/posts/$id'))['post'] as Map<String, dynamic>, base);
 
   /// Shares a photo. [jpeg] must already be stripped of metadata
-  /// ([cleanPhoto]); the server strips it again.
-  Future<Post> createPost({required Uint8List jpeg, required String text, required String meaning, String? region}) async {
-    final j = await _send('POST', '/api/posts', {'text': text, 'meaning': meaning, 'region': region, 'image': base64Encode(jpeg)});
+  /// ([cleanPhoto]); the server strips it again. [body] or [text] (or both)
+  /// says what the post is about.
+  Future<Post> createPost({
+    required Uint8List jpeg,
+    required String text,
+    required String meaning,
+    String? region,
+    PostCategory category = PostCategory.free,
+    String body = '',
+  }) async {
+    final j = await _send('POST', '/api/posts', {
+      'category': category.name,
+      'body': body,
+      'text': text,
+      'meaning': meaning,
+      'region': region,
+      'image': base64Encode(jpeg),
+    });
     return Post.fromJson(j['post'] as Map<String, dynamic>, base);
   }
+
+  /// Counts one view of the post (it was opened) and returns it.
+  Future<Post> viewPost(int id) async => Post.fromJson((await _send('POST', '/api/posts/$id/view'))['post'] as Map<String, dynamic>, base);
 
   Future<void> deletePost(int id) => _send('DELETE', '/api/posts/$id');
 

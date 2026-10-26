@@ -34,8 +34,7 @@ void main() {
     await tester.tap(find.text('Back to home'));
     await tester.pumpAndSettle();
     expect(find.textContaining('1 signs'), findsNothing, reason: 'home');
-    await tester.tap(find.byKey(const ValueKey('tab-study')));
-    await tester.pumpAndSettle();
+    await openCollection(tester);
     expect(find.textContaining('1 signs'), findsNothing, reason: 'study tab');
     expect(find.textContaining('1 sign / goal'), findsWidgets);
   });

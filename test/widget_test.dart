@@ -38,8 +38,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Start swiping'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('tab-study')));
-    await tester.pumpAndSettle();
+    await openCollection(tester);
     expect(find.text('Food & Cafés'), findsOneWidget);
   });
 
@@ -133,12 +132,11 @@ void main() {
     expect(find.descendant(of: easy, matching: find.text('0%')), findsWidgets);
     expect(find.descendant(of: easy, matching: find.byKey(const ValueKey('difficulty-bar-fill'))), findsNothing, reason: 'nothing filled at 0%');
 
-    // Its focused study opens the plan with those signs.
+    // 집중 학습 goes straight into a study of those signs.
     await tester.tap(find.byKey(const ValueKey('focus-easy')));
     await tester.pumpAndSettle();
-    expect(find.text('Focus on Easy'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('plan-signs')), matching: find.textContaining('김밥')), findsOneWidget);
-    await tester.tapAt(const Offset(200, 20)); // closes the sheet
+    expect(sessionSigns(tester), hasLength(2));
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
 
     // Signs collected opens the collected list.
