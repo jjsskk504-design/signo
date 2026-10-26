@@ -194,9 +194,10 @@ class SignCollection extends ConsumerStatefulWidget {
 
 class _SignCollectionState extends ConsumerState<SignCollection> {
   /// The one value the categories follow: every category card, or folded
-  /// into one summary card in their place (never both, never neither).
-  /// Kept while the study tab stays open, as the other tabs keep theirs.
-  bool _folded = false;
+  /// into the quick study card in their place (never both, never neither).
+  /// Folded when the app starts; kept while the study tab stays open, as
+  /// the other tabs keep theirs. Only the arrow changes it.
+  bool _folded = true;
 
   @override
   Widget build(BuildContext context) {
@@ -269,13 +270,7 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
                 reverseDuration: still ? Duration.zero : const Duration(milliseconds: 90),
                 layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, if (current != null) current]),
                 child: _folded
-                    ? _CategoriesSummary(
-                        key: const ValueKey('categories-summary'),
-                        decks: decks,
-                        collection: c,
-                        p: p,
-                        onExpand: () => setState(() => _folded = false),
-                      )
+                    ? _QuickStudy(key: const ValueKey('categories-summary'), decks: decks, collection: c, p: p)
                     : Column(key: const ValueKey('categories-list'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         for (final d in decks)
                           Padding(
@@ -291,120 +286,193 @@ class _SignCollectionState extends ConsumerState<SignCollection> {
   }
 }
 
-/// The categories folded into one card: their icons in their colours (the
-/// first four, then "+n"), all of them with the signs collected out of
-/// their signs, and the overall share with a lime bar. A tap unfolds them;
-/// the arrow opens the collection by category, as the summary above does.
-class _CategoriesSummary extends StatelessWidget {
-  const _CategoriesSummary({super.key, required this.decks, required this.collection, required this.p, required this.onExpand});
+/// The categories folded (how the study tab opens): "바로 학습하기" with the
+/// first four categories as large tiles that start their study at once, a
+/// "+n 더보기" tile for the rest, and the overall share with a lime bar.
+/// Unfolding is the arrow's job alone; nothing here unfolds the list.
+class _QuickStudy extends ConsumerWidget {
+  const _QuickStudy({super.key, required this.decks, required this.collection, required this.p});
 
   final List<Deck> decks;
   final Collection collection;
   final CollectionPalette p;
-  final VoidCallback onExpand;
 
-  static const _icons = 4;
+  static const _shown = 4;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final c = collection;
+    final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
+    final shown = decks.take(_shown).toList();
+    final more = decks.length - shown.length;
+    final tiles = <Widget>[
+      for (final d in shown)
+        _QuickTile(
+          key: ValueKey('quick-${d.id}'),
+          color: _colorOf(d.id, p),
+          label: localized(d.title, lang),
+          p: p,
+          onTap: () => startDeckStudy(context, ref, d.id),
+          child: Icon(categoryLook[d.id]?.$1 ?? Icons.style, size: 34, color: _colorOf(d.id, p)),
+        ),
+      if (more > 0)
+        _QuickTile(
+          key: const ValueKey('quick-more'),
+          color: p.text,
+          label: context.t('More'),
+          p: p,
+          onTap: () => _showAllCategories(context, decks),
+          child: Text('+$more', style: theme.textTheme.headlineSmall?.copyWith(color: p.text, fontWeight: FontWeight.w900, height: 1)),
+        ),
+    ];
+    return Container(
+      decoration: BoxDecoration(
+        color: p.dark ? const Color(0xFF0D1410) : p.card,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: p.accent.withValues(alpha: p.dark ? .28 : .4), width: 1.2),
+        boxShadow: [BoxShadow(color: p.accent.withValues(alpha: p.dark ? .1 : .06), blurRadius: 16)],
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(context.t('Study right away'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: p.text)),
+            const SizedBox(height: 2),
+            Text(context.t('Choose a category to start studying at once.'), style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
+          ]),
+        ),
+        const SizedBox(height: 14),
+        Row(children: [
+          for (final (i, t) in tiles.indexed) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: t)],
+        ]),
+        const SizedBox(height: 14),
+        Divider(height: 1, color: p.text.withValues(alpha: .1)),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Text.rich(
+            TextSpan(children: [
+              TextSpan(text: context.t('Collected overall'), style: TextStyle(color: p.text, fontWeight: FontWeight.w800)),
+              const TextSpan(text: '   '),
+              TextSpan(text: '${(c.overall * 100).round()}%', style: TextStyle(color: p.accent, fontWeight: FontWeight.w900)),
+              TextSpan(
+                text: '  ·  ${context.t('{n} / {total} signs', {'n': c.officialCollected, 'total': c.officialTotal})}',
+                style: TextStyle(color: p.muted),
+              ),
+            ]),
+            key: const ValueKey('quick-share'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall,
+          ),
+        ),
+        const SizedBox(height: 10),
+        _LimeBar(value: c.overall, p: p, height: 8),
+      ]),
+    );
+  }
+}
+
+Color _colorOf(String deckId, CollectionPalette p) => categoryEdge[deckId] ?? categoryLook[deckId]?.$2 ?? p.accent;
+
+/// One category of the quick study: its icon large over its name, on a dark
+/// tile tinted and edged with its colour. A tap starts its study.
+class _QuickTile extends StatelessWidget {
+  const _QuickTile({super.key, required this.color, required this.label, required this.p, required this.onTap, required this.child});
+
+  final Color color;
+  final String label;
+  final CollectionPalette p;
+  final VoidCallback onTap;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final c = collection;
-    final radius = BorderRadius.circular(24);
-    final shown = decks.take(_icons).toList();
-    final more = decks.length - shown.length;
-    final percent = '${(c.overall * 100).round()}%';
-    Widget chip(Widget child, {Color? color}) => Container(
-          width: 44,
-          height: 44,
-          margin: const EdgeInsets.only(right: 6),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: (color ?? p.text).withValues(alpha: p.dark ? .14 : .1),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: (color ?? p.text).withValues(alpha: .45)),
-          ),
-          child: child,
-        );
-    final icons = Row(mainAxisSize: MainAxisSize.min, children: [
-      for (final d in shown)
-        () {
-          final color = categoryEdge[d.id] ?? categoryLook[d.id]?.$2 ?? p.accent;
-          return chip(Icon(categoryLook[d.id]?.$1 ?? Icons.style, size: 22, color: color), color: color);
-        }(),
-      if (more > 0)
-        chip(Text('+$more', style: theme.textTheme.titleSmall?.copyWith(color: p.text, fontWeight: FontWeight.w800))),
-    ]);
-    final counts = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      Text(context.t('All categories'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: p.text)),
-      const SizedBox(height: 2),
-      Text(context.tn(c.officialCollected, '{n} sign / goal {total}', '{n} signs / goal {total}', {'total': c.officialTotal}),
-          maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
-    ]);
-    final share = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Text(context.t('Collected overall'), style: theme.textTheme.titleSmall?.copyWith(color: p.text, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 8),
-      Row(children: [
-        Expanded(child: _LimeBar(value: c.overall, p: p, height: 8)),
-        const SizedBox(width: 10),
-        Text(percent, style: theme.textTheme.titleMedium?.copyWith(color: p.accent, fontWeight: FontWeight.w900)),
-      ]),
-    ]);
-    final arrow = Material(
-      color: p.dark ? Colors.black.withValues(alpha: .3) : p.text.withValues(alpha: .05),
-      shape: CircleBorder(side: BorderSide(color: p.text.withValues(alpha: .25), width: 1.2)),
-      child: InkResponse(
-        key: const ValueKey('categories-summary-open'),
-        onTap: () => showCategoryProgress(context),
-        radius: 24,
-        child: SizedBox.square(dimension: 44, child: Icon(Icons.chevron_right_rounded, size: 26, color: p.text)),
-      ),
-    );
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [BoxShadow(color: p.accent.withValues(alpha: p.dark ? .16 : .1), blurRadius: 16)],
-      ),
+    final radius = BorderRadius.circular(18);
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
       child: Material(
-        color: p.dark ? const Color(0xFF0D1410) : p.card,
-        shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: p.accent.withValues(alpha: .55), width: 1.4)),
+        color: Color.alphaBlend(color.withValues(alpha: p.dark ? .1 : .08), p.dark ? const Color(0xFF0D1410) : p.card),
+        shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: color.withValues(alpha: p.dark ? .6 : .7), width: 1.4)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onExpand,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
-            child: LayoutBuilder(builder: (context, box) {
-              // Wide: icons, counts and share in one row. A phone: the icons
-              // over the counts, the share below, the arrow at the right.
-              if (box.maxWidth >= 640) {
-                return Row(children: [
-                  icons,
-                  const SizedBox(width: 12),
-                  Expanded(flex: 5, child: counts),
-                  Container(width: 1, height: 44, margin: const EdgeInsets.symmetric(horizontal: 16), color: p.text.withValues(alpha: .12)),
-                  Expanded(flex: 6, child: share),
-                  const SizedBox(width: 16),
-                  arrow,
-                ]);
-              }
-              return Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: icons),
-                    const SizedBox(height: 12),
-                    counts,
-                    const SizedBox(height: 12),
-                    share,
-                  ]),
-                ),
-                const SizedBox(width: 12),
-                arrow,
-              ]);
-            }),
+          onTap: onTap,
+          splashColor: color.withValues(alpha: .2),
+          child: SizedBox(
+            height: 92,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 12, 4, 10),
+              child: Column(children: [
+                Expanded(child: Center(child: child)),
+                const SizedBox(height: 6),
+                // On a narrow tile only the name's first part ("음식점" of
+                // "음식점·카페"), so it stays readable; screen readers get all.
+                LayoutBuilder(builder: (context, box) {
+                  final shown = box.maxWidth < 84 ? label.split(RegExp(r'\s*[·&]\s*')).first : label;
+                  return FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(shown, maxLines: 1, style: TextStyle(color: p.text, fontWeight: FontWeight.w800, fontSize: 14, height: 1.2)),
+                  );
+                }),
+              ]),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// "더보기": every category, to pick one and study it at once.
+Future<void> _showAllCategories(BuildContext context, List<Deck> decks) {
+  final p = CollectionPalette.of(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    backgroundColor: p.dark ? const Color(0xFF111512) : null,
+    builder: (sheet) => Consumer(builder: (sheet, ref, _) {
+      final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
+      final theme = Theme.of(sheet);
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(sheet.t('Choose a category'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: p.text)),
+            const SizedBox(height: 2),
+            Text(sheet.t('Its study starts at once.'), style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
+            const SizedBox(height: 14),
+            LayoutBuilder(builder: (_, box) {
+              const gap = 8.0;
+              final perRow = box.maxWidth >= 520 ? 5 : 3;
+              final w = (box.maxWidth - gap * (perRow - 1)) / perRow;
+              return Wrap(spacing: gap, runSpacing: gap, children: [
+                for (final d in decks)
+                  SizedBox(
+                    width: w,
+                    child: _QuickTile(
+                      key: ValueKey('quick-all-${d.id}'),
+                      color: _colorOf(d.id, p),
+                      label: localized(d.title, lang),
+                      p: p,
+                      onTap: () {
+                        Navigator.of(sheet).pop();
+                        startDeckStudy(context, ref, d.id);
+                      },
+                      child: Icon(categoryLook[d.id]?.$1 ?? Icons.style, size: 34, color: _colorOf(d.id, p)),
+                    ),
+                  ),
+              ]);
+            }),
+          ]),
+        ),
+      );
+    }),
+  );
 }
 
 /// [child] growing and shrinking to its height, from the top; at once when

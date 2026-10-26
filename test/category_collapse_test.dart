@@ -5,12 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/sign_card.dart';
 import 'package:sign_swipe/ui/screens/deck_page.dart';
+import 'package:sign_swipe/ui/screens/session_screen.dart';
 
 import 'support/pump_app.dart';
 
-/// The categories' fold: every category card at first; Show less puts one
-/// summary card in their place (never both, never neither), with the real
-/// totals; Show categories brings the cards back, as often as pressed.
+/// The categories' fold: folded at first into the quick study card (never
+/// both, never neither), with the real totals; its tiles start a category's
+/// study without unfolding, 더보기 offers every category, and only the arrow
+/// unfolds and folds, as often as pressed.
 void main() {
   const ids = ['spots', 'food', 'menu', 'transit', 'notices', 'pay', 'services', 'medical', 'travel'];
   final decks = [
@@ -36,59 +38,70 @@ void main() {
   }
 
   for (final width in [420.0, 360.0, 900.0]) {
-    testWidgets('fold and unfold, again and again, at ${width.toInt()} wide', (tester) async {
+    testWidgets('folded at first, then unfold and fold, again and again, at ${width.toInt()} wide', (tester) async {
       await pumpApp(tester, decks: decks, size: Size(width, 4000), prefs: {'progress.v1': jsonEncode(studied)});
-      await openCollection(tester);
-
-      // 1. At first every category shows, with Show less.
-      expect(cards(), 9);
-      expect(summary, findsNothing);
-      expect(find.byTooltip('Show less'), findsOneWidget);
-      expect(find.descendant(of: button, matching: find.byIcon(Icons.expand_less)), findsOneWidget);
+      await openCollection(tester, unfold: false);
 
       for (var round = 0; round < 3; round++) {
-        // 2. Folded: the summary card instead of the cards.
-        await press(tester);
+        // 1. Folded: the quick study card instead of the cards.
         expect(cards(), 0);
         expect(find.text('My Signs'), findsNothing);
         expect(summary, findsOneWidget);
         expect(find.byTooltip('Show categories'), findsOneWidget);
         expect(find.descendant(of: button, matching: find.byIcon(Icons.expand_more)), findsOneWidget);
-        // 5. Its totals are the real ones: 2 of 9 signs, 22%.
-        expect(find.descendant(of: summary, matching: find.text('All categories')), findsOneWidget);
-        expect(find.descendant(of: summary, matching: find.text('2 signs / goal 9')), findsOneWidget);
-        expect(find.descendant(of: summary, matching: find.text('22%')), findsOneWidget);
-        expect(find.descendant(of: summary, matching: find.text('+5')), findsOneWidget, reason: 'four icons, then the rest');
+        // Four categories as tiles, then the rest behind 더보기.
+        for (final id in ['spots', 'food', 'menu', 'transit']) {
+          expect(find.byKey(ValueKey('quick-$id')), findsOneWidget);
+        }
+        expect(find.byKey(const ValueKey('quick-notices')), findsNothing);
+        expect(find.descendant(of: find.byKey(const ValueKey('quick-more')), matching: find.text('+5')), findsOneWidget);
+        // Its totals are the real ones: 2 of 9 signs, 22%.
+        final share = tester.widget<RichText>(find.descendant(of: find.byKey(const ValueKey('quick-share')), matching: find.byType(RichText)));
+        expect(share.text.toPlainText(), allOf(contains('Collected overall'), contains('22%'), contains('2 / 9 signs')));
 
-        // 3. Unfolded: the cards again, no summary.
+        // 2. Unfolded: the cards again, no quick study card.
         await press(tester);
         expect(cards(), 9);
         expect(summary, findsNothing);
+        expect(find.byTooltip('Show less'), findsOneWidget);
+        await press(tester);
       }
-      // 6. Nothing overflows.
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('a tap on the summary unfolds; its arrow opens the collection by category', (tester) async {
+  testWidgets('a category tile starts its study at once, without unfolding', (tester) async {
     await pumpApp(tester, decks: decks, size: const Size(420, 4000));
-    await openCollection(tester);
-    await press(tester);
-    await tester.tap(find.byKey(const ValueKey('categories-summary-open')));
+    await openCollection(tester, unfold: false);
+    await tester.tap(find.byKey(const ValueKey('quick-food')));
     await tester.pumpAndSettle();
-    expect(find.text('Collection by category'), findsOneWidget);
-    expect(cards(), 0, reason: 'still folded under the sheet');
-    await tester.tapAt(const Offset(200, 20));
+    expect(sessionSigns(tester), ['food-1']);
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
-
-    await tester.tap(find.descendant(of: summary, matching: find.text('All categories')));
-    await tester.pumpAndSettle();
-    expect(cards(), 9);
+    expect(cards(), 0, reason: 'still folded');
+    expect(summary, findsOneWidget);
   });
 
-  testWidgets('the state holds across opening a category', (tester) async {
+  testWidgets('더보기 offers every category; one starts its study', (tester) async {
     await pumpApp(tester, decks: decks, size: const Size(420, 4000));
-    await openCollection(tester);
+    await openCollection(tester, unfold: false);
+    await tester.tap(find.byKey(const ValueKey('quick-more')));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a category'), findsOneWidget);
+    for (final id in ids) {
+      expect(find.byKey(ValueKey('quick-all-$id')), findsOneWidget);
+    }
+    expect(find.byType(SessionScreen), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('quick-all-medical')));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a category'), findsNothing, reason: 'the sheet closes');
+    expect(sessionSigns(tester), ['medical-1']);
+  });
+
+  testWidgets('unfolded, a category still opens its page; the fold holds across it', (tester) async {
+    await pumpApp(tester, decks: decks, size: const Size(420, 4000));
+    await openCollection(tester, unfold: false);
+    await press(tester);
     await tester.tap(find.byKey(const ValueKey('category-card-spots')));
     await tester.pumpAndSettle();
     expect(find.byType(DeckPage), findsOneWidget);
