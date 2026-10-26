@@ -47,18 +47,18 @@ void main() {
     expect(find.text('0 to review · 2 new'), findsOneWidget);
 
     await startStudy(tester);
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
 
     // A right swipe on the first card has nothing to go back to.
     await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
     await tester.pumpAndSettle();
     expect(find.text('This is the first card.'), findsOneWidget);
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
     // Flip the top card and check the back.
-    await tester.tap(find.byTooltip('Flip card'));
+    await tester.tap(find.byTooltip('Show answer'));
     await tester.pumpAndSettle();
     final topIsGimbap = find.text('gimbap').evaluate().isNotEmpty;
     expect(find.byTooltip('Play pronunciation'), findsOneWidget);
@@ -66,7 +66,7 @@ void main() {
     // Swipe the top card left (got it) by dragging.
     await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(-300, 0));
     await tester.pumpAndSettle();
-    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
 
     // Halfway through a right pull the card being uncovered is the
     // previous one, not the next.
@@ -94,15 +94,15 @@ void main() {
     // A right swipe doesn't move on: the previous card comes back.
     await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
     await tester.pumpAndSettle();
-    expect(find.text('0/2'), findsOneWidget);
-    await tester.tap(find.byTooltip('Flip card'));
+    expect(find.text('1 / 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Show answer'));
     await tester.pumpAndSettle();
     expect(find.text('gimbap').evaluate().isNotEmpty, topIsGimbap);
 
     // Answer both with the button.
     await tester.tap(find.text('I know it'));
     await tester.pumpAndSettle();
-    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
     await tester.tap(find.text('I know it'));
     await tester.pumpAndSettle();
 
@@ -195,7 +195,7 @@ void main() {
 
     await tester.timedDrag(find.byKey(SwipeDeck.topCardKey), const Offset(60, 0), const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
   });
 
   testWidgets('다시 보기 (button or right swipe) goes back to the card before, counting each card once; Know it moves on', (tester) async {
@@ -203,25 +203,25 @@ void main() {
     await pumpApp(tester);
     await startStudy(tester);
     String top() => (tester.widget(find.byType(CardFront).last) as CardFront).card.id;
-    expect(find.bySemanticsLabel('Go back: 0'), findsOneWidget);
-    expect(find.bySemanticsLabel('Know it: 0'), findsOneWidget);
+    expect(sessionOf(tester).reviewIds.length, 0);
+    expect(sessionOf(tester).knownCount, 0);
 
     // 5. On the first card there is nothing to go back to: a note, no change.
     final first = top();
     await tester.tap(find.byTooltip('Go back'));
     await tester.pumpAndSettle();
     expect(find.text('This is the first card.'), findsOneWidget);
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
     expect(top(), first);
-    expect(find.bySemanticsLabel('Go back: 0'), findsOneWidget);
+    expect(sessionOf(tester).reviewIds.length, 0);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
     // 4. Know it moves on to the next card.
     await tester.tap(find.text('I know it'));
     await tester.pumpAndSettle();
-    expect(find.text('1/2'), findsOneWidget);
-    expect(find.bySemanticsLabel('Know it: 1'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(sessionOf(tester).knownCount, 1);
     final second = top();
     expect(second, isNot(first));
 
@@ -229,9 +229,9 @@ void main() {
     await tester.tap(find.byTooltip('Go back'));
     await tester.pumpAndSettle();
     expect(top(), first);
-    expect(find.text('0/2'), findsOneWidget);
-    expect(find.bySemanticsLabel('Go back: 1'), findsOneWidget);
-    expect(find.bySemanticsLabel('Know it: 0'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(sessionOf(tester).reviewIds.length, 1);
+    expect(sessionOf(tester).knownCount, 0);
 
     // Forward again: the order holds.
     await tester.tap(find.text('I know it'));
@@ -242,15 +242,15 @@ void main() {
     await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
     await tester.pumpAndSettle();
     expect(top(), first);
-    expect(find.text('0/2'), findsOneWidget);
-    expect(find.bySemanticsLabel('Go back: 1'), findsOneWidget, reason: 'the same card again');
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(sessionOf(tester).reviewIds.length, 1, reason: 'the same card again');
 
     // Z (take the last answer back) leaves the looked-again count alone.
     await tester.tap(find.text('I know it'));
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Go back: 1'), findsOneWidget);
+    expect(sessionOf(tester).reviewIds.length, 1);
     semantics.dispose();
   });
 }

@@ -19,6 +19,5 @@ void main() {
     await startStudy(tester);
     expect(find.byTooltip('Go back'), findsOneWidget);
     expect(find.text('Replay'), findsNothing);
-    expect(find.bySemanticsLabel('Go back: 0'), findsOneWidget);
   });
 }

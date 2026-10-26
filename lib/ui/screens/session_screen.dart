@@ -73,24 +73,36 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     }
   }
 
-  /// The goal time is up: say so, and let the learner go on or end here.
-  /// Nothing is ended for them; every answer so far is kept either way.
+  /// The goal time is up: say so, and let the learner go on (without the
+  /// countdown) or end here. Nothing is ended for them, no answer is given
+  /// for them; every answer so far is kept either way.
   Future<void> _goalReached(Duration goal) async {
     if (ref.read(settingsProvider).haptics) HapticFeedback.mediumImpact();
     final stop = await showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
         key: const ValueKey('goal-reached'),
         icon: const Icon(Icons.timer_rounded, color: AppTheme.lime),
         title: Text(context.t('Goal time reached!')),
         content: Text(context.t('You studied for your goal of {m} min. Keep going, or end here and see how it went.', {'m': goal.inMinutes})),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(context.t('End study'))),
-          FilledButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.t('Keep studying'))),
+          TextButton(
+            key: const ValueKey('goal-end'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(context.t('End studying')),
+          ),
+          FilledButton(
+            key: const ValueKey('goal-keep-going'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.t('Keep studying without the timer')),
+          ),
         ],
       ),
     );
-    if (stop == true && mounted) ref.read(sessionProvider.notifier).stop();
+    if (!mounted) return;
+    final session = ref.read(sessionProvider.notifier);
+    stop == true ? session.stop() : session.hideTimer();
   }
 
   void _onCommit(bool known) {
@@ -170,8 +182,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
     final answered = session.results.length;
     final total = answered + session.queue.length;
-    final known = session.knownCount;
-    final toStudy = session.unknownCount;
+    // The countdown, while there is a goal time and the learner has not
+    // chosen to go on without it.
+    final remaining = session.timerHidden ? null : session.remaining(now);
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     final decks = [...?ref.watch(decksProvider).valueOrNull, ref.watch(myDeckProvider)];
     final current = session.current;
@@ -180,7 +193,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final safe = MediaQuery.paddingOf(context);
     // The photo runs under the top bar and the answer panel; the cards keep
     // their own content clear of both.
-    final insets = EdgeInsets.only(top: safe.top + _TopBar.height, bottom: safe.bottom + _AnswerPanel.heightFor(short) + 18);
+    final insets = EdgeInsets.only(top: safe.top + _TopBar.heightFor(timer: remaining != null), bottom: safe.bottom + _AnswerPanel.heightFor(short) + 18);
 
     return Theme(
       data: AppTheme.study(lang),
@@ -234,19 +247,13 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     left: 0,
                     right: 0,
                     child: _TopBar(
-                      done: answered,
+                      position: (answered + 1).clamp(1, total),
                       total: total,
+                      done: answered,
                       category: deck == null ? '' : localized(deck.title, lang),
                       categoryIcon: categoryLook[deck?.id]?.$1 ?? Icons.photo_camera_rounded,
-                      toStudy: toStudy,
-                      known: known,
-                      replay: session.reviewIds.length,
-                      elapsed: session.elapsed(now),
-                      goal: session.goal,
-                      remaining: session.remaining(now),
+                      remaining: remaining,
                       onClose: () => Navigator.of(context).pop(),
-                      onBack: _deck.back,
-                      canGoBack: session.canUndo,
                     ),
                   ),
                   Positioned(
@@ -258,6 +265,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                       onStudyLater: _deck.studyLater,
                       onFlip: _deck.flip,
                       onKnown: () => _deck.swipe(known: true),
+                      onBack: _deck.back,
+                      canGoBack: session.canUndo,
                     ),
                   ),
                 ]),
@@ -278,177 +287,131 @@ String clockText(Duration d) {
   return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
 }
 
-/// Over the top of the photo: close, a lime progress bar and the count, the
-/// sign's category as a chip, and two badges at the screen's edges counting
-/// this session's cards looked at again (left, like its button; each card
-/// once) and Know its (right), with the study time between them.
+/// Over the top of the photo, in one slim row: close at the left, the
+/// sign's category as a small badge, and the progress ("3 / 10" over a lime
+/// bar) at the right. With a goal time, the time left counts down in a chip
+/// under it; without one, there is no clock at all.
 class _TopBar extends StatelessWidget {
   const _TopBar({
-    required this.done,
+    required this.position,
     required this.total,
+    required this.done,
     required this.category,
     required this.categoryIcon,
-    required this.toStudy,
-    required this.known,
-    required this.replay,
-    required this.elapsed,
     required this.onClose,
-    this.goal,
     this.remaining,
-    required this.onBack,
-    this.canGoBack = true,
   });
 
-  /// Height below the status bar.
-  static const height = 134.0;
+  /// Height below the status bar, with or without the countdown.
+  static double heightFor({required bool timer}) => timer ? 104 : 66;
 
-  final int done;
+  /// The card being looked at, counting from 1, of [total].
+  final int position;
   final int total;
+
+  /// Cards answered: how far the bar is filled.
+  final int done;
   final String category;
   final IconData categoryIcon;
 
-  /// Signs marked "학습할 간판" this session.
-  final int toStudy;
-  final int known;
-
-  /// Cards gone back to this session (each once).
-  final int replay;
-
-  /// Time studied so far, the goal time and what is left of it.
-  final Duration elapsed;
-  final Duration? goal;
+  /// Goal time left; null shows no clock.
   final Duration? remaining;
   final VoidCallback onClose;
-
-  /// Back to the card before ("다시 보기"); on the first card it says
-  /// there is none ([canGoBack] false dims it).
-  final VoidCallback onBack;
-  final bool canGoBack;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const shadow = [Shadow(color: Color(0x99000000), blurRadius: 6)];
+    final left = remaining;
+    final glass = ShapeDecoration(
+      color: Colors.black.withValues(alpha: .55),
+      shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: .16))),
+    );
     return SafeArea(
       bottom: false,
       child: SizedBox(
-        height: height,
+        height: heightFor(timer: left != null),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 16, 0),
+            padding: const EdgeInsets.fromLTRB(12, 8, 16, 0),
             child: Row(children: [
               IconButton(
                 tooltip: context.t('End session'),
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.black.withValues(alpha: .45),
-                  side: BorderSide(color: Colors.white.withValues(alpha: .14)),
+                  minimumSize: const Size.square(48),
+                  backgroundColor: Colors.black.withValues(alpha: .55),
+                  side: BorderSide(color: Colors.white.withValues(alpha: .16)),
                 ),
                 icon: const Icon(Icons.close_rounded, color: Colors.white, size: 24),
                 onPressed: onClose,
               ),
               const SizedBox(width: 10),
+              // The category, small, in the middle of what is left.
               Expanded(
                 child: _PassThrough(
-                  child: Semantics(
-                    container: true,
-                    label: context.t('{done} of {total} cards', {'done': done, 'total': total}),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(99),
-                      child: LinearProgressIndicator(
-                        value: total == 0 ? 0 : (done / total).clamp(0.0, 1.0),
-                        minHeight: 7,
-                        color: AppTheme.lime,
-                        backgroundColor: Colors.white.withValues(alpha: .22),
+                  child: Center(
+                    child: Container(
+                      key: const ValueKey('session-category'),
+                      padding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
+                      decoration: glass,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(categoryIcon, size: 16, color: AppTheme.lime),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            category,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              _PassThrough(
+                child: Semantics(
+                  key: const ValueKey('session-progress'),
+                  container: true,
+                  label: context.t('Card {n} of {total}', {'n': position, 'total': total}),
+                  excludeSemantics: true,
+                  child: SizedBox(
+                    width: 84,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          '$position / $total',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            shadows: const [Shadow(color: Color(0x99000000), blurRadius: 6)],
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              ExcludeSemantics(
-                child: Text('$done/$total',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      shadows: shadow,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    )),
-              ),
-              const SizedBox(width: 8),
-              // 다시 보기, with how many cards were gone back to.
-              Semantics(
-                container: true,
-                button: true,
-                excludeSemantics: true,
-                label: context.t('Go back: {n}', {'n': replay}),
-                onTap: onBack,
-                child: Badge(
-                  isLabelVisible: replay > 0,
-                  backgroundColor: AppTheme.lime,
-                  textColor: AppTheme.onLime,
-                  label: Text('$replay'),
-                  child: IconButton(
-                    key: const ValueKey('session-back'),
-                    tooltip: context.t('Go back'),
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.black.withValues(alpha: .45),
-                      side: BorderSide(color: Colors.white.withValues(alpha: .14)),
-                      disabledBackgroundColor: Colors.black.withValues(alpha: .25),
-                    ),
-                    icon: Icon(Icons.undo_rounded, color: Colors.white.withValues(alpha: canGoBack ? 1 : .4), size: 22),
-                    onPressed: onBack,
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: LinearProgressIndicator(
+                          value: total == 0 ? 0 : (done / total).clamp(0.0, 1.0),
+                          minHeight: 6,
+                          color: AppTheme.lime,
+                          backgroundColor: Colors.white.withValues(alpha: .25),
+                        ),
+                      ),
+                    ]),
                   ),
                 ),
               ),
             ]),
           ),
-          const SizedBox(height: 6),
-          _PassThrough(
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(10, 5, 14, 5),
-                decoration: ShapeDecoration(
-                  color: Colors.black.withValues(alpha: .5),
-                  shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: .16))),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(categoryIcon, size: 16, color: AppTheme.lime),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      category,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ]),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          _PassThrough(
-            child: Row(children: [
-              _CountBadge(
-                left: true,
-                icon: Icons.replay_rounded,
-                count: toStudy,
-                label: context.t('To study: {n}', {'n': toStudy}),
-              ),
-              Expanded(
-                child: Center(
-                  // One line, a little smaller on a narrow screen.
-                  child: FittedBox(fit: BoxFit.scaleDown, child: _StudyClock(elapsed: elapsed, goal: goal, remaining: remaining)),
-                ),
-              ),
-              _CountBadge(
-                left: false,
-                icon: Icons.check_rounded,
-                count: known,
-                label: context.t('Know it: {n}', {'n': known}),
-              ),
-            ]),
-          ),
+          if (left != null) ...[
+            const SizedBox(height: 8),
+            _PassThrough(child: Center(child: _Countdown(left: left))),
+          ],
         ]),
       ),
     );
@@ -469,129 +432,109 @@ class _RenderPassThrough extends RenderProxyBox {
   bool hitTest(BoxHitTestResult result, {required Offset position}) => false;
 }
 
-/// The study time on dark glass like the category chip: the time so far
-/// and, with a goal, the goal and what is left of it (lime once reached).
-class _StudyClock extends StatelessWidget {
-  const _StudyClock({required this.elapsed, this.goal, this.remaining});
+/// The goal time left, "09:59", on dark glass; lime once it is up.
+class _Countdown extends StatelessWidget {
+  const _Countdown({required this.left});
 
-  final Duration elapsed;
-  final Duration? goal;
-  final Duration? remaining;
+  final Duration left;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final g = goal;
-    final reached = g != null && remaining == Duration.zero;
-    final style = theme.textTheme.labelLarge?.copyWith(
-      color: Colors.white,
-      fontWeight: FontWeight.w800,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    final label = g == null
-        ? context.t('Studied {time}', {'time': clockText(elapsed)})
-        : context.t('Studied {time} of {goal}, {left} left', {'time': clockText(elapsed), 'goal': clockText(g), 'left': clockText(remaining!)});
+    final up = left == Duration.zero;
     return Semantics(
       key: const ValueKey('study-clock'),
       container: true,
-      label: label,
+      label: context.t('Time left {left}', {'left': clockText(left)}),
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
+        padding: const EdgeInsets.fromLTRB(10, 5, 14, 5),
         decoration: ShapeDecoration(
-          color: Colors.black.withValues(alpha: .5),
-          shape: StadiumBorder(side: BorderSide(color: (reached ? AppTheme.lime : Colors.white).withValues(alpha: reached ? .8 : .16))),
+          color: up ? AppTheme.lime.withValues(alpha: .18) : Colors.black.withValues(alpha: .55),
+          shape: StadiumBorder(side: BorderSide(color: up ? AppTheme.lime : Colors.white.withValues(alpha: .16))),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.timer_outlined, size: 16, color: AppTheme.lime),
-          const SizedBox(width: 5),
-          Text(clockText(elapsed), style: style),
-          if (g != null) ...[
-            Text(' / ${clockText(g)}', style: style?.copyWith(color: Colors.white.withValues(alpha: .7))),
-            Container(width: 1, height: 14, margin: const EdgeInsets.symmetric(horizontal: 8), color: Colors.white.withValues(alpha: .25)),
-            Text(
-              reached ? context.t('Goal reached') : context.t('{left} left', {'left': clockText(remaining!)}),
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: reached ? AppTheme.lime : Colors.white.withValues(alpha: .8),
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+          const Icon(Icons.timer_outlined, size: 17, color: AppTheme.lime),
+          const SizedBox(width: 6),
+          Text(context.t('Time left'),
+              style: theme.textTheme.labelMedium?.copyWith(color: Colors.white.withValues(alpha: .8), fontWeight: FontWeight.w600)),
+          const SizedBox(width: 6),
+          Text(
+            clockText(left),
+            key: const ValueKey('study-clock-time'),
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: up ? AppTheme.lime : Colors.white,
+              fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
-          ],
+          ),
         ]),
       ),
     );
   }
 }
 
-/// A count sticking out from the left or right edge of the screen: signs to
-/// study again on dark glass at the left, Know its in lime at the right.
-class _CountBadge extends StatelessWidget {
-  const _CountBadge({required this.left, required this.icon, required this.count, required this.label});
-
-  final bool left;
-  final IconData icon;
-  final int count;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    const round = Radius.circular(99);
-    final fg = left ? Colors.white : AppTheme.onLime;
-    final number = Text('$count',
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-          color: fg,
-          fontWeight: FontWeight.w800,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ));
-    final mark = Icon(icon, size: 17, color: left ? AppTheme.lime : fg);
-    return Semantics(
-      container: true,
-      label: label,
-      excludeSemantics: true,
-      child: Container(
-        padding: EdgeInsets.fromLTRB(left ? 12 : 14, 6, left ? 14 : 12, 6),
-        decoration: BoxDecoration(
-          color: left ? Colors.black.withValues(alpha: .55) : AppTheme.lime,
-          border: left ? Border.all(color: Colors.white.withValues(alpha: .14)) : null,
-          borderRadius: left ? const BorderRadius.horizontal(right: round) : const BorderRadius.horizontal(left: round),
-          boxShadow: const [BoxShadow(color: Color(0x4D000000), blurRadius: 8, offset: Offset(0, 2))],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: left ? [mark, const SizedBox(width: 4), number] : [number, const SizedBox(width: 4), mark],
-        ),
-      ),
-    );
-  }
-}
-
-/// FR-SWP-06 / NFR-UX-01: the answers are buttons too, in a dark panel that
-/// asks whether the sign was remembered: 학습할 간판 (study it again; it goes
-/// on the review list) on the left, 아는 간판 (like a left swipe) in lime on
-/// the right, and the answer (the flip) between. Going back to the card
-/// before is a right swipe or the top bar's button. NFR-UX-04: colour plus
-/// mark plus text.
+/// FR-SWP-06 / NFR-UX-01: the answers as buttons, in a dark panel asking
+/// whether the sign was remembered. The two that matter, side by side and
+/// the same size: 다시 학습하기 (it comes back later in the session and goes
+/// on the review list) and 아는 간판 in lime (on to the next sign, like a
+/// left swipe). Smaller, by the question: back to the card before, and the
+/// answer (the flip). NFR-UX-04: colour plus mark plus text.
 class _AnswerPanel extends StatelessWidget {
-  const _AnswerPanel({required this.short, required this.onStudyLater, required this.onFlip, required this.onKnown});
+  const _AnswerPanel({
+    required this.short,
+    required this.onStudyLater,
+    required this.onFlip,
+    required this.onKnown,
+    required this.onBack,
+    required this.canGoBack,
+  });
 
   /// A short screen: slightly smaller buttons.
   final bool short;
   final VoidCallback onStudyLater;
   final VoidCallback onFlip;
   final VoidCallback onKnown;
+  final VoidCallback onBack;
+  final bool canGoBack;
 
-  static double _buttons(bool short) => short ? 70 : 84;
+  static double _buttons(bool short) => short ? 66 : 80;
 
   /// The panel's height, for the cards to keep their content above it.
-  static double heightFor(bool short) => _buttons(short) + 64;
+  static double heightFor(bool short) => _buttons(short) + 72;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    Widget small({required Key key, required IconData icon, required String label, required VoidCallback onPressed, bool dim = false, bool iconOnly = false}) {
+      final style = OutlinedButton.styleFrom(
+        foregroundColor: Colors.white.withValues(alpha: dim ? .45 : 1),
+        minimumSize: const Size(44, 40),
+        padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : 12),
+        shape: const StadiumBorder(),
+        side: BorderSide(color: Colors.white.withValues(alpha: .2)),
+        backgroundColor: Colors.white.withValues(alpha: .05),
+      );
+      return Tooltip(
+        message: label,
+        child: OutlinedButton(
+          key: key,
+          style: style,
+          onPressed: onPressed,
+          child: iconOnly
+              ? Icon(icon, size: 20)
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(icon, size: 17),
+                  const SizedBox(width: 5),
+                  Text(label, style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+                ]),
+        ),
+      );
+    }
+
     return Container(
       height: heightFor(short),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       decoration: BoxDecoration(
         color: const Color(0xE60E110F),
         borderRadius: BorderRadius.circular(28),
@@ -599,47 +542,62 @@ class _AnswerPanel extends StatelessWidget {
         boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 8))],
       ),
       child: Column(children: [
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Icons.psychology_rounded, size: 20, color: AppTheme.lime),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              context.t('Did you remember this sign?'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+        SizedBox(
+          height: 40,
+          child: Row(children: [
+            // Back to the card before (also a right swipe); on the first card
+            // it says there is none.
+            small(key: const ValueKey('session-back'), icon: Icons.undo_rounded, label: context.t('Go back'), onPressed: onBack, dim: !canGoBack, iconOnly: true),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(Icons.psychology_rounded, size: 20, color: AppTheme.lime),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    context.t('Did you remember this sign?'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ]),
             ),
-          ),
-        ]),
+            const SizedBox(width: 8),
+            // Smaller rather than crowding the question on a narrow phone.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: small(key: const ValueKey('answer-flip'), icon: Icons.fact_check_outlined, label: context.t('Show answer'), onPressed: onFlip),
+              ),
+            ),
+          ]),
+        ),
         const Spacer(),
         SizedBox(
           height: _buttons(short),
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: _PanelAnswer(key: const ValueKey('answer-study-later'), lime: false, label: context.t('Study later'), onTap: onStudyLater)),
-            const SizedBox(width: 10),
-            Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              SizedBox.square(
-                dimension: short ? 46 : 52,
-                child: IconButton.outlined(
-                  tooltip: context.t('Flip card'),
-                  padding: EdgeInsets.zero,
-                  style: IconButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    backgroundColor: Colors.white.withValues(alpha: .06),
-                    side: BorderSide(color: Colors.white.withValues(alpha: .22), width: 1.2),
-                  ),
-                  icon: const Icon(Icons.fact_check_outlined, size: 22),
-                  onPressed: onFlip,
-                ),
+            Expanded(
+              child: _PanelAnswer(
+                key: const ValueKey('answer-study-later'),
+                lime: false,
+                label: context.t('Study again'),
+                hint: context.t('See this sign again'),
+                short: short,
+                onTap: onStudyLater,
               ),
-              const SizedBox(height: 4),
-              ExcludeSemantics(
-                child: Text(context.t('Show answer'),
-                    style: theme.textTheme.labelSmall?.copyWith(color: Colors.white.withValues(alpha: .7), fontWeight: FontWeight.w600)),
-              ),
-            ]),
+            ),
             const SizedBox(width: 10),
-            Expanded(child: _PanelAnswer(key: const ValueKey('answer-known'), lime: true, label: context.t('I know it'), onTap: onKnown)),
+            Expanded(
+              child: _PanelAnswer(
+                key: const ValueKey('answer-known'),
+                lime: true,
+                label: context.t('I know it'),
+                hint: context.t('On to the next sign'),
+                short: short,
+                onTap: onKnown,
+              ),
+            ),
           ]),
         ),
       ]),
@@ -647,50 +605,72 @@ class _AnswerPanel extends StatelessWidget {
   }
 }
 
-/// A tall answer button: 학습할 간판 outlined in lime, 아는 간판 filled with lime.
+/// A tall answer button: 다시 학습하기 outlined in lime, 아는 간판 filled with
+/// lime; its mark, its name and what it does.
 class _PanelAnswer extends StatelessWidget {
-  const _PanelAnswer({super.key, required this.lime, required this.label, required this.onTap});
+  const _PanelAnswer({super.key, required this.lime, required this.label, required this.hint, required this.short, required this.onTap});
 
   final bool lime;
   final String label;
+  final String hint;
+  final bool short;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final radius = BorderRadius.circular(22);
     final mark = lime
         ? Container(
-            width: 30,
-            height: 30,
+            width: 28,
+            height: 28,
             decoration: const BoxDecoration(color: AppTheme.onLime, shape: BoxShape.circle),
-            child: const Icon(Icons.check_rounded, size: 20, color: AppTheme.lime),
+            child: const Icon(Icons.check_rounded, size: 19, color: AppTheme.lime),
           )
-        : const Icon(Icons.replay_rounded, size: 28, color: AppTheme.lime);
-    return Material(
-      color: Colors.transparent,
-      child: Ink(
-        decoration: BoxDecoration(
-          gradient: lime ? AppTheme.actionGradient(Theme.of(context).colorScheme) : null,
-          color: lime ? null : Colors.black.withValues(alpha: .35),
-          borderRadius: radius,
-          border: lime ? null : Border.all(color: AppTheme.lime.withValues(alpha: .7), width: 1.4),
-        ),
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onTap,
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            mark,
-            const SizedBox(height: 6),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: lime ? AppTheme.onLime : Colors.white,
-                    fontWeight: FontWeight.w800,
-                  ),
+        : const Icon(Icons.replay_rounded, size: 26, color: AppTheme.lime);
+    return Semantics(
+      button: true,
+      label: '$label, $hint',
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: lime ? AppTheme.actionGradient(theme.colorScheme) : null,
+            color: lime ? null : Colors.black.withValues(alpha: .35),
+            borderRadius: radius,
+            border: lime ? null : Border.all(color: AppTheme.lime.withValues(alpha: .7), width: 1.4),
+          ),
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    mark,
+                    SizedBox(height: short ? 3 : 5),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      style: theme.textTheme.titleSmall?.copyWith(color: lime ? AppTheme.onLime : Colors.white, fontWeight: FontWeight.w800),
+                    ),
+                    if (!short)
+                      Text(
+                        hint,
+                        maxLines: 1,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: lime ? AppTheme.onLime.withValues(alpha: .75) : Colors.white.withValues(alpha: .65),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                  ]),
+                ),
+              ),
             ),
-          ]),
+          ),
         ),
       ),
     );

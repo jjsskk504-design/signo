@@ -156,11 +156,11 @@ void main() {
     await tester.pumpAndSettle();
     await shot(tester, '03_card_front');
 
-    await tester.tap(find.byTooltip('Flip card'));
+    await tester.tap(find.byTooltip('Show answer'));
     await tester.pumpAndSettle();
     await shot(tester, '04_card_back');
 
-    await tester.tap(find.byTooltip('Flip card'));
+    await tester.tap(find.byTooltip('Show answer'));
     await tester.pumpAndSettle();
     // The cards under the top one have the button too; tap the reachable one.
     await tester.tap(find.byKey(const ValueKey('explore-photo')).hitTestable());

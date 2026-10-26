@@ -44,7 +44,7 @@ void main() {
   testWidgets('after today\'s new signs, Keep going starts more of them', (tester) async {
     await pumpApp(tester, decks: [deck], prefs: {'settings.v1': '{"onboarded":true,"haptics":false,"sessionSize":10,"dailyNewLimit":10}'});
     await startStudy(tester);
-    expect(find.text('0/10'), findsOneWidget);
+    expect(find.text('1 / 10'), findsOneWidget);
 
     await finishSession(tester);
     expect(find.text('Session complete'), findsOneWidget);
@@ -52,7 +52,7 @@ void main() {
     await tester.tap(find.text('Keep going'));
     await tester.pumpAndSettle();
     expect(find.byType(ResultView), findsNothing);
-    expect(find.text('0/2'), findsOneWidget, reason: 'the two signs left, studied as extra');
+    expect(find.text('1 / 2'), findsOneWidget, reason: 'the two signs left, studied as extra');
   });
 
   testWidgets('with nothing left at all, Keep going says so and goes home', (tester) async {
