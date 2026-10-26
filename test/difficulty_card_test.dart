@@ -15,6 +15,7 @@ void main() {
         'k1': {'cardId': 'k1', 'box': 3, 'state': 'review', 'reviewCount': 1, 'lastKnown': true},
       };
       await pumpApp(tester, size: size, prefs: {'progress.v1': jsonEncode(known)});
+      await openStudy(tester);
       final easy = find.byKey(const ValueKey('difficulty-easy'));
       await tester.ensureVisible(easy);
       await tester.pumpAndSettle();

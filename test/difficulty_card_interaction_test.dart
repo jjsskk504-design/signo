@@ -19,6 +19,7 @@ void main() {
   ]);
 
   Future<Finder> card(WidgetTester tester, String name) async {
+    await openStudy(tester);
     final f = find.byKey(ValueKey('difficulty-$name'));
     await tester.ensureVisible(f);
     await tester.pumpAndSettle();

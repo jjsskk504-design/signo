@@ -9,7 +9,6 @@ import '../../state/wordbook.dart';
 import '../theme.dart';
 import '../widgets/difficulty_library.dart';
 import '../widgets/section_tabs.dart';
-import '../widgets/sign_collection.dart';
 import 'community/community_page.dart';
 import 'progress_page.dart';
 import 'search_page.dart';
@@ -61,7 +60,7 @@ class StudyTab extends ConsumerWidget {
               child: decks.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => Center(child: Text('${context.t('Could not load signs.')}\n$e', textAlign: TextAlign.center)),
-                data: (decks) => Center(
+                data: (_) => Center(
                   child: ConstrainedBox(
                     // Wider than the other tabs, for the category cards and their photos.
                     constraints: const BoxConstraints(maxWidth: 720),
@@ -74,8 +73,6 @@ class StudyTab extends ConsumerWidget {
                       const _ReadSignButton(),
                       const SizedBox(height: 12),
                       const _WordbookLink(),
-                      const SizedBox(height: 30),
-                      SignCollection(decks: decks),
                     ]),
                   ),
                 ),

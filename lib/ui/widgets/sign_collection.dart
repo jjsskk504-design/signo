@@ -358,7 +358,7 @@ class _QuickStudy extends ConsumerWidget {
               const TextSpan(text: '   '),
               TextSpan(text: '${(c.overall * 100).round()}%', style: TextStyle(color: p.accent, fontWeight: FontWeight.w900)),
               TextSpan(
-                text: '  ·  ${context.t('{n} / {total} signs', {'n': c.officialCollected, 'total': c.officialTotal})}',
+                text: '  ·  ${context.tn(c.officialTotal, '{collected} / {n} sign', '{collected} / {n} signs', {'collected': c.officialCollected})}',
                 style: TextStyle(color: p.muted),
               ),
             ]),
