@@ -30,32 +30,36 @@ void main() {
     await tester.tap(start);
     await tester.pumpAndSettle();
 
-    // Studying: the clock against the goal, and the counts.
-    expect(find.bySemanticsLabel('Studied 00:00 of 05:00, 05:00 left'), findsOneWidget);
-    expect(find.bySemanticsLabel('To study: 0'), findsOneWidget);
-    expect(find.bySemanticsLabel('Know it: 0'), findsOneWidget);
+    // Studying: the time left counts down from the goal.
+    expect(find.bySemanticsLabel('Time left 05:00'), findsOneWidget);
+    expect(find.text('05:00'), findsOneWidget);
 
     now = now.add(const Duration(seconds: 70));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.bySemanticsLabel('Studied 01:10 of 05:00, 03:50 left'), findsOneWidget);
+    expect(find.text('03:50'), findsOneWidget);
 
-    // 학습할 간판: on the review list, counted, and the card comes back once.
-    await tester.tap(find.text('Study later'));
+    // 다시 학습하기: on the review list, counted, and the card comes back
+    // once; the countdown goes on from where it was.
+    await tester.tap(find.text('Study again'));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('To study: 1'), findsOneWidget);
-    expect(find.text('1/3'), findsOneWidget, reason: 'the card comes back at the end');
+    expect(sessionOf(tester).unknownCount, 1);
+    expect(find.text('03:50'), findsOneWidget, reason: 'another card does not restart the clock');
+    expect(find.text('2 / 3'), findsOneWidget, reason: 'the card comes back at the end');
 
     // The goal time: a notice; going on changes nothing.
     now = now.add(const Duration(minutes: 4));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('goal-reached')), findsOneWidget);
-    await tester.tap(find.text('Keep studying'));
+    expect(find.text('00:00'), findsOneWidget);
+    expect(sessionOf(tester).results, hasLength(1), reason: 'nothing answered for the learner');
+    await tester.tap(find.byKey(const ValueKey('goal-keep-going')));
     await tester.pumpAndSettle();
-    expect(find.text('1/3'), findsOneWidget);
+    expect(find.text('2 / 3'), findsOneWidget);
+    expect(find.byKey(const ValueKey('study-clock')), findsNothing, reason: 'on without the timer');
     await tester.tap(find.text('I know it'));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Know it: 1'), findsOneWidget);
+    expect(sessionOf(tester).knownCount, 1);
     expect(find.byKey(const ValueKey('goal-reached')), findsNothing, reason: 'said once a session');
 
     // Ending here: the result as measured, the answers kept.

@@ -101,6 +101,7 @@ class SessionState {
     this.runningSince,
     this.stopped = false,
     this.recorded = false,
+    this.timerHidden = false,
   });
 
   /// Remaining cards; `queue.first` is the card on top of the stack.
@@ -136,6 +137,10 @@ class SessionState {
 
   /// The session has been saved to the study records.
   final bool recorded;
+
+  /// The learner chose to keep going past the goal time: the countdown is
+  /// no longer shown. The goal and the time studied are kept as they were.
+  final bool timerHidden;
 
   SignCard? get current => queue.firstOrNull;
   bool get isFinished => queue.isEmpty || stopped;
@@ -177,6 +182,7 @@ class SessionState {
     DateTime? Function()? runningSince,
     bool? stopped,
     bool? recorded,
+    bool? timerHidden,
   }) =>
       SessionState(
         queue: queue ?? this.queue,
@@ -191,6 +197,7 @@ class SessionState {
         runningSince: runningSince == null ? this.runningSince : runningSince(),
         stopped: stopped ?? this.stopped,
         recorded: recorded ?? this.recorded,
+        timerHidden: timerHidden ?? this.timerHidden,
       );
 }
 
@@ -322,6 +329,13 @@ class SessionController extends Notifier<SessionState?> {
     final s = state;
     if (s == null || s.runningSince != null || s.isFinished) return;
     state = s.copyWith(runningSince: _now);
+  }
+
+  /// "계속 학습하기" at the goal time: study on without the countdown.
+  void hideTimer() {
+    final s = state;
+    if (s == null || s.timerHidden) return;
+    state = s.copyWith(timerHidden: true);
   }
 
   /// "학습 종료": ends the session here, keeping every answer given, and

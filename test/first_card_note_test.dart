@@ -20,6 +20,6 @@ void main() {
     // Still tappable while the note shows.
     await tester.tap(find.text('I know it'));
     await tester.pumpAndSettle();
-    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
   });
 }

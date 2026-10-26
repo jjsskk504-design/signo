@@ -71,7 +71,7 @@ void main() {
     expect(settled.turn, 0);
     expect(stampOnTop('I know it'), findsNothing);
     expect(seen(), {first}, reason: 'the card under it hidden again');
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
     expect(container.read(progressProvider).today.reviews, 0);
     expect(tester.takeException(), isNull);
   });
@@ -105,7 +105,7 @@ void main() {
     }
     expect(gone, isTrue);
     await tester.pumpAndSettle();
-    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
     expect(container.read(progressProvider).today.reviews, 1);
     expect(seen().length, 1);
     expect(stampOnTop('I know it'), findsNothing);
@@ -121,7 +121,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 60));
     await tester.tap(find.text('I know it'), warnIfMissed: false);
     await tester.pumpAndSettle();
-    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
     expect(container.read(progressProvider).today.reviews, 1);
     expect(tester.takeException(), isNull);
   });
@@ -169,7 +169,7 @@ void main() {
     expect(settled.turn, 0);
     expect(seen(), {first}, reason: 'nothing left over under it');
     expect(stampOnTop('Go back'), findsNothing);
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
     expect(container.read(progressProvider).today.reviews, 0, reason: 'its answer taken back');
 
     // The buttons and undo still work.
@@ -177,7 +177,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
     await tester.pumpAndSettle();
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
     expect(seen().length, 1);
     expect(tester.takeException(), isNull);
   });

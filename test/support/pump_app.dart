@@ -98,6 +98,10 @@ Future<void> openStudy(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// The open study session.
+SessionState sessionOf(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(SessionScreen))).read(sessionProvider)!;
+
 /// The ids of the signs the open study session is going through.
 List<String> sessionSigns(WidgetTester tester) {
   expect(find.byType(SessionScreen), findsOneWidget);

@@ -25,7 +25,7 @@ void main() {
     });
     await startStudy(tester, korean ? find.text('스와이프 학습').first : null);
     for (var i = 0; i < later; i++) {
-      await tester.tap(find.text(t('Study later', '학습할 간판')));
+      await tester.tap(find.text(t('Study again', '다시 학습하기')));
       await tester.pumpAndSettle();
     }
     // Six signs, under the daily goal of 20: no mission screen on the way.

@@ -51,14 +51,14 @@ void main() {
     await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(-300, 0));
     await tester.pumpAndSettle();
     expect(top(tester), first, reason: 'no swipe while zoomed in');
-    expect(find.text('0/2'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
     expect(zoomOf(tester).getTranslation().x, lessThan(before), reason: 'the photo moved with the finger');
 
     // Zoomed out again, a swipe moves on as before.
     await pinch(tester, from: 120, to: 30);
     await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(-300, 0));
     await tester.pumpAndSettle();
-    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
   });
 
   testWidgets('the buttons still answer while zoomed in, and the next card starts unzoomed', (tester) async {
@@ -66,7 +66,7 @@ void main() {
     await pinch(tester, from: 40, to: 120);
     await tester.tap(find.text('I know it'));
     await tester.pumpAndSettle();
-    expect(find.text('1/2'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
     expect(scale(tester), 1);
   });
 }
