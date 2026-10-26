@@ -145,6 +145,34 @@ test('posts: write, like, comment, save, list, delete with owner checks', async 
   assert.equal((await call('GET', `/api/posts/${id}/comments`)).status, 404);
 });
 
+test('posts: categories, their own words, views', async () => {
+  const a = await signup('carol');
+  const image = jpegWithGps().toString('base64');
+
+  // A question needs no sign text, only words; nothing at all is refused.
+  const q = await call('POST', '/api/posts', { token: a, body: { category: 'question', body: '이 간판 무슨 뜻인가요?', image } });
+  assert.equal(q.status, 201);
+  assert.equal(q.json.post.category, 'question');
+  assert.equal(q.json.post.body, '이 간판 무슨 뜻인가요?');
+  assert.equal(q.json.post.text, '');
+  assert.equal(q.json.post.views, 0);
+  assert.equal((await call('POST', '/api/posts', { token: a, body: { category: 'question', body: ' ', text: '', image } })).json.error, 'content');
+  assert.equal((await call('POST', '/api/posts', { token: a, body: { category: 'gossip', body: 'hi', image } })).json.error, 'category');
+  // No category: a free post.
+  const free = await call('POST', '/api/posts', { token: a, body: { text: '영업중', image } });
+  assert.equal(free.json.post.category, 'free');
+
+  // Filtered by category.
+  assert.deepEqual((await call('GET', '/api/posts?category=question')).json.posts.map(p => p.id), [q.json.post.id]);
+  assert.equal((await call('GET', '/api/posts?category=gossip')).status, 400);
+
+  // Each opening counts, signed in or not.
+  assert.equal((await call('POST', `/api/posts/${q.json.post.id}/view`)).json.post.views, 1);
+  assert.equal((await call('POST', `/api/posts/${q.json.post.id}/view`, { token: a })).json.post.views, 2);
+  assert.equal((await call('GET', `/api/posts/${q.json.post.id}`)).json.post.views, 2);
+  assert.equal((await call('POST', '/api/posts/999999/view')).status, 404);
+});
+
 test('forgotten password: the recovery code sets a new one, once', async () => {
   const s = await call('POST', '/api/auth/signup', { body: { name: 'forgetful', password: 'first-pass' } });
   const code = s.json.recoveryCode;

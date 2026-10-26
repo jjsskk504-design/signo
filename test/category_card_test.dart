@@ -13,8 +13,7 @@ import 'support/pump_app.dart';
 void main() {
   Future<Finder> food(WidgetTester tester, {Map<String, Object> prefs = const {}}) async {
     await pumpApp(tester, prefs: prefs);
-    await tester.tap(find.byKey(const ValueKey('tab-study')));
-    await tester.pumpAndSettle();
+    await openCollection(tester);
     final f = find.byKey(const ValueKey('category-card-food'));
     await tester.ensureVisible(f);
     await tester.pumpAndSettle();

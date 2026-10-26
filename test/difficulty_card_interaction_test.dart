@@ -5,12 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/models/sign_card.dart';
+import 'package:sign_swipe/ui/screens/session_screen.dart';
 
 import 'support/pump_app.dart';
 
-/// The difficulty cards as buttons: the whole card opens that difficulty's
-/// focused study (once, also through 집중 학습), lifts and glows under the
-/// mouse, and opens from the keyboard; still with reduced motion.
+/// The difficulty cards as buttons: the whole card starts that difficulty's
+/// study (once, also through 집중 학습), lifts and glows under the mouse, and
+/// starts from the keyboard; still with reduced motion.
 void main() {
   final deck = Deck(id: 'food', title: const {'en': 'Food'}, category: 'food', level: 1, icon: '', cards: [
     for (final (id, level) in [('e1', 1), ('e2', 1), ('m1', 2), ('h1', 3)])
@@ -24,24 +25,23 @@ void main() {
     return f;
   }
 
-  for (final (name, title, sign) in [('easy', 'Focus on Easy', 'e1'), ('medium', 'Focus on Medium', 'm1'), ('hard', 'Focus on Hard', 'h1')]) {
-    testWidgets('a tap on the $name card, off its button, opens its focused study', (tester) async {
+  for (final (name, signs) in [('easy', {'e1', 'e2'}), ('medium', {'m1'}), ('hard', {'h1'})]) {
+    testWidgets('a tap on the $name card, off its button, studies its signs', (tester) async {
       await pumpApp(tester, decks: [deck]);
       final f = await card(tester, name);
       // The bottom left, on the bar: no button there.
       await tester.tapAt(tester.getRect(f).bottomLeft + const Offset(30, -12));
       await tester.pumpAndSettle();
-      expect(find.text(title), findsOneWidget);
-      expect(find.descendant(of: find.byKey(const ValueKey('plan-signs')), matching: find.textContaining('가$sign')), findsOneWidget);
+      expect(sessionSigns(tester).toSet(), signs);
     });
   }
 
-  testWidgets('집중 학습 opens it once, not again through the card', (tester) async {
+  testWidgets('집중 학습 starts it once, not again through the card', (tester) async {
     await pumpApp(tester, decks: [deck]);
     await card(tester, 'easy');
     await tester.tap(find.byKey(const ValueKey('focus-easy')));
     await tester.pumpAndSettle();
-    expect(find.text('Focus on Easy'), findsOneWidget, reason: 'one sheet');
+    expect(find.byType(SessionScreen), findsOneWidget, reason: 'one session');
   });
 
   testWidgets('under the mouse it lifts and its edge brightens; it settles back after', (tester) async {
@@ -67,7 +67,7 @@ void main() {
     expect(deco().border!.top.color.a, edge);
   });
 
-  testWidgets('Tab to a card, then Enter opens it', (tester) async {
+  testWidgets('Tab to a card, then Enter starts it', (tester) async {
     await pumpApp(tester, decks: [deck]);
     await card(tester, 'hard');
     final node = Focus.of(tester.element(find.descendant(of: find.byKey(const ValueKey('difficulty-hard')), matching: find.byType(Column)).first));
@@ -75,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(find.text('Focus on Hard'), findsOneWidget);
+    expect(sessionSigns(tester), ['h1']);
   });
 
   testWidgets('with reduced motion it does not move', (tester) async {

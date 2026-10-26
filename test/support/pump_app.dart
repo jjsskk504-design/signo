@@ -5,7 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_swipe/app.dart';
 import 'package:sign_swipe/models/deck.dart';
 import 'package:sign_swipe/state/providers.dart';
+import 'package:sign_swipe/state/session_controller.dart';
 import 'package:sign_swipe/ui/screens/brand_splash.dart';
+import 'package:sign_swipe/ui/screens/session_screen.dart';
+import 'package:sign_swipe/ui/screens/tabs.dart';
+import 'package:sign_swipe/ui/widgets/sign_collection.dart';
 
 import '../fakes/sample_decks.dart';
 
@@ -53,4 +57,24 @@ Future<void> startStudy(WidgetTester tester, [Finder? button]) async {
   await tester.pumpAndSettle();
   await tester.tap(start);
   await tester.pumpAndSettle();
+}
+
+/// Opens the study tab and scrolls to the sign collection, which comes after
+/// the signs by difficulty, the study stats and the camera button.
+Future<void> openCollection(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('tab-study')));
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(
+    find.byType(SignCollection),
+    300,
+    scrollable: find.descendant(of: find.byType(StudyTab), matching: find.byType(Scrollable)).first,
+  );
+  await tester.pumpAndSettle();
+}
+
+/// The ids of the signs the open study session is going through.
+List<String> sessionSigns(WidgetTester tester) {
+  expect(find.byType(SessionScreen), findsOneWidget);
+  final c = ProviderScope.containerOf(tester.element(find.byType(SessionScreen)));
+  return [for (final card in c.read(sessionProvider)!.queue) card.id];
 }

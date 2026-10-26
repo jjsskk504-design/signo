@@ -9,19 +9,26 @@ import '../../../community/photo_privacy.dart';
 import '../../../community/region_locator.dart';
 import '../../../l10n/strings.dart';
 import '../../../scan/quality/photo_quality.dart';
+import '../../theme.dart';
 import '../../widgets/photo_quality_sheet.dart';
+import 'community_widgets.dart';
 
-/// Shares a sign photo: pick it, check it, read the privacy notes, type
-/// the text and its meaning, optionally tag a region, then upload. The
+/// Writes a post: what kind it is (question, call for help, information,
+/// chat), the poster's words, the sign photo (picked or taken, checked),
+/// the privacy notes, optionally the text on the sign, its meaning and a
+/// region, then uploads. Either the words or the sign's text is enough. The
 /// photo is re-encoded on the phone so it carries no location or other
 /// metadata, and the server strips it again.
 class NewPostPage extends ConsumerStatefulWidget {
-  const NewPostPage({super.key, this.photo, this.text, this.meaning});
+  const NewPostPage({super.key, this.photo, this.text, this.meaning, this.category});
 
   /// A photo to start with (from the camera result page).
   final Uint8List? photo;
   final String? text;
   final String? meaning;
+
+  /// The kind of post to start with (the feed's open category).
+  final PostCategory? category;
 
   @override
   ConsumerState<NewPostPage> createState() => _NewPostPageState();
@@ -35,6 +42,9 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
   bool _uploading = false;
   String? _region;
   bool _locating = false;
+  // A sign read in the camera is shared as information; otherwise a question.
+  late PostCategory _category = widget.category ?? ((widget.text ?? '').isNotEmpty ? PostCategory.info : PostCategory.question);
+  final _body = TextEditingController();
   late final _text = TextEditingController(text: widget.text ?? '');
   late final _meaning = TextEditingController(text: widget.meaning ?? '');
 
@@ -47,6 +57,7 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
 
   @override
   void dispose() {
+    _body.dispose();
     _text.dispose();
     _meaning.dispose();
     super.dispose();
@@ -130,13 +141,20 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
     final api = ref.read(communityApiProvider);
     final photo = _clean;
     if (api == null || photo == null) return;
-    if (_text.text.trim().isEmpty) {
-      _say('Enter the text on the sign (up to 60 characters).');
+    if (!_hasContent) {
+      _say('Write what the post is about.');
       return;
     }
     setState(() => _uploading = true);
     try {
-      await api.createPost(jpeg: photo, text: _text.text.trim(), meaning: _meaning.text.trim(), region: _region);
+      await api.createPost(
+        jpeg: photo,
+        category: _category,
+        body: _body.text.trim(),
+        text: _text.text.trim(),
+        meaning: _meaning.text.trim(),
+        region: _region,
+      );
       if (!mounted) return;
       _say('Shared with the community');
       Navigator.of(context).pop(true);
@@ -147,17 +165,54 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
     }
   }
 
+  bool get _hasContent => _body.text.trim().isNotEmpty || _text.text.trim().isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final photo = _clean;
-    final canUpload = photo != null && _checked && !_uploading && _text.text.trim().isNotEmpty;
+    final canUpload = photo != null && _checked && !_uploading && _hasContent;
     return Scaffold(
-      appBar: AppBar(title: Text(context.t('Share a sign'))),
+      appBar: AppBar(title: Text(context.t('New post'))),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+            // 0. What kind of post, and its words
+            Text(context.t('Category'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final c in PostCategory.values)
+                ChoiceChip(
+                  key: ValueKey('new-post-category-${c.name}'),
+                  label: Text(context.t(c.label)),
+                  selected: _category == c,
+                  showCheckmark: false,
+                  selectedColor: categoryColor(c),
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: _category == c ? const Color(0xFF14180F) : theme.colorScheme.onSurface,
+                  ),
+                  side: BorderSide(color: categoryColor(c).withValues(alpha: .6)),
+                  onSelected: (_) => setState(() => _category = c),
+                ),
+            ]),
+            const SizedBox(height: 14),
+            TextField(
+              key: const ValueKey('new-post-words'),
+              controller: _body,
+              maxLength: 500,
+              minLines: 3,
+              maxLines: 6,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: context.t('Your post'),
+                hintText: context.t('What is this sign? What does it mean?'),
+                alignLabelWithHint: true,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
             // 1. Photo and preview
             ClipRRect(
               borderRadius: BorderRadius.circular(18),
@@ -249,13 +304,13 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
               controller: _text,
               maxLength: 60,
               onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(labelText: context.t('Text on the sign'), hintText: '품절'),
+              decoration: InputDecoration(labelText: context.t('Text on the sign (optional)'), hintText: '품절'),
             ),
             TextField(
               key: const ValueKey('post-meaning'),
               controller: _meaning,
               maxLength: 200,
-              decoration: InputDecoration(labelText: context.t('Meaning'), hintText: context.t('Sold out')),
+              decoration: InputDecoration(labelText: context.t('Meaning (optional)'), hintText: context.t('Sold out')),
             ),
             const SizedBox(height: 4),
             Row(children: [
@@ -282,6 +337,8 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
             ]),
             const SizedBox(height: 20),
             FilledButton.icon(
+              key: const ValueKey('post-share'),
+              style: FilledButton.styleFrom(backgroundColor: AppTheme.lime, foregroundColor: AppTheme.onLime, minimumSize: const Size.fromHeight(52)),
               onPressed: canUpload ? _upload : null,
               icon: _uploading
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))

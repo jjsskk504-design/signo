@@ -15,7 +15,11 @@ import 'wordbook_review_page.dart';
 /// known. Search, filter by status, review the unknown ones or everything
 /// with frequently missed words first, hear a word, and unsave.
 class WordbookPage extends ConsumerStatefulWidget {
-  const WordbookPage({super.key});
+  const WordbookPage({super.key, this.pushed = false});
+
+  /// Opened over the tabs (from study or the profile): a way back beside
+  /// the title, and the page's own bottom edge.
+  final bool pushed;
 
   @override
   ConsumerState<WordbookPage> createState() => _WordbookPageState();
@@ -60,19 +64,32 @@ class _WordbookPageState extends ConsumerState<WordbookPage> {
       borderSide: BorderSide(color: scheme.onSurface.withValues(alpha: .25), width: 1.4),
     );
 
+    final title = Text(context.t('My word book'), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900));
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: widget.pushed ? null : Colors.transparent,
       body: DecoratedBox(
         decoration: AppTheme.page(scheme),
         child: SafeArea(
-          bottom: false,
+          bottom: widget.pushed,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
+                padding: EdgeInsets.fromLTRB(16, 14, 16, widget.pushed ? 24 : 100),
                 children: [
-                  Text(context.t('My word book'), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
+                  if (widget.pushed)
+                    Row(children: [
+                      IconButton(
+                        key: const ValueKey('wordbook-back'),
+                        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(child: title),
+                    ])
+                  else
+                    title,
                   const SizedBox(height: 16),
                   if (all.isEmpty)
                     const _Empty()

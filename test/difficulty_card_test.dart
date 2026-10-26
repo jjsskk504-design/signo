@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/pump_app.dart';
 
 /// The difficulty cards: the same figures as before (signs, marked "I know
-/// it", share), a bar exactly as long as the share, and 집중 학습 opening
-/// the focused study, on a phone and on a wide screen.
+/// it", share), a bar exactly as long as the share, and 집중 학습 starting
+/// that difficulty's study, on a phone and on a wide screen.
 void main() {
   for (final size in const [Size(360, 1600), Size(900, 1600)]) {
     testWidgets('one of two easy signs known: 50% and a half-filled bar, at ${size.width.toInt()} wide', (tester) async {
@@ -27,14 +27,14 @@ void main() {
       expect(fill.width, closeTo(bar.width * .5, 1));
       expect(fill.left, bar.left);
 
-      // The button sits at the card's top right, and still opens the study.
+      // The button sits at the card's top right, and starts the study.
       final card = tester.getRect(easy);
       final button = tester.getRect(find.byKey(const ValueKey('focus-easy')));
       expect(button.right, greaterThan(card.right - 40));
       expect(button.top, lessThan(card.top + 40));
       await tester.tap(find.byKey(const ValueKey('focus-easy')));
       await tester.pumpAndSettle();
-      expect(find.text('Focus on Easy'), findsOneWidget);
+      expect(sessionSigns(tester), isNotEmpty);
       expect(tester.takeException(), isNull);
     });
   }

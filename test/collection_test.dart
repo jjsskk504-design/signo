@@ -11,6 +11,8 @@ import 'package:sign_swipe/ui/screens/card_detail_page.dart';
 import 'package:sign_swipe/ui/screens/collected_page.dart';
 import 'package:sign_swipe/ui/widgets/sign_collection.dart';
 
+import 'support/pump_app.dart';
+
 final _decks = [
   const Deck(id: 'food', title: {'en': 'Food & Cafés'}, category: 'food', level: 1, icon: '🍜', cards: [
     SignCard(id: 'k1', deckId: 'food', textKo: '김밥', romanization: 'gimbap', meaning: {'en': 'Seaweed rice roll'}),
@@ -37,8 +39,7 @@ Future<ProviderContainer> pumpHome(WidgetTester tester, {List<String> studied = 
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const SignSwipeApp()));
   await tester.pumpAndSettle();
   // The collection is on the study tab.
-  await tester.tap(find.byKey(const ValueKey('tab-study')));
-  await tester.pumpAndSettle();
+  await openCollection(tester);
   for (final id in studied) {
     container.read(progressProvider.notifier).studyWord(id);
   }

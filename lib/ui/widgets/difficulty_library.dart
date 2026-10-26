@@ -44,17 +44,20 @@ final difficultyStatsProvider = Provider<List<DifficultyStats>>((ref) {
       SignDifficulty.hard => ('Hard', 'Long notices, compound phrases, cautions'),
     };
 
-/// Signs by difficulty on the study tab: for each, the signs there, those
-/// marked "아는 간판", the share of them, and a focused study of them.
+/// Signs by difficulty: for each, the signs there, those marked "아는 간판",
+/// the share of them, and 집중 학습, which goes straight into a study of
+/// them. [framed] sets it on a card of its own (the study tab).
 class DifficultyLibrary extends ConsumerWidget {
-  const DifficultyLibrary({super.key});
+  const DifficultyLibrary({super.key, this.framed = false});
+
+  final bool framed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = CollectionPalette.of(context);
     final theme = Theme.of(context);
     final stats = ref.watch(difficultyStatsProvider);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    final content = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         Icon(Icons.signal_cellular_alt_rounded, color: p.accent, size: 28),
         const SizedBox(width: 12),
@@ -67,8 +70,32 @@ class DifficultyLibrary extends ConsumerWidget {
       Text(context.t("The share of signs you marked \"I know it\". You can change a sign's difficulty on its page."),
           style: theme.textTheme.bodyMedium?.copyWith(color: p.muted)),
       const SizedBox(height: 18),
-      for (final s in stats) Padding(padding: const EdgeInsets.only(bottom: 16), child: _DifficultyCard(stats: s, p: p)),
+      for (final (i, s) in stats.indexed)
+        Padding(
+          padding: EdgeInsets.only(bottom: framed && i == stats.length - 1 ? 0 : 16),
+          child: _DifficultyCard(
+            stats: s,
+            p: p,
+            onFocus: s.cards.isEmpty ? null : () => startFocusedStudy(context, ref, s.cards),
+          ),
+        ),
     ]);
+    if (!framed) return content;
+    // A card of faint lime glass round the three.
+    return Container(
+      key: const ValueKey('difficulty-library'),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: p.dark
+            ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF13241A), Color(0xFF0B130E)])
+            : null,
+        color: p.dark ? null : p.card,
+        border: Border.all(color: p.accent.withValues(alpha: p.dark ? .32 : .4), width: 1.3),
+        boxShadow: p.dark ? [BoxShadow(color: AppTheme.lime.withValues(alpha: .08), blurRadius: 22)] : null,
+      ),
+      child: content,
+    );
   }
 }
 
@@ -79,10 +106,13 @@ class DifficultyLibrary extends ConsumerWidget {
 /// (or keyboard focus) its edge and glow brighten and it lifts a little;
 /// pressed (by mouse or finger) it sinks a little.
 class _DifficultyCard extends StatefulWidget {
-  const _DifficultyCard({required this.stats, required this.p});
+  const _DifficultyCard({required this.stats, required this.p, required this.onFocus});
 
   final DifficultyStats stats;
   final CollectionPalette p;
+
+  /// 집중 학습; null when the difficulty has no signs.
+  final VoidCallback? onFocus;
 
   /// Green, gold and coral: the icon and the card's edge and glow.
   static const _colors = {
@@ -113,9 +143,7 @@ class _DifficultyCardState extends State<_DifficultyCard> {
     final percent = '${(stats.share * 100).round()}%';
     final radius = BorderRadius.circular(24);
     // One way to the focused study for the card, its button and the keys.
-    final VoidCallback? open = total == 0
-        ? null
-        : () => showStudyPlanSheet(context, cards: stats.cards, title: context.t('Focus on {name}', {'name': context.t(name)}));
+    final open = widget.onFocus;
     final lit = open != null && (_hover || _focused || _pressed);
     final still = MediaQuery.disableAnimationsOf(context);
     final motion = still ? Duration.zero : _motion;
@@ -124,6 +152,10 @@ class _DifficultyCardState extends State<_DifficultyCard> {
       // card they line up under the title.
       final wide = box.maxWidth >= 480;
       final focus = _FocusButton(key: ValueKey('focus-${stats.difficulty.name}'), p: p, onPressed: open);
+      // Beside the title on a wide card; on a phone under the icon and the
+      // button, the card's whole width, where the column beside them is too
+      // narrow to read.
+      final aboutText = Text(context.t(about), style: theme.textTheme.bodySmall?.copyWith(color: p.muted, height: 1.35));
       final card = AnimatedContainer(
         key: ValueKey('difficulty-${stats.difficulty.name}'),
         duration: motion,
@@ -161,8 +193,7 @@ class _DifficultyCardState extends State<_DifficultyCard> {
                 padding: const EdgeInsets.only(top: 2),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(context.t(name), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: p.text)),
-                  const SizedBox(height: 2),
-                  Text(context.t(about), style: theme.textTheme.bodySmall?.copyWith(color: p.muted, height: 1.35)),
+                  if (wide) ...[const SizedBox(height: 2), aboutText],
                 ]),
               ),
             ),
@@ -173,6 +204,7 @@ class _DifficultyCardState extends State<_DifficultyCard> {
               child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.topRight, child: focus),
             ),
           ]),
+          if (!wide) ...[const SizedBox(height: 10), aboutText],
           SizedBox(height: wide ? 18 : 16),
           Padding(
             padding: EdgeInsets.only(left: wide ? _DifficultyIcon.size + 14 : 0),

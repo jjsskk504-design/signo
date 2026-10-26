@@ -41,6 +41,21 @@ List<SignCard> planFor(WidgetRef ref, {List<SignCard>? cards, required int size,
   return today.isNotEmpty ? today : plan(extra: true);
 }
 
+/// 집중 학습: straight into a swipe session of [cards] (as many as today's
+/// goal, those due and not yet studied first), without the plan sheet.
+void startFocusedStudy(BuildContext context, WidgetRef ref, List<SignCard> cards) {
+  final s = ref.read(settingsProvider);
+  final plan = planFor(ref, cards: cards, size: s.sessionSize);
+  final goal = s.goalMinutes > 0 ? Duration(minutes: s.goalMinutes) : null;
+  if (plan.isEmpty || !ref.read(sessionProvider.notifier).startWith(plan, goal: goal)) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(context.t('Nothing to study right now.'))));
+    return;
+  }
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SessionScreen()));
+}
+
 class StudyPlanSheet extends ConsumerStatefulWidget {
   const StudyPlanSheet({super.key, this.cards, this.title});
 
