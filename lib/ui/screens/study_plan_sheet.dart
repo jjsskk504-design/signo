@@ -67,26 +67,73 @@ class StudyPlanSheet extends ConsumerStatefulWidget {
 }
 
 class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
+  /// The goals offered as buttons; any other number is set on the slider.
+  static const goals = [5, 10, 15, 20, 30];
+
   /// The category chosen; null for all of them.
   String? _deck;
+
+  /// The goal the learner asked for (the saved daily goal, or the
+  /// slider's); the goal studied is [_goal], which never asks for more signs
+  /// than the category has to study.
+  late int _wanted;
+
+  /// Whether the goal is set on the slider (직접 설정).
+  late bool _custom;
+
+  /// How many signs the chosen category has to study now, by the study's
+  /// own rules (due reviews, then new signs within today's limit; more new
+  /// ones once today's are done): the most a goal can be.
+  late int _available;
   late List<SignCard> _plan;
 
   @override
   void initState() {
     super.initState();
-    _plan = _planned();
+    _wanted = ref.read(settingsProvider).sessionSize;
+    _custom = !goals.contains(_wanted);
+    _recount();
   }
 
-  List<SignCard> _planned() => planFor(ref, cards: widget.cards, size: ref.read(settingsProvider).sessionSize, deckId: _deck);
+  /// The goal studied: the one asked for while there are signs enough,
+  /// else every sign there is (as before: a goal of 20 with 6 signs left
+  /// studies the 6). 0 when there is nothing to study.
+  int get _goal => _available == 0 ? 0 : _wanted.clamp(1, _available);
+
+  /// Counts the category's signs to study and picks [_goal] of them.
+  void _recount() {
+    final List<SignCard> from = widget.cards ?? ref.read(allCardsProvider);
+    final pool = from.where((c) => _deck == null || c.deckId == _deck).length;
+    _available = pool == 0 ? 0 : planFor(ref, cards: widget.cards, size: pool, deckId: _deck).length;
+    _plan = _goal == 0 ? const [] : planFor(ref, cards: widget.cards, size: _goal, deckId: _deck);
+  }
 
   void _setGoal(int n) {
     ref.read(settingsProvider.notifier).update((s) => s.copyWith(sessionSize: n));
-    setState(() => _plan = _planned());
+    setState(() {
+      _wanted = n;
+      _custom = false;
+      _recount();
+    });
   }
+
+  /// 직접 설정: the slider, starting at the goal studied now.
+  void _openCustom() => setState(() {
+        _wanted = _goal == 0 ? 1 : _goal;
+        _custom = true;
+        _recount();
+      });
+
+  /// The slider moved: the count and the signs follow at once; the goal is
+  /// saved when the drag ends.
+  void _slide(int n) => setState(() {
+        _wanted = n;
+        _recount();
+      });
 
   void _setDeck(String? id) => setState(() {
         _deck = id;
-        _plan = _planned();
+        _recount();
       });
 
   /// The categories with signs to offer: the app's, then the learner's own.
@@ -130,7 +177,17 @@ class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
   }
 
   void _start() {
-    final picked = _plan;
+    // The signs picked again now, as many as the goal: if they differ (the
+    // signs changed while the sheet was open), say so instead of starting.
+    final goal = _goal;
+    final picked = goal == 0 ? const <SignCard>[] : planFor(ref, cards: widget.cards, size: goal, deckId: _deck);
+    if (goal == 0 || picked.length != goal) {
+      setState(_recount);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.t('The signs to study changed. Check the goal and try again.'))));
+      return;
+    }
     final minutes = ref.read(settingsProvider).goalMinutes;
     final navigator = Navigator.of(context);
     if (!ref.read(sessionProvider.notifier).startWith(picked, goal: minutes > 0 ? Duration(minutes: minutes) : null)) return;
@@ -148,7 +205,9 @@ class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
     final lang = s.uiLanguage;
     final picked = _plan.length;
     const custom = -1;
-    final goalCustom = !AppSettings.sessionSizes.contains(s.sessionSize);
+    final goal = _goal;
+    // The slider shows for 직접 설정, and when no button fits (fewer than 5).
+    final sliding = _custom || (goal > 0 && !goals.contains(goal));
     final timeCustom = !AppSettings.goalTimes.contains(s.goalMinutes);
     const gap = SizedBox(height: 10);
 
@@ -196,18 +255,55 @@ class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
                     title: context.t('Daily goal'),
                     subtitle: context.t('How many signs to study a day, all in one session.'),
                   ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    // The sentence in the app's language, its number in lime.
+                    child: Text.rich(
+                      TextSpan(children: [
+                        for (final (i, part) in context.t('Signs to study in this category: {n}', {'n': '\u0000'}).split('\u0000').indexed) ...[
+                          if (i > 0) TextSpan(text: '$_available', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w900)),
+                          TextSpan(text: part),
+                        ],
+                      ]),
+                      key: const ValueKey('plan-available'),
+                      textAlign: TextAlign.right,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ),
                   const SizedBox(height: 12),
-                  SheetSegments(
+                  _GoalButtons(
                     key: const ValueKey('plan-goal'),
-                    values: const [...AppSettings.sessionSizes, custom],
-                    selected: goalCustom ? custom : s.sessionSize,
-                    label: (n) => n == custom ? (goalCustom ? '${s.sessionSize}' : context.t('Custom')) : '$n',
-                    onChanged: (n) async {
-                      if (n != custom) return _setGoal(n);
-                      final typed = await _askNumber(
-                          title: context.t('Daily goal'), unit: context.t('signs'), initial: s.sessionSize, max: AppSettings.maxSessionSize);
-                      if (typed != null && mounted) _setGoal(typed);
-                    },
+                    goals: goals,
+                    available: _available,
+                    selected: sliding ? custom : goal,
+                    onGoal: _setGoal,
+                    onCustom: _openCustom,
+                  ),
+                  if (goal > 0 && goal != _wanted && !_custom) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      context.t('This category has {max} signs to study, so the goal is {n}.', {'max': _available, 'n': goal}),
+                      key: const ValueKey('plan-goal-adjusted'),
+                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.primary),
+                    ),
+                  ],
+                  // 직접 설정: a slider from 1 to the signs there are.
+                  AnimatedSize(
+                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    alignment: Alignment.topCenter,
+                    child: sliding
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: _GoalSlider(
+                              value: goal,
+                              max: _available,
+                              onChanged: _slide,
+                              onChangeEnd: (n) => ref.read(settingsProvider.notifier).update((x) => x.copyWith(sessionSize: n)),
+                            ),
+                          )
+                        : const SizedBox(width: double.infinity),
                   ),
                 ]),
               ),
@@ -287,7 +383,12 @@ class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
                       border: Border.all(color: scheme.onSurface.withValues(alpha: .08)),
                     ),
                     child: _plan.isEmpty
-                        ? Text(context.t('Nothing to study right now.'), style: theme.textTheme.bodyMedium)
+                        ? Text(
+                            context.t(_deck == null
+                                ? 'Nothing to study right now.'
+                                : 'No signs to study in this category right now. Choose another category.'),
+                            key: const ValueKey('plan-none'),
+                            style: theme.textTheme.bodyMedium)
                         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(context.t('Signs to study ({n})', {'n': picked}),
                                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: scheme.primary)),
@@ -314,6 +415,184 @@ class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The goal buttons: 5, 10, 15, 20, 30 and 직접 설정, round, the chosen one
+/// lime. A goal larger than the signs there are is grey, locked and says
+/// how many there are, before it is pressed.
+class _GoalButtons extends StatelessWidget {
+  const _GoalButtons({super.key, required this.goals, required this.available, required this.selected, required this.onGoal, required this.onCustom});
+
+  final List<int> goals;
+  final int available;
+
+  /// The goal lit; -1 for 직접 설정.
+  final int selected;
+  final ValueChanged<int> onGoal;
+  final VoidCallback onCustom;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final anyLocked = goals.any((g) => g > available);
+    Widget button({required Key key, required String label, required bool on, required bool enabled, required VoidCallback onTap, String? note}) {
+      final fg = on ? scheme.onPrimary : (enabled ? scheme.onSurface : scheme.onSurface.withValues(alpha: .38));
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        Semantics(
+          button: true,
+          selected: on,
+          enabled: enabled,
+          label: note == null ? label : '$label, $note',
+          excludeSemantics: true,
+          child: Material(
+            key: key,
+            color: on ? scheme.primary : (enabled ? Colors.transparent : scheme.onSurface.withValues(alpha: .05)),
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: on ? Colors.transparent : (enabled ? scheme.primary.withValues(alpha: .6) : scheme.onSurface.withValues(alpha: .12)),
+                width: 1.4,
+              ),
+            ),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: enabled ? onTap : null,
+              child: SizedBox(
+                height: 46,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        if (on) ...[Icon(Icons.check_rounded, size: 18, color: fg), const SizedBox(width: 4)],
+                        if (!enabled) ...[Icon(Icons.lock_rounded, size: 14, color: fg), const SizedBox(width: 3)],
+                        Text(label, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: fg)),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        // Under a locked goal, the most there is; room kept under the rest.
+        if (anyLocked)
+          SizedBox(
+            height: 18,
+            child: note == null
+                ? null
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(note, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  ),
+          ),
+      ]);
+    }
+
+    final cells = [
+      for (final g in goals)
+        button(
+          key: ValueKey('plan-goal-$g'),
+          label: context.t('{n}', {'n': g}),
+          on: selected == g,
+          enabled: g <= available,
+          onTap: () => onGoal(g),
+          note: g <= available ? null : context.t('Up to {n}', {'n': available}),
+        ),
+      button(
+        key: const ValueKey('plan-goal-custom'),
+        label: context.t('Custom'),
+        on: selected == -1,
+        enabled: available > 0,
+        onTap: onCustom,
+      ),
+    ];
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final (i, c) in cells.indexed) ...[if (i > 0) const SizedBox(width: 6), Expanded(child: c)],
+    ]);
+  }
+}
+
+/// 직접 설정: the goal in large type over a lime slider from 1 to [max],
+/// following the drag as it moves.
+class _GoalSlider extends StatelessWidget {
+  const _GoalSlider({required this.value, required this.max, required this.onChanged, required this.onChangeEnd});
+
+  final int value;
+  final int max;
+  final ValueChanged<int> onChanged;
+  final ValueChanged<int> onChangeEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    // Marks at 1, every 5 and the end, as long as they don't crowd.
+    final marks = {1, for (var m = 5; m < max; m += 5) if (max - m >= 2) m, max}.toList()..sort();
+    return Container(
+      key: const ValueKey('plan-goal-slider'),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+      decoration: BoxDecoration(
+        color: scheme.onSurface.withValues(alpha: .04),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: scheme.onSurface.withValues(alpha: .08)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Wrap(alignment: WrapAlignment.spaceBetween, runSpacing: 2, children: [
+          Text(context.t('Custom (drag to set the number)'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text(context.t('You can set 1 to {n}.', {'n': max}), style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        ]),
+        const SizedBox(height: 6),
+        Center(
+          child: Text(
+            context.t("Today's goal: {n}", {'n': value}),
+            key: const ValueKey('plan-goal-value'),
+            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: scheme.primary),
+          ),
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 8,
+            activeTrackColor: scheme.primary,
+            inactiveTrackColor: scheme.onSurface.withValues(alpha: .12),
+            thumbColor: scheme.primary,
+            overlayColor: scheme.primary.withValues(alpha: .16),
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12),
+            activeTickMarkColor: Colors.transparent,
+            inactiveTickMarkColor: Colors.transparent,
+          ),
+          child: Slider(
+            key: const ValueKey('plan-goal-drag'),
+            min: 1,
+            // A slider needs room to move: with one sign it stays at 1.
+            max: max < 2 ? 2 : max.toDouble(),
+            divisions: max < 2 ? 1 : max - 1,
+            value: value.toDouble(),
+            semanticFormatterCallback: (v) => context.t("Today's goal: {n}", {'n': v.round()}),
+            onChanged: max < 2 ? null : (v) => onChanged(v.round()),
+            onChangeEnd: max < 2 ? null : (v) => onChangeEnd(v.round()),
+          ),
+        ),
+        // The marks under the track, where their values are.
+        LayoutBuilder(builder: (context, box) {
+          const inset = 24.0; // the slider's own padding at each end
+          final span = box.maxWidth - inset * 2;
+          return SizedBox(
+            height: 18,
+            child: Stack(children: [
+              for (final m in marks)
+                Positioned(
+                  left: inset + (max < 2 ? 0 : span * (m - 1) / (max - 1)) - 15,
+                  width: 30,
+                  child: Text('$m', textAlign: TextAlign.center, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                ),
+            ]),
+          );
+        }),
+      ]),
     );
   }
 }
