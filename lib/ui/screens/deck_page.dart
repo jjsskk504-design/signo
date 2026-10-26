@@ -14,6 +14,18 @@ import '../widgets/sign_info.dart';
 import '../widgets/sign_tile.dart';
 import 'home_screen.dart';
 
+/// Studies the deck [deckId]: its signs due now, else a few more of them;
+/// says so when every one is scheduled for later. The deck page's button
+/// and the categories' quick study both start here.
+void startDeckStudy(BuildContext context, WidgetRef ref, String deckId) {
+  final session = ref.read(sessionProvider.notifier);
+  openSession(
+    context,
+    () => session.start(deckIds: {deckId}) || session.startExtra(deckIds: {deckId}),
+    emptyMessage: context.t('All signs in this deck are scheduled for later.'),
+  );
+}
+
 /// SCR-02-1: a deck's signs with their learning status, and a button to
 /// study it. My Signs uses the same page.
 class DeckPage extends ConsumerWidget {
@@ -37,7 +49,6 @@ class DeckPage extends ConsumerWidget {
       counts[s] = (counts[s] ?? 0) + 1;
     }
     final mastery = ref.watch(deckMasteryProvider(deck.id));
-    final session = ref.read(sessionProvider.notifier);
     final isMine = deck.id == MySignsRepository.deckId;
 
     final scheme = theme.colorScheme;
@@ -144,13 +155,7 @@ class DeckPage extends ConsumerWidget {
                                 const SizedBox(height: 16),
                                 Divider(height: 1, color: scheme.onSurface.withValues(alpha: .08)),
                                 const SizedBox(height: 16),
-                                _StudyButton(
-                                  onPressed: () => openSession(
-                                    context,
-                                    () => session.start(deckIds: {deck.id}) || session.startExtra(deckIds: {deck.id}),
-                                    emptyMessage: context.t('All signs in this deck are scheduled for later.'),
-                                  ),
-                                ),
+                                _StudyButton(onPressed: () => startDeckStudy(context, ref, deck.id)),
                               ]),
                             ),
                             const SizedBox(height: 16),

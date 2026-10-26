@@ -60,8 +60,9 @@ Future<void> startStudy(WidgetTester tester, [Finder? button]) async {
 }
 
 /// Opens the study tab and scrolls to the sign collection, which comes after
-/// the signs by difficulty, the study stats and the camera button.
-Future<void> openCollection(WidgetTester tester) async {
+/// the signs by difficulty, the study stats and the camera button. The
+/// categories start folded; [unfold] shows every category card.
+Future<void> openCollection(WidgetTester tester, {bool unfold = true}) async {
   await tester.tap(find.byKey(const ValueKey('tab-study')));
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
@@ -70,6 +71,13 @@ Future<void> openCollection(WidgetTester tester) async {
     scrollable: find.descendant(of: find.byType(StudyTab), matching: find.byType(Scrollable)).first,
   );
   await tester.pumpAndSettle();
+  if (unfold) {
+    final arrow = find.byKey(const ValueKey('collection-all'));
+    await tester.ensureVisible(arrow);
+    await tester.pumpAndSettle();
+    await tester.tap(arrow);
+    await tester.pumpAndSettle();
+  }
 }
 
 /// The ids of the signs the open study session is going through.
