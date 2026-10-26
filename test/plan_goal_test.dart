@@ -204,4 +204,43 @@ void main() {
     expect(progress.today.newCards, 5);
     expect([for (final s in queue) progress.of(s.id).isNew], everyElement(isFalse));
   });
+
+  for (final (width, id, max) in [(420.0, 'seventeen', 17), (320.0, 'eight', 8), (360.0, 'thirty', 30), (800.0, 'seventeen', 17)]) {
+    testWidgets('the marks stand where their values are on the track: max $max, ${width.toInt()} wide', (tester) async {
+      await pumpApp(tester, decks: decks, size: Size(width, 2200), prefs: {
+        'settings.v1': jsonEncode({'onboarded': true, 'haptics': false, 'sessionSize': 15, 'dailyNewLimit': 50}),
+        'progress.v1': jsonEncode(studied),
+      });
+      await tester.tap(find.text('Start swiping'));
+      await tester.pumpAndSettle();
+      await category(tester, id);
+      await press(tester, 'plan-goal-custom');
+      final drag = find.byKey(const ValueKey('plan-goal-drag'));
+      await tester.ensureVisible(drag);
+      await tester.pumpAndSettle();
+      final box = tester.getRect(find.byKey(const ValueKey('plan-goal-slider')));
+      final track = tester.getRect(drag);
+      final marks = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('plan-goal-mark-'));
+      final values = [
+        for (final e in marks.evaluate()) int.parse(((e.widget.key! as ValueKey<String>).value).split('-').last),
+      ]..sort();
+      expect(values.first, 1);
+      expect(values.last, max);
+      for (final m in values) {
+        final number = tester.getRect(find.descendant(of: find.byKey(ValueKey('plan-goal-mark-$m')), matching: find.text('$m')));
+        // Inside the card.
+        expect(number.left, greaterThanOrEqualTo(box.left));
+        expect(number.right, lessThanOrEqualTo(box.right));
+        // Its place on the track: (m - 1) / (max - 1) of the way along it.
+        final expected = track.left + 16 + (track.width - 32) * (m - 1) / (max - 1);
+        expect(number.center.dx, closeTo(expected, .5), reason: 'mark $m');
+        // And the thumb agrees: a tap on the track right above it picks m.
+        await tester.tapAt(Offset(number.center.dx, track.center.dy));
+        await tester.pumpAndSettle();
+        expect(tester.widget<Slider>(drag).value, m, reason: 'a tap above $m');
+        expect(find.text("Today's goal: $m"), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
