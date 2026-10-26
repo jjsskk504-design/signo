@@ -20,7 +20,10 @@ void main() {
     final signs = find.byKey(const ValueKey('plan-signs'));
     expect(find.descendant(of: signs, matching: find.textContaining('김밥')), findsOneWidget);
     expect(find.descendant(of: signs, matching: find.textContaining('커피')), findsOneWidget);
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('plan-time')), matching: find.text('5 min')));
+    final fiveMin = find.descendant(of: find.byKey(const ValueKey('plan-time')), matching: find.text('5 min'));
+    await tester.ensureVisible(fiveMin);
+    await tester.pumpAndSettle();
+    await tester.tap(fiveMin);
     await tester.pumpAndSettle();
     final start = find.byKey(const ValueKey('plan-start'));
     await tester.ensureVisible(start);
