@@ -8,7 +8,6 @@ import 'package:sign_swipe/state/providers.dart';
 import 'package:sign_swipe/state/session_controller.dart';
 import 'package:sign_swipe/ui/screens/brand_splash.dart';
 import 'package:sign_swipe/ui/screens/session_screen.dart';
-import 'package:sign_swipe/ui/screens/tabs.dart';
 import 'package:sign_swipe/ui/widgets/sign_collection.dart';
 
 import '../fakes/sample_decks.dart';
@@ -59,16 +58,16 @@ Future<void> startStudy(WidgetTester tester, [Finder? button]) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens the study tab and scrolls to the sign collection, which comes after
-/// the signs by difficulty, the study stats and the camera button. The
-/// categories start folded; [unfold] shows every category card.
+/// Opens the home tab and scrolls to the sign collection, under today's
+/// card, the figures and the buttons. The categories start folded;
+/// [unfold] shows every category card.
 Future<void> openCollection(WidgetTester tester, {bool unfold = true}) async {
-  await tester.tap(find.byKey(const ValueKey('tab-study')));
+  await tester.tap(find.byKey(const ValueKey('tab-home')));
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
     find.byType(SignCollection),
     300,
-    scrollable: find.descendant(of: find.byType(StudyTab), matching: find.byType(Scrollable)).first,
+    scrollable: find.descendant(of: find.byKey(const ValueKey('home-list')), matching: find.byType(Scrollable)).first,
   );
   await tester.pumpAndSettle();
   if (unfold) {
@@ -78,6 +77,12 @@ Future<void> openCollection(WidgetTester tester, {bool unfold = true}) async {
     await tester.tap(arrow);
     await tester.pumpAndSettle();
   }
+}
+
+/// Opens the study tab, where the signs by difficulty are.
+Future<void> openStudy(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('tab-study')));
+  await tester.pumpAndSettle();
 }
 
 /// The ids of the signs the open study session is going through.

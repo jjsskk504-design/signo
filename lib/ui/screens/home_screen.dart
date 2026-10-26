@@ -19,7 +19,7 @@ import 'search_page.dart';
 import 'session_screen.dart';
 import 'study_plan_sheet.dart';
 import '../../state/header_quote.dart';
-import '../widgets/difficulty_library.dart';
+import '../widgets/sign_collection.dart';
 import 'tabs.dart';
 import '../widgets/brand.dart';
 import '../widgets/card_faces.dart' show signAreas, signFocus;
@@ -211,6 +211,7 @@ class _HomeTab extends ConsumerWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: ListView(
+                  key: const ValueKey('home-list'),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
                   children: [
                     _Header(onProfile: onProfile),
@@ -220,8 +221,8 @@ class _HomeTab extends ConsumerWidget {
                     const HomeFigures(),
                     const SizedBox(height: 12),
                     const _HomeActions(),
-                    const SizedBox(height: 22),
-                    const DifficultyLibrary(),
+                    const SizedBox(height: 30),
+                    SignCollection(decks: decks),
                   ],
                 ),
               ),

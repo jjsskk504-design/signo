@@ -116,13 +116,19 @@ void main() {
     expect(lit.color, flame);
   });
 
-  testWidgets('the home figures and the signs by difficulty: real numbers, and each opens its page', (tester) async {
+  testWidgets('the home figures, the collection under them, and the signs by difficulty on the study tab', (tester) async {
     await pumpApp(tester);
     expect(find.text("Today's goal"), findsOneWidget);
     expect(find.text('0/20'), findsOneWidget);
     expect(find.text('Lv 1'), findsWidgets);
-    expect(find.text('Recommended categories'), findsNothing, reason: 'the signs by difficulty in their place');
+    expect(find.text('By difficulty'), findsNothing, reason: 'on the study tab now');
+    await tester.scrollUntilVisible(find.text('My sign collection'), 300,
+        scrollable: find.descendant(of: find.byKey(const ValueKey('home-list')), matching: find.byType(Scrollable)).first);
+    expect(find.byKey(const ValueKey('categories-summary')), findsOneWidget, reason: 'the collection, its categories folded');
+
+    await openStudy(tester);
     expect(find.text('By difficulty'), findsOneWidget);
+    expect(find.text('My sign collection'), findsNothing, reason: 'on home now');
 
     // Both sample signs are easy and new: two signs, none marked known.
     final easy = find.byKey(const ValueKey('difficulty-easy'));
@@ -140,6 +146,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Signs collected opens the collected list.
+    await tester.tap(find.byKey(const ValueKey('tab-home')));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const ValueKey('stat-collected')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('stat-collected')));
