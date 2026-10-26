@@ -17,7 +17,7 @@ void main() {
   testWidgets('the study screen shows it', (tester) async {
     await pumpApp(tester);
     await startStudy(tester);
-    expect(find.byTooltip('Go back'), findsOneWidget);
+    expect(find.text('See the previous photo'), findsOneWidget);
     expect(find.text('Replay'), findsNothing);
   });
 }

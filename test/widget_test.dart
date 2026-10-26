@@ -208,7 +208,7 @@ void main() {
 
     // 5. On the first card there is nothing to go back to: a note, no change.
     final first = top();
-    await tester.tap(find.byTooltip('Go back'));
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
     await tester.pumpAndSettle();
     expect(find.text('This is the first card.'), findsOneWidget);
     expect(find.text('1 / 2'), findsOneWidget);
@@ -226,7 +226,7 @@ void main() {
     expect(second, isNot(first));
 
     // 1. The button goes back to the card just seen, its answer taken back.
-    await tester.tap(find.byTooltip('Go back'));
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
     await tester.pumpAndSettle();
     expect(top(), first);
     expect(find.text('1 / 2'), findsOneWidget);

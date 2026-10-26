@@ -24,8 +24,10 @@ void main() {
       'settings.v1': '{"onboarded":true,"haptics":false,"sessionSize":20,"dailyNewLimit":20${korean ? ',"uiLanguage":"ko"' : ''}}',
     });
     await startStudy(tester, korean ? find.text('스와이프 학습').first : null);
+    // Signs not known (the panel no longer has a button for it; earlier
+    // sessions and records still have them).
     for (var i = 0; i < later; i++) {
-      await tester.tap(find.text(t('Study again', '다시 학습하기')));
+      sessionNotifier(tester).answer(known: false, flipped: false);
       await tester.pumpAndSettle();
     }
     // Six signs, under the daily goal of 20: no mission screen on the way.

@@ -16,6 +16,7 @@ import '../widgets/sign_collection.dart' show categoryLook;
 import '../widgets/card_faces.dart';
 import '../widgets/flip_card.dart';
 import '../widgets/swipe_deck.dart';
+import '../widgets/word_widgets.dart';
 import 'result_view.dart';
 
 
@@ -39,6 +40,32 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
   /// The goal time's notice was shown for this session.
   SessionState? _noticed;
+
+  /// "이전 사진 보기": how many answered cards back the screen shows (0: the
+  /// card to answer). Looking back only shows: no answer is taken back or
+  /// given again, so the cards done stay as they are.
+  int _peek = 0;
+
+  /// The card looked back at shows its answer side.
+  bool _peekFlipped = false;
+
+  /// One card further back, while there is one.
+  void _peekBack() {
+    final s = ref.read(sessionProvider);
+    if (s == null || _peek >= s.history.length) return;
+    final card = s.history[s.history.length - 1 - _peek].result.card;
+    ref.read(sessionProvider.notifier).lookedAgain(card.id);
+    setState(() {
+      _peek++;
+      _peekFlipped = false;
+    });
+  }
+
+  /// One card forward again: back to the card to answer at the end.
+  void _peekForward() => setState(() {
+        _peek = (_peek - 1).clamp(0, _peek);
+        _peekFlipped = false;
+      });
 
   @override
   void initState() {
@@ -182,12 +209,16 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
     final answered = session.results.length;
     final total = answered + session.queue.length;
+    // A card looked back at, if any (never further back than there are).
+    final peek = _peek.clamp(0, session.history.length);
+    final peeked = peek == 0 ? null : session.history[session.history.length - peek].result.card;
     // The countdown, while there is a goal time and the learner has not
     // chosen to go on without it.
     final remaining = session.timerHidden ? null : session.remaining(now);
     final lang = ref.watch(settingsProvider.select((s) => s.uiLanguage));
     final decks = [...?ref.watch(decksProvider).valueOrNull, ref.watch(myDeckProvider)];
-    final current = session.current;
+    // The card on screen: the one looked back at, else the one to answer.
+    final current = peeked ?? session.current;
     final deck = current == null ? null : decks.where((d) => d.id == current.deckId).firstOrNull;
     final short = MediaQuery.sizeOf(context).height < 700;
     final safe = MediaQuery.paddingOf(context);
@@ -196,7 +227,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final insets = EdgeInsets.only(top: safe.top + _TopBar.heightFor(timer: remaining != null), bottom: safe.bottom + _AnswerPanel.heightFor(short) + 18);
 
     return Theme(
-      data: AppTheme.study(lang),
+      // Notes (the word book star's, say) float above the answer panel, so
+      // the buttons stay in sight and in reach.
+      data: AppTheme.study(lang).copyWith(
+        snackBarTheme: AppTheme.study(lang).snackBarTheme.copyWith(
+              behavior: SnackBarBehavior.floating,
+              insetPadding: EdgeInsets.fromLTRB(16, 0, 16, safe.bottom + _AnswerPanel.heightFor(short) + 24),
+            ),
+      ),
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         // Leaving keeps what was studied: the session goes to the records.
@@ -242,12 +280,35 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                       );
                     },
                   ),
+                  // The card looked back at, over the one to answer: its own
+                  // photo, answer, category and photo analysis. A swipe left
+                  // goes forward, right further back; nothing is answered.
+                  if (peeked != null)
+                    Positioned.fill(
+                      child: GestureDetector(
+                        key: const ValueKey('peek-card'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => setState(() => _peekFlipped = !_peekFlipped),
+                        onHorizontalDragEnd: (d) => (d.primaryVelocity ?? 0) < 0 ? _peekForward() : _peekBack(),
+                        child: ColoredBox(
+                          color: Colors.black,
+                          child: FlipCard(
+                            key: ValueKey('peek-${peeked.id}'),
+                            showBack: _peekFlipped,
+                            front: CardFront(card: peeked, insets: insets),
+                            back: CardBack(card: peeked, insets: insets),
+                          ),
+                        ),
+                      ),
+                    ),
                   Positioned(
                     top: 0,
                     left: 0,
                     right: 0,
                     child: _TopBar(
-                      position: (answered + 1).clamp(1, total),
+                      // Where the screen is (back with a look back); the bar
+                      // keeps the cards done.
+                      position: (answered + 1 - peek).clamp(1, total),
                       total: total,
                       done: answered,
                       category: deck == null ? '' : localized(deck.title, lang),
@@ -262,11 +323,11 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     bottom: safe.bottom + 12,
                     child: _AnswerPanel(
                       short: short,
-                      onStudyLater: _deck.studyLater,
-                      onFlip: _deck.flip,
-                      onKnown: () => _deck.swipe(known: true),
-                      onBack: _deck.back,
-                      canGoBack: session.canUndo,
+                      card: current,
+                      // Looking back: forward again instead of answering.
+                      onFlip: peeked != null ? () => setState(() => _peekFlipped = !_peekFlipped) : _deck.flip,
+                      onKnown: peeked != null ? _peekForward : () => _deck.swipe(known: true),
+                      onPrevious: peek < session.history.length ? _peekBack : null,
                     ),
                   ),
                 ]),
@@ -476,27 +537,29 @@ class _Countdown extends StatelessWidget {
 
 /// FR-SWP-06 / NFR-UX-01: the answers as buttons, in a dark panel asking
 /// whether the sign was remembered. The two that matter, side by side and
-/// the same size: 다시 학습하기 (it comes back later in the session and goes
-/// on the review list) and 아는 간판 in lime (on to the next sign, like a
-/// left swipe). Smaller, by the question: back to the card before, and the
+/// the same size: 이전 사진 보기 (the sign just studied, to look at again)
+/// and 아는 간판 in lime (on to the next sign, like a left swipe). Smaller,
+/// by the question: the star that keeps the sign in my word book, and the
 /// answer (the flip). NFR-UX-04: colour plus mark plus text.
 class _AnswerPanel extends StatelessWidget {
   const _AnswerPanel({
     required this.short,
-    required this.onStudyLater,
+    required this.card,
     required this.onFlip,
     required this.onKnown,
-    required this.onBack,
-    required this.canGoBack,
+    required this.onPrevious,
   });
 
   /// A short screen: slightly smaller buttons.
   final bool short;
-  final VoidCallback onStudyLater;
+
+  /// The sign on screen, for the star; none between cards.
+  final SignCard? card;
   final VoidCallback onFlip;
   final VoidCallback onKnown;
-  final VoidCallback onBack;
-  final bool canGoBack;
+
+  /// Null on the first sign, with nothing before it: the button is off.
+  final VoidCallback? onPrevious;
 
   static double _buttons(bool short) => short ? 66 : 80;
 
@@ -545,9 +608,8 @@ class _AnswerPanel extends StatelessWidget {
         SizedBox(
           height: 40,
           child: Row(children: [
-            // Back to the card before (also a right swipe); on the first card
-            // it says there is none.
-            small(key: const ValueKey('session-back'), icon: Icons.undo_rounded, label: context.t('Go back'), onPressed: onBack, dim: !canGoBack, iconOnly: true),
+            // The sign into my word book (★ when it is there), in a ring.
+            _StarRing(card: card),
             const SizedBox(width: 8),
             Expanded(
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -579,12 +641,12 @@ class _AnswerPanel extends StatelessWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(
               child: _PanelAnswer(
-                key: const ValueKey('answer-study-later'),
+                key: const ValueKey('answer-previous'),
                 lime: false,
-                label: context.t('Study again'),
-                hint: context.t('See this sign again'),
+                label: context.t('See the previous photo'),
+                hint: context.t('See the sign you just saw again'),
                 short: short,
-                onTap: onStudyLater,
+                onTap: onPrevious,
               ),
             ),
             const SizedBox(width: 10),
@@ -614,7 +676,9 @@ class _PanelAnswer extends StatelessWidget {
   final String label;
   final String hint;
   final bool short;
-  final VoidCallback onTap;
+
+  /// Null: off, and dimmed.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -630,9 +694,12 @@ class _PanelAnswer extends StatelessWidget {
         : const Icon(Icons.replay_rounded, size: 26, color: AppTheme.lime);
     return Semantics(
       button: true,
+      enabled: onTap != null,
       label: '$label, $hint',
       excludeSemantics: true,
-      child: Material(
+      child: Opacity(
+        opacity: onTap == null ? .45 : 1,
+        child: Material(
         color: Colors.transparent,
         child: Ink(
           decoration: BoxDecoration(
@@ -673,6 +740,39 @@ class _PanelAnswer extends StatelessWidget {
           ),
         ),
       ),
+      ),
+    );
+  }
+}
+
+/// The word book star in a ring, for the sign on screen: ☆ saves it to my
+/// word book, ★ (already there) takes it out again, as on the card's back.
+class _StarRing extends StatelessWidget {
+  const _StarRing({required this.card});
+
+  final SignCard? card;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = card;
+    return Container(
+      key: const ValueKey('session-star'),
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: .05),
+        border: Border.all(color: Colors.white.withValues(alpha: .28), width: 1.2),
+      ),
+      child: c == null
+          ? null
+          : Consumer(
+              builder: (context, ref, _) => WordStarButton(
+                id: 'card:${c.id}',
+                color: Colors.white,
+                entry: () => wordFromCard(c, ref.read(settingsProvider).uiLanguage, ref.read(clockProvider)()),
+              ),
+            ),
     );
   }
 }

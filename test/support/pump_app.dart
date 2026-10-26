@@ -98,6 +98,10 @@ Future<void> openStudy(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// The open study session's controller.
+SessionController sessionNotifier(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(SessionScreen))).read(sessionProvider.notifier);
+
 /// The open study session.
 SessionState sessionOf(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(SessionScreen))).read(sessionProvider)!;
