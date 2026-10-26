@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sign_swipe/ui/widgets/swipe_deck.dart';
 
 import 'support/pump_app.dart';
 
@@ -9,7 +10,8 @@ void main() {
   testWidgets('the note sits above Go back and Know it', (tester) async {
     await pumpApp(tester, size: const Size(390, 844));
     await startStudy(tester);
-    await tester.tap(find.byTooltip('Go back'));
+    // A right swipe on the first card: nothing to go back to.
+    await tester.drag(find.byKey(SwipeDeck.topCardKey), const Offset(300, 0));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 

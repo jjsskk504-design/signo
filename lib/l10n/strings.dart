@@ -569,6 +569,8 @@ const strings = <String, List<String>>{
   'Card {n} of {total}': ['{total}枚中{n}枚目', '第{n}张，共{total}张', 'Thẻ {n} / {total}', '{total}개 중 {n}번째 간판'],
   'Time left': ['残り時間', '剩余时间', 'Còn lại', '남은 시간'],
   'Time left {left}': ['残り時間 {left}', '剩余时间 {left}', 'Còn lại {left}', '남은 시간 {left}'],
+  'See the previous photo': ['前の写真を見る', '查看上一张照片', 'Xem ảnh trước', '이전 사진 보기'],
+  'See the sign you just saw again': ['今見た看板をもう一度', '再看刚才的招牌', 'Xem lại biển vừa xem', '방금 본 간판 다시 보기'],
   'Study again': ['もう一度学習', '再学习', 'Học lại', '다시 학습하기'],
   'See this sign again': ['この看板をもう一度見る', '再看一次这个招牌', 'Xem lại biển này', '이번 간판을 다시 보기'],
   'On to the next sign': ['次の看板へ', '进入下一个招牌', 'Sang biển tiếp theo', '다음 간판으로 넘어가기'],

@@ -317,6 +317,14 @@ class SessionController extends Notifier<SessionState?> {
     return card;
   }
 
+  /// "이전 사진 보기": [cardId] was looked at again, its answer left as it
+  /// was. Counted once per card, like going back.
+  void lookedAgain(String cardId) {
+    final s = state;
+    if (s == null || s.reviewIds.contains(cardId)) return;
+    state = s.copyWith(reviewIds: {...s.reviewIds, cardId});
+  }
+
   /// Stops the clock (the app went to the background).
   void pause() {
     final s = state;

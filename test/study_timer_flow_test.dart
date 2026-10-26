@@ -38,9 +38,9 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('03:50'), findsOneWidget);
 
-    // 다시 학습하기: on the review list, counted, and the card comes back
-    // once; the countdown goes on from where it was.
-    await tester.tap(find.text('Study again'));
+    // A sign not known (as from an older session): on the review list,
+    // counted, and the card comes back once; the countdown goes on.
+    sessionNotifier(tester).answer(known: false, flipped: false);
     await tester.pumpAndSettle();
     expect(sessionOf(tester).unknownCount, 1);
     expect(find.text('03:50'), findsOneWidget, reason: 'another card does not restart the clock');

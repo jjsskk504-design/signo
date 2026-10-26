@@ -9,6 +9,7 @@ import 'package:sign_swipe/models/sign_photo.dart';
 import 'package:sign_swipe/scan/quality/frame_analyzer.dart' show NRect;
 import 'package:sign_swipe/state/providers.dart';
 import 'package:sign_swipe/state/session_controller.dart';
+import 'package:sign_swipe/state/wordbook.dart';
 import 'package:sign_swipe/ui/screens/card_photo_page.dart';
 import 'package:sign_swipe/ui/screens/session_screen.dart';
 
@@ -28,8 +29,12 @@ void main() {
     });
     await startStudy(tester);
     expect(find.byType(SessionScreen), findsOneWidget);
-    // The study screen at the size asked for.
+    // The study screen at the size asked for, as the app sees it.
     await tester.binding.setSurfaceSize(size);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = size;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpAndSettle();
     return ProviderScope.containerOf(tester.element(find.byType(SessionScreen)));
   }
@@ -130,30 +135,98 @@ void main() {
     expect(find.text('2 / 2'), findsOneWidget);
   });
 
-  testWidgets('the answer panel: 다시 학습하기 brings the sign back later, 아는 간판 moves on, 정답 보기 flips', (tester) async {
+  testWidgets('the answer panel: 이전 사진 보기 and 아는 간판 alike, 정답 보기 small, no 다시 학습하기', (tester) async {
     await study(tester, minutes: 0);
-    final again = tester.getRect(find.byKey(const ValueKey('answer-study-later')));
+    final previous = tester.getRect(find.byKey(const ValueKey('answer-previous')));
     final known = tester.getRect(find.byKey(const ValueKey('answer-known')));
     final flip = tester.getRect(find.byKey(const ValueKey('answer-flip')));
-    expect(again.size, known.size, reason: 'the two main buttons alike');
-    expect(again.height, greaterThanOrEqualTo(64));
-    expect(flip.height, lessThan(again.height), reason: 'the answer is the small one');
+    final star = tester.getRect(find.byKey(const ValueKey('session-star')));
+    expect(previous.size, known.size, reason: 'the two main buttons alike');
+    expect(previous.height, greaterThanOrEqualTo(64));
+    expect(flip.height, lessThan(previous.height), reason: 'the answer is the small one');
+    expect(find.text('See the previous photo'), findsOneWidget);
+    expect(find.text('See the sign you just saw again'), findsOneWidget);
+    expect(find.text('Study again'), findsNothing);
+    expect(find.byTooltip('Go back'), findsNothing, reason: 'the back button made way for the star');
+    // The star at the panel's top left, by the question, clear of the buttons.
+    expect(star.left, lessThan(previous.left + 10));
+    expect(star.bottom, lessThanOrEqualTo(previous.top));
+    expect(star.overlaps(tester.getRect(find.text('Did you remember this sign?'))), isFalse);
 
-    final first = sessionOf(tester).current!.id;
     await tester.tap(find.byKey(const ValueKey('answer-flip')));
     await tester.pumpAndSettle();
     expect(sessionOf(tester).results, isEmpty, reason: 'looking at the answer answers nothing');
+  });
 
-    await tester.tap(find.text('Study again'));
+  testWidgets('the star saves the sign on screen to my word book, and takes it out again', (tester) async {
+    final c = await study(tester, minutes: 0);
+    final card = sessionOf(tester).current!;
+    final star = find.descendant(of: find.byKey(const ValueKey('session-star')), matching: find.byType(IconButton));
+    expect(find.descendant(of: star, matching: find.byIcon(Icons.star_outline_rounded)), findsOneWidget, reason: '☆ at first');
+
+    await tester.tap(star);
     await tester.pumpAndSettle();
-    expect(sessionOf(tester).unknownCount, 1);
-    expect(sessionOf(tester).queue.last.id, first, reason: 'it comes back at the end');
-    expect(find.text('2 / 3'), findsOneWidget);
+    expect(c.read(wordbookProvider).map((e) => e.cardId), [card.id]);
+    expect(find.descendant(of: star, matching: find.byIcon(Icons.star_rounded)), findsOneWidget, reason: '★ once saved');
+    expect(sessionOf(tester).results, isEmpty, reason: 'saving answers nothing');
 
+    await tester.tap(star);
+    await tester.pumpAndSettle();
+    expect(c.read(wordbookProvider), isEmpty);
+    expect(find.descendant(of: star, matching: find.byIcon(Icons.star_outline_rounded)), findsOneWidget, reason: '☆ again');
+  });
+
+  testWidgets('이전 사진 보기: off on the first sign; then the sign before with its own data, and on again; nothing counted twice', (tester) async {
+    final c = await study(tester, minutes: 0);
+    InkWell previousInk() => tester.widget<InkWell>(find.descendant(of: find.byKey(const ValueKey('answer-previous')), matching: find.byType(InkWell)));
+
+    // The first sign: nothing before it.
+    expect(previousInk().onTap, isNull);
+
+    final first = sessionOf(tester).current!;
     await tester.tap(find.text('I know it'));
     await tester.pumpAndSettle();
-    expect(sessionOf(tester).knownCount, 1);
-    expect(sessionOf(tester).results, hasLength(2), reason: 'each tap one answer');
+    final second = sessionOf(tester).current!;
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(previousInk().onTap, isNotNull);
+    final xp = c.read(progressProvider).log.xp.values.fold(0, (a, b) => a + b);
+
+    // Back to the sign just seen: its own card, the place moves, the work done stays.
+    await tester.tap(find.byKey(const ValueKey('answer-previous')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('peek-${first.id}')), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
+    final bar = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+    expect(bar.value, .5, reason: 'one of two done, as before');
+    expect(sessionOf(tester).results, hasLength(1), reason: 'its answer stays as given');
+    expect(sessionOf(tester).current!.id, second.id, reason: 'the sign to answer is still the second');
+    expect(previousInk().onTap, isNull, reason: 'nothing before the first');
+    // Its answer side is its own.
+    await tester.tap(find.byKey(const ValueKey('answer-flip')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byKey(ValueKey('peek-${first.id}')), matching: find.textContaining(first.textKo)), findsWidgets);
+    // The star is the earlier sign's.
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('session-star')), matching: find.byType(IconButton)));
+    await tester.pumpAndSettle();
+    expect(c.read(wordbookProvider).map((e) => e.cardId), [first.id]);
+
+    // On again: the second sign, nothing answered by moving.
+    await tester.tap(find.text('I know it'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('peek-${first.id}')), findsNothing);
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(sessionOf(tester).results, hasLength(1));
+    expect(c.read(progressProvider).log.xp.values.fold(0, (a, b) => a + b), xp, reason: 'no XP for looking back');
+    expect(sessionOf(tester).reviewIds, {first.id}, reason: 'looked at again, once');
+
+    // Answering it now is the second answer, and the session ends as usual.
+    await tester.tap(find.text('I know it'));
+    await tester.pumpAndSettle();
+    expect(find.text('Session complete'), findsOneWidget);
+    final records = c.read(sessionRecordsProvider);
+    expect(records, hasLength(1));
+    expect((records.single.checked, records.single.known), (2, 2), reason: 'each sign once');
+    expect(c.read(progressProvider).log.everStudied, {first.id, second.id});
   });
 
   testWidgets('사진 분석하기 opens the photo analysis as before', (tester) async {
@@ -191,7 +264,7 @@ void main() {
       await study(tester, minutes: 10, size: size);
       expect(tester.takeException(), isNull);
       final screen = Offset.zero & size;
-      for (final key in ['answer-study-later', 'answer-known', 'answer-flip', 'session-back', 'study-clock', 'session-category']) {
+      for (final key in ['answer-previous', 'answer-known', 'answer-flip', 'session-star', 'study-clock', 'session-category']) {
         final r = tester.getRect(find.byKey(ValueKey(key)));
         expect(screen.contains(r.topLeft) && screen.contains(r.bottomRight - const Offset(.1, .1)), isTrue, reason: '$key on screen');
       }
@@ -201,7 +274,7 @@ void main() {
       // The photo keeps the middle: the space between the top row and the
       // panel is at least a third of the screen.
       final top = tester.getRect(find.byKey(const ValueKey('study-clock'))).bottom;
-      final panel = tester.getRect(find.byKey(const ValueKey('session-back'))).top;
+      final panel = tester.getRect(find.byKey(const ValueKey('session-star'))).top;
       expect(panel - top, greaterThan(size.height / 3));
     });
   }
