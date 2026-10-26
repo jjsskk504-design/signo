@@ -526,6 +526,17 @@ class _GoalSlider extends StatelessWidget {
   final ValueChanged<int> onChanged;
   final ValueChanged<int> onChangeEnd;
 
+  /// Where the track starts and ends, in from each side: room for half the
+  /// thumb, and for half of a mark's number at either end.
+  static const inset = 16.0;
+
+  /// A mark's box, centred on its value; no wider than twice [inset], so
+  /// the first and last stay inside.
+  static const _markWidth = 30.0;
+
+  /// How far along the track [v] is: 0 at 1, 1 at [max].
+  double fraction(int v) => max < 2 ? 0 : (v - 1) / (max - 1);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -563,6 +574,10 @@ class _GoalSlider extends StatelessWidget {
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12),
             activeTickMarkColor: Colors.transparent,
             inactiveTickMarkColor: Colors.transparent,
+            // The track runs exactly from [_GoalSlider.inset] to the width
+            // less it, so the marks below can stand where its values are.
+            padding: EdgeInsets.zero,
+            trackShape: const _InsetTrackShape(_GoalSlider.inset),
           ),
           child: Slider(
             key: const ValueKey('plan-goal-drag'),
@@ -576,23 +591,52 @@ class _GoalSlider extends StatelessWidget {
             onChangeEnd: max < 2 ? null : (v) => onChangeEnd(v.round()),
           ),
         ),
-        // The marks under the track, where their values are.
+        // The marks under the track, each where its value is on it:
+        // (value - 1) / (max - 1) of the way from the track's start to its
+        // end, the same ends the thumb moves between.
         LayoutBuilder(builder: (context, box) {
-          const inset = 24.0; // the slider's own padding at each end
           final span = box.maxWidth - inset * 2;
+          final style = theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant);
           return SizedBox(
-            height: 18,
-            child: Stack(children: [
+            height: 24,
+            child: Stack(clipBehavior: Clip.hardEdge, children: [
               for (final m in marks)
                 Positioned(
-                  left: inset + (max < 2 ? 0 : span * (m - 1) / (max - 1)) - 15,
-                  width: 30,
-                  child: Text('$m', textAlign: TextAlign.center, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  key: ValueKey('plan-goal-mark-$m'),
+                  left: inset + span * fraction(m) - _markWidth / 2,
+                  width: _markWidth,
+                  top: 0,
+                  child: Column(children: [
+                    Container(width: 1.5, height: 5, color: scheme.onSurface.withValues(alpha: .3)),
+                    const SizedBox(height: 2),
+                    Text('$m', textAlign: TextAlign.center, maxLines: 1, style: style),
+                  ]),
                 ),
             ]),
           );
         }),
       ]),
     );
+  }
+}
+
+/// The goal slider's track: from [inset] to the width less [inset], whatever
+/// the slider's own default padding, so the marks under it line up.
+class _InsetTrackShape extends RoundedRectSliderTrackShape {
+  const _InsetTrackShape(this.inset);
+
+  final double inset;
+
+  @override
+  Rect getPreferredRect({
+    required RenderBox parentBox,
+    Offset offset = Offset.zero,
+    required SliderThemeData sliderTheme,
+    bool isEnabled = false,
+    bool isDiscrete = false,
+  }) {
+    final height = sliderTheme.trackHeight ?? 4;
+    final top = offset.dy + (parentBox.size.height - height) / 2;
+    return Rect.fromLTWH(offset.dx + inset, top, parentBox.size.width - inset * 2, height);
   }
 }
