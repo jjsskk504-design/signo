@@ -37,15 +37,21 @@ class CardFront extends ConsumerWidget {
   static const minShown = .4;
 
   /// Where the photo sits on a study card of [size] with the screen's
-  /// controls taking [insets]: at its own shape, filling the room left
-  /// between them and cropped past it (clipped there) only as far as its
-  /// sign stays whole in view.
-  static Rect photoRect(SignPhoto photo, SignCard card, Size size, EdgeInsets insets) =>
-      PhotoFill.place(photo, size, padding: photoRoom(insets), fill: true, minShown: 0, keep: signFocus(card, photo));
+  /// controls taking [insets]: whole, at its own shape, as large as the
+  /// room left between them allows, and right on top of the photo analysis
+  /// button (the room it leaves goes under the top bar, not between the
+  /// photo and the buttons).
+  static Rect photoRect(SignPhoto photo, Size size, EdgeInsets insets, {bool hint = false}) =>
+      PhotoFill.place(photo, size, padding: photoRoom(insets, hint: hint), alignment: Alignment.bottomCenter);
 
-  /// The room the photo has: edge to edge, from under the top bar to above
-  /// the photo analysis button over the bottom controls.
-  static EdgeInsets photoRoom(EdgeInsets insets) => EdgeInsets.only(top: insets.top, bottom: insets.bottom + footer + 8);
+  /// The room the photo has: edge to edge, from under the top bar to just
+  /// above the photo analysis button (and the romanization [hint] under it,
+  /// when shown) over the bottom controls.
+  static EdgeInsets photoRoom(EdgeInsets insets, {bool hint = false}) =>
+      EdgeInsets.only(top: insets.top, bottom: insets.bottom + footer + (hint ? hintHeight : 0) + 8);
+
+  /// Height of the romanization hint under the photo analysis button.
+  static const hintHeight = 30.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,7 +66,7 @@ class CardFront extends ConsumerWidget {
         // Two fingers zoom the photo on the study card (the deck's CardZoom).
         CardZoomed(
           child: photo != null
-              ? PhotoFill(photo: photo, padding: photoRoom(insets), fill: true, minShown: 0, keep: signFocus(card, photo), clip: true)
+              ? PhotoFill(photo: photo, padding: photoRoom(insets, hint: showHint), alignment: Alignment.bottomCenter)
               : Padding(
                   padding: photoArea + const EdgeInsets.symmetric(horizontal: 16),
                   child: Center(child: AspectRatio(aspectRatio: 4 / 3, child: Signboard(card: card))),
