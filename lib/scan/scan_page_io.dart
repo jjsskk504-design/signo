@@ -28,6 +28,7 @@ import 'quality/capture_quality.dart';
 import 'quality/photo_quality.dart';
 import 'quality/frame_analyzer.dart';
 import 'photo_explorer.dart';
+import 'region.dart';
 import 'scan_controller.dart';
 import 'sign_language.dart';
 import 'translation_card.dart';
@@ -102,7 +103,7 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
       return;
     }
     if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ScanResultPage(result: result)));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ScanResultPage(result: result, readRegion: (box) => _scan.readRegion(result.path, box))));
     if (mounted) await _scan.resume();
   }
 
@@ -148,7 +149,7 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
       return;
     }
     if (!await _qualityOk(result, retakeLabel: 'Choose another photo') || !mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ScanResultPage(result: result)));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ScanResultPage(result: result, readRegion: (box) => _scan.readRegion(result.path, box))));
     if (mounted) await _scan.resume();
   }
 
@@ -601,9 +602,12 @@ class _Message extends StatelessWidget {
 /// areas can be saved to My Signs (FR-OCR-10). The photo is shown whole at
 /// first and can be zoomed and moved freely (§2.5).
 class ScanResultPage extends ConsumerStatefulWidget {
-  const ScanResultPage({super.key, required this.result});
+  const ScanResultPage({super.key, required this.result, required this.readRegion});
 
   final CaptureResult result;
+
+  /// Reads only the area dragged out (0–1 of the photo).
+  final Future<List<RecognizedLine>> Function(NRect box) readRegion;
 
   @override
   ConsumerState<ScanResultPage> createState() => _ScanResultPageState();
@@ -622,15 +626,27 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
   /// The photo copied into the app's documents, once something is saved.
   SignPhoto? _kept;
 
-  /// The largest line, as the most likely sign name.
-  int? get _largest {
-    final lines = widget.result.lines;
+  /// The text read in each area dragged out (its box), newest last.
+  final _found = <RecognizedLine>[];
+
+  /// Reads only [box]: its lines in reading order, as one text, in the
+  /// language most of it is in.
+  Future<int?> _readRegion(NRect box) async {
+    final lines = await widget.readRegion(box);
     if (lines.isEmpty) return null;
-    var best = 0;
-    for (var i = 1; i < lines.length; i++) {
-      if (lines[i].box.area > lines[best].box.area) best = i;
+    final order = readingOrder([for (var i = 0; i < lines.length; i++) i], [for (final l in lines) l.box]);
+    final langs = <String?, int>{};
+    for (final l in lines) {
+      langs[l.lang] = (langs[l.lang] ?? 0) + l.text.length;
     }
-    return best;
+    final lang = langs.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+    setState(() => _found.add(RecognizedLine(
+          order.map((i) => lines[i].text).join(' '),
+          box,
+          lang: lang,
+          langGuessed: lines.every((l) => l.langGuessed),
+        )));
+    return _found.length - 1;
   }
 
   /// Copies the capture out of the cache so the card keeps its photo, with
@@ -647,8 +663,8 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
         width: r.size.width.round(),
         height: r.size.height.round(),
         areas: [
-          for (var i = 0; i < r.lines.length; i++)
-            PhotoAreaInfo(box: r.lines[i].box, text: r.lines[i].text, lang: _langFix[i] ?? r.lines[i].lang),
+          for (var i = 0; i < _found.length; i++)
+            PhotoAreaInfo(box: _found[i].box, text: _found[i].text, lang: _langFix[i] ?? _found[i].lang),
         ],
       );
     } catch (e) {
@@ -660,7 +676,7 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
   /// Saves line [i] to the word book with the photo (kept in the app's
   /// files) and the box around the text.
   Future<void> _saveWord(int i) async {
-    final line = widget.result.lines[i];
+    final line = _found[i];
     final id = 'scan:${widget.result.path}:${line.text}';
     final words = ref.read(wordbookProvider.notifier);
     if (words.contains(id)) {
@@ -687,7 +703,7 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
     final bytes = await File(widget.result.path).readAsBytes();
     if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => NewPostPage(photo: bytes, text: widget.result.lines[i].text, meaning: _translations[i]),
+      builder: (_) => NewPostPage(photo: bytes, text: _found[i].text, meaning: _translations[i]),
     ));
   }
 
@@ -696,7 +712,7 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
     ..showSnackBar(SnackBar(duration: const Duration(seconds: 2), content: Text(context.t(key))));
 
   Future<void> _save(int i, String target) async {
-    final line = widget.result.lines[i];
+    final line = _found[i];
     final draft = await showSignEditor(context, korean: line.text, meaning: _translations[i] ?? '');
     if (draft == null || !mounted) return;
     if (ref.read(mySignsProvider.notifier).hasText(draft.korean)) {
@@ -732,30 +748,16 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.t('Photo analysis')),
-          if (r.lines.isNotEmpty) Text(context.t('Tap text in the photo'), style: theme.textTheme.bodySmall),
+          Text(context.t('Drag over the text you want to analyze.'), style: theme.textTheme.bodySmall),
         ]),
       ),
-      body: r.lines.isEmpty
-          // The last button clears the system navigation bar.
-          ? ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
-              AspectRatio(
-                aspectRatio: r.size.width / r.size.height,
-                child: ClipRRect(borderRadius: BorderRadius.circular(16), child: photo),
-              ),
-              const SizedBox(height: 16),
-              Text(context.t("We couldn't find any text"), style: theme.textTheme.titleMedium),
-              const SizedBox(height: 6),
-              Text(context.t("• Move closer\n• Face the sign straight on\n• Make sure it's well lit")),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.t('Try again'))),
-            ])
-          : PhotoExplorer(
+      body: PhotoExplorer(
               image: photo,
               imageSize: r.size,
-              areas: [for (final l in r.lines) PhotoArea(l.text, l.box)],
-              initial: _largest,
+              areas: [for (final l in _found) PhotoArea(l.text, l.box)],
+              onRegion: _readRegion,
               calloutBuilder: (context, i) {
-                final line = r.lines[i];
+                final line = _found[i];
                 final lang = _langFix[i] ?? line.lang;
                 return AreaCallout(
                   text: line.text,
@@ -767,7 +769,7 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
                 );
               },
               areaBuilder: (context, i) {
-                final line = r.lines[i];
+                final line = _found[i];
                 final lang = _langFix[i] ?? line.lang;
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   TranslationCard(
