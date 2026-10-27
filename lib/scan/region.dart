@@ -1,7 +1,12 @@
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui' show Offset, Rect, Size;
 
+import 'package:image/image.dart' as img;
+
 import 'quality/frame_analyzer.dart' show NRect;
+import 'quality/gray_frame.dart';
+import 'quality/photo_quality.dart';
 
 /// The area a learner drags out on a photo, and how it is read: the box in
 /// the photo's own terms (0–1 of its width and height, whatever size it is
@@ -79,4 +84,84 @@ List<int> readingOrder(List<int> indexes, List<NRect> boxes) {
   return [
     for (final row in rows) ...(row..sort((a, b) => boxes[a].left.compareTo(boxes[b].left))),
   ];
+}
+
+/// What makes a selected area unfit to read, measured on its own pixels.
+enum RegionIssue {
+  /// Fewer pixels than letters need.
+  tooSmall,
+
+  /// Soft edges: shaken or out of focus.
+  blurry,
+
+  /// Too dark to tell the letters from the sign.
+  dark,
+}
+
+/// The selected area made ready: [jpeg] to read (scaled to [size]), and
+/// what is wrong with it, if anything.
+typedef PreparedRegion = ({Uint8List jpeg, Size size, RegionIssue? issue, double sharpness, Size pixels});
+
+/// Fewer photo pixels than this on a side is too little to read letters.
+const minRegionPixels = 16;
+
+/// Below this the area's edges are soft. Measured on the text areas of
+/// the app's own sign photos: sharp ones gave 167 to 14,132, the same areas
+/// blurred (radius 3) 14 to 199; so this blocks nearly every blurred one and
+/// no sharp one (see region_test.dart). Borderline areas go on to be read,
+/// where the reader can still call them blurry.
+const regionBlurBelow = 150.0;
+
+/// Mean luminance below this is too dark to read.
+const regionDarkBelow = 40.0;
+
+/// [box] (0–1) of the photo in [input], turned upright and cut out: checked
+/// for size, sharpness and light on its own pixels, then scaled to between
+/// [minLong] (enlarged at most 3×; small text reads better large) and
+/// [maxLong] on its long side, as a JPEG to read. Runs on another isolate
+/// where there is one.
+PreparedRegion prepareRegion((Uint8List, NRect) input, {int minLong = 0, int maxLong = 1024}) {
+  final (bytes, box) = input;
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) throw const FormatException('Could not open the photo');
+  final photo = img.bakeOrientation(decoded);
+  final r = pixelRect(box, Size(photo.width.toDouble(), photo.height.toDouble()));
+  var part = img.copyCrop(photo, x: r.left.toInt(), y: r.top.toInt(), width: r.width.toInt(), height: r.height.toInt());
+  final pixels = Size(part.width.toDouble(), part.height.toDouble());
+
+  // Measured at most 640 wide, as the whole-photo check does.
+  final probe = part.width > PhotoQuality.analysisWidth ? img.copyResize(part, width: PhotoQuality.analysisWidth) : part;
+  final gray = Uint8List(probe.width * probe.height);
+  var i = 0;
+  for (final p in probe) {
+    gray[i++] = (p.r * 77 + p.g * 150 + p.b * 29).toInt() >> 8;
+  }
+  final (:mean, :sharpness) = PhotoQuality.measure(GrayFrame(probe.width, probe.height, gray), const NRect(0, 0, 1, 1));
+  final RegionIssue? issue = min(part.width, part.height) < minRegionPixels
+      ? RegionIssue.tooSmall
+      : mean < regionDarkBelow
+          ? RegionIssue.dark
+          : sharpness < regionBlurBelow
+              ? RegionIssue.blurry
+              : null;
+
+  final longest = max(part.width, part.height);
+  final k = longest > maxLong ? maxLong / longest : (longest < minLong ? min(3.0, minLong / longest) : 1.0);
+  if (k != 1) {
+    part = img.copyResize(part, width: max(1, (part.width * k).round()), height: max(1, (part.height * k).round()), interpolation: img.Interpolation.cubic);
+  }
+  return (
+    jpeg: Uint8List.fromList(img.encodeJpg(part, quality: 90)),
+    size: Size(part.width.toDouble(), part.height.toDouble()),
+    issue: issue,
+    sharpness: sharpness,
+    pixels: pixels,
+  );
+}
+
+/// For the phone's text recognizer: [box] cut out and enlarged to at least
+/// 1200 on its long side (at most 3×).
+({Uint8List jpeg, Size size}) cropForReading((Uint8List, NRect) input) {
+  final r = prepareRegion(input, minLong: 1200, maxLong: 4096);
+  return (jpeg: r.jpeg, size: r.size);
 }

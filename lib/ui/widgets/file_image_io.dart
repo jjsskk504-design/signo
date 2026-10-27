@@ -70,3 +70,6 @@ Future<void> deleteLocalFile(String path) async {
     await File(resolveLocalFile(path)).delete();
   } catch (_) {}
 }
+
+/// The bytes of a stored photo.
+Future<Uint8List> readLocalFile(String path) => File(resolveLocalFile(path)).readAsBytes();

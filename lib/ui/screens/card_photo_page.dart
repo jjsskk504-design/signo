@@ -10,6 +10,8 @@ import '../../scan/area_callout.dart';
 import '../../scan/photo_explorer.dart';
 import '../../scan/quality/frame_analyzer.dart' show NRect;
 import '../../scan/region.dart';
+import '../../scan/sign_ai.dart';
+import '../../scan/sign_reader.dart';
 import '../../scan/translation_card.dart';
 import '../../scan/sign_language.dart';
 import '../../state/providers.dart';
@@ -19,8 +21,9 @@ import '../widgets/word_widgets.dart';
 import '../widgets/sign_info.dart' show WordBreakdown;
 
 /// SCR-07-3: photo analysis of a study card's real photo (FR-OCR-13). The
-/// learner drags out an area of the photo; the text read there (the
-/// photo's own readings of it, nothing outside the area) is outlined and
+/// learner drags out an area of the photo; the text read there (by the sign
+/// analysis, or the photo's own readings of it; nothing outside the area)
+/// is outlined and
 /// zoomed to, with its reading, meaning and what it is for next to it. The
 /// area holding the card's own answer stays hidden until the learner asks,
 /// so the quiz isn't spoiled.
@@ -77,8 +80,12 @@ class CardPhotoPage extends ConsumerStatefulWidget {
 class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
   final _revealed = <int>{};
 
-  /// The photo's areas, and those joined from several read together.
+  /// The photo's areas, and those joined from several read together or
+  /// read by the sign analysis.
   late final _areas = [...widget.photo.areas];
+
+  /// The sign analysis's reading of each area it read, by index.
+  final _ai = <int, SignReading>{};
 
   /// On-device translations of My Signs areas, by index.
   final _translated = <int, String>{};
@@ -106,11 +113,32 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
         image: PhotoImage(p, fit: BoxFit.fill),
         imageSize: p.size,
         areas: [for (final a in _areas) PhotoArea(a.text ?? context.t('Symbol'), a.box)],
-        // Only what is inside the area dragged out.
+        // Only what is inside the area dragged out: read by the sign
+        // analysis (Gemini, on the server), else the photo's own readings.
         onRegion: (box) async {
-          final i = CardPhotoPage.readRegion(_areas, box);
-          if (i != null && i >= p.areas.length) setState(() {});
-          return i;
+          final reading = await readSelectedArea(
+            photo: () => photoBytes(p),
+            box: box,
+            ai: ref.read(signAiProvider),
+            lang: meaningLanguageFor(target),
+            explainIn: ref.read(settingsProvider).uiLanguage,
+          );
+          if (reading == null) {
+            final i = CardPhotoPage.readRegion(_areas, box);
+            if (i != null && i >= p.areas.length) setState(() {});
+            return i;
+          }
+          setState(() {
+            _areas.add(PhotoAreaInfo(
+              box: box,
+              text: reading.text,
+              lang: 'ko',
+              translations: {meaningLanguageFor(target): reading.meaning},
+              note: reading.explanation.isEmpty ? null : {target: reading.explanation},
+            ));
+            _ai[_areas.length - 1] = reading;
+          });
+          return _areas.length - 1;
         },
         calloutBuilder: (context, i) => _callout(context, i, target),
         areaBuilder: (context, i) => _AreaDetails(
@@ -118,6 +146,7 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
           area: _areas[i],
           hidden: _hidden(i),
           target: target,
+          reading: _ai[i],
           onTranslated: (t) => setState(() => _translated[i] = t),
         ),
       ),
@@ -184,18 +213,31 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
 /// More about the chosen area, below the photo: the language, the word by
 /// word meanings, and the on-device translation for My Signs photos.
 class _AreaDetails extends StatelessWidget {
-  const _AreaDetails({super.key, required this.area, required this.hidden, required this.target, required this.onTranslated});
+  const _AreaDetails({super.key, required this.area, required this.hidden, required this.target, required this.onTranslated, this.reading});
 
   final PhotoAreaInfo area;
   final bool hidden;
   final String target;
   final ValueChanged<String> onTranslated;
 
+  /// The sign analysis's reading, when it read this area.
+  final SignReading? reading;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final lang = area.lang;
     if (area.isSymbol || hidden || lang == null) return const SizedBox.shrink();
+    final r = reading;
+    if (r != null) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        AiReadingNote(reading: r),
+        const SizedBox(height: 10),
+        SignQuiz(reading: r),
+        const SizedBox(height: 6),
+        WordBreakdown(r.text),
+      ]);
+    }
     final text = area.text ?? '';
     // My Signs photos have no prepared translations: translate on the device.
     if (lang != target && area.translations[target] == null && area.translations['en'] == null) {

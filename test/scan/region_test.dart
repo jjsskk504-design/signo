@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -6,7 +9,6 @@ import 'package:image/image.dart' as img;
 import 'package:sign_swipe/models/sign_photo.dart';
 import 'package:sign_swipe/scan/quality/frame_analyzer.dart';
 import 'package:sign_swipe/scan/region.dart';
-import 'package:sign_swipe/scan/scan_controller.dart' show cropForReading;
 import 'package:sign_swipe/ui/screens/card_photo_page.dart';
 
 /// The area dragged out, in the photo's terms; what is cut out to read it;
@@ -101,5 +103,27 @@ void main() {
       expect(p.g, greaterThan(200), reason: 'only the green patch, at ($x, $y)');
       expect(p.r, lessThan(60));
     }
+  });
+
+  test('on the app own sign photos: sharp selections pass, the same blurred are caught', () {
+    final photos = (jsonDecode(File('assets/content/photos.json').readAsStringSync()) as Map)['photos'] as Map;
+    var sharp = 0, caught = 0, n = 0;
+    for (final p in photos.values) {
+      final m = p as Map;
+      final text = [for (final a in (m['areas'] as List? ?? const [])) if ((a as Map)['text'] != null) a];
+      if (m['asset'] == null || text.isEmpty) continue;
+      final b = (text.first['box'] as List).map((v) => (v as num).toDouble()).toList();
+      final box = NRect(max(0, b[0] - .02), max(0, b[1] - .02), min(1 - max(0, b[0] - .02), b[2] + .04), min(1 - max(0, b[1] - .02), b[3] + .04));
+      final bytes = File(m['asset'] as String).readAsBytesSync();
+      if (prepareRegion((bytes, box)).issue == null) sharp++;
+      final blurred = Uint8List.fromList(img.encodeJpg(img.gaussianBlur(img.decodeImage(bytes)!, radius: 3)));
+      if (prepareRegion((blurred, box)).issue == RegionIssue.blurry) caught++;
+      if (++n == 20) break;
+    }
+    expect(n, 20);
+    expect(sharp, 20, reason: 'no sharp sign sent back');
+    // Measured: 18 of 20; the rest go on to the reader, which can still
+    // call them blurry.
+    expect(caught, greaterThanOrEqualTo(18), reason: 'blurred ones caught');
   });
 }

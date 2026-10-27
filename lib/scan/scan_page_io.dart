@@ -29,6 +29,8 @@ import 'quality/photo_quality.dart';
 import 'quality/frame_analyzer.dart';
 import 'photo_explorer.dart';
 import 'region.dart';
+import 'sign_ai.dart';
+import 'sign_reader.dart';
 import 'scan_controller.dart';
 import 'sign_language.dart';
 import 'translation_card.dart';
@@ -629,9 +631,30 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
   /// The text read in each area dragged out (its box), newest last.
   final _found = <RecognizedLine>[];
 
+  /// The sign analysis's reading of each area it read, by index.
+  final _ai = <int, SignReading>{};
+
   /// Reads only [box]: its lines in reading order, as one text, in the
   /// language most of it is in.
   Future<int?> _readRegion(NRect box) async {
+    // The sign analysis (Gemini, on the server) when there is one.
+    final ui = ref.read(settingsProvider).uiLanguage;
+    final reading = await readSelectedArea(
+      photo: () => File(widget.result.path).readAsBytes(),
+      box: box,
+      ai: ref.read(signAiProvider),
+      lang: meaningLanguageFor(targetLanguageFor(ui)),
+      explainIn: ui,
+    );
+    if (reading != null) {
+      setState(() {
+        _found.add(RecognizedLine(reading.text, box, lang: 'ko'));
+        final i = _found.length - 1;
+        _ai[i] = reading;
+        _translations[i] = reading.meaning;
+      });
+      return _found.length - 1;
+    }
     final lines = await widget.readRegion(box);
     if (lines.isEmpty) return null;
     final order = readingOrder([for (var i = 0; i < lines.length; i++) i], [for (final l in lines) l.box]);
@@ -764,15 +787,22 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
                   lang: lang,
                   target: target,
                   translation: _translations[i],
+                  english: _ai[i]?.meaning,
                   pending: context.t('See the translation below.'),
-                  note: lang == 'ko' ? AreaCallout.tipFor(line.text, ref.watch(allCardsProvider), target) : null,
+                  note: _ai[i] != null
+                      ? (_ai[i]!.explanation.isEmpty ? null : _ai[i]!.explanation)
+                      : lang == 'ko'
+                          ? AreaCallout.tipFor(line.text, ref.watch(allCardsProvider), target)
+                          : null,
                 );
               },
               areaBuilder: (context, i) {
                 final line = _found[i];
                 final lang = _langFix[i] ?? line.lang;
+                final ai = _ai[i];
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  TranslationCard(
+                  if (ai != null) ...[AiReadingNote(reading: ai), const SizedBox(height: 10), SignQuiz(reading: ai)]
+                  else TranslationCard(
                     key: ValueKey('$i|$lang|$target'),
                     text: line.text,
                     from: lang,

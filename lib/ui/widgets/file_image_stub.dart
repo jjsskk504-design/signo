@@ -150,3 +150,10 @@ Future<void> deleteLocalFile(String path) async {
     if (db != null) await _done(_store(db, 'readwrite').delete(name.toJS));
   } catch (_) {}
 }
+
+/// The bytes of a photo kept in the browser.
+Future<Uint8List> readLocalFile(String path) async {
+  final bytes = path.startsWith(_idb) ? await _load(path.substring(_idb.length)) : null;
+  if (bytes == null) throw StateError('The photo is not kept in this browser');
+  return bytes;
+}

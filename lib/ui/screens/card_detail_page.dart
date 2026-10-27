@@ -63,7 +63,7 @@ class CardDetailPage extends ConsumerWidget {
     }
 
     // The photo when it has readable areas to explore.
-    final explorable = photo != null && photo.areas.isNotEmpty ? photo : null;
+    final explorable = photo;
     void explore() => Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => CardPhotoPage(card: card, photo: explorable!, hideAnswer: false),
         ));
@@ -77,7 +77,7 @@ class CardDetailPage extends ConsumerWidget {
               onSelected: (action) => action(),
               itemBuilder: (_) => [
                 if (explorable != null)
-                  PopupMenuItem(value: explore, child: Text(context.t('Explore photo · {n}', {'n': explorable.areas.length}))),
+                  PopupMenuItem(value: explore, child: Text(context.t('Analyze photo'))),
                 if (isMine) ...[
                   PopupMenuItem(value: () => _edit(context, ref, card), child: Text(context.t('Edit'))),
                   PopupMenuItem(value: () => _delete(context, ref, card), child: Text(context.t('Delete'))),

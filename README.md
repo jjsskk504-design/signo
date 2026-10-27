@@ -82,6 +82,25 @@ node tool/serve_web.mjs 8080
 
 HTML 프로토타입(사진 포함)은 `node tool/serve_web.mjs 8090 docs` 후 http://localhost:8090/prototype.html.
 
+### 사진 분석 AI (Gemini)
+
+사진 분석에서 드래그한 영역은 앱 서버(`server/community_server.mjs`)가 Gemini로 분석합니다(`POST /api/analyze-sign`). API 키는 서버 환경변수로만 두고 앱 코드에는 넣지 않습니다.
+
+| 환경변수 | 필수 | 설명 |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | 예 | Google AI Studio에서 발급한 키. 없으면 분석이 꺼지고(503 `ai_not_configured`) 앱은 기존 방식(카드 사진의 저장된 글자 정보, 웹 Tesseract, 폰 ML Kit)으로 분석합니다. |
+| `GEMINI_MODEL` | 아니요 | 기본 `gemini-3.8-flash` |
+| `GEMINI_BASE_URL` | 아니요 | 기본 `https://generativelanguage.googleapis.com/v1beta` |
+| `GEMINI_TIMEOUT_MS` | 아니요 | 기본 `30000` |
+
+웹 빌드와 API를 함께 실행합니다(PowerShell):
+
+```powershell
+$env:GEMINI_API_KEY = "발급받은 키"; node server/community_server.mjs 8080
+```
+
+그다음 http://localhost:8080 을 엽니다. 폰 앱은 커뮤니티 설정의 서버 주소(또는 빌드 시 `--dart-define=COMMUNITY_URL=...`)로 같은 서버를 씁니다. 같은 주소에서 1분에 20회까지 분석할 수 있습니다.
+
 키보드: ← 몰라요, → 알아요, Space 뒤집기, Z 되돌리기.
 
 ### 한글 경로 주의

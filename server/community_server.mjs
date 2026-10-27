@@ -15,6 +15,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
+import { AiError, createSignAi } from './sign_ai.mjs';
+
 const project = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 
 /** Regions users pick from (Korean provinces and metropolitan cities). */
@@ -151,7 +153,12 @@ function text(value, [min, max], code) {
 // ---------------------------------------------------------------------------
 // API
 
-export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project, 'server', 'data'), webRoot = join(project, 'build', 'web') } = {}) {
+export function createApp({
+  dataDir = process.env.SIGNSWIPE_DATA ?? join(project, 'server', 'data'),
+  webRoot = join(project, 'build', 'web'),
+  // Gemini sign analysis; off (null) without GEMINI_API_KEY.
+  signAi = createSignAi(),
+} = {}) {
   const db = openStore(dataDir);
   const uploads = join(dataDir, 'uploads');
 
@@ -281,6 +288,23 @@ export function createApp({ dataDir = process.env.SIGNSWIPE_DATA ?? join(project
   }
 
   const routes = [
+    // Sign analysis of the area of a photo the learner dragged out: Gemini
+    // reads it on the server, so the key never reaches the app.
+    ['POST', /^\/api\/analyze-sign$/, async (req) => {
+      if (!signAi) throw new HttpError(503, 'ai_not_configured', 'Sign analysis is not set up on this server');
+      const b = await body(req, 3 * 1024 * 1024);
+      if (typeof b.image !== 'string' || !b.image) throw bad('image', 'An image is required');
+      const bytes = Buffer.from(b.image, 'base64');
+      if (bytes.length < 100 || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw bad('image', 'A JPEG image is required');
+      const lang = typeof b.lang === 'string' ? b.lang.slice(0, 8) : 'en';
+      const explainLang = typeof b.explainLang === 'string' ? b.explainLang.slice(0, 8) : lang;
+      try {
+        return [200, await signAi.analyze(bytes.toString('base64'), lang, req.socket.remoteAddress ?? '', explainLang)];
+      } catch (e) {
+        if (e instanceof AiError) throw new HttpError(e.status, e.code, e.message);
+        throw e;
+      }
+    }],
     ['POST', /^\/api\/auth\/signup$/, async (req) => {
       const b = await body(req);
       const name = text(b.name, LIMITS.name, 'name');

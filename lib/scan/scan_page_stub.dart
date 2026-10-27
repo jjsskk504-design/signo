@@ -16,6 +16,8 @@ import 'area_callout.dart';
 import 'photo_explorer.dart';
 import 'quality/frame_analyzer.dart' show NRect;
 import 'region.dart';
+import 'sign_ai.dart';
+import 'sign_reader.dart';
 import 'sign_language.dart';
 import 'web_ocr.dart';
 
@@ -120,13 +122,12 @@ class _ScanPageState extends State<ScanPage> {
                             const SizedBox(height: 12),
                             const Center(child: CircularProgressIndicator(color: AppTheme.lime)),
                             const SizedBox(height: 16),
-                            Text(context.t('Reading the text…'),
+                            // Only made ready: the reading comes after the learner
+                            // chooses the area.
+                            Text(context.t('Opening the photo…'),
                                 key: const ValueKey('web-scan-reading'),
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.titleMedium?.copyWith(color: Colors.white)),
-                            const SizedBox(height: 6),
-                            Text(context.t('The first time, the text reader (a few MB) is downloaded.'),
-                                textAlign: TextAlign.center, style: muted),
                           ] else ...[
                             Text(
                               context.t('Take or choose a photo of a sign to read its Korean. In the browser, reading is slower and less accurate than in the phone app.'),
@@ -191,8 +192,28 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
   /// The text read in each area dragged out (its box), newest last.
   final _found = <WebOcrLine>[];
 
-  /// Reads only [box]: its lines in reading order, as one text.
+  /// The sign analysis's reading of each area it read, by index.
+  final _ai = <int, SignReading>{};
+
+  /// Reads only [box]: with the sign analysis (Gemini, on the server) when
+  /// there is one, else in the browser, its lines in reading order as one
+  /// text.
   Future<int?> _readRegion(NRect box) async {
+    final ui = ref.read(settingsProvider).uiLanguage;
+    final reading = await readSelectedArea(
+      photo: () async => widget.result.bytes,
+      box: box,
+      ai: ref.read(signAiProvider),
+      lang: meaningLanguageFor(targetLanguageFor(ui)),
+      explainIn: ui,
+    );
+    if (reading != null) {
+      setState(() {
+        _found.add(WebOcrLine(reading.text, box));
+        _ai[_found.length - 1] = reading;
+      });
+      return _found.length - 1;
+    }
     final lines = await WebOcr.instance.readRegion(widget.result.bytes, box);
     if (lines.isEmpty) return null;
     final order = readingOrder([for (var i = 0; i < lines.length; i++) i], [for (final l in lines) l.box]);
@@ -284,27 +305,34 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
               calloutBuilder: (context, i) {
                 final text = _found[i].text;
                 final lang = _langOf(text);
+                final ai = _ai[i];
                 return AreaCallout(
                   text: text,
-                  lang: lang,
+                  lang: ai != null ? 'ko' : lang,
                   target: target,
-                  translation: lang == 'ko' ? _meaning(text, ui) : null,
-                  english: lang == 'ko' ? _meaning(text, 'en') : null,
+                  translation: ai?.meaning ?? (lang == 'ko' ? _meaning(text, ui) : null),
+                  english: ai?.meaning ?? (lang == 'ko' ? _meaning(text, 'en') : null),
                   pending: context.t('Not in the sign dictionary'),
                   unknown: context.t('Not in the sign dictionary'),
-                  note: lang == 'ko' ? AreaCallout.tipFor(text, ref.read(allCardsProvider), target) : null,
+                  note: ai != null
+                      ? (ai.explanation.isEmpty ? null : ai.explanation)
+                      : lang == 'ko'
+                          ? AreaCallout.tipFor(text, ref.read(allCardsProvider), target)
+                          : null,
                 );
               },
               areaBuilder: (context, i) {
                 final text = _found[i].text;
+                final ai = _ai[i];
                 final saved = ref.watch(wordbookProvider.select((l) => l.any((e) => e.id == _wordId(i))));
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (_langOf(text) == 'ko') WordBreakdown(text),
+                  if (ai != null) ...[AiReadingNote(reading: ai), const SizedBox(height: 10), SignQuiz(reading: ai), const SizedBox(height: 6)],
+                  if (ai != null || _langOf(text) == 'ko') WordBreakdown(text),
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
                     icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, color: const Color(0xFFF5B400)),
                     label: Text(context.t('Word book')),
-                    onPressed: () => _saveWord(i, _langOf(text) == 'ko' ? _meaning(text, ui) : null),
+                    onPressed: () => _saveWord(i, ai?.meaning ?? (_langOf(text) == 'ko' ? _meaning(text, ui) : null)),
                   ),
                 ]);
               },
