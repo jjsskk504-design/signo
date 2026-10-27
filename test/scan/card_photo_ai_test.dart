@@ -144,13 +144,17 @@ void main() {
       () => json({'status': 'not_a_sign'}),
       () => json({'error': 'ai_rate_limited'}, 429),
       () => json({'error': 'ai_timeout'}, 504),
+      () => json({'error': 'ai_busy'}, 503),
+      () => json({'error': 'ai_failed'}, 502),
       () => json({'error': 'ai_key_refused'}, 502),
     ]);
     for (final message in [
       "The text in the selected area couldn't be read for sure. Select the letters again.",
       'No sign was found in the selected area. Take the photo again so the sign shows clearly.',
-      'Too many analyses for now. Wait a minute and try again.',
+      'AI usage is high right now. Try again in a moment.',
       'The analysis took too long. Try again.',
+      'The AI server is busy. Try again in a moment.',
+      "Couldn't analyze the photo. Try again.",
       // A key set but refused is an error, not a quiet switch to the saved reading.
       "The analysis server's Gemini key was refused. Check the key set on the server.",
     ]) {

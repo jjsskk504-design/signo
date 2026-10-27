@@ -110,9 +110,10 @@ test('unsure, blurry, too small, not a sign: no made-up reading', async () => {
   assert.deepEqual(await (await post({ image: jpeg })).json(), { status: 'blurry', source: 'gemini', model: 'gemini-3.8-flash' });
 });
 
-test('Gemini failing: rate limit 429, timeout 504, error 502, a refused key 502', async () => {
+test('Gemini failing: rate limit 429, busy 503, timeout 504, error 502, a refused key 502', async () => {
   const cases = [
     [() => ({ status: 429, body: { error: { code: 429 } } }), 429, 'ai_rate_limited'],
+    [() => ({ status: 503, body: { error: { message: 'This model is currently experiencing high demand.' } } }), 503, 'ai_busy'],
     [() => 'hang', 504, 'ai_timeout'],
     [() => ({ status: 500 }), 502, 'ai_failed'],
     [() => ({ status: 403 }), 502, 'ai_key_refused'],
