@@ -164,7 +164,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [name, family, set] of [['jp', 'notosansjp', need.ja], ['sc', 'notosanssc', need.zh]]) {
     const { chosen, missing } = cover(set, await pieces(family));
     // One file per font: its pieces one after another; the app slices them.
-    const asset = `assets/fonts/cjk/${name}.bin`;
+    // Named .woff2 so every host serves it (the Claude artifact serves only
+    // known types); the app reads it as bytes and cuts it into its pieces.
+    const asset = `assets/fonts/cjk/${name}-pieces.woff2`;
     writeFileSync(join(root, asset), Buffer.concat(chosen.map((p) => p.bytes)));
     families[name] = { asset, sizes: chosen.map((p) => p.bytes.length) };
     const kb = Math.round(chosen.reduce((s, p) => s + p.bytes.length, 0) / 1024);
