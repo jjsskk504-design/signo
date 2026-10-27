@@ -40,6 +40,11 @@ const SCHEMA = {
     meaning: { type: 'STRING' },
     signType: { type: 'STRING' },
     explanation: { type: 'STRING' },
+    name: { type: 'STRING' },
+    hangul: { type: 'STRING' },
+    knownPlace: { type: 'BOOLEAN' },
+    placeType: { type: 'STRING' },
+    offerings: { type: 'ARRAY', items: { type: 'STRING' } },
     distractors: { type: 'ARRAY', items: { type: 'STRING' } },
   },
   required: ['status', 'confidence'],
@@ -59,8 +64,13 @@ function prompt(lang, explainLang = lang) {
     '- "ok": the text can be read with certainty.',
     'confidence: 0 to 1, how sure you are of every letter of "text".',
     'Only when status is "ok", also give:',
-    '- text: exactly the text on the sign as written (Korean in Hangul), nothing added.',
-    '- reading: its romanization (Revised Romanization of Korean).',
+    '- text: exactly the text on the sign as written, in its own script (Hangul, or Latin letters for a sign like "ILLIYOON"), nothing added.',
+    '- reading: its romanization (Revised Romanization of Korean) when the text is Korean; empty otherwise.',
+    '- hangul: only when the text is not in Hangul (an English brand name, say): how it is written and said in Korean, in Hangul (e.g. ILLIYOON → 일리윤), and only if you are sure; empty otherwise.',
+    '- name: the shop or brand name the sign shows, as written; empty when the sign names no shop or brand (a warning, a direction).',
+    '- knownPlace: true only if you recognize this very brand or shop for certain; false if you are not sure.',
+    `- placeType: what kind of shop or brand it is, in ${notes} (e.g. cosmetics brand, pharmacy, cafe), only when knownPlace is true or the sign itself says it; empty otherwise.`,
+    `- offerings: only when knownPlace is true, up to four of its main products or services, in ${notes}, each a few words; empty when you are not sure. Never invent them.`,
     `- meaning: what it means, in ${language}, short (a few words).`,
     `- signType: the kind of sign in ${notes}, one or two words (e.g. shop name, warning, direction, menu, opening hours).`,
     `- explanation: one or two sentences in ${notes} a learner needs: what the words mean and when the sign is seen.`,
@@ -99,6 +109,14 @@ export function checkReading(raw) {
     meaning,
     signType: str(r.signType, 40),
     explanation: str(r.explanation, 400),
+    // About the shop or brand: only what was read or is known for sure.
+    name: str(r.name, 80),
+    // A Hangul spelling only for text that is not Hangul already.
+    hangul: /[가-힣]/.test(text) ? '' : [str(r.hangul, 80)].filter((h) => /^[가-힣s·-]+$/.test(h))[0] ?? '',
+    knownPlace: r.knownPlace === true,
+    placeType: str(r.placeType, 60),
+    // Products or services only for a brand or shop known for certain.
+    offerings: r.knownPlace === true && Array.isArray(r.offerings) ? [...new Set(r.offerings.map((o) => str(o, 60)))].filter(Boolean).slice(0, 4) : [],
     // The quiz: what the text read means; the answer is always that meaning.
     quiz: { text, answer: meaning, choices },
   };

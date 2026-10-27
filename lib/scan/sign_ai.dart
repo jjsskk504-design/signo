@@ -18,6 +18,11 @@ class SignReading {
     this.explanation = '',
     this.choices = const [],
     this.answer = '',
+    this.name = '',
+    this.hangul = '',
+    this.knownPlace = false,
+    this.placeType = '',
+    this.offerings = const [],
   });
 
   /// "ok", or why there is no reading: "blurry", "too_small", "no_text",
@@ -42,6 +47,23 @@ class SignReading {
   final List<String> choices;
   final String answer;
 
+  /// The shop or brand name the sign shows; empty for a sign naming none.
+  final String name;
+
+  /// How a sign not in Hangul (an English brand name) is written and said
+  /// in Korean; empty for Hangul text or when Gemini wasn't sure.
+  final String hangul;
+
+  /// Whether Gemini knows this very brand or shop for certain; when not,
+  /// what it is and what it sells are left to check.
+  final bool knownPlace;
+
+  /// What kind of shop or brand it is; empty when not known.
+  final String placeType;
+
+  /// Its main products or services, only for a place known for certain.
+  final List<String> offerings;
+
   bool get ok => status == 'ok';
 
   factory SignReading.fromJson(Map<String, dynamic> j) {
@@ -55,6 +77,11 @@ class SignReading {
       explanation: j['explanation'] as String? ?? '',
       choices: [for (final c in (quiz?['choices'] as List? ?? const [])) '$c'],
       answer: quiz?['answer'] as String? ?? '',
+      name: j['name'] as String? ?? '',
+      hangul: j['hangul'] as String? ?? '',
+      knownPlace: j['knownPlace'] == true,
+      placeType: j['placeType'] as String? ?? '',
+      offerings: [for (final o in (j['offerings'] as List? ?? const [])) '$o'],
     );
   }
 }

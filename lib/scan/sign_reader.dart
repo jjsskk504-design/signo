@@ -138,7 +138,9 @@ class _SignQuizState extends State<SignQuiz> {
   }
 }
 
-/// Where a reading came from, and what kind of sign it is.
+/// Where a reading came from, what kind of sign it is, and what the shop
+/// or brand it names is: only what Gemini read or knows for sure; a name
+/// it doesn't know is marked to check, nothing filled in.
 class AiReadingNote extends StatelessWidget {
   const AiReadingNote({super.key, required this.reading});
 
@@ -163,6 +165,53 @@ class AiReadingNote extends StatelessWidget {
           label: Text(reading.signType),
         ),
       ],
+      if (_hasDetails(reading)) ...[
+        const SizedBox(height: 8),
+        _SignDetails(reading: reading),
+      ],
+    ]);
+  }
+}
+
+bool _hasDetails(SignReading r) => r.name.isNotEmpty || r.hangul.isNotEmpty || r.placeType.isNotEmpty || r.offerings.isNotEmpty;
+
+/// The shop or brand on the sign: its name, how it is read in Hangul, what
+/// kind of place it is and what it mainly sells, each only when given.
+class _SignDetails extends StatelessWidget {
+  const _SignDetails({required this.reading});
+
+  final SignReading reading;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final r = reading;
+    Widget row(String key, String label, String value) => Padding(
+          key: ValueKey(key),
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(
+              width: 112,
+              child: Text(context.t(label), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ),
+            Expanded(child: Text(value, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
+          ]),
+        );
+    return Column(key: const ValueKey('sign-details'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (r.name.isNotEmpty) row('detail-name', 'Sign name', r.name),
+      if (r.hangul.isNotEmpty) row('detail-hangul', 'Read in Hangul', r.hangul),
+      if (r.placeType.isNotEmpty) row('detail-type', 'Kind of place', r.placeType),
+      if (r.offerings.isNotEmpty) row('detail-offerings', 'Main products and services', r.offerings.join(' · ')),
+      // A name Gemini doesn't know: nothing made up, the rest to check.
+      if (r.name.isNotEmpty && !r.knownPlace)
+        Row(key: const ValueKey('detail-unverified'), children: [
+          Icon(Icons.help_outline_rounded, size: 16, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(context.t("What this shop or brand is and what it sells couldn't be confirmed. Check before relying on it."),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ),
+        ]),
     ]);
   }
 }
