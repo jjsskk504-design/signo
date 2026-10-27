@@ -716,21 +716,29 @@ class _NextSignPicture extends ConsumerWidget {
       });
     }
     final mark = scene.mark;
-    // The picture at its own shape, so the mark lands on the same spot of it
-    // at any card size.
-    return Center(
-      child: AspectRatio(
-        aspectRatio: scene.aspectRatio,
-        child: Stack(fit: StackFit.expand, children: [
-          Image.asset(
-            scene.asset,
-            fit: BoxFit.fill,
-            semanticLabel: context.t('Someone looking at the sign {text}', {'text': card.textKo}),
-            // A scene that fails to load falls back to the sign itself.
-            errorBuilder: (context, error, stack) => Signboard(card: card),
-          ),
-          if (mark != null) SceneQuestionMark(mark: mark),
-        ]),
+    // The picture covers the frame (a 4:3 scene in the 1.2 frame would leave
+    // bands above and below), cropped at the sides and kept to the top where
+    // the sign hangs. It scales as one piece with the mark, so the mark lands
+    // on the same spot of it at any card size.
+    return ClipRect(
+      child: FittedBox(
+        key: const ValueKey('today-scene'),
+        fit: BoxFit.cover,
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: scene.width.toDouble(),
+          height: scene.height.toDouble(),
+          child: Stack(fit: StackFit.expand, children: [
+            Image.asset(
+              scene.asset,
+              fit: BoxFit.fill,
+              semanticLabel: context.t('Someone looking at the sign {text}', {'text': card.textKo}),
+              // A scene that fails to load falls back to the sign itself.
+              errorBuilder: (context, error, stack) => Signboard(card: card),
+            ),
+            if (mark != null) SceneQuestionMark(mark: mark),
+          ]),
+        ),
       ),
     );
   }

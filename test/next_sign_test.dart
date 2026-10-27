@@ -94,6 +94,38 @@ void main() {
     expect(find.byKey(_mark), findsOneWidget, reason: 'one question mark, hers');
   });
 
+  testWidgets('a scene covers the whole home card from its top edge, at phone and desktop widths', (tester) async {
+    for (final width in [320.0, 375.0, 390.0, 430.0, 800.0]) {
+      SharedPreferences.setMockInitialValues({'settings.v1': '{"onboarded":true,"haptics":false}'});
+      final prefs = await SharedPreferences.getInstance();
+      final c = ProviderContainer(overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        decksProvider.overrideWith((ref) async => _decks),
+        brandSplashEnabledProvider.overrideWithValue(false),
+        scenesProvider.overrideWith((ref) async => {for (final card in _decks.first.cards) card.id: _sceneA}),
+        companionProvider.overrideWith((ref) async => _bundledCompanion()),
+      ]);
+      await tester.binding.setSurfaceSize(Size(width, 1400));
+      await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const SignSwipeApp()));
+      await tester.pumpAndSettle();
+
+      final frame = tester.getRect(find.byKey(const ValueKey('today-frame')));
+      final picture = tester.getRect(sceneImage(_sceneA));
+      expect(picture.top, closeTo(frame.top, .5), reason: '$width: no band above the picture');
+      expect(picture.bottom, greaterThanOrEqualTo(frame.bottom - .5), reason: '$width: none below');
+      expect(picture.left, lessThanOrEqualTo(frame.left + .5), reason: '$width');
+      expect(picture.right, greaterThanOrEqualTo(frame.right - .5), reason: '$width');
+      expect(picture.width / picture.height, closeTo(_sceneA.aspectRatio, .01), reason: '$width: not stretched');
+      final mark = tester.getRect(find.byKey(_mark));
+      expect(frame.contains(mark.center), isTrue, reason: '$width: the question mark stays in the card');
+      expect((mark.center.dx - picture.left) / picture.width, closeTo(_sceneA.mark!.x, .01), reason: '$width: on its spot of the picture');
+
+      await tester.pumpWidget(const SizedBox());
+      c.dispose();
+    }
+    await tester.binding.setSurfaceSize(null);
+  });
+
   // The home card for one bundled sign without a scene: the frame, the
   // sharp photo, her, and the photo's readable areas as drawn (those showing
   // the sign's own text in [own]).
