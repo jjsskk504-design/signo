@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' show Size;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sign_swipe/l10n/strings.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:image/image.dart' as img;
@@ -59,11 +60,20 @@ void main() {
       expect(await codeFor(() async => json(503, {'error': 'ai_not_configured'})), 'unavailable', reason: 'no key on the server');
       expect(await codeFor(() async => http.Response('<html>Not found</html>', 404)), 'unavailable', reason: 'no API at all');
       expect(await codeFor(() async => json(429, {'error': 'ai_rate_limited'})), 'rate_limited');
+      expect(await codeFor(() async => json(503, {'error': 'ai_busy'})), 'busy', reason: 'busy is not "no analysis here"');
       expect(await codeFor(() async => json(504, {'error': 'ai_timeout'})), 'timeout');
       expect(await codeFor(() async => json(502, {'error': 'ai_failed'})), 'failed');
       expect(await codeFor(() => throw const SocketException('no route')), 'offline');
       expect(await codeFor(() => Future.delayed(const Duration(seconds: 2), () => json(200, ok))), 'timeout', reason: 'the app gives up too');
     });
+  });
+
+  test('each failure is told in plain words (Korean shown)', () {
+    String ko(String code) => tr('ko', SignAiError(code).message);
+    expect(ko('busy'), 'AI 서버가 혼잡해요. 잠시 후 다시 시도해 주세요.');
+    expect(ko('rate_limited'), 'AI 사용량이 많아요. 잠시 후 다시 시도해 주세요.');
+    expect(ko('timeout'), '분석 시간이 초과됐어요. 다시 시도해 주세요.');
+    expect(ko('failed'), '사진을 분석하지 못했어요. 다시 시도해 주세요.');
   });
 
   group('reading a selected area', () {
@@ -120,7 +130,9 @@ void main() {
     test('failures can be tried again; no analysis here means the app reads it its own way', () async {
       final m = await read(sign, signBox, answering({'error': 'ai_rate_limited'}, 429)) as RegionMessage;
       expect(m.trouble, RegionTrouble.failed);
-      expect(m.key, 'Too many analyses for now. Wait a minute and try again.');
+      expect(m.key, 'AI usage is high right now. Try again in a moment.');
+      final busy = await read(sign, signBox, answering({'error': 'ai_busy'}, 503)) as RegionMessage;
+      expect((busy.key, busy.trouble), ('The AI server is busy. Try again in a moment.', RegionTrouble.failed));
       expect(await read(sign, signBox, answering({'error': 'ai_not_configured'}, 503)), isNull);
       expect(await read(sign, signBox, null), isNull);
     });

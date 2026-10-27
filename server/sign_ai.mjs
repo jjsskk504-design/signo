@@ -178,6 +178,8 @@ export function createSignAi({
         clearTimeout(timer);
       }
       if (res.status === 429) throw new AiError(429, 'ai_rate_limited', 'Gemini usage limit reached');
+      // Overloaded for now ("high demand"): busy, to try again later.
+      if (res.status === 503) throw new AiError(503, 'ai_busy', `Gemini is busy (HTTP 503)${await geminiError(res)}`);
       // A key that is set but refused is a failure to show, not "no analysis".
       if (res.status === 401 || res.status === 403) throw new AiError(502, 'ai_key_refused', `The Gemini key was refused (HTTP ${res.status})`);
       if (!res.ok) throw new AiError(502, 'ai_failed', `Gemini answered ${res.status}${await geminiError(res)}`);

@@ -64,8 +64,8 @@ class SignAiError implements Exception {
   const SignAiError(this.code);
 
   /// "unavailable" (no server, or no Gemini key on it), "key_refused" (a
-  /// key is set but Gemini refuses it), "offline", "timeout",
-  /// "rate_limited" or "failed".
+  /// key is set but Gemini refuses it), "offline", "timeout", "busy"
+  /// (Gemini overloaded for now), "rate_limited" or "failed".
   final String code;
 
   /// The app should read the area its own way instead.
@@ -75,9 +75,10 @@ class SignAiError implements Exception {
   String get message => switch (code) {
         'offline' => "Couldn't reach the analysis server. Check your connection and try again.",
         'timeout' => 'The analysis took too long. Try again.',
-        'rate_limited' => 'Too many analyses for now. Wait a minute and try again.',
+        'busy' => 'The AI server is busy. Try again in a moment.',
+        'rate_limited' => 'AI usage is high right now. Try again in a moment.',
         'key_refused' => "The analysis server's Gemini key was refused. Check the key set on the server.",
-        _ => "The analysis didn't work this time. Try again.",
+        _ => "Couldn't analyze the photo. Try again.",
       };
 
   @override
@@ -124,6 +125,7 @@ class SignAi {
     if (res.statusCode == 404 || error == 'ai_not_configured' || json == null) throw const SignAiError('unavailable');
     throw SignAiError(switch (error) {
       'ai_rate_limited' => 'rate_limited',
+      'ai_busy' => 'busy',
       'ai_key_refused' => 'key_refused',
       'ai_timeout' => 'timeout',
       _ => 'failed',
