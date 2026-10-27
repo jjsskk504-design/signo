@@ -357,6 +357,22 @@ const strings = <String, List<String>>{
   'Location and other hidden data are removed before upload.': ['位置情報などの隠れたデータはアップロード前に削除されます。', '上传前会删除位置等隐藏信息。', 'Vị trí và các dữ liệu ẩn khác sẽ bị xóa trước khi tải lên.', '위치정보 등 숨은 정보는 올리기 전에 지워요.'],
   'Location data (GPS) was found and removed from this photo.': ['この写真の位置情報（GPS）を見つけて削除しました。', '已在这张照片中发现并删除位置信息（GPS）。', 'Đã tìm thấy và xóa dữ liệu vị trí (GPS) trong ảnh này.', '이 사진에서 위치정보(GPS)를 찾아 지웠어요.'],
   'Location is turned off. Choose your region from the list.': ['位置情報がオフです。一覧から地域を選んでください。', '定位已关闭。请从列表中选择地区。', 'Vị trí đang tắt. Hãy chọn khu vực trong danh sách.', '위치 기능이 꺼져 있어요. 목록에서 지역을 골라 주세요.'],
+  "Location can't be used inside the Claude artifact view: it gives the page no location access. Choose your region from the list.": [
+    'Claudeのアーティファクト画面ではページに位置情報へのアクセスが与えられないため、位置情報を使えません。一覧から地域を選んでください。',
+    'Claude 构件（Artifact）页面不向网页提供定位权限，因此无法使用位置。请从列表中选择地区。',
+    'Không thể dùng vị trí trong màn hình artifact của Claude vì trang không được cấp quyền truy cập vị trí. Hãy chọn khu vực trong danh sách.',
+    'Claude 아티팩트 화면은 페이지에 위치 접근 권한을 주지 않아서 현재 위치를 쓸 수 없어요. 목록에서 지역을 골라 주세요.'
+  ],
+  "This browser can't share your location. Choose your region from the list.": ['このブラウザは位置情報に対応していません。一覧から地域を選んでください。', '此浏览器不支持定位。请从列表中选择地区。', 'Trình duyệt này không hỗ trợ vị trí. Hãy chọn khu vực trong danh sách.', '이 브라우저는 위치 기능을 지원하지 않아요. 목록에서 지역을 골라 주세요.'],
+  'Location works only on a secure (https) page. Choose your region from the list.': ['位置情報は安全な（https）ページでのみ使えます。一覧から地域を選んでください。', '定位只能在安全的（https）页面上使用。请从列表中选择地区。', 'Vị trí chỉ dùng được trên trang bảo mật (https). Hãy chọn khu vực trong danh sách.', '위치 기능은 보안(https) 페이지에서만 쓸 수 있어요. 목록에서 지역을 골라 주세요.'],
+  'Finding your location took too long. Try again outdoors, or choose your region from the list.': ['位置の取得に時間がかかりすぎました。屋外でもう一度試すか、一覧から地域を選んでください。', '定位用时过长。请到室外再试，或从列表中选择地区。', 'Tìm vị trí mất quá lâu. Hãy thử lại ở ngoài trời hoặc chọn khu vực trong danh sách.', '위치를 찾는 데 너무 오래 걸렸어요. 바깥에서 다시 해 보거나 목록에서 지역을 골라 주세요.'],
+  'Your location: {place}': ['現在地：{place}', '当前位置：{place}', 'Vị trí của bạn: {place}', '현재 위치: {place}'],
+  'Your location is used once, only to pick your region (such as 서울). To name your district, a rough position (about 100 m) is sent once through the app server to Kakao Maps. Only the region name is posted; your position is never saved.': [
+    '位置情報は地域（서울など）を選ぶために一度だけ使います。区・市・郡の名前を調べるため、おおよその位置（約100m）をアプリのサーバー経由でカカオマップに一度送ります。投稿されるのは地域名だけで、位置は保存しません。',
+    '位置仅用于一次性选择地区（如 서울）。为了查出区县名称，会把大致位置（约 100 米）经应用服务器发送给 Kakao 地图一次。帖子只包含地区名，位置不会被保存。',
+    'Vị trí chỉ được dùng một lần để chọn khu vực (như 서울). Để biết tên quận/huyện, vị trí gần đúng (khoảng 100 m) được gửi một lần qua máy chủ của ứng dụng đến Kakao Maps. Bài đăng chỉ có tên khu vực; vị trí không bao giờ được lưu.',
+    '현재 위치는 지역(예: 서울)을 고르는 데 한 번만 써요. 시·군·구 이름을 찾으려고 대략적인 위치(약 100m)를 앱 서버를 거쳐 카카오맵에 한 번 보내요. 게시글에는 지역 이름만 올라가고, 위치는 저장하지 않아요.'
+  ],
   'Location permission was not given. Choose your region from the list.': ['位置情報の許可がありません。一覧から地域を選んでください。', '未获得定位权限。请从列表中选择地区。', 'Chưa cấp quyền vị trí. Hãy chọn khu vực trong danh sách.', '위치 권한이 없어요. 목록에서 지역을 골라 주세요.'],
   'Lv {n}': ['Lv {n}', 'Lv {n}', 'Lv {n}', 'Lv {n}'],
   'Missed {n} time': ['{n}回まちがい', '错了{n}次', 'Sai {n} lần', '{n}번 틀림'],

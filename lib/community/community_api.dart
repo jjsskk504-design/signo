@@ -215,6 +215,14 @@ class CommunityApi {
     return (member: _member(j), recoveryCode: j['recoveryCode'] as String);
   }
 
+  /// The 시·도 (as posts are tagged) and 시·군·구 at a position, named by the
+  /// server (Kakao). The position goes in the body and is not stored.
+  /// Throws `region_not_configured` where the server has no key.
+  Future<({String? region, String? sido, String? district})> regionAt(double lat, double lng) async {
+    final j = await _send('POST', '/api/region', {'lat': lat, 'lng': lng});
+    return (region: j['region'] as String?, sido: j['sido'] as String?, district: j['district'] as String?);
+  }
+
   /// Forgotten password: sets [password] using the recovery code. Signs in,
   /// ends every other sign-in, and returns the new recovery code (the used
   /// one stops working).

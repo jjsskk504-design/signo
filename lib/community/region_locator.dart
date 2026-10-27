@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:geolocator/geolocator.dart';
+
+import 'location_env.dart';
 
 /// Regions to tag posts with, matching the server's list.
 const regions = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
@@ -49,22 +52,78 @@ double _distanceKm(double lat1, double lng1, double lat2, double lng2) {
   return 2 * r * asin(sqrt(a));
 }
 
-enum LocateError { off, denied, outside, failed }
+/// Why no region was found, each told apart for the message shown.
+enum LocateError {
+  /// The phone's location services are off.
+  off,
+
+  /// The person said no (or said no before).
+  denied,
+
+  /// The page can't ask at all: the frame it is shown in (a Claude
+  /// artifact) is given no location access. No code in the page changes that.
+  blocked,
+
+  /// The browser has no location API.
+  unsupported,
+
+  /// Not HTTPS: browsers give positions only to secure pages.
+  insecure,
+
+  /// No position in time.
+  timeout,
+
+  /// A position, but not in Korea.
+  outside,
+
+  /// Any other failure.
+  failed,
+}
+
+/// The ways to find the position, as the geolocator plugin gives them;
+/// replaced in tests.
+typedef Geo = ({
+  Future<bool> Function() serviceEnabled,
+  Future<LocationPermission> Function() checkPermission,
+  Future<LocationPermission> Function() requestPermission,
+  Future<Position> Function() position,
+});
+
+final Geo _geolocator = (
+  serviceEnabled: Geolocator.isLocationServiceEnabled,
+  checkPermission: Geolocator.checkPermission,
+  requestPermission: Geolocator.requestPermission,
+  position: () => Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 15)),
+      ),
+);
 
 /// Finds the user's region from one coarse position fix, after asking for
-/// permission. Only the region name is used; the position is not kept or
-/// sent anywhere.
-Future<(String?, LocateError?)> locateRegion() async {
+/// permission. The region comes from the position on the phone; the
+/// position is returned too, for naming the district, and is not kept.
+Future<(({String region, double lat, double lng})?, LocateError?)> locateRegion({LocationEnv? env, Geo? geo}) async {
+  final e = env ?? locationEnv();
+  final g = geo ?? _geolocator;
+  if (!e.supported) return (null, LocateError.unsupported);
+  if (!e.secure) return (null, LocateError.insecure);
+  if (e.policyAllows == false) return (null, LocateError.blocked);
+  // A refusal inside the artifact is the frame's, not the person's: the
+  // Claude artifact runtime has no location permission to give.
+  final refused = e.artifact && e.embedded ? LocateError.blocked : LocateError.denied;
   try {
-    if (!await Geolocator.isLocationServiceEnabled()) return (null, LocateError.off);
-    var perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
-    if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return (null, LocateError.denied);
-    final pos = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 15)),
-    );
+    if (!await g.serviceEnabled()) return (null, LocateError.off);
+    var perm = await g.checkPermission();
+    if (perm == LocationPermission.denied) perm = await g.requestPermission();
+    if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return (null, refused);
+    final pos = await g.position();
     final region = nearestRegion(pos.latitude, pos.longitude);
-    return region == null ? (null, LocateError.outside) : (region, null);
+    return region == null ? (null, LocateError.outside) : ((region: region, lat: pos.latitude, lng: pos.longitude), null);
+  } on PermissionDeniedException {
+    return (null, refused);
+  } on LocationServiceDisabledException {
+    return (null, LocateError.off);
+  } on TimeoutException {
+    return (null, LocateError.timeout);
   } catch (_) {
     return (null, LocateError.failed);
   }

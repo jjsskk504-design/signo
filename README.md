@@ -101,6 +101,20 @@ $env:GEMINI_API_KEY = "발급받은 키"; node server/community_server.mjs 8080
 
 그다음 http://localhost:8080 을 엽니다. 폰 앱은 커뮤니티 설정의 서버 주소(또는 빌드 시 `--dart-define=COMMUNITY_URL=...`)로 같은 서버를 씁니다. 같은 주소에서 1분에 20회까지 분석할 수 있습니다.
 
+### 현재 위치의 시·군·구 (카카오 로컬)
+
+새 게시글의 '현재 위치' 버튼은 위치를 받으면 폰 안에서 가장 가까운 시·도를 고릅니다(키 없이 동작). 서버에 카카오 키가 있으면 서버(`POST /api/region`)가 카카오 로컬 `coord2regioncode`로 시·도와 시·군·구 이름을 찾아 지역 칸 아래에 "현재 위치: 인천광역시 미추홀구"처럼 보여 줍니다. 위치는 약 100m 단위로 줄여 한 번만 보내고, 서버는 저장하거나 기록하지 않습니다. 게시글에는 시·도 이름만 올라갑니다.
+
+| 환경변수 | 필수 | 설명 |
+| --- | --- | --- |
+| `KAKAO_REST_API_KEY` | 아니요 | [Kakao Developers](https://developers.kakao.com)에서 앱을 만들고 받은 REST API 키. 호출이 거부되면 앱 설정에서 카카오맵(로컬 API) 사용이 켜져 있는지 확인하세요. 없으면 503 `region_not_configured`이고 앱은 시·도만 고릅니다. |
+
+```powershell
+$env:KAKAO_REST_API_KEY = "발급받은 REST 키"; node server/community_server.mjs 8080
+```
+
+브라우저는 HTTPS(또는 localhost) 페이지에만 위치를 줍니다. 휴대폰에서 `http://192.168.x.x:8080`처럼 열면 위치를 쓸 수 없다는 안내가 나옵니다. Claude 아티팩트 화면은 페이지에 위치 권한을 주지 않으므로, 그곳에서는 목록에서 지역을 고릅니다.
+
 키보드: ← 몰라요, → 알아요, Space 뒤집기, Z 되돌리기.
 
 ### 한글 경로 주의
