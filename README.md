@@ -117,6 +117,16 @@ $env:KAKAO_REST_API_KEY = "발급받은 REST 키"; node server/community_server.
 
 키보드: ← 몰라요, → 알아요, Space 뒤집기, Z 되돌리기.
 
+### 다국어 글꼴과 번역 검사
+
+웹 빌드는 휴대폰의 글꼴을 쓸 수 없어 일본어·중국어 글자를 fonts.gstatic.com에서 받아 오는데, Claude 아티팩트(와 오프라인)에서는 받을 수 없어 네모로 보였습니다. 그래서 앱 문구와 콘텐츠에 쓰인 일본어·중국어 글자가 든 Noto Sans JP/SC 조각을 `assets/fonts/cjk/`(약 2MB)에 담아 웹에서 먼저 씁니다. 문구나 콘텐츠를 바꾸면 웹 빌드 뒤에 다시 만듭니다.
+
+```bash
+node tool/cjk_font_pieces.mjs
+```
+
+`node --test tool/cjk_font_pieces.test.mjs`는 빠진 글자가 없는지, `flutter test test/l10n_quality_test.dart test/l10n_screens_test.dart`는 번역 누락·언어 섞임·깨진 글자와 5개 언어의 주요 화면(375×812)에서 글자 잘림을 검사합니다.
+
 ### 한글 경로 주의
 
 이 폴더처럼 경로에 한글이 있으면 `flutter analyze`(Dart 분석 서버)가 `FormatException`으로 멈춥니다.

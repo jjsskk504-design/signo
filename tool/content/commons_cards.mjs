@@ -6,8 +6,8 @@
 
 const t = (text, tr, box) => ({ text, tr, box });
 const s = (symbol, box) => ({ symbol, box });
-// [en, ja, zh, vi]
-const tr = ([en, ja, zh, vi]) => ({ en, ja, zh, vi });
+// [en, ja, zh, vi] (+ ko for text that isn't Korean)
+const tr = ([en, ja, zh, vi, ko]) => ({ en, ja, zh, vi, ...(ko ? { ko } : {}) });
 
 export const COMMONS_CARDS = {
   'menu-kioseukeu': {
@@ -25,7 +25,7 @@ export const COMMONS_CARDS = {
     credit: ['Pangyo Station Gyeonggang Transfor.jpg', 'Vitzro2011', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0', 'https://commons.wikimedia.org/wiki/File:Pangyo_Station_Gyeonggang_Transfor.jpg'],
     areas: [
       t('갈아타는 곳', null, [0.374, 0.238, 0.12, 0.043]),
-      t('Transfer 換乘 のりかえ', tr(['Transfer', '乗り換え', '换乘', 'Chuyển tuyến']), [0.379, 0.285, 0.11, 0.024]),
+      t('Transfer 換乘 のりかえ', tr(['Transfer', '乗り換え', '换乘', 'Chuyển tuyến', '갈아타는 곳 (영어·중국어·일본어 안내)']), [0.379, 0.285, 0.11, 0.024]),
       t('이매 여주', tr(['Imae, Yeoju (stations)', 'イメ・ヨジュ（駅名）', '二梅、骊州（站名）', 'Imae, Yeoju (tên ga)']), [0.174, 0.258, 0.092, 0.047]),
       t('여주 이매', tr(['Yeoju, Imae (stations)', 'ヨジュ・イメ（駅名）', '骊州、二梅（站名）', 'Yeoju, Imae (tên ga)']), [0.615, 0.219, 0.115, 0.039]),
       t('경강선', tr(['Gyeonggang Line', '京江線', '京江线', 'Tuyến Gyeonggang']), [0.129, 0.275, 0.036, 0.061]),
@@ -37,7 +37,7 @@ export const COMMONS_CARDS = {
     areas: [
       t('계산하는 곳', tr(['Where to pay (cashier)', 'お会計をする所', '结账处', 'Nơi thanh toán']), [0.396, 0.052, 0.145, 0.097]),
       s({ en: 'Won sign: Korean money', ja: 'ウォン記号：韓国のお金', zh: '韩元符号：韩国货币', vi: 'Ký hiệu Won: tiền Hàn Quốc', ko: '원 기호: 한국 돈' }, [0.341, 0.052, 0.047, 0.045]),
-      t('Cashier', tr(['Cashier', 'レジ', '收银台', 'Quầy thu ngân']), [0.554, 0.118, 0.045, 0.038]),
+      t('Cashier', tr(['Cashier', 'レジ', '收银台', 'Quầy thu ngân', '계산대']), [0.554, 0.118, 0.045, 0.038]),
       t('판매되는 모든 음식은 포장되지 않습니다.', tr(['None of the food sold here can be taken away.', '販売する料理はすべて持ち帰りできません。', '所售食品均不能打包。', 'Tất cả món bán ở đây đều không mang đi được.']), [0.227, 0.438, 0.167, 0.024]),
       t('광주휴게소 영업시간 안내', tr(['Gwangju rest area opening hours', '光州サービスエリアの営業時間案内', '广州服务区营业时间说明', 'Giờ mở cửa trạm dừng Gwangju']), [0.305, 0.622, 0.105, 0.02]),
     ],
@@ -47,7 +47,7 @@ export const COMMONS_CARDS = {
     areas: [
       t('아라부동산', tr(['Ara Real Estate', 'アラ不動産', '阿拉房地产', 'Bất động sản Ara']), [0.174, 0.434, 0.065, 0.352]),
       t('좋은세상', tr(['Good World (the bar\'s name)', '良い世の中（店名）', '美好世界（店名）', 'Thế giới tốt đẹp (tên quán)']), [0.531, 0.137, 0.229, 0.121]),
-      t('산오징어 산낙지 봄 쭈꾸미 가을 전어회, 구이 겨울 과메기', tr(['Live squid, live octopus; spring: webfoot octopus; autumn: gizzard shad raw or grilled; winter: half-dried saury', '活イカ・活ダコ、春はイイダコ、秋はコノシロの刺身・焼き、冬はクァメギ', '活鱿鱼、活章鱼；春季短蛸；秋季斑鰶生鱼片、烤鱼；冬季半干秋刀鱼', 'Mực sống, bạch tuộc sống; xuân: bạch tuộc nhỏ; thu: cá mòi sống, nướng; đông: cá thu đao khô']), [0.276, 0.113, 0.24, 0.156]),
+      t('산오징어 산낙지 봄 쭈꾸미 가을 전어회, 구이 겨울 과메기', tr(['Live squid, live octopus; spring: webfoot octopus; autumn: gizzard shad raw or grilled; winter: half-dried saury', '活イカ・活ダコ、春はイイダコ、秋はコノシロの刺身・焼き、冬はクァメギ', '活鱿鱼、活章鱼；春季短蛸；秋季小海鱼（전어）生鱼片、烤鱼；冬季半干秋刀鱼', 'Mực sống, bạch tuộc sống; xuân: bạch tuộc nhỏ; thu: cá mòi sống, nướng; đông: cá thu đao khô']), [0.276, 0.113, 0.24, 0.156]),
       t('숙취해소 홍합탕', tr(['Mussel soup for hangovers', '二日酔いに効くムール貝スープ', '解酒青口汤', 'Canh vẹm giải rượu']), [0.849, 0.469, 0.083, 0.078]),
       t('겨울의 별미 양미리구이', tr(['A winter treat: grilled sand lance', '冬の味覚 イカナゴ焼き', '冬季美味：烤玉筋鱼', 'Món ngon mùa đông: cá cát nướng']), [0.852, 0.551, 0.086, 0.074]),
     ],
@@ -58,14 +58,14 @@ export const COMMONS_CARDS = {
       t('춘천에 오신것을 환영합니다', tr(['Welcome to Chuncheon', '春川へようこそ', '欢迎来到春川', 'Chào mừng đến Chuncheon']), [0.169, 0.367, 0.636, 0.052]),
       t('호반의 도시', tr(['City of lakes', '湖畔の街', '湖畔之城', 'Thành phố hồ']), [0.185, 0.333, 0.242, 0.034]),
       t('춘천중앙시장', tr(['Chuncheon Jungang Market', '春川中央市場', '春川中央市场', 'Chợ Jungang Chuncheon']), [0.128, 0.151, 0.716, 0.133]),
-      t('WELCOM TO CHUN CHEON JOONGANG MARKET', tr(['Welcome to Chuncheon Jungang Market', '春川中央市場へようこそ', '欢迎来到春川中央市场', 'Chào mừng đến chợ Jungang Chuncheon']), [0.164, 0.43, 0.664, 0.073]),
+      t('WELCOM TO CHUN CHEON JOONGANG MARKET', tr(['Welcome to Chuncheon Jungang Market', '春川中央市場へようこそ', '欢迎来到春川中央市场', 'Chào mừng đến chợ Jungang Chuncheon', '춘천중앙시장에 오신 것을 환영합니다']), [0.164, 0.43, 0.664, 0.073]),
     ],
   },
   'svc-ucheguk': {
     credit: ['인천학익동 우체국 간판 2024.jpg', 'Narubaru7', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EC%B2%9C%ED%95%99%EC%9D%B5%EB%8F%99_%EC%9A%B0%EC%B2%B4%EA%B5%AD_%EA%B0%84%ED%8C%90_2024.jpg'],
     areas: [
       t('우체국', null, [0.685, 0.517, 0.055, 0.181]),
-      t('KOREA POST', tr(['Korea Post', '韓国郵政', '韩国邮政', 'Bưu chính Hàn Quốc']), [0.669, 0.375, 0.063, 0.049]),
+      t('KOREA POST', tr(['Korea Post', '韓国郵政', '韩国邮政', 'Bưu chính Hàn Quốc', '우체국 (우정사업본부)']), [0.669, 0.375, 0.063, 0.049]),
     ],
   },
   'trv-gwangwanganaeso': {
@@ -73,8 +73,8 @@ export const COMMONS_CARDS = {
     areas: [
       t('관광안내소', null, [0.459, 0.2, 0.153, 0.044]),
       s({ en: 'i: information', ja: 'i：インフォメーション', zh: 'i：咨询', vi: 'i: thông tin', ko: 'i: 안내' }, [0.407, 0.205, 0.042, 0.063]),
-      t('TOURIST INFORMATION', tr(['Tourist information', '観光案内', '旅游咨询', 'Thông tin du lịch']), [0.461, 0.247, 0.151, 0.019]),
-      t('觀光案內', tr(['Tourist information', '観光案内', '旅游咨询', 'Thông tin du lịch']), [0.482, 0.273, 0.114, 0.031]),
+      t('TOURIST INFORMATION', tr(['Tourist information', '観光案内', '旅游咨询', 'Thông tin du lịch', '관광 안내']), [0.461, 0.247, 0.151, 0.019]),
+      t('觀光案內', tr(['Tourist information', '観光案内', '旅游咨询', 'Thông tin du lịch', '관광 안내 (한자 표기)']), [0.482, 0.273, 0.114, 0.031]),
       t('외포리 선착장', tr(['Oepo-ri ferry pier', '外浦里船着場', '外浦里码头', 'Bến tàu Oepo-ri']), [0.225, 0.288, 0.101, 0.026]),
       t('인천광역시', tr(['Incheon Metropolitan City', '仁川広域市', '仁川广域市', 'Thành phố Incheon']), [0.719, 0.288, 0.085, 0.024]),
     ],
@@ -83,17 +83,17 @@ export const COMMONS_CARDS = {
     credit: ['40계단 문화관광테마거리 표지판.JPG', 'HappyMidnight', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:40%EA%B3%84%EB%8B%A8_%EB%AC%B8%ED%99%94%EA%B4%80%EA%B4%91%ED%85%8C%EB%A7%88%EA%B1%B0%EB%A6%AC_%ED%91%9C%EC%A7%80%ED%8C%90.JPG'],
     areas: [
       t('40계단 문화관광 테마거리', tr(['40 Steps cultural tourism theme street', '40階段文化観光テーマ通り', '40台阶文化观光主题街', 'Phố chủ đề văn hóa du lịch 40 bậc thang']), [0.112, 0.028, 0.849, 0.163]),
-      t('40 Gyedan Cultural Tourist Theme Street', tr(['40 Steps cultural tourism theme street', '40階段文化観光テーマ通り', '40台阶文化观光主题街', 'Phố chủ đề văn hóa du lịch 40 bậc thang']), [0.24, 0.179, 0.58, 0.07]),
-      t('40階段文化観光テーマ通り', tr(['40 Steps cultural tourism theme street', '40階段文化観光テーマ通り', '40台阶文化观光主题街', 'Phố chủ đề văn hóa du lịch 40 bậc thang']), [0.301, 0.247, 0.17, 0.034]),
+      t('40 Gyedan Cultural Tourist Theme Street', tr(['40 Steps cultural tourism theme street', '40階段文化観光テーマ通り', '40台阶文化观光主题街', 'Phố chủ đề văn hóa du lịch 40 bậc thang', '40계단 문화관광 테마거리']), [0.24, 0.179, 0.58, 0.07]),
+      t('40階段文化観光テーマ通り', tr(['40 Steps cultural tourism theme street', '40階段文化観光テーマ通り', '40台阶文化观光主题街', 'Phố chủ đề văn hóa du lịch 40 bậc thang', '40계단 문화관광 테마거리']), [0.301, 0.247, 0.17, 0.034]),
     ],
   },
   'trv-eoseooseyo': {
     credit: ['Welcome to Japan 2016 (25900053476).jpg', 'Ömer Serdar Ören', 'CC0', 'http://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:Welcome_to_Japan_2016_(25900053476).jpg'],
     areas: [
       t('어서오세요', null, [0.721, 0.499, 0.091, 0.035]),
-      t('Welcome to Japan', tr(['Welcome to Japan', 'ようこそ日本へ', '欢迎来到日本', 'Chào mừng đến Nhật Bản']), [0.333, 0.073, 0.55, 0.312]),
-      t('歡迎', tr(['Welcome', 'ようこそ', '欢迎', 'Chào mừng']), [0.471, 0.503, 0.055, 0.035]),
-      t('Chào mừng', tr(['Welcome', 'ようこそ', '欢迎', 'Chào mừng']), [0.836, 0.552, 0.096, 0.035]),
+      t('Welcome to Japan', tr(['Welcome to Japan', 'ようこそ日本へ', '欢迎来到日本', 'Chào mừng đến Nhật Bản', '일본에 오신 것을 환영합니다']), [0.333, 0.073, 0.55, 0.312]),
+      t('歡迎', tr(['Welcome', 'ようこそ', '欢迎', 'Chào mừng', '환영합니다']), [0.471, 0.503, 0.055, 0.035]),
+      t('Chào mừng', tr(['Welcome', 'ようこそ', '欢迎', 'Chào mừng', '환영합니다 (베트남어)']), [0.836, 0.552, 0.096, 0.035]),
     ],
   },
   'notice-gongsajung': {

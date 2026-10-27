@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'cjk_fonts.dart';
+
 /// Design v3: in dark mode a near-black page, charcoal cards and one lime
 /// accent for "what to do now" (lime buttons carry dark text); in light mode
 /// the same layout on warm paper-grey with the brand green.
@@ -118,10 +120,13 @@ abstract final class AppTheme {
     const ja = ['Hiragino Sans', 'Noto Sans JP', 'Yu Gothic'];
     const zh = ['PingFang SC', 'Noto Sans SC', 'Microsoft YaHei'];
     const emoji = ['Apple Color Emoji', 'Noto Color Emoji', 'Segoe UI Emoji'];
+    // Web: the bundled Japanese and Chinese pieces (the names above are
+    // system fonts, which the web engine can't use).
+    final bundled = cjkFallbackFamilies(lang);
     return switch (lang.split('-').first) {
-      'ja' => [...ja, ...ko, ...zh, ...emoji],
-      'zh' => [...zh, ...ko, ...ja, ...emoji],
-      _ => [...ko, ...ja, ...zh, ...emoji],
+      'ja' => [...ja, ...ko, ...zh, ...bundled, ...emoji],
+      'zh' => [...zh, ...ko, ...ja, ...bundled, ...emoji],
+      _ => [...ko, ...ja, ...zh, ...bundled, ...emoji],
     };
   }
 

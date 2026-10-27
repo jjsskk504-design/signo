@@ -42,6 +42,8 @@ flutter:
     - assets/audio/
     - assets/photos/
     - assets/scenes/
+    # Japanese and Chinese font pieces for the web build (tool/cjk_font_pieces.mjs).
+    - assets/fonts/cjk/
     - assets/cards/transit/
     - assets/cards/food/
     - assets/cards/menu/

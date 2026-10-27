@@ -978,6 +978,7 @@
      "text": "Tracks 乘车 のりば",
      "lang": "ja",
      "tr": {
+      "en": "Tracks, where to board (signed in English, Chinese and Japanese)",
       "ko": "타는 곳 (영어·중국어·일본어 안내)",
       "ja": "乗り場（英語・中国語・日本語の案内）",
       "zh": "乘车处（英、中、日文标识）",
@@ -2228,7 +2229,8 @@
       "en": "Transfer",
       "ja": "乗り換え",
       "zh": "换乘",
-      "vi": "Chuyển tuyến"
+      "vi": "Chuyển tuyến",
+      "ko": "갈아타는 곳 (영어·중국어·일본어 안내)"
      },
      "box": [
       0.379,
@@ -3515,7 +3517,7 @@
      "tr": {
       "en": "Live squid, live octopus; spring: webfoot octopus; autumn: gizzard shad raw or grilled; winter: half-dried saury",
       "ja": "活イカ・活ダコ、春はイイダコ、秋はコノシロの刺身・焼き、冬はクァメギ",
-      "zh": "活鱿鱼、活章鱼；春季短蛸；秋季斑鰶生鱼片、烤鱼；冬季半干秋刀鱼",
+      "zh": "活鱿鱼、活章鱼；春季短蛸；秋季小海鱼（전어）生鱼片、烤鱼；冬季半干秋刀鱼",
       "vi": "Mực sống, bạch tuộc sống; xuân: bạch tuộc nhỏ; thu: cá mòi sống, nướng; đông: cá thu đao khô"
      },
      "box": [
@@ -3758,7 +3760,8 @@
       "en": "Korea Post",
       "ja": "韓国郵政",
       "zh": "韩国邮政",
-      "vi": "Bưu chính Hàn Quốc"
+      "vi": "Bưu chính Hàn Quốc",
+      "ko": "우체국 (우정사업본부)"
      },
      "box": [
       0.669,
@@ -6117,7 +6120,8 @@
       "en": "40 Steps cultural tourism theme street",
       "ja": "40階段文化観光テーマ通り",
       "zh": "40台阶文化观光主题街",
-      "vi": "Phố chủ đề văn hóa du lịch 40 bậc thang"
+      "vi": "Phố chủ đề văn hóa du lịch 40 bậc thang",
+      "ko": "40계단 문화관광 테마거리"
      },
      "box": [
       0.24,
@@ -6133,7 +6137,8 @@
       "en": "40 Steps cultural tourism theme street",
       "ja": "40階段文化観光テーマ通り",
       "zh": "40台阶文化观光主题街",
-      "vi": "Phố chủ đề văn hóa du lịch 40 bậc thang"
+      "vi": "Phố chủ đề văn hóa du lịch 40 bậc thang",
+      "ko": "40계단 문화관광 테마거리"
      },
      "box": [
       0.301,
@@ -6194,7 +6199,8 @@
       "en": "Tourist information",
       "ja": "観光案内",
       "zh": "旅游咨询",
-      "vi": "Thông tin du lịch"
+      "vi": "Thông tin du lịch",
+      "ko": "관광 안내"
      },
      "box": [
       0.461,
@@ -6210,7 +6216,8 @@
       "en": "Tourist information",
       "ja": "観光案内",
       "zh": "旅游咨询",
-      "vi": "Thông tin du lịch"
+      "vi": "Thông tin du lịch",
+      "ko": "관광 안내 (한자 표기)"
      },
      "box": [
       0.482,
@@ -6295,7 +6302,8 @@
       "en": "Welcome to Japan",
       "ja": "ようこそ日本へ",
       "zh": "欢迎来到日本",
-      "vi": "Chào mừng đến Nhật Bản"
+      "vi": "Chào mừng đến Nhật Bản",
+      "ko": "일본에 오신 것을 환영합니다"
      },
      "box": [
       0.333,
@@ -6327,7 +6335,8 @@
       "en": "Welcome",
       "ja": "ようこそ",
       "zh": "欢迎",
-      "vi": "Chào mừng"
+      "vi": "Chào mừng",
+      "ko": "환영합니다"
      },
      "box": [
       0.471,
@@ -6343,7 +6352,8 @@
       "en": "Welcome",
       "ja": "ようこそ",
       "zh": "欢迎",
-      "vi": "Chào mừng"
+      "vi": "Chào mừng",
+      "ko": "환영합니다 (베트남어)"
      },
      "box": [
       0.836,
@@ -6642,7 +6652,8 @@
       "en": "Welcome to Chuncheon Jungang Market",
       "ja": "春川中央市場へようこそ",
       "zh": "欢迎来到春川中央市场",
-      "vi": "Chào mừng đến chợ Jungang Chuncheon"
+      "vi": "Chào mừng đến chợ Jungang Chuncheon",
+      "ko": "춘천중앙시장에 오신 것을 환영합니다"
      },
      "box": [
       0.164,
@@ -7221,7 +7232,8 @@
       "en": "Cashier",
       "ja": "レジ",
       "zh": "收银台",
-      "vi": "Quầy thu ngân"
+      "vi": "Quầy thu ngân",
+      "ko": "계산대"
      },
      "box": [
       0.554,
@@ -8465,7 +8477,8 @@
       "en": "Money exchange in front of the embassy",
       "ja": "大使館前の両替",
       "zh": "大使馆前换钱",
-      "vi": "Đổi tiền trước đại sứ quán"
+      "vi": "Đổi tiền trước đại sứ quán",
+      "ko": "대사관 앞 환전 (한자 섞인 표기)"
      },
      "note": {
       "en": "Written in Chinese characters for visitors from China, with the Korean word 앞 (in front of) in the middle.",
@@ -8525,7 +8538,8 @@
       "en": "Money exchange in front of the embassy",
       "ja": "大使館前の両替",
       "zh": "大使馆前换钱",
-      "vi": "Đổi tiền trước đại sứ quán"
+      "vi": "Đổi tiền trước đại sứ quán",
+      "ko": "대사관 앞 환전 (한자 섞인 표기)"
      },
      "note": {
       "en": "The same exchange shop as in the close-up photo, seen from down the street.",
