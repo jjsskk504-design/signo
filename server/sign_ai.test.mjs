@@ -35,15 +35,19 @@ const reading = {
 
 const dirs = [];
 const servers = [];
+/** The server's log lines, to check what they say and what they keep out. */
+const logged = [];
 async function serve(signAi) {
   const dir = mkdtempSync(join(tmpdir(), 'signo-ai-'));
   dirs.push(dir);
-  const { handler, db } = createApp({ dataDir: dir, webRoot: dir, signAi });
+  const { handler, db } = createApp({ dataDir: dir, webRoot: dir, signAi, log: (line) => logged.push(line) });
   const server = createServer(handler);
   await new Promise((r) => server.listen(0, r));
   servers.push({ server, db });
   const url = `http://localhost:${server.address().port}/api/analyze-sign`;
-  return (body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const post = (body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  post.status = async () => (await fetch(url)).json();
+  return post;
 }
 after(() => {
   for (const { server, db } of servers) {
@@ -56,18 +60,23 @@ after(() => {
 test('without GEMINI_API_KEY analysis is off: 503 ai_not_configured', async () => {
   assert.equal(createSignAi({ apiKey: '' }), null);
   const post = await serve(null);
+  assert.deepEqual(await post.status(), { configured: false, model: null });
   const r = await post({ image: jpeg, lang: 'ko' });
   assert.equal(r.status, 503);
   assert.equal((await r.json()).error, 'ai_not_configured');
+  assert.match(logged.at(-1), /not configured/);
 });
 
 test('a clear sign: Gemini gets the image and the prompt; the quiz answer is the meaning read', async () => {
   const g = fakeGemini(() => said(reading));
   const post = await serve(createSignAi({ apiKey: 'test-key', model: 'gemini-test', baseUrl: 'https://gemini.test/v1beta', fetchImpl: g.fetchImpl }));
+  assert.deepEqual(await post.status(), { configured: true, model: 'gemini-test' });
   const r = await post({ image: jpeg, lang: 'en' });
   assert.equal(r.status, 200);
   const out = await r.json();
   assert.equal(out.status, 'ok');
+  assert.equal(out.source, 'gemini', 'a live Gemini reading says so');
+  assert.equal(out.model, 'gemini-test');
   assert.equal(out.text, '유양수산');
   assert.equal(out.meaning, 'Yuyang Seafood');
   assert.equal(out.quiz.answer, 'Yuyang Seafood');
@@ -82,6 +91,10 @@ test('a clear sign: Gemini gets the image and the prompt; the quiz answer is the
   assert.equal(parts[1].inline_data.data, jpeg, 'the selection as sent');
   assert.match(parts[0].text, /Never guess/);
   assert.equal(call.body.generationConfig.responseMimeType, 'application/json');
+  // The log says what happened, never the key, the image or who asked.
+  const line = logged.at(-1);
+  assert.match(line, /^\[analyze-sign\] Gemini gemini-test answered: ok \(\d+ ms\)$/);
+  for (const secret of ['test-key', jpeg.slice(0, 20), '127.0.0.1', '::1']) assert.ok(!logged.join('\n').includes(secret), secret);
 });
 
 test('unsure, blurry, too small, not a sign: no made-up reading', async () => {
@@ -92,15 +105,17 @@ test('unsure, blurry, too small, not a sign: no made-up reading', async () => {
   }
   const g = fakeGemini(() => said({ status: 'blurry', confidence: 0.2 }));
   const post = await serve(createSignAi({ apiKey: 'k', fetchImpl: g.fetchImpl }));
-  assert.deepEqual(await (await post({ image: jpeg })).json(), { status: 'blurry' });
+  assert.deepEqual(await (await post({ image: jpeg })).json(), { status: 'blurry', source: 'gemini', model: 'gemini-3.8-flash' });
 });
 
-test('Gemini failing: rate limit 429, timeout 504, error 502, a refused key 503', async () => {
+test('Gemini failing: rate limit 429, timeout 504, error 502, a refused key 502', async () => {
   const cases = [
     [() => ({ status: 429, body: { error: { code: 429 } } }), 429, 'ai_rate_limited'],
     [() => 'hang', 504, 'ai_timeout'],
     [() => ({ status: 500 }), 502, 'ai_failed'],
-    [() => ({ status: 403 }), 503, 'ai_not_configured'],
+    [() => ({ status: 403 }), 502, 'ai_key_refused'],
+    [() => ({ status: 401 }), 502, 'ai_key_refused'],
+    [() => ({ status: 404, body: { error: { message: 'models/x is not found' } } }), 502, 'ai_failed'],
     [() => ({ body: { candidates: [{ content: { parts: [{ text: 'not json' }] } }] } }), 502, 'ai_failed'],
   ];
   for (const [reply, status, code] of cases) {
@@ -115,7 +130,7 @@ test('Gemini failing: rate limit 429, timeout 504, error 502, a refused key 503'
 test('a blocked or empty answer is no reading, not an error', async () => {
   const g = fakeGemini(() => ({ body: { promptFeedback: { blockReason: 'SAFETY' } } }));
   const post = await serve(createSignAi({ apiKey: 'k', fetchImpl: g.fetchImpl }));
-  assert.deepEqual(await (await post({ image: jpeg })).json(), { status: 'no_text' });
+  assert.deepEqual(await (await post({ image: jpeg })).json(), { status: 'no_text', source: 'gemini', model: 'gemini-3.8-flash' });
 });
 
 test('only JPEG images, and a few analyses a minute per client', async () => {

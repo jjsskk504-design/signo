@@ -98,6 +98,7 @@ void main() {
     expect(find.text('Smoking is not allowed here.'), findsOneWidget);
     expect(find.byKey(const ValueKey('sign-type')), findsOneWidget);
     expect(find.text('Read by Gemini AI. It can be wrong.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('saved-reading')), findsNothing, reason: 'a live reading is not called saved');
 
     // The question: the answer is the meaning read.
     await tester.ensureVisible(find.byKey(const ValueKey('quiz-choice-Exit')));
@@ -143,12 +144,15 @@ void main() {
       () => json({'status': 'not_a_sign'}),
       () => json({'error': 'ai_rate_limited'}, 429),
       () => json({'error': 'ai_timeout'}, 504),
+      () => json({'error': 'ai_key_refused'}, 502),
     ]);
     for (final message in [
       "The text in the selected area couldn't be read for sure. Select the letters again.",
       'No sign was found in the selected area. Take the photo again so the sign shows clearly.',
       'Too many analyses for now. Wait a minute and try again.',
       'The analysis took too long. Try again.',
+      // A key set but refused is an error, not a quiet switch to the saved reading.
+      "The analysis server's Gemini key was refused. Check the key set on the server.",
     ]) {
       await dragOver(tester, signBox);
       expect(find.text(message), findsOneWidget);
@@ -165,5 +169,8 @@ void main() {
     expect(sent, hasLength(1));
     expect(find.text('No smoking (from the photo)'), findsWidgets);
     expect(find.text('Read by Gemini AI. It can be wrong.'), findsNothing);
+    // Said to be the saved reading, and why Gemini didn't read it.
+    expect(find.text("Saved reading from the app's photo data, not a live Gemini analysis."), findsOneWidget);
+    expect(find.text('Gemini analysis is off: no Gemini API key is set on the server.'), findsOneWidget);
   });
 }
