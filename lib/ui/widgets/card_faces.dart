@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,7 @@ import '../theme.dart';
 import '../screens/card_photo_page.dart';
 import 'card_zoom.dart';
 import 'photo_fill.dart';
+import 'photo_image.dart';
 import 'sign_info.dart';
 import 'signboard.dart';
 import 'word_widgets.dart';
@@ -37,12 +40,15 @@ class CardFront extends ConsumerWidget {
   static const minShown = .4;
 
   /// Where the photo sits on a study card of [size] with the screen's
-  /// controls taking [insets]: whole, at its own shape, as large as the
-  /// room left between them allows, and right on top of the photo analysis
-  /// button (the room it leaves goes under the top bar, not between the
-  /// photo and the buttons).
-  static Rect photoRect(SignPhoto photo, Size size, EdgeInsets insets, {bool hint = false}) =>
-      PhotoFill.place(photo, size, padding: photoRoom(insets, hint: hint), alignment: Alignment.bottomCenter);
+  /// controls taking [insets]: at its own shape, covering the whole room
+  /// left between them (BoxFit.cover), centred, and cropped to the room
+  /// where it runs past it. The room is the same for every photo, so the
+  /// screen keeps still from one sign to the next.
+  static Rect photoRect(SignPhoto photo, Size size, EdgeInsets insets, {bool hint = false}) {
+    final room = photoRoom(insets, hint: hint).deflateRect(Offset.zero & size);
+    final scale = math.max(room.width / photo.width, room.height / photo.height);
+    return Rect.fromCenter(center: room.center, width: photo.width * scale, height: photo.height * scale);
+  }
 
   /// The room the photo has: edge to edge, from under the top bar to just
   /// above the photo analysis button (and the romanization [hint] under it,
@@ -66,7 +72,12 @@ class CardFront extends ConsumerWidget {
         // Two fingers zoom the photo on the study card (the deck's CardZoom).
         CardZoomed(
           child: photo != null
-              ? PhotoFill(photo: photo, padding: photoRoom(insets, hint: showHint), alignment: Alignment.bottomCenter)
+              ? Padding(
+                  padding: photoRoom(insets, hint: showHint),
+                  child: ClipRect(
+                    child: PhotoImage(photo, fit: BoxFit.cover, semanticLabel: context.t('Korean sign photo')),
+                  ),
+                )
               : Padding(
                   padding: photoArea + const EdgeInsets.symmetric(horizontal: 16),
                   child: Center(child: AspectRatio(aspectRatio: 4 / 3, child: Signboard(card: card))),
