@@ -99,6 +99,31 @@ test('a clear sign: Gemini gets the image and the prompt; the quiz answer is the
   for (const secret of ['test-key', jpeg.slice(0, 20), '127.0.0.1', '::1']) assert.ok(!logged.join('\n').includes(secret), secret);
 });
 
+test('a brand sign: name, Hangul reading, kind and products only when known for sure', async () => {
+  const brand = { status: 'ok', confidence: 0.95, text: 'ILLIYOON', meaning: 'ILLIYOON (skincare brand)', name: 'ILLIYOON', hangul: '일리윤', knownPlace: true, placeType: '화장품 브랜드', offerings: ['보습 크림', '바디 로션', '보습 크림', ''] };
+  const known = checkReading(brand);
+  assert.equal(known.name, 'ILLIYOON');
+  assert.equal(known.hangul, '일리윤');
+  assert.equal(known.placeType, '화장품 브랜드');
+  assert.deepEqual(known.offerings, ['보습 크림', '바디 로션'], 'no repeats, no blanks');
+  // Not sure of the brand: no products made up.
+  const unsure = checkReading({ ...brand, knownPlace: false });
+  assert.equal(unsure.knownPlace, false);
+  assert.deepEqual(unsure.offerings, []);
+  // A "Hangul reading" that isn't Hangul, or for Hangul text, is dropped.
+  assert.equal(checkReading({ ...brand, hangul: 'illiyoon' }).hangul, '');
+  assert.equal(checkReading({ ...brand, text: '약국', hangul: '약국' }).hangul, '');
+  // The prompt asks for these and says not to invent them.
+  const g = fakeGemini(() => said(brand));
+  const post = await serve(createSignAi({ apiKey: 'k', fetchImpl: g.fetchImpl }));
+  const out = await (await post({ image: jpeg, lang: 'en', explainLang: 'ko' })).json();
+  assert.equal(out.hangul, '일리윤');
+  const text = g.calls[0].body.contents[0].parts[0].text;
+  assert.match(text, /hangul:.*ILLIYOON → 일리윤/);
+  assert.match(text, /offerings: only when knownPlace is true.*Never invent them/);
+  assert.match(text, /placeType:.* in Korean/);
+});
+
 test('unsure, blurry, too small, not a sign: no made-up reading', async () => {
   assert.deepEqual(checkReading({ ...reading, confidence: 0.4 }), { status: 'no_text' });
   assert.deepEqual(checkReading({ ...reading, text: '' }), { status: 'no_text' });

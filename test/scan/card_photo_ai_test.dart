@@ -99,12 +99,49 @@ void main() {
     expect(find.byKey(const ValueKey('sign-type')), findsOneWidget);
     expect(find.text('Read by Gemini AI. It can be wrong.'), findsOneWidget);
     expect(find.byKey(const ValueKey('saved-reading')), findsNothing, reason: 'a live reading is not called saved');
+    // A warning names no shop or brand: no shop details.
+    expect(find.byKey(const ValueKey('sign-details')), findsNothing);
 
     // The question: the answer is the meaning read.
     await tester.ensureVisible(find.byKey(const ValueKey('quiz-choice-Exit')));
     await tester.tap(find.byKey(const ValueKey('quiz-choice-Exit')));
     await tester.pumpAndSettle();
     expect(find.text('The answer is “No smoking”.'), findsOneWidget);
+  });
+
+  testWidgets('an English brand sign: its name, Hangul reading, kind and main products', (tester) async {
+    await open(tester, replies: [
+      () => json({
+            ...reading('ILLIYOON', 'ILLIYOON (a skincare brand)'),
+            'signType': 'Brand name',
+            'name': 'ILLIYOON',
+            'hangul': '일리윤',
+            'knownPlace': true,
+            'placeType': 'Skincare brand',
+            'offerings': ['Moisturizing cream', 'Body lotion'],
+          }),
+    ]);
+    await dragOver(tester, signBox);
+    expect(find.byKey(const ValueKey('sign-details')), findsOneWidget);
+    expect(find.text('Sign name'), findsOneWidget);
+    expect(find.text('ILLIYOON'), findsWidgets);
+    expect(find.text('Read in Hangul'), findsOneWidget);
+    expect(find.text('일리윤'), findsOneWidget);
+    expect(find.text('Skincare brand'), findsOneWidget);
+    expect(find.text('Moisturizing cream · Body lotion'), findsOneWidget);
+    expect(find.byKey(const ValueKey('detail-unverified')), findsNothing, reason: 'a brand Gemini knows');
+  });
+
+  testWidgets("a brand Gemini doesn't know: its name only, the rest marked to check", (tester) async {
+    await open(tester, replies: [
+      () => json({...reading('MOONLIGHT', 'Moonlight'), 'name': 'MOONLIGHT', 'knownPlace': false}),
+    ]);
+    await dragOver(tester, signBox);
+    expect(find.byKey(const ValueKey('detail-name')), findsOneWidget);
+    expect(find.byKey(const ValueKey('detail-hangul')), findsNothing, reason: 'no reading given, none made up');
+    expect(find.byKey(const ValueKey('detail-type')), findsNothing);
+    expect(find.byKey(const ValueKey('detail-offerings')), findsNothing);
+    expect(find.byKey(const ValueKey('detail-unverified')), findsOneWidget);
   });
 
   testWidgets('one area after another, each read, all listed to look at again; clear the selection', (tester) async {
