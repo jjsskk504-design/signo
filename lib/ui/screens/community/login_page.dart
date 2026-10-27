@@ -65,7 +65,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       }
       if (mounted) Navigator.of(context).pop(true);
     } on CommunityError catch (e) {
-      if (mounted) setState(() => _error = context.t(e.message));
+      if (!mounted) return;
+      final existing = e.name;
+      if (e.code == 'one_account' && existing != null) {
+        // This Claude account has a name already: sign in with it instead,
+        // the name filled in.
+        setState(() {
+          _signUp = false;
+          _name.text = existing;
+          _password.clear();
+          _error = context.t('This Claude account already has the community name {name}. Sign in with it, or reset the password with your recovery code.', {'name': existing});
+        });
+      } else {
+        setState(() => _error = context.t(e.message));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

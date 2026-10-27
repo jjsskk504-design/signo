@@ -22,10 +22,12 @@
   const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
   class HttpError extends Error {
-    constructor(status, code) {
+    /** [extra] goes in the answer next to the code. */
+    constructor(status, code, extra = {}) {
       super(code);
       this.status = status;
       this.code = code;
+      this.extra = extra;
     }
   }
   const bad = (code) => new HttpError(400, code);
@@ -211,7 +213,11 @@
       const name = text(b.name, LIMITS.name, 'name');
       if (!/^[\p{L}\p{N}_]+$/u.test(name)) throw bad('name');
       const password = checkNewPassword(b.password);
-      if ((await db.doc(`members/${viewer}`).get()).exists) throw new HttpError(409, 'one_account');
+      // One community name per Claude account: say which, so the person can
+      // sign in with it (the sign-in kept on a phone can be cleared, and the
+      // account with it forgotten).
+      const own = await db.doc(`members/${viewer}`).get();
+      if (own.exists) throw new HttpError(409, 'one_account', { name: own.data().name });
       if (!(await db.collection('members').where('nameKey', '==', name.toLowerCase()).limit(1).get()).empty) throw new HttpError(409, 'name_taken');
       const num = newId();
       const { salt, hash } = await hashPassword(password);
@@ -396,7 +402,7 @@
       }
       throw new HttpError(404, 'not_found');
     } catch (e) {
-      if (e instanceof HttpError) return { status: e.status, body: JSON.stringify({ error: e.code }) };
+      if (e instanceof HttpError) return { status: e.status, body: JSON.stringify({ error: e.code, ...e.extra }) };
       // The store's own refusals: a viewer who may only read, a full store.
       const code = e?.code === 'invalid_argument' || e?.code === 'not_granted' ? 'read_only'
         : e?.code === 'quota_exceeded' || e?.code === 'quota_or_state' ? 'quota'

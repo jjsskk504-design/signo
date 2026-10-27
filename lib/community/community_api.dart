@@ -130,11 +130,14 @@ enum PostSort { latest, popular }
 
 /// What went wrong talking to the server, as an l10n key.
 class CommunityError implements Exception {
-  const CommunityError(this.code, [this.status = 0]);
+  const CommunityError(this.code, [this.status = 0, this.name]);
 
   /// The server's error code, or `offline` when it could not be reached.
   final String code;
   final int status;
+
+  /// For `one_account`: the community name this Claude account already has.
+  final String? name;
 
   String get message => switch (code) {
         'offline' => "Can't reach the community server. Check your connection and try again.",
@@ -196,7 +199,7 @@ class CommunityApi {
       // server behind this copy of the app (the prototype file, say).
       throw CommunityError(res.statusCode == 404 ? 'no_server' : 'server_error', res.statusCode);
     }
-    if (res.statusCode >= 400) throw CommunityError(json['error'] as String? ?? 'server_error', res.statusCode);
+    if (res.statusCode >= 400) throw CommunityError(json['error'] as String? ?? 'server_error', res.statusCode, json['name'] as String?);
     return json;
   }
 
