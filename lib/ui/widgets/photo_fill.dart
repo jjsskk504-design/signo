@@ -13,8 +13,7 @@ import 'photo_image.dart';
 /// same photo over the whole frame instead of empty bars (or, for a flat
 /// sign, its own plain colour: [SignPhoto.edge]). With [fill], the photo is
 /// cropped along one side to fill the room as far as it can while keeping
-/// readable areas ([keep]) and at least [minShown] of it in view. Where it
-/// leaves room, it sits by [alignment].
+/// readable areas ([keep]) and at least [minShown] of it in view.
 class PhotoFill extends StatelessWidget {
   const PhotoFill({
     super.key,
@@ -24,7 +23,6 @@ class PhotoFill extends StatelessWidget {
     this.fill = false,
     this.minShown = defaultMinShown,
     this.keep,
-    this.alignment = Alignment.center,
   });
 
   final SignPhoto photo;
@@ -42,10 +40,6 @@ class PhotoFill extends StatelessWidget {
   /// all the photo's areas.
   final List<List<NRect>>? keep;
 
-  /// Where the photo sits in the room it leaves: centred, or against an
-  /// edge (the study card's, over its controls).
-  final Alignment alignment;
-
   static const defaultMinShown = .65;
 
   /// Room kept around the readable areas when [fill] crops, as a share of
@@ -61,7 +55,6 @@ class PhotoFill extends StatelessWidget {
     bool fill = false,
     double minShown = defaultMinShown,
     List<List<NRect>>? keep,
-    Alignment alignment = Alignment.center,
   }) {
     final room = padding.deflateRect(Offset.zero & size);
     final aspect = photo.width / photo.height;
@@ -94,16 +87,16 @@ class PhotoFill extends StatelessWidget {
     }
     if (wide) {
       final width = room.width / shown, height = width / aspect;
-      return Rect.fromLTWH(room.left - start * width, room.top + (room.height - height) * (alignment.y + 1) / 2, width, height);
+      return Rect.fromLTWH(room.left - start * width, room.center.dy - height / 2, width, height);
     }
     final height = room.height / shown, width = height * aspect;
-    return Rect.fromLTWH(room.left + (room.width - width) * (alignment.x + 1) / 2, room.top - start * height, width, height);
+    return Rect.fromLTWH(room.center.dx - width / 2, room.top - start * height, width, height);
   }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
-      final rect = place(photo, box.biggest, padding: padding, fill: fill, minShown: minShown, keep: keep, alignment: alignment);
+      final rect = place(photo, box.biggest, padding: padding, fill: fill, minShown: minShown, keep: keep);
       final edge = photo.edge;
       return Stack(fit: StackFit.expand, children: [
         if (edge != null)

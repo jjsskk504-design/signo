@@ -13,12 +13,12 @@ import 'package:sign_swipe/ui/screens/session_screen.dart';
 import 'package:sign_swipe/ui/widgets/card_faces.dart';
 import 'package:sign_swipe/ui/widgets/photo_image.dart';
 
-/// The study card shows the whole sign photo (never cropped or stretched)
-/// as large as the room between the top bar and the photo analysis button
-/// allows, edge to edge, sitting right on the analysis button over the
-/// answer panel: no empty band between the photo and the buttons, on iPhone
-/// screens from the smallest to the largest (with their status bar and home
-/// indicator), with or without the romanization hint.
+/// The study card's sign photo covers the whole room from under the top bar
+/// to 8pt above the photo analysis button, edge to edge (BoxFit.cover,
+/// centred, cropped where it runs past, never stretched): no blur, band or
+/// gap around it, the same room for every photo, on iPhone screens from the
+/// smallest to the largest (with their status bar and home indicator), with
+/// or without the romanization hint.
 void main() {
   final decks = ContentRepository.parseDecks(File(ContentRepository.assetPath).readAsStringSync());
   final photos = ContentRepository.parsePhotos(File(ContentRepository.photosPath).readAsStringSync());
@@ -31,7 +31,7 @@ void main() {
     ('iPhone 15 Pro Max', Size(430, 932), 59.0, 34.0),
   ];
 
-  test('every photo shows whole, as large as fits, right above the analysis button', () {
+  test('every photo covers the room, centred, at its own shape', () {
     for (final (_, size, top, bottom) in phones) {
       for (final insets in [EdgeInsets.only(top: top + 66, bottom: bottom + 150), EdgeInsets.only(top: top + 104, bottom: bottom + 150)]) {
         for (final hint in [false, true]) {
@@ -39,11 +39,11 @@ void main() {
           for (final MapEntry(:key, value: photo) in photos.entries) {
             final r = CardFront.photoRect(photo, size, insets, hint: hint);
             final why = '$key on $size';
-            expect(r.left >= room.left - .5 && r.top >= room.top - .5 && r.right <= room.right + .5 && r.bottom <= room.bottom + .5, isTrue, reason: '$why: whole, inside');
+            expect(r.left <= room.left + .5 && r.top <= room.top + .5 && r.right >= room.right - .5 && r.bottom >= room.bottom - .5, isTrue, reason: '$why: covers the room');
             expect(r.width / r.height, closeTo(photo.width / photo.height, .01), reason: '$why: not stretched');
-            expect((r.width - room.width).abs() < .5 || (r.height - room.height).abs() < .5, isTrue, reason: '$why: as big as the room allows');
+            expect((r.width - room.width).abs() < .5 || (r.height - room.height).abs() < .5, isTrue, reason: '$why: no bigger than covering needs');
             expect(r.center.dx, closeTo(room.center.dx, .5), reason: '$why: centred across');
-            expect(r.bottom, closeTo(room.bottom, .5), reason: '$why: on the analysis button');
+            expect(r.center.dy, closeTo(room.center.dy, .5), reason: '$why: centred up and down');
           }
         }
       }
@@ -52,7 +52,7 @@ void main() {
 
   for (final (name, size, top, bottom) in phones) {
     for (final hint in [false, true]) {
-      testWidgets('$name${hint ? ' with the romanization hint' : ''}: wide, square and tall photos sit right on the buttons', (tester) async {
+      testWidgets('$name${hint ? ' with the romanization hint' : ''}: wide, square and tall photos cover the same room', (tester) async {
         tester.view.devicePixelRatio = 3;
         tester.view.physicalSize = size * 3;
         tester.view.padding = FakeViewPadding(top: top * 3, bottom: bottom * 3);
@@ -74,9 +74,10 @@ void main() {
         tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => const SessionScreen()));
         await tester.pumpAndSettle();
 
+        Rect? first;
         for (final card in study) {
-          final p = photos[card.photo]!;
           final image = find.byWidgetPredicate((w) => w is PhotoImage && w.semanticLabel != null && w.photo.key == card.photo).first;
+          // The photo's box: the room it covers (cropped to it).
           final photo = tester.getRect(image);
           final topBar = tester.getRect(find.byKey(const ValueKey('session-category')));
           // The analysis button (and hint) on this photo's own card, not the one behind.
@@ -88,12 +89,17 @@ void main() {
           final why = '${card.id} on $name';
           expect(photo.top, greaterThanOrEqualTo(topBar.bottom), reason: '$why: below the top bar');
           expect(photo.top, greaterThanOrEqualTo(top), reason: '$why: below the status bar');
-          expect(photo.left, greaterThanOrEqualTo(-.5), reason: '$why: whole');
-          expect(photo.right, lessThanOrEqualTo(size.width + .5), reason: '$why: whole');
-          expect(photo.width / photo.height, closeTo(p.width / p.height, .01), reason: '$why: its own shape');
-          expect(photo.center.dx, closeTo(size.width / 2, 1), reason: '$why: centred');
-          // Right on the analysis button: no band between them.
-          expect(analyze.top - photo.bottom, inInclusiveRange(0, 10), reason: '$why: right above the analysis button');
+          expect(photo.top - topBar.bottom, lessThan(24), reason: '$why: from right under the top bar');
+          expect(photo.left, closeTo(0, .5), reason: '$why: edge to edge');
+          expect(photo.right, closeTo(size.width, .5), reason: '$why: edge to edge');
+          expect(analyze.top - photo.bottom, closeTo(8, 1), reason: '$why: 8pt above the analysis button');
+          expect(tester.widget<PhotoImage>(image).fit, BoxFit.cover, reason: '$why: covers its box');
+          expect(find.ancestor(of: image, matching: find.byType(ClipRect)), findsWidgets, reason: '$why: cropped to its box');
+          // No blurred copy behind it.
+          expect(find.descendant(of: front, matching: find.byType(ImageFiltered)), findsNothing, reason: '$why: no blur');
+          // The same box for every photo: nothing moves between signs.
+          first ??= photo;
+          expect(photo, first, reason: '$why: same room');
           // The buttons stay on screen, apart, and above the home indicator.
           if (hint) expect(tester.getRect(hintText).bottom, lessThanOrEqualTo(previous.top), reason: '$why: hint above the answers');
           expect(analyze.bottom, lessThanOrEqualTo(previous.top), reason: '$why: analysis button above the answers');
