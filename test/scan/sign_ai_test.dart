@@ -17,9 +17,9 @@ import 'package:sign_swipe/scan/sign_reader.dart';
 /// each answer becomes, the checks before anything is sent, and the
 /// messages: a photo problem, nothing readable, or a failure to retry.
 void main() {
-  // A real sign photo from the app: "금연" (No smoking) at .44, .39.
-  final sign = File('assets/cards/notices/notice-geumyeon.jpg').readAsBytesSync();
-  const signBox = NRect(.42, .37, .43, .31);
+  // A real sign photo from the app: "금연" (No smoking) of 금연건물 at .34, .52.
+  final sign = File('assets/photos/commons-notice-geumyeon.jpg').readAsBytesSync();
+  const signBox = NRect(.32, .5, .19, .09);
 
   final ok = {
     'status': 'ok', 'text': '금연', 'reading': 'geumyeon', 'meaning': 'No smoking', 'signType': '경고',
@@ -94,7 +94,7 @@ void main() {
       final dark = Uint8List.fromList(img.encodeJpg(img.adjustColor(photo.clone(), brightness: .12)));
       final cases = [
         (blurred, signBox, blurryMessage),
-        (sign, const NRect(.5, .5, .03, .03), tooSmallMessage),
+        (sign, const NRect(.5, .5, .012, .01), tooSmallMessage),
         (dark, signBox, 'The photo is too dark to read the letters accurately.'),
       ];
       for (final (bytes, box, key) in cases) {

@@ -28,13 +28,22 @@ void main() {
 
   test('no picture is bundled twice under different names', () {
     final seen = <String, String>{};
-    for (final dir in ['assets/photos', 'assets/cards']) {
-      for (final f in Directory(dir).listSync(recursive: true).whereType<File>()) {
-        final id = base64.encode(f.readAsBytesSync());
-        expect(seen[id], isNull, reason: '${f.path} is the same picture as ${seen[id]}');
-        seen[id] = f.path;
-      }
+    for (final f in Directory('assets/photos').listSync(recursive: true).whereType<File>()) {
+      final id = base64.encode(f.readAsBytesSync());
+      expect(seen[id], isNull, reason: '${f.path} is the same picture as ${seen[id]}');
+      seen[id] = f.path;
     }
+  });
+
+  test('only real sign photos: no generated card pictures or scenes are bundled or listed', () {
+    expect(Directory('assets/cards').existsSync(), isFalse, reason: 'the generated card pictures');
+    final scenes = Directory('assets/scenes').listSync().whereType<File>().map((f) => f.uri.pathSegments.last);
+    expect(scenes, ['companion.png'], reason: 'no generated scenes, only the character drawn beside a real photo');
+    for (final MapEntry(:key, :value) in photos.entries) {
+      expect(value['asset'], startsWith('assets/photos/'), reason: key);
+    }
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec.contains('assets/cards/'), isFalse);
   });
 
   test('every card links to a photo that shows its own sign text', () {
@@ -47,17 +56,15 @@ void main() {
     }
   });
 
-  test('Commons photos carry a full credit; generated card pictures carry none', () {
+  test('every photo is a real one from Wikimedia Commons, with a full credit and a free licence', () {
+    final free = RegExp(r'^(CC0|CC BY(-SA)? [\d.]+( kr)?|Public domain)$');
     for (final MapEntry(:key, :value) in photos.entries) {
       final credit = value['credit'] as Map?;
-      if ((value['asset'] as String).startsWith('assets/photos/')) {
-        for (final field in ['title', 'artist', 'license', 'page', if (credit?['license'] != 'Public domain') 'licenseUrl']) {
-          expect((credit?[field] as String?)?.isNotEmpty, isTrue, reason: '$key credit.$field');
-        }
-        expect(credit!['page'], startsWith('https://commons.wikimedia.org/wiki/File:'), reason: key);
-      } else {
-        expect(credit, isNull, reason: key);
+      for (final field in ['title', 'artist', 'license', 'page', if (credit?['license'] != 'Public domain') 'licenseUrl']) {
+        expect((credit?[field] as String?)?.isNotEmpty, isTrue, reason: '$key credit.$field');
       }
+      expect(credit!['page'], startsWith('https://commons.wikimedia.org/wiki/File:'), reason: key);
+      expect(free.hasMatch(credit['license'] as String), isTrue, reason: '$key: ${credit['license']}');
     }
   });
 }
