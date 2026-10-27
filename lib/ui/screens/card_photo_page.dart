@@ -137,7 +137,7 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
             _areas.add(PhotoAreaInfo(
               box: box,
               text: reading.text,
-              lang: 'ko',
+              lang: readingLanguage(reading),
               translations: {meaningLanguageFor(target): reading.meaning},
               note: reading.explanation.isEmpty ? null : {target: reading.explanation},
             ));
@@ -199,6 +199,7 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
           translation: area.translations[target] ?? _translated[i],
           english: area.translations['en'],
           englishFallback: area.translations['en'],
+          said: _ai[i] == null ? null : readingSaid(_ai[i]!),
           // My Signs photos are translated on the device, in the panel below.
           pending: context.t('See the translation below.'),
           note: area.note?[target] ?? area.note?['en'] ?? AreaCallout.tipFor(text, ref.watch(allCardsProvider), target),
@@ -246,8 +247,7 @@ class _AreaDetails extends StatelessWidget {
         AiReadingNote(reading: r),
         const SizedBox(height: 10),
         SignQuiz(reading: r),
-        const SizedBox(height: 6),
-        WordBreakdown(r.text),
+        if (readingLanguage(r) == 'ko') ...[const SizedBox(height: 6), WordBreakdown(r.text)],
       ]);
     }
     final text = area.text ?? '';

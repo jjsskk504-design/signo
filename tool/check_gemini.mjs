@@ -53,15 +53,24 @@ async function check() {
   const body = await res.json().catch(() => null);
   const ms = Date.now() - start;
   if (!res.ok) fail(`HTTP ${res.status} ${body?.error ?? ''}: ${body?.message ?? 'no answer'} (${ms} ms)`);
-  if (body?.source !== 'gemini') fail(`The answer is not marked as Gemini's: ${JSON.stringify(body)}`);
+  if (body?.source !== 'gemini') fail("The answer is not marked as Gemini's (its content is not printed)");
 
   console.log(`✓ Live Gemini answer (model ${body.model}, ${ms} ms): status ${body.status}`);
   if (body.status === 'ok') {
     console.log(`  text: ${body.text}`);
-    console.log(`  reading: ${body.reading}`);
+    console.log(`  reading: ${body.reading || '(none)'}`);
     console.log(`  meaning: ${body.meaning}`);
     if (body.signType) console.log(`  kind: ${body.signType}`);
     if (body.explanation) console.log(`  note: ${body.explanation}`);
+    // The shop or brand: each field only as the server checked it (empty
+    // when not given); never the raw answer, the photo or the key.
+    const list = Array.isArray(body.offerings) ? body.offerings.filter((o) => typeof o === 'string') : [];
+    const field = (v) => (typeof v === 'string' && v ? v : '(none)');
+    console.log(`  name: ${field(body.name)}`);
+    console.log(`  hangul: ${field(body.hangul)}`);
+    console.log(`  known place: ${body.knownPlace === true ? 'yes' : 'no'}`);
+    console.log(`  place type: ${field(body.placeType)}`);
+    console.log(`  offerings: ${list.length ? list.join(' · ') : '(none)'}`);
   } else {
     console.log('  (Gemini answered but gave no reading for this photo: it says why in the status.)');
   }

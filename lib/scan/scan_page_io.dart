@@ -634,6 +634,10 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
   /// The sign analysis's reading of each area it read, by index.
   final _ai = <int, SignReading>{};
 
+  /// Why Gemini did not read the areas read on the device instead (no
+  /// server, no key), told with them.
+  String? _noAnalysis;
+
   /// Reads only [box]: its lines in reading order, as one text, in the
   /// language most of it is in.
   Future<int?> _readRegion(NRect box) async {
@@ -645,10 +649,11 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
       ai: ref.read(signAiProvider),
       lang: meaningLanguageFor(targetLanguageFor(ui)),
       explainIn: ui,
+      noAnalysis: (why) => _noAnalysis = why,
     );
     if (reading != null) {
       setState(() {
-        _found.add(RecognizedLine(reading.text, box, lang: 'ko'));
+        _found.add(RecognizedLine(reading.text, box, lang: readingLanguage(reading)));
         final i = _found.length - 1;
         _ai[i] = reading;
         _translations[i] = reading.meaning;
@@ -788,6 +793,7 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
                   target: target,
                   translation: _translations[i],
                   english: _ai[i]?.meaning,
+                  said: _ai[i] == null ? null : readingSaid(_ai[i]!),
                   pending: context.t('See the translation below.'),
                   note: _ai[i] != null
                       ? (_ai[i]!.explanation.isEmpty ? null : _ai[i]!.explanation)
@@ -802,7 +808,9 @@ class _ScanResultPageState extends ConsumerState<ScanResultPage> {
                 final ai = _ai[i];
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (ai != null) ...[AiReadingNote(reading: ai), const SizedBox(height: 10), SignQuiz(reading: ai)]
-                  else TranslationCard(
+                  // Not Gemini's reading: the device's own, said as such.
+                  else ...[DeviceOcrNote(why: _noAnalysis), const SizedBox(height: 8)],
+                  if (ai == null) TranslationCard(
                     key: ValueKey('$i|$lang|$target'),
                     text: line.text,
                     from: lang,

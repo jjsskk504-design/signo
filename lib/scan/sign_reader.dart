@@ -6,6 +6,7 @@ import 'photo_explorer.dart';
 import 'quality/frame_analyzer.dart' show NRect;
 import 'region.dart';
 import 'sign_ai.dart';
+import 'sign_language.dart' show languageFromScript;
 
 /// Reads the area [box] (0–1) of [photo] the learner dragged out:
 ///
@@ -68,6 +69,20 @@ Future<SignReading?> readSelectedArea({
 /// server (an Artifact page, say), or the server has no Gemini key.
 const noAnalysisServer = 'Gemini analysis is off: this copy of the app has no analysis server.';
 const noAnalysisKey = 'Gemini analysis is off: no Gemini API key is set on the server.';
+
+/// The language of a reading's text: Korean when it has Hangul in it (a
+/// sign in two scripts, say), else what its letters say, English for Latin
+/// letters; null for numbers only.
+String? readingLanguage(SignReading r) =>
+    languageFromScript(r.text) ?? (RegExp('[A-Za-z]').hasMatch(r.text) ? 'en' : null);
+
+/// How to say a reading's text: the analysis's romanization of Korean, or
+/// the Hangul spelling of a sign in another script (an English brand name);
+/// null when it gave none.
+String? readingSaid(SignReading r) {
+  final said = (readingLanguage(r) == 'ko' ? r.reading : r.hangul).trim();
+  return said.isEmpty ? null : said;
+}
 
 /// The language a reading's meaning is asked in, for an app showing
 /// translations in [target]: English when that is Korean (the sign's own
@@ -212,6 +227,36 @@ class _SignDetails extends StatelessWidget {
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
         ]),
+    ]);
+  }
+}
+
+/// Says an area was read by the device's own text recognition, not by the
+/// Gemini analysis, and why Gemini didn't read it ([why], an l10n key).
+class DeviceOcrNote extends StatelessWidget {
+  const DeviceOcrNote({super.key, this.why});
+
+  final String? why;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final reason = why;
+    return Column(key: const ValueKey('device-ocr'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Icon(Icons.document_scanner_outlined, size: 16, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 6),
+        Expanded(child: Text(context.t('Read by the text recognition on this device, not by Gemini AI.'), style: muted)),
+      ]),
+      if (reason != null) ...[
+        const SizedBox(height: 4),
+        Row(children: [
+          Icon(Icons.cloud_off_rounded, size: 16, color: theme.colorScheme.error),
+          const SizedBox(width: 6),
+          Expanded(child: Text(context.t(reason), style: muted?.copyWith(color: theme.colorScheme.error))),
+        ]),
+      ],
     ]);
   }
 }

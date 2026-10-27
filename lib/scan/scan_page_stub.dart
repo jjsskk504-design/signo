@@ -195,6 +195,10 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
   /// The sign analysis's reading of each area it read, by index.
   final _ai = <int, SignReading>{};
 
+  /// Why Gemini did not read the areas read on the device instead (no
+  /// server, no key), told with them.
+  String? _noAnalysis;
+
   /// Reads only [box]: with the sign analysis (Gemini, on the server) when
   /// there is one, else in the browser, its lines in reading order as one
   /// text.
@@ -206,6 +210,7 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
       ai: ref.read(signAiProvider),
       lang: meaningLanguageFor(targetLanguageFor(ui)),
       explainIn: ui,
+      noAnalysis: (why) => _noAnalysis = why,
     );
     if (reading != null) {
       setState(() {
@@ -308,7 +313,9 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
                 final ai = _ai[i];
                 return AreaCallout(
                   text: text,
-                  lang: ai != null ? 'ko' : lang,
+                  // A sign in Latin letters is not handled as Korean.
+                  lang: ai != null ? readingLanguage(ai) : lang,
+                  said: ai == null ? null : readingSaid(ai),
                   target: target,
                   translation: ai?.meaning ?? (lang == 'ko' ? _meaning(text, ui) : null),
                   english: ai?.meaning ?? (lang == 'ko' ? _meaning(text, 'en') : null),
@@ -326,8 +333,10 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
                 final ai = _ai[i];
                 final saved = ref.watch(wordbookProvider.select((l) => l.any((e) => e.id == _wordId(i))));
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (ai != null) ...[AiReadingNote(reading: ai), const SizedBox(height: 10), SignQuiz(reading: ai), const SizedBox(height: 6)],
-                  if (ai != null || _langOf(text) == 'ko') WordBreakdown(text),
+                  if (ai != null) ...[AiReadingNote(reading: ai), const SizedBox(height: 10), SignQuiz(reading: ai), const SizedBox(height: 6)]
+                  // Not Gemini's reading: the browser's own, said as such.
+                  else ...[DeviceOcrNote(why: _noAnalysis), const SizedBox(height: 8)],
+                  if ((ai != null ? readingLanguage(ai) : _langOf(text)) == 'ko') WordBreakdown(text),
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
                     icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, color: const Color(0xFFF5B400)),
