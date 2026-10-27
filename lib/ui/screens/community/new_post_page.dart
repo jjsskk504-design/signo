@@ -42,6 +42,9 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
   bool _uploading = false;
   String? _region;
   bool _locating = false;
+
+  /// The 시·도 and 시·군·구 found at the position, shown under the region.
+  String? _place;
   // A sign read in the camera is shared as information; otherwise a question.
   late PostCategory _category = widget.category ?? ((widget.text ?? '').isNotEmpty ? PostCategory.info : PostCategory.question);
   final _body = TextEditingController();
@@ -107,12 +110,17 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
   }
 
   Future<void> _locate() async {
+    // A server (not the artifact page) can name the district from the
+    // position; then the person is told it goes there.
+    final api = ref.read(communityApiProvider);
+    final server = api != null && api.base.isNotEmpty;
     final agree = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.t('Use your location?')),
-        content: Text(ctx.t(
-            'Your location is used once, on this phone, only to pick your region (such as 서울). Only the region name is posted; your exact position is never saved or sent.')),
+        content: Text(ctx.t(server
+            ? 'Your location is used once, only to pick your region (such as 서울). To name your district, a rough position (about 100 m) is sent once through the app server to Kakao Maps. Only the region name is posted; your position is never saved.'
+            : 'Your location is used once, on this phone, only to pick your region (such as 서울). Only the region name is posted; your exact position is never saved or sent.')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.t('Choose myself'))),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.t('Find my region'))),
@@ -120,17 +128,39 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
       ),
     );
     if (agree != true || !mounted) return;
-    setState(() => _locating = true);
-    final (region, error) = await locateRegion();
+    setState(() {
+      _locating = true;
+      _place = null;
+    });
+    final (found, error) = await locateRegion();
+    var region = found?.region;
+    String? place;
+    // The district, where the server can name it; without it, the region
+    // found on the phone stands.
+    if (found != null && server) {
+      try {
+        final r = await api.regionAt(found.lat, found.lng);
+        if (r.region != null) region = r.region;
+        if (r.sido != null) place = [r.sido, r.district].whereType<String>().join(' ');
+      } on CommunityError catch (e) {
+        debugPrint('No district for the position: ${e.code}');
+      }
+    }
     if (!mounted) return;
     setState(() {
       _locating = false;
       if (region != null) _region = region;
+      _place = place;
     });
     if (error != null) {
       _say(switch (error) {
         LocateError.off => 'Location is turned off. Choose your region from the list.',
         LocateError.denied => 'Location permission was not given. Choose your region from the list.',
+        LocateError.blocked =>
+          "Location can't be used inside the Claude artifact view: it gives the page no location access. Choose your region from the list.",
+        LocateError.unsupported => "This browser can't share your location. Choose your region from the list.",
+        LocateError.insecure => 'Location works only on a secure (https) page. Choose your region from the list.',
+        LocateError.timeout => 'Finding your location took too long. Try again outdoors, or choose your region from the list.',
         LocateError.outside => 'You seem to be outside Korea. Choose a region from the list.',
         LocateError.failed => "Couldn't find your location. Choose your region from the list.",
       });
@@ -318,12 +348,19 @@ class _NewPostPageState extends ConsumerState<NewPostPage> {
                 child: DropdownButtonFormField<String?>(
                   initialValue: _region,
                   key: ValueKey(_region),
-                  decoration: InputDecoration(labelText: context.t('Region (optional)')),
+                  decoration: InputDecoration(
+                    labelText: context.t('Region (optional)'),
+                    // Where the position was found (not posted).
+                    helperText: _place == null ? null : context.t('Your location: {place}', {'place': _place}),
+                  ),
                   items: [
                     DropdownMenuItem(value: null, child: Text(context.t('Not set'))),
                     for (final r in regions) DropdownMenuItem(value: r, child: Text(r)),
                   ],
-                  onChanged: (r) => setState(() => _region = r),
+                  onChanged: (r) => setState(() {
+                    _region = r;
+                    _place = null;
+                  }),
                 ),
               ),
               const SizedBox(width: 8),

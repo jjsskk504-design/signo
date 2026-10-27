@@ -15,6 +15,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
+import { RegionError, createRegionLookup } from './region_lookup.mjs';
 import { AiError, createSignAi } from './sign_ai.mjs';
 
 const project = join(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -158,6 +159,8 @@ export function createApp({
   webRoot = join(project, 'build', 'web'),
   // Gemini sign analysis; off (null) without GEMINI_API_KEY.
   signAi = createSignAi(),
+  // 시·도 and 시·군·구 at a position (Kakao); off (null) without KAKAO_REST_API_KEY.
+  regionLookup = createRegionLookup(),
 } = {}) {
   const db = openStore(dataDir);
   const uploads = join(dataDir, 'uploads');
@@ -302,6 +305,20 @@ export function createApp({
         return [200, await signAi.analyze(bytes.toString('base64'), lang, req.socket.remoteAddress ?? '', explainLang)];
       } catch (e) {
         if (e instanceof AiError) throw new HttpError(e.status, e.code, e.message);
+        throw e;
+      }
+    }],
+    // The region at the learner's position, for a new post. The position is
+    // in the body (not the address, which logs keep) and is never stored.
+    ['POST', /^\/api\/region$/, async (req) => {
+      if (!regionLookup) throw new HttpError(503, 'region_not_configured', 'Region lookup is not set up on this server');
+      const b = await body(req, 1024);
+      const lat = Number(b.lat), lng = Number(b.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) throw bad('position', 'A position is required');
+      try {
+        return [200, await regionLookup.lookup(lat, lng, req.socket.remoteAddress ?? '')];
+      } catch (e) {
+        if (e instanceof RegionError) throw new HttpError(e.status, e.code, e.code);
         throw e;
       }
     }],
