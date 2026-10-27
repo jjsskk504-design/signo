@@ -13,7 +13,8 @@ import 'photo_image.dart';
 /// same photo over the whole frame instead of empty bars (or, for a flat
 /// sign, its own plain colour: [SignPhoto.edge]). With [fill], the photo is
 /// cropped along one side to fill the room as far as it can while keeping
-/// readable areas ([keep]) and at least [minShown] of it in view.
+/// readable areas ([keep]) and at least [minShown] of it in view (inside
+/// the room with [clip]).
 class PhotoFill extends StatelessWidget {
   const PhotoFill({
     super.key,
@@ -23,6 +24,7 @@ class PhotoFill extends StatelessWidget {
     this.fill = false,
     this.minShown = defaultMinShown,
     this.keep,
+    this.clip = false,
   });
 
   final SignPhoto photo;
@@ -39,6 +41,10 @@ class PhotoFill extends StatelessWidget {
   /// the photo is cropped less to keep the last one. Null for one set of
   /// all the photo's areas.
   final List<List<NRect>>? keep;
+
+  /// Keeps the photo inside the room left by [padding] where [fill] crops
+  /// it past the room, off the controls around it.
+  final bool clip;
 
   static const defaultMinShown = .65;
 
@@ -98,6 +104,17 @@ class PhotoFill extends StatelessWidget {
     return LayoutBuilder(builder: (context, box) {
       final rect = place(photo, box.biggest, padding: padding, fill: fill, minShown: minShown, keep: keep);
       final edge = photo.edge;
+      final sharp = Positioned.fromRect(
+        rect: rect,
+        child: DecoratedBox(
+          // A flat sign runs on into its colour, with no edge to show.
+          decoration: BoxDecoration(boxShadow: [if (edge == null) const BoxShadow(color: Color(0x66000000), blurRadius: 18)]),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: PhotoImage(photo, fit: BoxFit.fill, semanticLabel: context.t('Korean sign photo')),
+          ),
+        ),
+      );
       return Stack(fit: StackFit.expand, children: [
         if (edge != null)
           ColoredBox(color: Color(edge))
@@ -110,18 +127,26 @@ class PhotoFill extends StatelessWidget {
           ),
           const ColoredBox(color: Color(0x59000000)),
         ],
-        Positioned.fromRect(
-          rect: rect,
-          child: DecoratedBox(
-            // A flat sign runs on into its colour, with no edge to show.
-            decoration: BoxDecoration(boxShadow: [if (edge == null) const BoxShadow(color: Color(0x66000000), blurRadius: 18)]),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(radius),
-              child: PhotoImage(photo, fit: BoxFit.fill, semanticLabel: context.t('Korean sign photo')),
-            ),
-          ),
-        ),
+        // Cropped to fill a room, the photo stays inside it, off the
+        // controls around it.
+        if (clip && padding != EdgeInsets.zero)
+          Positioned.fill(child: ClipRect(clipper: _RoomClip(padding), child: Stack(children: [sharp])))
+        else
+          sharp,
       ]);
     });
   }
+}
+
+/// The room inside [padding], where a photo cropped to fill it is clipped.
+class _RoomClip extends CustomClipper<Rect> {
+  const _RoomClip(this.padding);
+
+  final EdgeInsets padding;
+
+  @override
+  Rect getClip(Size size) => padding.deflateRect(Offset.zero & size);
+
+  @override
+  bool shouldReclip(_RoomClip old) => old.padding != padding;
 }

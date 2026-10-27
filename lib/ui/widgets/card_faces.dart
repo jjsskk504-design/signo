@@ -37,14 +37,15 @@ class CardFront extends ConsumerWidget {
   static const minShown = .4;
 
   /// Where the photo sits on a study card of [size] with the screen's
-  /// controls taking [insets]: whole, at its own shape, centred in the room
-  /// left between them.
-  static Rect photoRect(SignPhoto photo, Size size, EdgeInsets insets) =>
-      PhotoFill.place(photo, size, padding: photoRoom(insets));
+  /// controls taking [insets]: at its own shape, filling the room left
+  /// between them and cropped past it (clipped there) only as far as its
+  /// sign stays whole in view.
+  static Rect photoRect(SignPhoto photo, SignCard card, Size size, EdgeInsets insets) =>
+      PhotoFill.place(photo, size, padding: photoRoom(insets), fill: true, minShown: 0, keep: signFocus(card, photo));
 
-  /// The room the photo has: inside the top bar and above the photo
-  /// analysis button over the bottom controls, a little in from the edges.
-  static EdgeInsets photoRoom(EdgeInsets insets) => EdgeInsets.fromLTRB(8, insets.top + 8, 8, insets.bottom + footer + 8);
+  /// The room the photo has: edge to edge, from under the top bar to above
+  /// the photo analysis button over the bottom controls.
+  static EdgeInsets photoRoom(EdgeInsets insets) => EdgeInsets.only(top: insets.top, bottom: insets.bottom + footer + 8);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,7 +60,7 @@ class CardFront extends ConsumerWidget {
         // Two fingers zoom the photo on the study card (the deck's CardZoom).
         CardZoomed(
           child: photo != null
-              ? PhotoFill(photo: photo, padding: photoRoom(insets))
+              ? PhotoFill(photo: photo, padding: photoRoom(insets), fill: true, minShown: 0, keep: signFocus(card, photo), clip: true)
               : Padding(
                   padding: photoArea + const EdgeInsets.symmetric(horizontal: 16),
                   child: Center(child: AspectRatio(aspectRatio: 4 / 3, child: Signboard(card: card))),
