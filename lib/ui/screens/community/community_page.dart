@@ -9,6 +9,7 @@ import '../../../l10n/strings.dart';
 import '../../theme.dart';
 import '../../widgets/section_tabs.dart';
 import 'community_widgets.dart';
+import 'delete_account_page.dart';
 import 'login_page.dart';
 import 'new_post_page.dart';
 import 'post_page.dart';
@@ -692,6 +693,21 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 child: Text(context.t('Sign out')),
               ),
             ]),
+            // Last, apart and in the warning colour: leaving the community.
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey('filter-delete-account'),
+                style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+                icon: const Icon(Icons.person_remove_outlined, size: 18),
+                label: Text(context.t('Delete account')),
+                onPressed: () async {
+                  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DeleteAccountPage()));
+                  widget.onAccountChanged();
+                },
+              ),
+            ),
           ],
         ]),
       ),
@@ -861,7 +877,7 @@ class PostCard extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Flexible(
-                        child: Text(post.author,
+                        child: Text(isGoneAuthor(post.author) ? context.t('Deleted account') : post.author,
                             maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                       ),
                       Container(width: 1, height: 12, margin: const EdgeInsets.symmetric(horizontal: 8), color: scheme.onSurface.withValues(alpha: .2)),

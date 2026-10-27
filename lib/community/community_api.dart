@@ -128,6 +128,12 @@ class Comment {
 
 enum PostSort { latest, popular }
 
+/// The author the server shows on posts kept after their author left.
+const goneAuthor = 'deleted account';
+
+/// Whether [author] is that left author (shown as "Deleted account").
+bool isGoneAuthor(String author) => author == goneAuthor;
+
 /// What went wrong talking to the server, as an l10n key.
 class CommunityError implements Exception {
   const CommunityError(this.code, [this.status = 0, this.name]);
@@ -166,6 +172,8 @@ class CommunityError implements Exception {
         'bad_code' => 'The code is wrong or has expired. Check it, or ask for a new code.',
         'too_many_requests' => 'Too many requests. Wait a minute and try again.',
         'reset_expired' => 'This reset has expired. Ask for a new code.',
+        'delete_failed' => "Your account couldn't be deleted. Nothing was changed. Try again.",
+        'delete_incomplete' => 'Leaving stopped part-way. Some of your data may already be deleted, and your account is still here. Try again to finish.',
         'email_not_configured' => "Password reset by email isn't set up on this server yet. Use your recovery code instead.",
         _ => 'Something went wrong. Try again.',
       };
@@ -269,6 +277,15 @@ class CommunityApi {
   /// member signs in again.
   Future<void> setPasswordWith(String resetToken, String password) =>
       _send('POST', '/api/auth/forgot/reset', {'resetToken': resetToken, 'password': password});
+
+  /// Leaves the community: deletes the signed-in account (with the
+  /// password) and what is tied to it. How many posts were deleted, how many
+  /// were kept under the left author (others had reacted to them), and how
+  /// many photos could not be removed (a copy of the app that may not).
+  Future<({int deleted, int kept, int photosLeft})> deleteAccount(String password) async {
+    final j = await _send('POST', '/api/account/delete', {'password': password});
+    return (deleted: j['postsDeleted'] as int? ?? 0, kept: j['postsKept'] as int? ?? 0, photosLeft: j['photosLeft'] as int? ?? 0);
+  }
 
   Future<Member> logIn(String name, String password) async =>
       _member(await _send('POST', '/api/auth/login', {'name': name, 'password': password}));

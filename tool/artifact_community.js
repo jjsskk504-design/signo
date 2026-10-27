@@ -17,6 +17,8 @@
 (() => {
   const REGIONS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
   const CATEGORIES = ['question', 'help', 'info', 'free'];
+  // The author shown on posts kept after their author left, as on the server.
+  const GONE_AUTHOR = 'deleted account';
   // A post's sign text and its own words are each optional, but not both.
   const LIMITS = { name: [2, 20], password: [6, 72], text: [0, 60], body: [0, 500], meaning: [0, 200], comment: [1, 500], imageBytes: 6 * 1024 * 1024 };
   const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -138,6 +140,16 @@
     resetFailures.push(...recent);
     if (recent.length >= 5) throw new HttpError(429, 'too_many_tries');
     return () => resetFailures.push(Date.now());
+  }
+
+  // Wrong passwords when leaving: the same limit.
+  const leaveFailures = [];
+  function checkLeaveAllowed() {
+    const recent = leaveFailures.filter((t) => Date.now() - t < 15 * 60 * 1000);
+    leaveFailures.length = 0;
+    leaveFailures.push(...recent);
+    if (recent.length >= 5) throw new HttpError(429, 'too_many_tries');
+    return () => leaveFailures.push(Date.now());
   }
 
   // ---------------------------------------------------------------------
@@ -288,6 +300,53 @@
     }],
     ['POST', /^\/api\/auth\/(email|email\/verify|forgot|forgot\/verify|forgot\/reset)$/, async () => {
       throw new HttpError(503, 'email_not_configured');
+    }],
+    // Leaving, as on the server: with the password; this member's comments,
+    // likes, saves and untouched posts go, posts others reacted to stay under
+    // the gone author, then the member and its secret (password, recovery
+    // code, sign-ins). The store has no transactions: the account goes last,
+    // so a failure part-way leaves it signed in to try again, and says some
+    // things may already be gone. A photo the page may not delete (only the
+    // artifact's owner can) is counted, never said to be gone.
+    ['POST', /^\/api\/account\/delete$/, async (b, auth) => {
+      const u = await requireUser(auth);
+      const { db, assets, viewer } = await need();
+      const failed = checkLeaveAllowed();
+      const s = (await db.doc(secretPath(viewer)).get()).data();
+      if (!(await checkPassword(String(b.password ?? ''), s.salt, s.hash))) {
+        failed();
+        throw new HttpError(401, 'bad_password');
+      }
+      let postsDeleted = 0, postsKept = 0, photosLeft = 0;
+      try {
+        const mine = (await db.collection('posts').where('authorNum', '==', u.num).limit(1000).get()).docs.map((d) => d.data());
+        for (const p of mine) {
+          const [c, l, sv] = await Promise.all(['comments', 'likes', 'saves'].map((n) => db.collection(n).where('post', '==', p.id).limit(1000).get()));
+          const others = [...c.docs.map((d) => d.data().authorNum), ...[...l.docs, ...sv.docs].map((d) => d.data().member)].some((who) => who !== u.num);
+          if (others) {
+            await db.doc(`posts/${p.id}`).update({ author: GONE_AUTHOR, authorNum: 0 });
+            postsKept++;
+          } else {
+            await db.doc(`posts/${p.id}`).delete();
+            for (const n of ['likes', 'saves', 'comments', 'views']) await removeAll(db, n, 'post', p.id);
+            try {
+              if (!assets) throw new Error('no assets');
+              await assets.delete(p.image);
+            } catch {
+              photosLeft++;
+            }
+            postsDeleted++;
+          }
+        }
+        await removeAll(db, 'comments', 'authorNum', u.num);
+        await removeAll(db, 'likes', 'member', u.num);
+        await removeAll(db, 'saves', 'member', u.num);
+        await db.doc(secretPath(viewer)).delete();
+        await db.doc(`members/${viewer}`).delete();
+      } catch {
+        throw new HttpError(500, 'delete_incomplete');
+      }
+      return [200, { ok: true, postsDeleted, postsKept, photosLeft }];
     }],
     ['GET', /^\/api\/regions$/, async () => [200, { regions: REGIONS }]],
     ['GET', /^\/api\/posts$/, async (_b, auth, _m, url) => {

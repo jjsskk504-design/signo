@@ -29,6 +29,13 @@ export const REGIONS = ['서울', '부산', '대구', '인천', '광주', '대�
 /** What a post is: a question, a call for help, information, or anything. */
 export const CATEGORIES = ['question', 'help', 'info', 'free'];
 
+/**
+ * The author shown on posts kept after their author left (others had
+ * commented on, liked or saved them). A name no one can take (it has a
+ * space) or sign in as (no password matches).
+ */
+export const GONE_AUTHOR = 'deleted account';
+
 // A post's sign text and its own words are each optional, but not both.
 const LIMITS = { name: [2, 20], password: [6, 72], text: [0, 60], body: [0, 500], meaning: [0, 200], comment: [1, 500], imageBytes: 6 * 1024 * 1024 };
 
@@ -512,6 +519,52 @@ export function createApp({
     ['GET', /^\/api\/me$/, async (req) => {
       const u = requireUser(req);
       return [200, { user: { id: u.id, name: u.name } }];
+    }],
+    // Leaving: with the password. The account and everything tied to it go
+    // (password and recovery hashes, email, codes, every sign-in); so do the
+    // member's comments, likes and saves, and posts no one else touched
+    // (their photos too). Posts others commented on, liked or saved stay,
+    // their author shown as gone, so no one else's data is lost. All of it
+    // in one transaction: on any failure nothing changes.
+    ['POST', /^\/api\/account\/delete$/, async (req) => {
+      const me = requireUser(req);
+      const b = await body(req, 16 * 1024);
+      if (!allowed(`delete-try:${me.id}`, 15 * 60 * 1000, 5)) throw new HttpError(429, 'too_many_tries', 'Too many tries; wait 15 minutes');
+      const u = q.userById.get(me.id);
+      if (!checkPassword(String(b.password ?? ''), u.salt, u.hash)) throw new HttpError(401, 'bad_password', 'Wrong password');
+      const others = db.prepare(`SELECT id, image FROM posts p WHERE p.user_id = ? AND (
+          EXISTS(SELECT 1 FROM comments c WHERE c.post_id = p.id AND c.user_id <> p.user_id)
+          OR EXISTS(SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.user_id <> p.user_id)
+          OR EXISTS(SELECT 1 FROM saves s WHERE s.post_id = p.id AND s.user_id <> p.user_id))`).all(me.id);
+      const kept = new Set(others.map(p => Number(p.id)));
+      const own = db.prepare('SELECT id, image FROM posts WHERE user_id = ?').all(me.id).filter(p => !kept.has(Number(p.id)));
+      try {
+        db.exec('BEGIN IMMEDIATE');
+        let gone = q.userByName.get(GONE_AUTHOR);
+        if (kept.size && !gone) {
+          const { salt, hash } = hashPassword(randomBytes(32).toString('hex'));
+          q.insertUser.run(GONE_AUTHOR, salt, hash, now());
+          gone = q.userByName.get(GONE_AUTHOR);
+        }
+        for (const id of kept) db.prepare('UPDATE posts SET user_id = ? WHERE id = ?').run(gone.id, id);
+        for (const p of own) q.deletePost.run(p.id);
+        for (const t of ['comments', 'likes', 'saves']) db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).run(me.id);
+        // Sessions, email codes and reset permissions go with the row.
+        db.prepare('DELETE FROM users WHERE id = ?').run(me.id);
+        db.exec('COMMIT');
+      } catch (e) {
+        try {
+          db.exec('ROLLBACK');
+        } catch {}
+        log(`[account] delete failed: ${e.message}`);
+        throw new HttpError(500, 'delete_failed', 'The account could not be deleted; nothing was changed');
+      }
+      // Photos of the deleted posts, after the rows are gone.
+      let left = 0;
+      for (const p of own) await unlink(join(uploads, p.image)).catch(() => { left++; });
+      if (left) log(`[account] ${left} photo file(s) of a deleted account could not be removed`);
+      log('[account] deleted');
+      return [200, { ok: true, postsDeleted: own.length, postsKept: kept.size }];
     }],
     // The signed-in member's verified email for password resets (their own,
     // so shown in full), and whether this server can send email at all.
