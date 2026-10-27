@@ -188,8 +188,11 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
           text: text,
           lang: area.lang,
           target: target,
-          translation: prepared ?? _translated[i],
+          // Only a translation into the app language counts as one; English
+          // stands in labelled as English.
+          translation: area.translations[target] ?? _translated[i],
           english: area.translations['en'],
+          englishFallback: area.translations['en'],
           // My Signs photos are translated on the device, in the panel below.
           pending: context.t('See the translation below.'),
           note: area.note?[target] ?? area.note?['en'] ?? AreaCallout.tipFor(text, ref.watch(allCardsProvider), target),

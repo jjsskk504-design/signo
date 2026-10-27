@@ -18,6 +18,7 @@ class AreaCallout extends ConsumerWidget {
     required this.target,
     this.translation,
     this.english,
+    this.englishFallback,
     this.note,
     this.pending,
     this.unknown,
@@ -37,6 +38,10 @@ class AreaCallout extends ConsumerWidget {
   /// [text] in English, shown when the text is already in the app language
   /// (a Korean-language app reading a Korean sign still shows the English).
   final String? english;
+
+  /// [text] in English, shown (labelled English) when there is no
+  /// [translation] into the app language.
+  final String? englishFallback;
 
   /// What the text is for, in [target].
   final String? note;
@@ -63,8 +68,15 @@ class AreaCallout extends ConsumerWidget {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final korean = lang == 'ko';
-    final inEnglish = lang != null && lang == target && lang != 'en' ? english : null;
-    final meaning = lang != null && lang != target ? translation : inEnglish;
+    // English, labelled as such: for text already in the app language, and
+    // for text with no translation into it ([englishFallback], never passed
+    // off as a translation).
+    final inEnglish = lang != null && lang == target && lang != 'en'
+        ? english
+        : lang != null && lang != target && translation == null && target != 'en'
+            ? englishFallback
+            : null;
+    final meaning = lang != null && lang != target ? translation ?? inEnglish : inEnglish;
     final status = lang == null
         ? context.t('Numbers only, nothing to translate')
         : meaning != null
