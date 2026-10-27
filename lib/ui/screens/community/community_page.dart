@@ -676,6 +676,11 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton(onPressed: () => makeNewRecoveryCode(context, ref), child: Text(context.t('New recovery code'))),
+              OutlinedButton(
+                key: const ValueKey('reset-email'),
+                onPressed: () => manageResetEmail(context, ref),
+                child: Text(context.t('Email for password reset')),
+              ),
               if (!kIsWeb && ref.watch(serverSetupAllowedProvider))
                 OutlinedButton(onPressed: () => _askServer(context, ref), child: Text(context.t('Server address'))),
               OutlinedButton(

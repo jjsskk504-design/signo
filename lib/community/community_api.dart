@@ -162,6 +162,11 @@ class CommunityError implements Exception {
         'read_only' => 'You can read posts here, but you need Contributor access to post, like or comment.',
         'one_account' => 'This Claude account already has a community name. Sign in with it.',
         'quota' => 'The community storage is full.',
+        'email' => 'Enter a valid email address.',
+        'bad_code' => 'The code is wrong or has expired. Check it, or ask for a new code.',
+        'too_many_requests' => 'Too many requests. Wait a minute and try again.',
+        'reset_expired' => 'This reset has expired. Ask for a new code.',
+        'email_not_configured' => "Password reset by email isn't set up on this server yet. Use your recovery code instead.",
         _ => 'Something went wrong. Try again.',
       };
 
@@ -235,6 +240,35 @@ class CommunityApi {
   /// working); needs the current password.
   Future<String> newRecoveryCode(String password) async =>
       (await _send('POST', '/api/auth/recovery-code', {'password': password}))['recoveryCode'] as String;
+
+  /// The signed-in member's verified email for password resets (null when
+  /// none), and whether this server can send email at all.
+  Future<({String? email, bool available})> resetEmail() async {
+    final j = await _send('GET', '/api/auth/email');
+    return (email: j['email'] as String?, available: j['emailAvailable'] == true);
+  }
+
+  /// Sends a code to [email] to make it the signed-in member's reset email;
+  /// needs the password. Minutes the code lasts.
+  Future<int> addResetEmail(String email, String password) async =>
+      (await _send('POST', '/api/auth/email', {'email': email, 'password': password}))['minutes'] as int? ?? 15;
+
+  /// Confirms that email with the code sent to it; the email now kept.
+  Future<String> verifyResetEmail(String code) async => (await _send('POST', '/api/auth/email/verify', {'code': code}))['email'] as String;
+
+  /// Forgotten password: asks for a code at [email]. The same answer whether
+  /// or not an account has it. Minutes the code lasts.
+  Future<int> forgotPassword(String email) async =>
+      (await _send('POST', '/api/auth/forgot', {'email': email}))['minutes'] as int? ?? 15;
+
+  /// The code from that email: a short, one-time permission to set a new password.
+  Future<String> checkResetCode(String email, String code) async =>
+      (await _send('POST', '/api/auth/forgot/verify', {'email': email, 'code': code}))['resetToken'] as String;
+
+  /// Sets the new password with that permission. Every sign-in ends; the
+  /// member signs in again.
+  Future<void> setPasswordWith(String resetToken, String password) =>
+      _send('POST', '/api/auth/forgot/reset', {'resetToken': resetToken, 'password': password});
 
   Future<Member> logIn(String name, String password) async =>
       _member(await _send('POST', '/api/auth/login', {'name': name, 'password': password}));

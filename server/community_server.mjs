@@ -17,6 +17,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
+import { MailError, createMailer } from './mailer.mjs';
 import { RegionError, createRegionLookup } from './region_lookup.mjs';
 import { AiError, createSignAi } from './sign_ai.mjs';
 
@@ -96,6 +97,20 @@ export function openStore(dataDir) {
   const columns = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
   if (!columns.includes('recovery_salt')) db.exec('ALTER TABLE users ADD COLUMN recovery_salt TEXT');
   if (!columns.includes('recovery_hash')) db.exec('ALTER TABLE users ADD COLUMN recovery_hash TEXT');
+  // A verified email for resetting a forgotten password came later still.
+  // Codes sent by email and the short-lived permission they give to set a
+  // new password are kept hashed, with their expiry and use.
+  if (!columns.includes('email')) db.exec('ALTER TABLE users ADD COLUMN email TEXT');
+  db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email) WHERE email IS NOT NULL;
+    CREATE TABLE IF NOT EXISTS email_codes (
+      id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      purpose TEXT NOT NULL, email TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL,
+      expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS reset_grants (
+      token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0);
+  `);
   // Categories, the post's own words and view counts came later too; older
   // posts become "free" posts with only their sign text.
   const postColumns = db.prepare('PRAGMA table_info(posts)').all().map(c => c.name);
@@ -137,6 +152,33 @@ export function newRecoveryCode() {
 /** "k7qf 2m9x-hr4d8wpa" → "K7QF2M9XHR4D8WPA", so typing style doesn't matter. */
 const normalizeCode = c => String(c ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
+/**
+ * A one-time code sent by email, like "K7QF-2M9X": 8 random characters
+ * (about 40 bits); only its hash is kept, and it is good for a few tries
+ * within minutes.
+ */
+export function newEmailCode() {
+  const bytes = randomBytes(8);
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    if (i === 4) code += '-';
+    code += CODE_ALPHABET[bytes[i] % CODE_ALPHABET.length];
+  }
+  return code;
+}
+
+/** An email address as kept: trimmed and lower case; '' when it isn't one. */
+export function normalizeEmail(value) {
+  const e = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : '';
+}
+
+/** How long a code sent by email, and the permission it gives, last. */
+export const EMAIL_CODE_MINUTES = 15;
+const GRANT_MINUTES = 10;
+/** Wrong tries a code allows before it stops working. */
+const CODE_TRIES = 5;
+
 class HttpError extends Error {
   constructor(status, code, message) {
     super(message);
@@ -163,9 +205,13 @@ export function createApp({
   signAi = createSignAi(),
   // 시·도 and 시·군·구 at a position (Kakao); off (null) without KAKAO_REST_API_KEY.
   regionLookup = createRegionLookup(),
+  // Email for resetting a forgotten password; off (null) without RESEND_API_KEY and MAIL_FROM.
+  mailer = createMailer(),
   // One line per sign analysis: its outcome and time, never the image, the
   // key or who asked.
   log = console.log,
+  // The clock, in milliseconds (tests move it on).
+  clock = Date.now,
 } = {}) {
   const db = openStore(dataDir);
   const uploads = join(dataDir, 'uploads');
@@ -175,6 +221,17 @@ export function createApp({
     userById: db.prepare('SELECT * FROM users WHERE id = ?'),
     setPassword: db.prepare('UPDATE users SET salt = ?, hash = ? WHERE id = ?'),
     setRecovery: db.prepare('UPDATE users SET recovery_salt = ?, recovery_hash = ? WHERE id = ?'),
+    userByEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
+    setEmail: db.prepare('UPDATE users SET email = ? WHERE id = ?'),
+    retireCodes: db.prepare('UPDATE email_codes SET used = 1 WHERE user_id = ? AND purpose = ? AND used = 0'),
+    insertCode: db.prepare('INSERT INTO email_codes (user_id, purpose, email, salt, hash, expires, created) VALUES (?, ?, ?, ?, ?, ?, ?)'),
+    liveCode: db.prepare('SELECT * FROM email_codes WHERE user_id = ? AND purpose = ? AND used = 0 AND expires > ? ORDER BY id DESC LIMIT 1'),
+    triedCode: db.prepare('UPDATE email_codes SET attempts = attempts + 1, used = CASE WHEN attempts + 1 >= ? THEN 1 ELSE used END WHERE id = ?'),
+    useCode: db.prepare('UPDATE email_codes SET used = 1 WHERE id = ?'),
+    insertGrant: db.prepare('INSERT INTO reset_grants (token_hash, user_id, expires) VALUES (?, ?, ?)'),
+    grant: db.prepare('SELECT * FROM reset_grants WHERE token_hash = ?'),
+    useGrant: db.prepare('UPDATE reset_grants SET used = 1 WHERE token_hash = ?'),
+    retireGrants: db.prepare('UPDATE reset_grants SET used = 1 WHERE user_id = ?'),
     deleteSessionsOf: db.prepare('DELETE FROM sessions WHERE user_id = ?'),
     insertUser: db.prepare('INSERT INTO users (name, salt, hash, created) VALUES (?, ?, ?, ?)'),
     insertSession: db.prepare('INSERT INTO sessions (token_hash, user_id, created) VALUES (?, ?, ?)'),
@@ -258,6 +315,69 @@ export function createApp({
     const p = typeof password === 'string' ? password : '';
     if (p.length < LIMITS.password[0] || p.length > LIMITS.password[1]) throw bad('password', 'password: 6–72 characters');
     return p;
+  }
+
+  // Codes by email: who may ask how often. Counted by what was typed (the
+  // address, the asker's network address), never by whether an account
+  // exists, so the answers give nothing away.
+  const asked = new Map();
+  /** True when [key] may go once more: at most [max] in [windowMs], and [gapMs] apart. */
+  function allowed(key, windowMs, max, gapMs = 0) {
+    const t = clock();
+    const recent = (asked.get(key) ?? []).filter(s => t - s < windowMs);
+    if (recent.length >= max || (gapMs && recent.length && t - recent[recent.length - 1] < gapMs)) {
+      asked.set(key, recent);
+      return false;
+    }
+    recent.push(t);
+    asked.set(key, recent);
+    return true;
+  }
+  const tooMany = () => new HttpError(429, 'too_many_requests', 'Too many requests; wait a little and try again');
+
+  function requireMailer() {
+    if (!mailer) throw new HttpError(503, 'email_not_configured', 'Email is not set up on this server');
+  }
+
+  /** A new code for [userId] and [purpose] (older ones stop working), mailed to [email]. */
+  async function mailCode(userId, purpose, email) {
+    q.retireCodes.run(userId, purpose);
+    const code = newEmailCode();
+    const { salt, hash } = hashPassword(normalizeCode(code));
+    q.insertCode.run(userId, purpose, email, salt, hash, clock() + EMAIL_CODE_MINUTES * 60 * 1000, now());
+    const reset = purpose === 'reset';
+    const subject = reset ? '[Signo] 비밀번호 재설정 코드 / Password reset code' : '[Signo] 이메일 인증 코드 / Email verification code';
+    const what = reset ? ['비밀번호 재설정', "앱의 '비밀번호 찾기' 화면", 'password reset'] : ['이메일 인증', '앱의 이메일 인증 화면', 'email verification'];
+    const lines = [
+      `Signo ${what[0]} 코드: ${code}`,
+      '',
+      `${what[1]}에 입력해 주세요. 이 코드는 ${EMAIL_CODE_MINUTES}분 동안 한 번만 쓸 수 있어요.`,
+      `요청하지 않았다면 이 메일은 무시해 주세요.${reset ? ' 비밀번호는 바뀌지 않아요.' : ''}`,
+      '',
+      `Your Signo ${what[2]} code: ${code}`,
+      `It works once, for ${EMAIL_CODE_MINUTES} minutes. If you didn't ask for it, ignore this email.`,
+    ];
+    try {
+      await mailer.send(email, subject, lines.join('\n'));
+      log(`[mail] ${purpose} code sent`);
+      return true;
+    } catch (e) {
+      q.retireCodes.run(userId, purpose);
+      log(`[mail] ${purpose} code not sent: ${e instanceof MailError ? e.message : 'error'}`);
+      return false;
+    }
+  }
+
+  /** Whether [code] is [userId]'s live code for [purpose]; a wrong one uses up a try. */
+  function checkCode(userId, purpose, code) {
+    const row = q.liveCode.get(userId, purpose, clock());
+    if (!row) return null;
+    if (!checkPassword(normalizeCode(code), row.salt, row.hash)) {
+      q.triedCode.run(CODE_TRIES, row.id);
+      return null;
+    }
+    q.useCode.run(row.id);
+    return row;
   }
 
   function issueToken(userId) {
@@ -392,6 +512,83 @@ export function createApp({
     ['GET', /^\/api\/me$/, async (req) => {
       const u = requireUser(req);
       return [200, { user: { id: u.id, name: u.name } }];
+    }],
+    // The signed-in member's verified email for password resets (their own,
+    // so shown in full), and whether this server can send email at all.
+    ['GET', /^\/api\/auth\/email$/, async (req) => {
+      const me = requireUser(req);
+      return [200, { email: q.userById.get(me.id).email ?? null, emailAvailable: !!mailer }];
+    }],
+    // Add or change that email: the password, then a code sent to the new
+    // address. Until it is confirmed the old one (if any) stays. The same
+    // answer whether or not another account has the address.
+    ['POST', /^\/api\/auth\/email$/, async (req) => {
+      const me = requireUser(req);
+      requireMailer();
+      const b = await body(req, 16 * 1024);
+      const u = q.userById.get(me.id);
+      if (!checkPassword(String(b.password ?? ''), u.salt, u.hash)) throw new HttpError(401, 'bad_password', 'Wrong password');
+      const email = normalizeEmail(b.email);
+      if (!email) throw bad('email', 'An email address is required');
+      if (!allowed(`verify:${me.id}`, 15 * 60 * 1000, 3, 60 * 1000)) throw tooMany();
+      const owner = q.userByEmail.get(email);
+      if (!owner || Number(owner.id) === me.id) await mailCode(me.id, 'verify', email);
+      return [200, { sent: true, minutes: EMAIL_CODE_MINUTES }];
+    }],
+    ['POST', /^\/api\/auth\/email\/verify$/, async (req) => {
+      const me = requireUser(req);
+      const b = await body(req, 16 * 1024);
+      if (!allowed(`verify-try:${me.id}`, 15 * 60 * 1000, 10)) throw tooMany();
+      const row = checkCode(me.id, 'verify', b.code);
+      if (!row) throw new HttpError(400, 'bad_code', 'Wrong or expired code');
+      const owner = q.userByEmail.get(row.email);
+      if (owner && Number(owner.id) !== me.id) throw new HttpError(400, 'bad_code', 'Wrong or expired code');
+      q.setEmail.run(row.email, me.id);
+      return [200, { email: row.email }];
+    }],
+    // Forgot the password: a code to the account's verified email. The same
+    // answer whether or not the address belongs to an account.
+    ['POST', /^\/api\/auth\/forgot$/, async (req) => {
+      requireMailer();
+      const b = await body(req, 16 * 1024);
+      const email = normalizeEmail(b.email);
+      if (!email) throw bad('email', 'An email address is required');
+      if (!allowed(`forgot-ip:${req.socket.remoteAddress ?? ''}`, 60 * 60 * 1000, 10)) throw tooMany();
+      if (!allowed(`forgot:${email}`, 15 * 60 * 1000, 3, 60 * 1000)) throw tooMany();
+      const u = q.userByEmail.get(email);
+      if (u) await mailCode(Number(u.id), 'reset', email);
+      return [200, { sent: true, minutes: EMAIL_CODE_MINUTES }];
+    }],
+    // The code from that email: a one-time permission, for a few minutes, to
+    // set a new password. Wrong, used up, expired or no such account all
+    // answer the same.
+    ['POST', /^\/api\/auth\/forgot\/verify$/, async (req) => {
+      const b = await body(req, 16 * 1024);
+      const email = normalizeEmail(b.email);
+      if (!allowed(`forgot-try:${email}`, 15 * 60 * 1000, 10)) throw tooMany();
+      const u = email ? q.userByEmail.get(email) : null;
+      const row = u ? checkCode(Number(u.id), 'reset', b.code) : null;
+      if (!row) throw new HttpError(400, 'bad_code', 'Wrong or expired code');
+      const token = randomBytes(32).toString('hex');
+      q.insertGrant.run(sha256(token), Number(u.id), clock() + GRANT_MINUTES * 60 * 1000);
+      return [200, { resetToken: token, minutes: GRANT_MINUTES }];
+    }],
+    // The new password, with that permission: used once; every sign-in ends
+    // (this device's too) and the member signs in again with it.
+    ['POST', /^\/api\/auth\/forgot\/reset$/, async (req) => {
+      const b = await body(req, 16 * 1024);
+      const token = typeof b.resetToken === 'string' && /^[0-9a-f]{64}$/.test(b.resetToken) ? b.resetToken : '';
+      const g = token ? q.grant.get(sha256(token)) : null;
+      if (!g || g.used || g.expires <= clock()) throw new HttpError(400, 'reset_expired', 'This reset has expired; ask for a new code');
+      const password = checkNewPassword(b.password);
+      const id = Number(g.user_id);
+      const { salt, hash } = hashPassword(password);
+      q.setPassword.run(salt, hash, id);
+      q.useGrant.run(sha256(token));
+      q.retireGrants.run(id);
+      q.retireCodes.run(id, 'reset');
+      q.deleteSessionsOf.run(id);
+      return [200, { ok: true }];
     }],
     ['GET', /^\/api\/regions$/, async () => [200, { regions: REGIONS }]],
     ['GET', /^\/api\/posts$/, async (req, _m, url) => {
@@ -567,5 +764,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === normalize(process.argv
   createServer(handler).listen(port, () => {
     console.log(`SignSwipe (app + community) at http://localhost:${port}`);
     console.log(signAi ? `Sign analysis: on, Gemini model ${signAi.model}, thinking ${signAi.thinkingLevel}` : 'Sign analysis: off (GEMINI_API_KEY is not set)');
+    console.log(process.env.RESEND_API_KEY && process.env.MAIL_FROM ? 'Password reset email: on (Resend)' : 'Password reset email: off (RESEND_API_KEY and MAIL_FROM are not set)');
   });
 }

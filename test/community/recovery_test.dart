@@ -83,9 +83,12 @@ void main() {
     expect(c.read(accountProvider)?.name, 'mina');
   });
 
-  testWidgets('forgot password: a wrong code is refused, the right one signs in with a new code', (tester) async {
+  testWidgets('forgot password by recovery code: a wrong code is refused, the right one signs in with a new code', (tester) async {
     final c = await pump(tester, server());
     await tester.tap(find.byKey(const ValueKey('forgot-password')));
+    await tester.pumpAndSettle();
+    // The email way first; the recovery code is one tap away.
+    await tester.tap(find.byKey(const ValueKey('forgot-recovery')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('reset-name')), 'mina');
     await tester.enterText(find.byKey(const ValueKey('reset-code')), 'WRONG-CODE');
