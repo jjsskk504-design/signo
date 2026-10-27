@@ -278,6 +278,12 @@ const strings = <String, List<String>>{
   'Reset': ['リセット', '重置', 'Đặt lại', '초기화'],
   'Real sign photos from Wikimedia Commons, used under the licences below. Photos are always shown whole.': ['Wikimedia Commons の実際の看板写真を、以下のライセンスで使用しています。写真は常に全体を表示します。', '真实招牌照片来自 Wikimedia Commons，按以下许可使用。照片始终完整显示。', 'Ảnh biển hiệu thật từ Wikimedia Commons, dùng theo các giấy phép dưới đây. Ảnh luôn hiển thị đầy đủ.', '실제 간판 사진은 Wikimedia Commons에서 아래 라이선스로 가져왔어요. 사진은 항상 전체를 보여줘요.'],
   // photo analysis
+  'Drag over the text you want to analyze.': ['分析したい文字の範囲をドラッグして選んでください。', '拖动选择要分析的文字区域。', 'Kéo để chọn vùng chữ muốn phân tích.', '분석할 글씨 영역을 드래그해서 선택하세요.'],
+  'Drag over other text to read it.': ['ほかの文字はドラッグして選ぶと読めます。', '拖动选择其他文字即可阅读。', 'Kéo qua chữ khác để đọc.', '다른 글씨도 드래그해서 선택하면 읽을 수 있어요.'],
+  'Reading the selected area…': ['選んだ範囲を読んでいます…', '正在读取所选区域…', 'Đang đọc vùng đã chọn…', '선택한 영역을 읽는 중이에요…'],
+  'That area is too small. Drag over the text again.': ['範囲が小さすぎます。文字の上をもう一度ドラッグしてください。', '区域太小。请重新拖动选择文字。', 'Vùng quá nhỏ. Hãy kéo chọn chữ lại.', '영역이 너무 작아요. 글씨 위를 다시 드래그해 주세요.'],
+  'No text found in that area. Drag over the text again.': ['その範囲に文字が見つかりません。文字の上をもう一度ドラッグしてください。', '该区域没有找到文字。请重新拖动选择文字。', 'Không thấy chữ trong vùng đó. Hãy kéo chọn chữ lại.', '그 영역에서 글씨를 찾지 못했어요. 글씨 위를 다시 드래그해 주세요.'],
+  "Couldn't read that area. Try again.": ['その範囲を読めませんでした。もう一度お試しください。', '无法读取该区域，请重试。', 'Không đọc được vùng đó. Hãy thử lại.', '그 영역을 읽지 못했어요. 다시 시도해 주세요.'],
   'Photo analysis': ['写真分析', '照片分析', 'Phân tích ảnh', '사진 분석'],
   'Tap any text in the photo to see what it says.': ['写真の文字をタップすると意味が表示されます。', '点按照片中的文字即可查看意思。', 'Chạm vào chữ trong ảnh để xem nghĩa.', '사진에서 궁금한 글자를 눌러 보세요.'],
   'No text was recognized there. Tap right on the letters, or zoom in for small text.': ['そこでは文字が認識されませんでした。文字の真上をタップするか、小さい文字は拡大してください。', '那里没有识别到文字。请直接点按文字，小字可以先放大。', 'Chỗ đó không nhận ra chữ nào. Hãy chạm ngay vào chữ, hoặc phóng to nếu chữ nhỏ.', '그곳에서는 글자를 찾지 못했어요. 글자 위를 정확히 누르거나, 작은 글씨는 확대해 보세요.'],

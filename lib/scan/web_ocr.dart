@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:typed_data';
-import 'dart:ui' show Size;
+import 'dart:ui' show Rect, Size;
 
 import 'package:web/web.dart' as web;
 
 import 'ocr_words.dart';
 import 'quality/frame_analyzer.dart' show NRect;
+import 'region.dart';
 
 /// Text found in a photo by [WebOcr].
 class WebOcrLine {
@@ -79,17 +80,34 @@ class WebOcr {
   /// then reads the text in it.
   Future<WebOcrResult> read(Uint8List photo) async {
     final prepared = await _prepare(photo);
+    return WebOcrResult(prepared.bytes, prepared.size, await _readPasses(prepared.colour, prepared.grey, prepared.size));
+  }
+
+  /// Turns [photo] upright and to [side] for analysis, without reading it:
+  /// the learner chooses the area to read ([readRegion]).
+  Future<WebOcrResult> prepare(Uint8List photo) async {
+    final prepared = await _prepare(photo);
+    return WebOcrResult(prepared.bytes, prepared.size, const []);
+  }
+
+  /// Reads only [box] (0–1 of [photo], a photo from [prepare]): that part is
+  /// cut out and enlarged (small text reads better large), and the lines
+  /// found are given in the whole photo's terms. Text outside the box is
+  /// never read.
+  Future<List<WebOcrLine>> readRegion(Uint8List photo, NRect box) async {
+    final prepared = await _prepare(photo, crop: box, maxUp: 4);
+    final lines = await _readPasses(prepared.colour, prepared.grey, prepared.size);
+    return [for (final l in lines) WebOcrLine(l.text, toPhoto(l.box, box))];
+  }
+
+  Future<List<WebOcrLine>> _readPasses(web.Blob colour, web.Blob grey, Size size) async {
     final worker = await _start();
     final lines = <ReadLine>[];
-    for (final pass in [prepared.colour, prepared.grey]) {
+    for (final pass in [colour, grey]) {
       final result = await worker.recognize(pass).toDart;
-      lines.addAll(_lines(result.data, prepared.size));
+      lines.addAll(_lines(result.data, size));
     }
-    return WebOcrResult(
-      prepared.bytes,
-      prepared.size,
-      [for (final l in mergePasses(lines)) WebOcrLine(l.text, l.box)],
-    );
+    return [for (final l in mergePasses(lines)) WebOcrLine(l.text, l.box)];
   }
 
   /// The lines of one pass, with junk words left out.
@@ -130,16 +148,22 @@ class WebOcr {
 
   /// Draws the photo upright (the browser applies its EXIF rotation) at
   /// [side]: as a JPEG to show and read, and in high-contrast grey to read.
-  static Future<({Uint8List bytes, web.Blob colour, web.Blob grey, Size size})> _prepare(Uint8List photo) async {
+  /// With [crop], only that part (0–1 of the photo), enlarged at most
+  /// [maxUp] times.
+  static Future<({Uint8List bytes, web.Blob colour, web.Blob grey, Size size})> _prepare(Uint8List photo,
+      {NRect? crop, double maxUp = 2}) async {
     final bitmap = await web.window.createImageBitmap(web.Blob([photo.toJS].toJS)).toDart;
-    final longest = bitmap.width > bitmap.height ? bitmap.width : bitmap.height;
-    final scale = (side / longest).clamp(0.0, 2.0);
-    final w = (bitmap.width * scale).round(), h = (bitmap.height * scale).round();
+    final from = crop == null
+        ? Rect.fromLTWH(0, 0, bitmap.width.toDouble(), bitmap.height.toDouble())
+        : pixelRect(crop, Size(bitmap.width.toDouble(), bitmap.height.toDouble()));
+    final longest = from.width > from.height ? from.width : from.height;
+    final scale = (side / longest).clamp(0.0, maxUp);
+    final w = (from.width * scale).round().clamp(1, 1 << 14), h = (from.height * scale).round().clamp(1, 1 << 14);
     final canvas = web.HTMLCanvasElement()
       ..width = w
       ..height = h;
     final ctx = canvas.getContext('2d')! as web.CanvasRenderingContext2D;
-    ctx.drawImage(bitmap, 0, 0, w, h);
+    ctx.drawImage(bitmap, from.left, from.top, from.width, from.height, 0, 0, w, h);
     bitmap.close();
     final colour = await _jpeg(canvas);
 

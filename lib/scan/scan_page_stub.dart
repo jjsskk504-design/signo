@@ -14,6 +14,8 @@ import '../ui/widgets/photo_image.dart' show keepPhotoBytes;
 import '../ui/widgets/sign_info.dart' show WordBreakdown;
 import 'area_callout.dart';
 import 'photo_explorer.dart';
+import 'quality/frame_analyzer.dart' show NRect;
+import 'region.dart';
 import 'sign_language.dart';
 import 'web_ocr.dart';
 
@@ -48,7 +50,8 @@ class _ScanPageState extends State<ScanPage> {
     if (file == null || !mounted) return;
     setState(() => _reading = true);
     try {
-      final result = await WebOcr.instance.read(await file.readAsBytes());
+      // Made ready only: the learner chooses the area to read.
+      final result = await WebOcr.instance.prepare(await file.readAsBytes());
       if (!mounted) return;
       setState(() => _reading = false);
       await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WebScanResultPage(result: result)));
@@ -169,8 +172,9 @@ class _ScanPageState extends State<ScanPage> {
   }
 }
 
-/// Photo analysis of a photo read in the browser: tap any line found to see
-/// how to say it and what it means, as far as the sign dictionary knows.
+/// Photo analysis of a photo taken in the browser: the learner drags out an
+/// area, only that part is read, and the text found there shows how to say
+/// it and what it means, as far as the sign dictionary knows.
 class WebScanResultPage extends ConsumerStatefulWidget {
   const WebScanResultPage({super.key, required this.result});
 
@@ -184,15 +188,16 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
   /// Tells this photo's saved words apart from other photos'.
   final _stamp = DateTime.now().millisecondsSinceEpoch;
 
-  /// The largest line, as the most likely sign name.
-  int? get _largest {
-    final lines = widget.result.lines;
+  /// The text read in each area dragged out (its box), newest last.
+  final _found = <WebOcrLine>[];
+
+  /// Reads only [box]: its lines in reading order, as one text.
+  Future<int?> _readRegion(NRect box) async {
+    final lines = await WebOcr.instance.readRegion(widget.result.bytes, box);
     if (lines.isEmpty) return null;
-    var best = 0;
-    for (var i = 1; i < lines.length; i++) {
-      if (lines[i].box.area > lines[best].box.area) best = i;
-    }
-    return best;
+    final order = readingOrder([for (var i = 0; i < lines.length; i++) i], [for (final l in lines) l.box]);
+    setState(() => _found.add(WebOcrLine(order.map((i) => lines[i].text).join(' '), box)));
+    return _found.length - 1;
   }
 
   static String? _langOf(String text) =>
@@ -210,7 +215,7 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
     return null;
   }
 
-  String _wordId(int i) => 'scan:web:$_stamp:${widget.result.lines[i].text}';
+  String _wordId(int i) => 'scan:web:$_stamp:${_found[i].text}';
 
   /// The photo kept in the browser once a word from it is saved, so the word
   /// book shows the sign it was read from, the word outlined.
@@ -227,7 +232,7 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
         file: file,
         width: r.size.width.round(),
         height: r.size.height.round(),
-        areas: [for (final l in r.lines) PhotoAreaInfo(box: l.box, text: l.text, lang: _langOf(l.text))],
+        areas: [for (final l in _found) PhotoAreaInfo(box: l.box, text: l.text, lang: _langOf(l.text))],
       );
     } catch (e) {
       // No photo storage in this browser: the word is saved without it.
@@ -237,7 +242,7 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
   }
 
   Future<void> _saveWord(int i, String? meaning) async {
-    final line = widget.result.lines[i];
+    final line = _found[i];
     final words = ref.read(wordbookProvider.notifier);
     final id = _wordId(i);
     if (words.contains(id)) {
@@ -268,30 +273,16 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
       appBar: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.t('Photo analysis')),
-          if (r.lines.isNotEmpty) Text(context.t('Tap text in the photo'), style: theme.textTheme.bodySmall),
+          Text(context.t('Drag over the text you want to analyze.'), style: theme.textTheme.bodySmall),
         ]),
       ),
-      body: r.lines.isEmpty
-          // The last button clears the system navigation bar.
-          ? ListView(padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom), children: [
-              AspectRatio(
-                aspectRatio: r.size.width / r.size.height,
-                child: ClipRRect(borderRadius: BorderRadius.circular(16), child: photo),
-              ),
-              const SizedBox(height: 16),
-              Text(context.t("We couldn't find any text"), style: theme.textTheme.titleMedium),
-              const SizedBox(height: 6),
-              Text(context.t("• Move closer\n• Face the sign straight on\n• Make sure it's well lit")),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.t('Try again'))),
-            ])
-          : PhotoExplorer(
+      body: PhotoExplorer(
               image: photo,
               imageSize: r.size,
-              areas: [for (final l in r.lines) PhotoArea(l.text, l.box)],
-              initial: _largest,
+              areas: [for (final l in _found) PhotoArea(l.text, l.box)],
+              onRegion: _readRegion,
               calloutBuilder: (context, i) {
-                final text = r.lines[i].text;
+                final text = _found[i].text;
                 final lang = _langOf(text);
                 return AreaCallout(
                   text: text,
@@ -305,7 +296,7 @@ class _WebScanResultPageState extends ConsumerState<WebScanResultPage> {
                 );
               },
               areaBuilder: (context, i) {
-                final text = r.lines[i].text;
+                final text = _found[i].text;
                 final saved = ref.watch(wordbookProvider.select((l) => l.any((e) => e.id == _wordId(i))));
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (_langOf(text) == 'ko') WordBreakdown(text),

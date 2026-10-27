@@ -8,6 +8,7 @@ import 'package:flutter/painting.dart' show decodeImageFromList;
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_language_id/google_mlkit_language_id.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:image/image.dart' as img;
 import 'package:sensors_plus/sensors_plus.dart';
 
 import 'motion_monitor.dart';
@@ -15,6 +16,7 @@ import 'quality/capture_quality.dart';
 import 'quality/frame_analyzer.dart';
 import 'quality/gray_frame.dart';
 import 'quality/text_layout.dart';
+import 'region.dart';
 import 'sign_language.dart';
 
 enum ScanStatus { starting, ready, noCamera, denied, error }
@@ -371,6 +373,24 @@ class ScanController extends ChangeNotifier {
     }
   }
 
+  /// Reads only [box] (0–1 of the upright photo at [path]): that part is cut
+  /// out (enlarged when small, as small text reads better large) and read
+  /// like a whole photo; the lines found are given in the whole photo's
+  /// terms. Text outside the box is never read.
+  Future<List<RecognizedLine>> readRegion(String path, NRect box) async {
+    final crop = await compute(cropForReading, (await File(path).readAsBytes(), box));
+    final file = File('${Directory.systemTemp.path}/signo-region-${DateTime.now().microsecondsSinceEpoch}.jpg');
+    await file.writeAsBytes(crop.jpeg);
+    try {
+      final lines = await _readPhoto(file.path, crop.size);
+      return [for (final l in lines) RecognizedLine(l.text, toPhoto(l.box, box), lang: l.lang, langGuessed: l.langGuessed)];
+    } finally {
+      try {
+        await file.delete();
+      } catch (_) {}
+    }
+  }
+
   /// Reads the photo with every script's recognizer, keeps the best reading
   /// of each line and works out its language (FR-OCR-12).
   Future<List<RecognizedLine>> _readPhoto(String path, Size size) async {
@@ -492,4 +512,22 @@ class ScanController extends ChangeNotifier {
     _langId.close();
     super.dispose();
   }
+}
+
+/// [box] (0–1) of the photo in [input], turned upright, cut out and enlarged
+/// to at least [minSide] on its long side (at most 3×), as a JPEG to read.
+/// Runs on another isolate.
+({Uint8List jpeg, Size size}) cropForReading((Uint8List, NRect) input, {int minSide = 1200}) {
+  final (bytes, box) = input;
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) throw const FormatException('Could not open the photo');
+  final photo = img.bakeOrientation(decoded);
+  final r = pixelRect(box, Size(photo.width.toDouble(), photo.height.toDouble()));
+  var part = img.copyCrop(photo, x: r.left.toInt(), y: r.top.toInt(), width: r.width.toInt(), height: r.height.toInt());
+  final longest = max(part.width, part.height);
+  if (longest < minSide) {
+    final k = min(3.0, minSide / longest);
+    part = img.copyResize(part, width: (part.width * k).round(), height: (part.height * k).round(), interpolation: img.Interpolation.cubic);
+  }
+  return (jpeg: Uint8List.fromList(img.encodeJpg(part, quality: 92)), size: Size(part.width.toDouble(), part.height.toDouble()));
 }

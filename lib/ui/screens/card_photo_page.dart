@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +8,8 @@ import '../../models/sign_card.dart';
 import '../../models/sign_photo.dart';
 import '../../scan/area_callout.dart';
 import '../../scan/photo_explorer.dart';
+import '../../scan/quality/frame_analyzer.dart' show NRect;
+import '../../scan/region.dart';
 import '../../scan/translation_card.dart';
 import '../../scan/sign_language.dart';
 import '../../state/providers.dart';
@@ -14,11 +18,12 @@ import '../widgets/photo_image.dart';
 import '../widgets/word_widgets.dart';
 import '../widgets/sign_info.dart' show WordBreakdown;
 
-/// SCR-07-3: photo analysis of a study card's real photo (FR-OCR-13). Every
-/// line of text in it can be tapped: it is outlined and zoomed to, with its
-/// reading, meaning and what it is for next to it. The area holding the
-/// card's own answer stays hidden until the learner asks, so the quiz isn't
-/// spoiled.
+/// SCR-07-3: photo analysis of a study card's real photo (FR-OCR-13). The
+/// learner drags out an area of the photo; the text read there (the
+/// photo's own readings of it, nothing outside the area) is outlined and
+/// zoomed to, with its reading, meaning and what it is for next to it. The
+/// area holding the card's own answer stays hidden until the learner asks,
+/// so the quiz isn't spoiled.
 class CardPhotoPage extends ConsumerStatefulWidget {
   const CardPhotoPage({super.key, required this.card, required this.photo, this.hideAnswer = true});
 
@@ -27,6 +32,37 @@ class CardPhotoPage extends ConsumerStatefulWidget {
 
   /// From a study card the answer stays hidden; from the dictionary it doesn't.
   final bool hideAnswer;
+
+  /// The text read in [box] (0–1 of the photo) among [areas]: the index of
+  /// the one area mostly inside it, or of a new area appended to [areas]
+  /// joining all of them in reading order (their text and translations).
+  /// Null when there is none: no text there, or only part of a line.
+  static int? readRegion(List<PhotoAreaInfo> areas, NRect box) {
+    final inside = boxesInside([for (final a in areas) a.box], box);
+    final texts = [for (final i in inside) if (areas[i].text != null && !areas[i].isSymbol) i];
+    if (texts.isEmpty) return inside.isEmpty ? null : inside.first;
+    if (texts.length == 1) return texts.single;
+    final parts = [for (final i in texts) areas[i]];
+    final langs = {for (final a in parts) a.lang};
+    final common = {
+      for (final k in parts.first.translations.keys)
+        if (parts.every((a) => a.translations.containsKey(k))) k: parts.map((a) => a.translations[k]).join(' / '),
+    };
+    var l = 1.0, t = 1.0, r = 0.0, b = 0.0;
+    for (final a in parts) {
+      l = min(l, a.box.left);
+      t = min(t, a.box.top);
+      r = max(r, a.box.left + a.box.width);
+      b = max(b, a.box.top + a.box.height);
+    }
+    areas.add(PhotoAreaInfo(
+      box: NRect(l, t, r - l, b - t),
+      text: parts.map((a) => a.text).join(' '),
+      lang: langs.length == 1 ? langs.single : parts.first.lang,
+      translations: common,
+    ));
+    return areas.length - 1;
+  }
 
   /// Whether [area] contains the card's answer (spaces ignored).
   static bool isAnswer(PhotoAreaInfo area, SignCard card) {
@@ -41,11 +77,14 @@ class CardPhotoPage extends ConsumerStatefulWidget {
 class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
   final _revealed = <int>{};
 
+  /// The photo's areas, and those joined from several read together.
+  late final _areas = [...widget.photo.areas];
+
   /// On-device translations of My Signs areas, by index.
   final _translated = <int, String>{};
 
   bool _hidden(int i) =>
-      widget.hideAnswer && CardPhotoPage.isAnswer(widget.photo.areas[i], widget.card) && !_revealed.contains(i);
+      widget.hideAnswer && CardPhotoPage.isAnswer(_areas[i], widget.card) && !_revealed.contains(i);
 
   @override
   Widget build(BuildContext context) {
@@ -60,17 +99,23 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
         titleTextStyle: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.t('Photo analysis')),
-          Text(context.t('Tap text in the photo'), style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
+          Text(context.t('Drag over the text you want to analyze.'), style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
         ]),
       ),
       body: PhotoExplorer(
         image: PhotoImage(p, fit: BoxFit.fill),
         imageSize: p.size,
-        areas: [for (final a in p.areas) PhotoArea(a.text ?? context.t('Symbol'), a.box)],
+        areas: [for (final a in _areas) PhotoArea(a.text ?? context.t('Symbol'), a.box)],
+        // Only what is inside the area dragged out.
+        onRegion: (box) async {
+          final i = CardPhotoPage.readRegion(_areas, box);
+          if (i != null && i >= p.areas.length) setState(() {});
+          return i;
+        },
         calloutBuilder: (context, i) => _callout(context, i, target),
         areaBuilder: (context, i) => _AreaDetails(
           key: ValueKey(i),
-          area: p.areas[i],
+          area: _areas[i],
           hidden: _hidden(i),
           target: target,
           onTranslated: (t) => setState(() => _translated[i] = t),
@@ -81,7 +126,7 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
 
   Widget _callout(BuildContext context, int i, String target) {
     final theme = Theme.of(context);
-    final area = widget.photo.areas[i];
+    final area = _areas[i];
     final symbol = area.symbol;
     if (symbol != null) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

@@ -1,10 +1,12 @@
 import 'dart:math';
 
-import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kDoubleTapTimeout, kPrimaryButton, kTouchSlop;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey, KeyDownEvent;
 import '../l10n/strings.dart';
 
 import 'quality/frame_analyzer.dart' show NRect;
+import 'region.dart';
 
 /// One readable or meaningful area of a photo.
 class PhotoArea {
@@ -16,11 +18,18 @@ class PhotoArea {
   final NRect box;
 }
 
-/// Photo analysis (SCR-07-3, FR-OCR-13): the whole, unmarked photo. Tapping
-/// any text in it outlines that text, zooms to it, shows [calloutBuilder]
-/// right next to it and [areaBuilder] below the photo; tapping other text
-/// reads that instead. The photo can be pinched, dragged, double-tapped and
-/// zoomed with the buttons, so small text anywhere in it can be reached.
+/// What reading a dragged-out area found: an index into the areas to show
+/// (see [PhotoExplorer.onRegion]), or nothing readable there.
+typedef RegionReader = Future<int?> Function(NRect box);
+
+/// Photo analysis (SCR-07-3, FR-OCR-13): the whole, unmarked photo. The
+/// learner drags out the area to read (a finger, or the mouse with its left
+/// button): the box follows the drag and is drawn in green, and when it is
+/// let go only that part of the photo is read ([onRegion]). The reading
+/// shows next to it ([calloutBuilder]) and below the photo ([areaBuilder]).
+/// Nothing is chosen for them by tapping. Two fingers (or a trackpad, or
+/// the mouse's other buttons) move and pinch the photo; a double tap and
+/// the buttons zoom, so small text anywhere in it can be reached.
 class PhotoExplorer extends StatefulWidget {
   const PhotoExplorer({
     super.key,
@@ -28,6 +37,7 @@ class PhotoExplorer extends StatefulWidget {
     required this.imageSize,
     required this.areas,
     required this.areaBuilder,
+    required this.onRegion,
     this.calloutBuilder,
     this.initial,
   });
@@ -35,7 +45,15 @@ class PhotoExplorer extends StatefulWidget {
   /// The photo, filling its box (it is laid out at its own aspect ratio).
   final Widget image;
   final Size imageSize;
+
+  /// The areas a reading can show, by index; [onRegion] may add to them.
+  /// Screen readers can also choose one directly, as they cannot drag.
   final List<PhotoArea> areas;
+
+  /// Reads only the part of the photo in the box dragged out (0–1 of the
+  /// photo): the index of the area to show, or null when nothing readable
+  /// is there. An error says reading failed.
+  final RegionReader onRegion;
 
   /// Details of the chosen area, below the photo.
   final Widget Function(BuildContext context, int index) areaBuilder;
@@ -44,7 +62,8 @@ class PhotoExplorer extends StatefulWidget {
   /// the photo next to it.
   final Widget Function(BuildContext context, int index)? calloutBuilder;
 
-  /// Area chosen when the page opens.
+  /// Area chosen when the page opens (screen readers and tests); none by
+  /// default, so the learner chooses.
   final int? initial;
 
   static const maxZoom = 8.0;
@@ -63,6 +82,9 @@ class PhotoExplorer extends StatefulWidget {
   State<PhotoExplorer> createState() => PhotoExplorerState();
 }
 
+/// Why there is no reading to show.
+enum _Note { none, tooSmall, nothingFound, failed }
+
 class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderStateMixin {
   final transform = TransformationController();
   late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
@@ -70,15 +92,34 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
   Size _stage = Size.zero;
   int? _active;
 
-  /// When the last tap hit no text, to say so instead of doing nothing.
-  DateTime? _missedAt;
+  /// The box the reading is of (the area dragged out, or a screen reader's
+  /// choice), 0–1 of the photo.
+  NRect? _box;
+
+  /// The drag under way, in the stage's unzoomed coordinates.
+  int? _dragPointer;
+  Offset? _dragFrom, _dragTo;
+  bool _dragMoved = false;
+
+  /// Pointers down on the photo; with two or more (or the mouse's other
+  /// buttons, or a trackpad) the photo moves instead of a box being drawn.
+  final _pointers = <int>{};
+  bool _panning = false;
+
+  /// A reading under way; a newer drag supersedes it.
+  int _reading = 0;
+  bool _busy = false;
+  _Note _note = _Note.none;
+
   bool _userMoved = false;
-  // Double-tap is detected from raw pointers so single taps on areas are not
-  // held back waiting for a second tap.
+  // Double-tap is detected from raw pointers so it doesn't wait on taps.
   Duration? _lastUpTime;
   Offset? _lastUpAt;
 
   int? get active => _active;
+
+  /// The box of the current reading, 0–1 of the photo.
+  NRect? get selection => _box;
 
   @override
   void initState() {
@@ -87,7 +128,11 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
       final t = _tween;
       if (t != null) transform.value = t.value;
     });
-    _active = widget.initial;
+    final i = widget.initial;
+    if (i != null && i >= 0 && i < widget.areas.length) {
+      _active = i;
+      _box = widget.areas[i].box;
+    }
   }
 
   @override
@@ -104,14 +149,16 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
 
   Offset get _origin => Offset((_stage.width - _fitted.width) / 2, (_stage.height - _fitted.height) / 2);
 
+  double get _zoom => transform.value.getMaxScaleOnAxis();
+
   /// Scale [k] and translation [t], kept so the photo's box covers the stage.
   Matrix4 _matrix(double k, Offset t) {
     final x = t.dx.clamp(_stage.width * (1 - k), 0.0), y = t.dy.clamp(_stage.height * (1 - k), 0.0);
     return Matrix4(k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1, 0, x, y, 0, 1);
   }
 
-  Matrix4 _targetFor(int i) {
-    final b = widget.areas[i].box, f = _fitted;
+  Matrix4 _targetFor(NRect b) {
+    final f = _fitted;
     // With a callout, frame the text in the upper part and leave the rest
     // of the view for the callout below it.
     final callout = widget.calloutBuilder != null;
@@ -132,251 +179,353 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
     _anim.forward(from: 0);
   }
 
-  /// Zooms to area [i] and reads it.
+  /// Shows area [i]'s reading (a screen reader's choice, or a test's).
   void select(int i) {
+    _reading++;
     setState(() {
       _active = i;
-      _missedAt = null;
+      _box = widget.areas[i].box;
+      _busy = false;
+      _note = _Note.none;
       _userMoved = false;
     });
-    _animateTo(_targetFor(i));
+    _animateTo(_targetFor(_box!));
   }
 
-  void _missed() {
-    setState(() {
-      _active = null;
-      _missedAt = DateTime.now();
-    });
-  }
-
+  /// Back to the whole photo, nothing chosen.
   void showWhole() {
+    _reading++;
     setState(() {
       _active = null;
+      _box = null;
+      _busy = false;
+      _note = _Note.none;
       _userMoved = true;
+      _cancelDrag();
     });
     _animateTo(Matrix4.identity());
   }
 
   void _zoomAt(Offset p, double factor) {
     _userMoved = true;
-    final k = transform.value.getMaxScaleOnAxis();
+    final k = _zoom;
     final k2 = (k * factor).clamp(1.0, PhotoExplorer.maxZoom);
     final scene = transform.toScene(p);
     _animateTo(_matrix(k2, p - scene * k2));
   }
 
-  void _onPointerUp(PointerUpEvent e) {
-    final t = e.timeStamp, at = _lastUpAt;
-    if (_lastUpTime != null && at != null && t - _lastUpTime! < kDoubleTapTimeout && (e.localPosition - at).distance < 30) {
-      _lastUpTime = null;
-      _onDoubleTap(e.localPosition);
-    } else {
-      _lastUpTime = t;
-      _lastUpAt = e.localPosition;
-    }
+  // ---- The drag that chooses the area ----
+
+  void _cancelDrag() {
+    _dragPointer = null;
+    _dragFrom = _dragTo = null;
+    _dragMoved = false;
   }
 
-  void _onDoubleTap(Offset p) {
-    if (transform.value.getMaxScaleOnAxis() > 1.3) {
-      _userMoved = true;
-      _animateTo(Matrix4.identity());
-    } else {
-      _zoomAt(p, 2.5);
+  void _onDown(PointerDownEvent e) {
+    _pointers.add(e.pointer);
+    final otherButton = e.kind == PointerDeviceKind.mouse && e.buttons != kPrimaryButton;
+    if (_pointers.length > 1 || otherButton) {
+      // Two fingers (or another mouse button): move the photo; no box.
+      setState(() {
+        _panning = true;
+        _cancelDrag();
+      });
+      return;
     }
+    _anim.stop();
+    setState(() {
+      _panning = false;
+      _dragPointer = e.pointer;
+      _dragFrom = _dragTo = e.localPosition;
+      _dragMoved = false;
+    });
   }
 
-  /// The text under [p] (photo coordinates at the fitted size): the smallest
-  /// area containing it, else the closest one within a finger's reach.
-  /// Deciding here, not with one hit box per area, keeps close or overlapping
-  /// lines (table rows, a title above its subtitle) all reachable.
-  int? areaAt(Offset p) {
-    final f = _fitted;
-    final k = transform.value.getMaxScaleOnAxis();
-    final reach = 14 / k;
-    int? inside, near;
-    var insideSize = double.infinity, nearDist = reach;
-    for (var a = 0; a < widget.areas.length; a++) {
-      final r = _rectOf(a, f);
-      if (r.contains(p)) {
-        final s = r.width * r.height;
-        if (s < insideSize) {
-          insideSize = s;
-          inside = a;
-        }
+  void _onMove(PointerMoveEvent e) {
+    if (e.pointer != _dragPointer || _dragFrom == null) return;
+    final moved = _dragMoved || (e.localPosition - _dragFrom!).distance * _zoom > kTouchSlop;
+    setState(() {
+      _dragTo = e.localPosition;
+      _dragMoved = moved;
+    });
+  }
+
+  void _onUp(PointerUpEvent e) {
+    _pointers.remove(e.pointer);
+    if (e.pointer == _dragPointer) {
+      final from = _dragFrom, to = e.localPosition, moved = _dragMoved;
+      setState(_cancelDrag);
+      if (from != null && moved) {
+        _finish(from, to);
       } else {
-        final dx = max(max(r.left - p.dx, 0.0), p.dx - r.right);
-        final dy = max(max(r.top - p.dy, 0.0), p.dy - r.bottom);
-        final d = sqrt(dx * dx + dy * dy);
-        if (d <= nearDist) {
-          nearDist = d;
-          near = a;
-        }
+        _maybeDoubleTap(e);
       }
     }
-    return inside ?? near;
+    if (_pointers.isEmpty && _panning) setState(() => _panning = false);
   }
 
-  Rect _rectOf(int a, Size f) {
-    final b = widget.areas[a].box;
-    return Rect.fromLTWH(b.left * f.width, b.top * f.height, b.width * f.width, b.height * f.height);
+  void _onCancel(PointerCancelEvent e) {
+    _pointers.remove(e.pointer);
+    // A drag the system took away: the box chosen before stays.
+    if (e.pointer == _dragPointer) setState(_cancelDrag);
+    if (_pointers.isEmpty && _panning) setState(() => _panning = false);
   }
 
-  void _tapAt(Offset p) {
-    final a = areaAt(p);
-    a == null ? _missed() : select(a);
+  void _maybeDoubleTap(PointerUpEvent e) {
+    final t = e.timeStamp, at = _lastUpAt;
+    // In screen terms, so a double tap works at any zoom.
+    final screen = MatrixUtils.transformPoint(transform.value, e.localPosition);
+    if (_lastUpTime != null && at != null && t - _lastUpTime! < kDoubleTapTimeout && (screen - at).distance < 30) {
+      _lastUpTime = null;
+      if (_zoom > 1.3) {
+        _userMoved = true;
+        _animateTo(Matrix4.identity());
+      } else {
+        _zoomAt(screen, 2.5);
+      }
+    } else {
+      _lastUpTime = t;
+      _lastUpAt = screen;
+    }
   }
+
+  /// The drag ended: read the area it covers, replacing any reading before.
+  Future<void> _finish(Offset from, Offset to) async {
+    final box = selectionBox(from, to, _fitted, _origin);
+    final reading = ++_reading;
+    if (tooSmall(box, _fitted, _zoom)) {
+      setState(() {
+        _active = null;
+        _box = null;
+        _busy = false;
+        _note = _Note.tooSmall;
+      });
+      return;
+    }
+    setState(() {
+      _active = null;
+      _box = box;
+      _busy = true;
+      _note = _Note.none;
+    });
+    int? found;
+    var failed = false;
+    try {
+      found = await widget.onRegion(box);
+    } catch (e) {
+      debugPrint('Reading the selected area failed: $e');
+      failed = true;
+    }
+    // A newer drag (or going back to the whole photo) wins.
+    if (!mounted || reading != _reading) return;
+    // The page may have just added the area (shown once it rebuilds).
+    final ok = found != null && found >= 0;
+    setState(() {
+      _busy = false;
+      _active = ok ? found : null;
+      _note = ok ? _Note.none : (failed ? _Note.failed : _Note.nothingFound);
+      if (!ok) _box = null;
+      _userMoved = false;
+    });
+    if (ok) _animateTo(_targetFor(box));
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent e) {
+    // Esc drops a drag under way, keeping the box chosen before.
+    if (e is KeyDownEvent && e.logicalKey == LogicalKeyboardKey.escape && _dragPointer != null) {
+      setState(_cancelDrag);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  Rect _rectOf(NRect b, Size f) => Rect.fromLTWH(b.left * f.width, b.top * f.height, b.width * f.width, b.height * f.height);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final n = widget.areas.length;
-    final i = _active;
+    final i = _active != null && _active! < n ? _active : null;
     final callout = widget.calloutBuilder;
-    return Column(children: [
-      Expanded(
-        child: LayoutBuilder(builder: (context, c) {
-          final size = c.biggest;
-          if (size != _stage) {
-            final first = _stage == Size.zero;
-            _stage = size;
-            // Keep the chosen area framed when the panel below changes height.
-            if (_active != null && (first || !_userMoved)) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && _active != null && !_anim.isAnimating) transform.value = _targetFor(_active!);
-              });
+    final from = _dragFrom, to = _dragTo;
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _onKey,
+      child: Column(children: [
+        Expanded(
+          child: LayoutBuilder(builder: (context, c) {
+            final size = c.biggest;
+            if (size != _stage) {
+              final first = _stage == Size.zero;
+              _stage = size;
+              // Keep the chosen area framed when the panel below changes height
+              // (its reading opening under the photo): on the way there too.
+              if (_box != null && (first || !_userMoved)) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted || _box == null) return;
+                  _anim.isAnimating ? _animateTo(_targetFor(_box!)) : transform.value = _targetFor(_box!);
+                });
+              }
             }
-          }
-          final f = _fitted;
-          return ClipRect(
-            child: ColoredBox(
-              color: const Color(0xFF0B0B0B),
-              child: Stack(children: [
-                Listener(
-                  onPointerUp: _onPointerUp,
-                  child: InteractiveViewer(
+            final f = _fitted;
+            final dragging = from != null && to != null && _dragMoved ? selectionBox(from, to, f, _origin) : null;
+            final shown = dragging ?? _box;
+            return ClipRect(
+              child: ColoredBox(
+                color: const Color(0xFF0B0B0B),
+                child: Stack(children: [
+                  InteractiveViewer(
                     transformationController: transform,
                     minScale: 1,
                     maxScale: PhotoExplorer.maxZoom,
+                    // One finger draws the box; the photo moves with two.
+                    panEnabled: _panning,
                     onInteractionStart: (_) {
-                      _userMoved = true;
-                      _anim.stop();
+                      if (_panning) {
+                        _userMoved = true;
+                        _anim.stop();
+                      }
                     },
-                    child: SizedBox.fromSize(
-                      size: size,
-                      child: Center(
-                        child: SizedBox.fromSize(
-                          size: f,
-                          child: Stack(clipBehavior: Clip.none, children: [
-                            Positioned.fill(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTapUp: (d) => _tapAt(d.localPosition),
-                                child: widget.image,
-                              ),
-                            ),
-                            // Where each text is, for screen readers and to
-                            // outline the chosen one; taps are decided above.
-                            for (var a = 0; a < n; a++)
-                              Positioned.fromRect(
-                                rect: _rectOf(a, f),
-                                child: Semantics(
-                                  key: ValueKey('area-$a'),
-                                  button: true,
-                                  selected: a == i,
-                                  label: widget.areas[a].label,
-                                  onTap: () => select(a),
-                                  child: IgnorePointer(
-                                    child: a == i ? _ChosenBox(transform: transform) : const SizedBox.expand(),
+                    child: Listener(
+                      key: const ValueKey('photo-drag'),
+                      behavior: HitTestBehavior.opaque,
+                      onPointerDown: _onDown,
+                      onPointerMove: _onMove,
+                      onPointerUp: _onUp,
+                      onPointerCancel: _onCancel,
+                      onPointerPanZoomStart: (_) => setState(() {
+                        _panning = true;
+                        _cancelDrag();
+                      }),
+                      onPointerPanZoomEnd: (_) => setState(() => _panning = false),
+                      child: SizedBox.fromSize(
+                        size: size,
+                        child: Stack(children: [
+                          Positioned.fromRect(
+                            rect: _origin & f,
+                            child: Stack(clipBehavior: Clip.none, children: [
+                              Positioned.fill(child: widget.image),
+                              // Each area, for screen readers, which cannot
+                              // drag; drawn nothing.
+                              for (var a = 0; a < n; a++)
+                                Positioned.fromRect(
+                                  rect: _rectOf(widget.areas[a].box, f),
+                                  child: Semantics(
+                                    key: ValueKey('area-$a'),
+                                    button: true,
+                                    selected: a == i,
+                                    label: widget.areas[a].label,
+                                    onTap: () => select(a),
+                                    child: const IgnorePointer(child: SizedBox.expand()),
                                   ),
                                 ),
-                              ),
-                          ]),
+                              if (shown != null)
+                                Positioned.fromRect(
+                                  key: ValueKey(dragging != null ? 'selection-drag' : 'selection'),
+                                  rect: _rectOf(shown, f),
+                                  child: IgnorePointer(child: _ChosenBox(transform: transform)),
+                                ),
+                            ]),
+                          ),
+                        ]),
+                      ),
+                    ),
+                  ),
+                  if (i != null && callout != null && _box != null)
+                    Positioned.fill(
+                      child: AnimatedBuilder(
+                        animation: transform,
+                        builder: (context, child) => CustomSingleChildLayout(
+                          delegate: _CalloutLayout(MatrixUtils.transformRect(transform.value, _rectOf(_box!, f).shift(_origin))),
+                          child: child,
+                        ),
+                        child: _Callout(key: ValueKey('callout-$i'), child: callout(context, i)),
+                      ),
+                    ),
+                  Positioned(
+                    right: 10,
+                    bottom: 10,
+                    child: Column(children: [
+                      _ToolButton(icon: Icons.remove, tooltip: context.t('Zoom out'), onTap: () => _zoomAt(size.center(Offset.zero), 1 / 1.6)),
+                      const SizedBox(height: 6),
+                      _ToolButton(icon: Icons.fit_screen, tooltip: context.t('Whole photo'), onTap: showWhole),
+                      const SizedBox(height: 6),
+                      _ToolButton(icon: Icons.add, tooltip: context.t('Zoom in'), onTap: () => _zoomAt(size.center(Offset.zero), 1.6)),
+                    ]),
+                  ),
+                ]),
+              ),
+            );
+          }),
+        ),
+        Material(
+          color: theme.colorScheme.surface,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (_busy)
+                  Padding(
+                    key: const ValueKey('photo-reading'),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(children: [
+                      SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: theme.colorScheme.primary)),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(context.t('Reading the selected area…'), style: theme.textTheme.bodyLarge)),
+                    ]),
+                  )
+                else if (i == null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(children: [
+                      Icon(_note == _Note.none ? Icons.highlight_alt_rounded : Icons.info_outline, color: theme.colorScheme.primary),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          context.t(switch (_note) {
+                            _Note.none => 'Drag over the text you want to analyze.',
+                            _Note.tooSmall => 'That area is too small. Drag over the text again.',
+                            _Note.nothingFound => 'No text found in that area. Drag over the text again.',
+                            _Note.failed => "Couldn't read that area. Try again.",
+                          }),
+                          key: const ValueKey('photo-hint'),
+                          style: theme.textTheme.bodyLarge,
                         ),
                       ),
-                    ),
-                  ),
-                ),
-                if (i != null && callout != null)
-                  Positioned.fill(
-                    child: AnimatedBuilder(
-                      animation: transform,
-                      builder: (context, child) => CustomSingleChildLayout(
-                        delegate: _CalloutLayout(MatrixUtils.transformRect(transform.value, _rectOf(i, f).shift(_origin))),
-                        child: child,
-                      ),
-                      child: _Callout(key: ValueKey('callout-$i'), child: callout(context, i)),
-                    ),
-                  ),
-                Positioned(
-                  right: 10,
-                  bottom: 10,
-                  child: Column(children: [
-                    _ToolButton(icon: Icons.remove, tooltip: context.t('Zoom out'), onTap: () => _zoomAt(size.center(Offset.zero), 1 / 1.6)),
-                    const SizedBox(height: 6),
-                    _ToolButton(icon: Icons.fit_screen, tooltip: context.t('Whole photo'), onTap: showWhole),
-                    const SizedBox(height: 6),
-                    _ToolButton(icon: Icons.add, tooltip: context.t('Zoom in'), onTap: () => _zoomAt(size.center(Offset.zero), 1.6)),
-                  ]),
-                ),
-              ]),
-            ),
-          );
-        }),
-      ),
-      Material(
-        color: theme.colorScheme.surface,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (i == null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(children: [
-                    Icon(_missedAt == null ? Icons.touch_app_outlined : Icons.info_outline, color: theme.colorScheme.primary),
-                    const SizedBox(width: 10),
+                    ]),
+                  )
+                else ...[
+                  Row(children: [
                     Expanded(
                       child: Text(
-                        n == 0
-                            ? context.t('No text found in this photo.')
-                            : _missedAt != null
-                                ? context.t('No text was recognized there. Tap right on the letters, or zoom in for small text.')
-                                : context.t('Tap any text in the photo to see what it says.'),
-                        style: theme.textTheme.bodyLarge,
+                        context.t('Drag over other text to read it.'),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ),
+                    IconButton(tooltip: context.t('Back to the whole photo'), onPressed: showWhole, icon: const Icon(Icons.fit_screen)),
                   ]),
-                )
-              else ...[
-                Row(children: [
-                  Expanded(
-                    child: Text(
-                      context.t('Tap other text to read it.'),
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
+                  ConstrainedBox(
+                    // Room for the details, while the photo and its callout
+                    // keep most of the screen.
+                    constraints: BoxConstraints(
+                        maxHeight: (MediaQuery.sizeOf(context).height * (callout == null ? .42 : .3)).clamp(160.0, 420.0)),
+                    child: SingleChildScrollView(child: widget.areaBuilder(context, i)),
                   ),
-                  IconButton(tooltip: context.t('Back to the whole photo'), onPressed: showWhole, icon: const Icon(Icons.fit_screen)),
-                ]),
-                ConstrainedBox(
-                  // Room for the details, while the photo and its callout
-                  // keep most of the screen.
-                  constraints: BoxConstraints(
-                      maxHeight: (MediaQuery.sizeOf(context).height * (callout == null ? .42 : .3)).clamp(160.0, 420.0)),
-                  child: SingleChildScrollView(child: widget.areaBuilder(context, i)),
-                ),
-              ],
-            ]),
+                ],
+              ]),
+            ),
           ),
         ),
-      ),
-    ]);
+      ]),
+    );
   }
 }
 
-/// The outline around the chosen text, a little larger than the text so the
-/// line doesn't cover it. Line widths keep the same on-screen size at any
-/// zoom.
+/// The outline of the chosen area: green, on a light green wash, a little
+/// larger than the area so the line doesn't cover its letters. Line widths
+/// keep the same on-screen size at any zoom.
 class _ChosenBox extends StatelessWidget {
   const _ChosenBox({required this.transform});
 
@@ -388,7 +537,7 @@ class _ChosenBox extends StatelessWidget {
       animation: transform,
       builder: (context, _) {
         final k = transform.value.getMaxScaleOnAxis();
-        final pad = 5 / k;
+        final pad = 3 / k;
         return Stack(clipBehavior: Clip.none, children: [
           const SizedBox.expand(),
           Positioned(
@@ -398,7 +547,7 @@ class _ChosenBox extends StatelessWidget {
             bottom: -pad,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: PhotoExplorer._green.withValues(alpha: .16),
+                color: PhotoExplorer._green.withValues(alpha: .18),
                 border: Border.all(color: PhotoExplorer._green, width: 2.5 / k),
                 borderRadius: BorderRadius.circular(6 / k),
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .6), spreadRadius: 1.5 / k)],
@@ -411,7 +560,7 @@ class _ChosenBox extends StatelessWidget {
   }
 }
 
-/// The small reading card next to the chosen text.
+/// The small reading card next to the chosen area.
 class _Callout extends StatelessWidget {
   const _Callout({super.key, required this.child});
 
@@ -443,13 +592,13 @@ class _Callout extends StatelessWidget {
   }
 }
 
-/// Puts the callout just below the chosen text, or above it when there is
-/// more room there, kept inside the photo view. It only covers the text
+/// Puts the callout just below the chosen area, or above it when there is
+/// more room there, kept inside the photo view. It only covers the area
 /// itself when the view is too small for both.
 class _CalloutLayout extends SingleChildLayoutDelegate {
   _CalloutLayout(this.anchor);
 
-  /// The chosen text on screen.
+  /// The chosen area on screen.
   final Rect anchor;
 
   static const _margin = 10.0, _gap = 12.0;
