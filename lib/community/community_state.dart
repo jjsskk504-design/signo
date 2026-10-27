@@ -67,6 +67,13 @@ class AccountNotifier extends Notifier<Member?> {
     state = m;
   }
 
+  /// Forgets the sign-in on this device only: for when the server has
+  /// already ended it (a password reset ends every sign-in).
+  Future<void> signedOutHere() async {
+    await ref.read(sharedPreferencesProvider).remove(_key);
+    state = null;
+  }
+
   Future<void> signOut() async {
     final api = ref.read(communityApiProvider);
     if (api != null && state != null) {

@@ -44,6 +44,11 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(const ValueKey('login-name'))).controller!.text, 'mina');
     expect(tester.widget<TextField>(find.byKey(const ValueKey('login-password'))).controller!.text, isEmpty);
     expect(find.byKey(const ValueKey('forgot-password')), findsOneWidget);
+    // Something to know, not an error: not in the error red.
+    expect(find.byKey(const ValueKey('login-notice')), findsOneWidget);
+    final note = tester.widget<Text>(find.descendant(of: find.byKey(const ValueKey('login-notice')), matching: find.byType(Text)));
+    final theme = Theme.of(tester.element(find.byKey(const ValueKey('login-notice'))));
+    expect(note.style?.color, isNot(theme.colorScheme.error));
   });
 
   testWidgets('a name someone else has: told so, still signing up', (tester) async {

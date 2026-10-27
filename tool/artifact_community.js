@@ -280,6 +280,15 @@
       const u = await requireUser(auth);
       return [200, { user: { id: u.num, name: u.name } }];
     }],
+    // No email from a page: password resets by email need the app's server.
+    // Said so, never pretended; the recovery code still works here.
+    ['GET', /^\/api\/auth\/email$/, async (_b, auth) => {
+      await requireUser(auth);
+      return [200, { email: null, emailAvailable: false }];
+    }],
+    ['POST', /^\/api\/auth\/(email|email\/verify|forgot|forgot\/verify|forgot\/reset)$/, async () => {
+      throw new HttpError(503, 'email_not_configured');
+    }],
     ['GET', /^\/api\/regions$/, async () => [200, { regions: REGIONS }]],
     ['GET', /^\/api\/posts$/, async (_b, auth, _m, url) => {
       const { db } = await need();

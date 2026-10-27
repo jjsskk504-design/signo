@@ -79,3 +79,20 @@ test("another Claude account's name: name_taken, which tells no more", async () 
   assert.deepEqual(r.body, { error: 'name_taken' });
   assert.equal(docs.has('members/u_b'), false);
 });
+
+test('password reset by email: not on a page, said so, nothing changed', async () => {
+  const docs = new Map();
+  const page = pageFor('u_mail', docs);
+  await page('POST', '/api/auth/signup', { name: 'mailless', password: 'secret1' });
+  const before = JSON.stringify([...docs]);
+  for (const [url, body] of [
+    ['/api/auth/forgot', { email: 'a@example.com' }],
+    ['/api/auth/forgot/verify', { email: 'a@example.com', code: 'AAAA-AAAA' }],
+    ['/api/auth/forgot/reset', { resetToken: 'f'.repeat(64), password: 'newpass1' }],
+    ['/api/auth/email', { email: 'a@example.com', password: 'secret1' }],
+  ]) {
+    const r = await page('POST', url, body);
+    assert.deepEqual([r.status, r.body.error], [503, 'email_not_configured'], url);
+  }
+  assert.equal(JSON.stringify([...docs]), before);
+});
