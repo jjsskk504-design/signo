@@ -93,6 +93,8 @@ HTML 프로토타입(사진 포함)은 `node tool/serve_web.mjs 8090 docs` 후 h
 | `GEMINI_BASE_URL` | 아니요 | 기본 `https://generativelanguage.googleapis.com/v1beta` |
 | `GEMINI_TIMEOUT_MS` | 아니요 | 기본 `90000`(90초) |
 | `GEMINI_THINKING_LEVEL` | 아니요 | 기본 `low`. 간판 한 장을 읽는 데는 깊은 추론이 필요 없어 낮게 둡니다(`medium`, `high`는 더 느리고 비쌈). |
+| `GEMINI_MAX_OUTPUT_TOKENS` | 아니요 | 기본 `2048`. 답(생각 토큰 포함)의 최대 길이. 넘으면 잘린 답을 쓰지 않고 `502 ai_incomplete` 오류. |
+| `GEMINI_DIAGNOSTICS` | 아니요 | `1`이면 분석마다 서버 로그에 답의 형태(종료 이유, 길이, JSON 여부, 확신도, 빠진 항목, 걸린 검사)만 기록. 키·사진·답 내용은 기록하지 않음. |
 
 **로컬에서 키 설정하기.** 프로젝트 폴더의 `.env` 파일(`.gitignore`에 있어 커밋되지 않음)에 한 줄을 넣습니다. 서버가 시작할 때 이 파일을 읽고, 이미 설정된 환경변수가 있으면 그쪽이 우선입니다. 키를 명령줄에 직접 쓰면 셸 기록에 남으니 메모장 등으로 파일에 넣으세요.
 

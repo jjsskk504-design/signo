@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 
 import { createApp } from './community_server.mjs';
-import { checkReading, createSignAi } from './sign_ai.mjs';
+import { checkReading, createSignAi, describeAnswer } from './sign_ai.mjs';
 
 /** A small JPEG-looking image (the server checks the JPEG start only). */
 const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 7), Buffer.from([0xff, 0xd9])]).toString('base64');
@@ -155,10 +155,71 @@ test('Gemini failing: rate limit 429, busy 503, timeout 504, error 502, a refuse
   }
 });
 
-test('a blocked or empty answer is no reading, not an error', async () => {
-  const g = fakeGemini(() => ({ body: { promptFeedback: { blockReason: 'SAFETY' } } }));
+test('an answer held back, cut off or empty is a failure, not "no text there"', async () => {
+  const answer = (finishReason, text) => ({ body: { candidates: [{ finishReason, content: { parts: text == null ? [] : [{ text }] } }] } });
+  const cases = [
+    [() => ({ body: { promptFeedback: { blockReason: 'SAFETY' } } }), 'ai_blocked'],
+    [() => answer('SAFETY'), 'ai_blocked'],
+    [() => answer('IMAGE_SAFETY'), 'ai_blocked'],
+    [() => answer('RECITATION', '{"status":'), 'ai_blocked'],
+    // Cut off at the output cap: the half answer is not read.
+    [() => answer('MAX_TOKENS', '{"status":"ok","confidence":0.9,"text":"커피숍","explanation":"' + 'a'.repeat(500)), 'ai_incomplete'],
+    [() => answer('MALFORMED_RESPONSE', '{}'), 'ai_incomplete'],
+    [() => answer('STOP', ''), 'ai_incomplete'],
+    [() => ({ body: {} }), 'ai_incomplete'],
+  ];
+  for (const [reply, code] of cases) {
+    const g = fakeGemini(reply);
+    const post = await serve(createSignAi({ apiKey: 'k', fetchImpl: g.fetchImpl }));
+    const r = await post({ image: jpeg });
+    assert.equal(r.status, 502, code);
+    assert.equal((await r.json()).error, code);
+  }
+});
+
+test('the request caps the output and the lists; the server cuts what comes back', async () => {
+  const g = fakeGemini(() => said({ ...reading, distractors: Array.from({ length: 12 }, (_, i) => `wrong ${i}`), offerings: ['a', 'b', 'c', 'd', 'e', 'f'], knownPlace: true, explanation: 'x'.repeat(5000) }));
   const post = await serve(createSignAi({ apiKey: 'k', fetchImpl: g.fetchImpl }));
-  assert.deepEqual(await (await post({ image: jpeg })).json(), { status: 'no_text', source: 'gemini', model: 'gemini-3.8-flash' });
+  const out = await (await post({ image: jpeg })).json();
+  const config = g.calls[0].body.generationConfig;
+  assert.equal(config.maxOutputTokens, 2048);
+  const props = config.responseSchema.properties;
+  assert.deepEqual([props.distractors.maxItems, props.offerings.maxItems], [3, 4]);
+  assert.deepEqual([props.confidence.minimum, props.confidence.maximum], [0, 1]);
+  assert.ok(!JSON.stringify(config.responseSchema).includes('maxLength'), 'only options the API enforces');
+  assert.match(g.calls[0].body.contents[0].parts[0].text, /explanation at most 200 characters/);
+  assert.equal(out.quiz.choices.length, 4, 'the meaning and three wrong ones');
+  assert.equal(out.offerings.length, 4);
+  assert.equal(out.explanation.length, 400);
+  // A JSON answer padded with whitespace still reads.
+  const padded = fakeGemini(() => ({ body: { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(reading) + ' \n'.repeat(3000) }] } }] } }));
+  const post2 = await serve(createSignAi({ apiKey: 'k', fetchImpl: padded.fetchImpl }));
+  assert.equal((await (await post2({ image: jpeg })).json()).text, '유양수산');
+});
+
+test('diagnostics, only with GEMINI_DIAGNOSTICS=1: the shape of each answer, never its words', async () => {
+  const secret = { ...reading, text: '비밀간판', meaning: 'Secret Sign', explanation: '아주 긴 설명 '.repeat(50), confidence: 0.4 };
+  const lines = [];
+  const g = fakeGemini(() => ({ body: { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(secret) }] } }] } }));
+  const post = await serve(createSignAi({ apiKey: 'diag-key-123', fetchImpl: g.fetchImpl, diagnostics: true, log: (l) => lines.push(l) }));
+  assert.equal((await (await post({ image: jpeg })).json()).status, 'no_text');
+  assert.equal(lines.length, 1);
+  const line = lines[0];
+  assert.match(line, /^\[analyze-sign diag\] finish STOP, block none, candidates 1, parts 1, chars \d+, whitespace \d+%, json ok, status ok, confidence 0\.4, missing none, sizes \[.*explanation \d+.*\], unknown keys 0, verdict low_confidence$/);
+  for (const word of ['비밀간판', 'Secret Sign', '아주 긴 설명', 'diag-key-123', jpeg.slice(0, 20), 'Bakery']) assert.ok(!line.includes(word), word);
+  // Each reason a reading is turned down, told apart.
+  const shape = (o, finishReason = 'STOP') => describeAnswer({ candidates: [{ finishReason, content: { parts: [{ text: o }] } }] }, o);
+  assert.match(shape(JSON.stringify({ status: 'no_text', confidence: 0.9 })), /verdict status_no_text$/);
+  assert.match(shape(JSON.stringify({ status: 'weird', confidence: 0.9 })), /status other.*verdict status_other$/);
+  assert.match(shape(JSON.stringify({ status: 'ok', confidence: 0.9, text: '가' })), /missing meaning.*verdict missing_field$/);
+  assert.match(shape('{"status":"ok"', 'MAX_TOKENS'), /^finish MAX_TOKENS.*json error, verdict not_json$/);
+  assert.match(describeAnswer({ promptFeedback: { blockReason: 'SAFETY' } }, undefined), /block SAFETY.*verdict empty$/);
+  assert.match(describeAnswer({ candidates: [{ finishReason: 'free text from somewhere' }] }, ''), /^finish other/);
+  // Off by default: nothing logged.
+  const quiet = [];
+  const post2 = await serve(createSignAi({ apiKey: 'k', fetchImpl: fakeGemini(() => said(reading)).fetchImpl, log: (l) => quiet.push(l) }));
+  await post2({ image: jpeg });
+  assert.deepEqual(quiet, []);
 });
 
 test('only JPEG images, and a few analyses a minute per client', async () => {

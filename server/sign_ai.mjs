@@ -10,6 +10,11 @@
 //   GEMINI_TIMEOUT_MS optional, default 90000 (a thinking model can take a while)
 //   GEMINI_THINKING_LEVEL optional, default low (reading one sign needs little
 //                    reasoning; higher levels are slower and cost more)
+//   GEMINI_MAX_OUTPUT_TOKENS optional, default 2048 (a reading is a few hundred;
+//                    the cap stops a runaway answer and bounds its cost)
+//   GEMINI_DIAGNOSTICS optional, 1 to log how each answer was shaped (its
+//                    finish reason, sizes, which check it failed), never
+//                    what it says
 // The key is never logged and never sent anywhere but Gemini (in a header).
 
 /** Why a reading was not given. */
@@ -34,7 +39,7 @@ const SCHEMA = {
   type: 'OBJECT',
   properties: {
     status: { type: 'STRING', enum: ['ok', ...PROBLEMS] },
-    confidence: { type: 'NUMBER' },
+    confidence: { type: 'NUMBER', minimum: 0, maximum: 1 },
     text: { type: 'STRING' },
     reading: { type: 'STRING' },
     meaning: { type: 'STRING' },
@@ -44,8 +49,10 @@ const SCHEMA = {
     hangul: { type: 'STRING' },
     knownPlace: { type: 'BOOLEAN' },
     placeType: { type: 'STRING' },
-    offerings: { type: 'ARRAY', items: { type: 'STRING' } },
-    distractors: { type: 'ARRAY', items: { type: 'STRING' } },
+    // maxItems, minimum and maximum are enforced by the API; string lengths
+    // are not (maxLength is ignored), so the prompt asks and checkReading cuts.
+    offerings: { type: 'ARRAY', items: { type: 'STRING' }, maxItems: 4 },
+    distractors: { type: 'ARRAY', items: { type: 'STRING' }, maxItems: 3 },
   },
   required: ['status', 'confidence'],
 };
@@ -75,6 +82,7 @@ function prompt(lang, explainLang = lang) {
     `- signType: the kind of sign in ${notes}, one or two words (e.g. shop name, warning, direction, menu, opening hours).`,
     `- explanation: one or two sentences in ${notes} a learner needs: what the words mean and when the sign is seen.`,
     `- distractors: three wrong but plausible meanings in ${language}, different from the meaning and from each other.`,
+    'Keep the whole answer short: each field a few words, the explanation at most 200 characters. Never repeat words, add padding or extra fields.',
   ].join('\n');
 }
 
@@ -131,6 +139,57 @@ function shuffle(a) {
   return out;
 }
 
+/** Finish reasons that mean Gemini held the answer back (safety and the like). */
+const BLOCKED = new Set(['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII', 'IMAGE_SAFETY', 'IMAGE_PROHIBITED_CONTENT', 'IMAGE_RECITATION']);
+
+/** A Gemini enum value as given, or "other": codes only, never free text. */
+const code = (v) => (typeof v === 'string' && /^[A-Z_]{1,40}$/.test(v) ? v : v == null ? 'none' : 'other');
+
+/**
+ * How an answer was shaped, for the diagnostics log: finish and block
+ * reasons, sizes, whether it parsed, the status and sureness given, what was
+ * missing and which check turned it down. Numbers, codes and the schema's own
+ * field names only: never the text of the answer or any field.
+ */
+export function describeAnswer(body, text) {
+  const c = body?.candidates?.[0];
+  const parts = [
+    `finish ${code(c?.finishReason)}`,
+    `block ${code(body?.promptFeedback?.blockReason)}`,
+    `candidates ${body?.candidates?.length ?? 0}`,
+    `parts ${c?.content?.parts?.length ?? 0}`,
+  ];
+  if (typeof text !== 'string' || !text) return [...parts, 'chars 0', 'verdict empty'].join(', ');
+  const spaces = (text.match(/\s/g) ?? []).length;
+  parts.push(`chars ${text.length}`, `whitespace ${Math.round((spaces / text.length) * 100)}%`);
+  let r;
+  try {
+    r = JSON.parse(text);
+  } catch {
+    return [...parts, 'json error', 'verdict not_json'].join(', ');
+  }
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return [...parts, 'json not an object', 'verdict not_json'].join(', ');
+  const status = ['ok', ...PROBLEMS].includes(r.status) ? r.status : 'other';
+  const confidence = Number(r.confidence);
+  const sizes = Object.keys(SCHEMA.properties)
+    .filter((k) => k in r && k !== 'status' && k !== 'confidence' && k !== 'knownPlace')
+    .map((k) => (Array.isArray(r[k]) ? `${k} ${r[k].length} items/${r[k].join('').length} chars` : `${k} ${String(r[k]).length}`));
+  const extra = Object.keys(r).filter((k) => !(k in SCHEMA.properties)).length;
+  const missing = ['text', 'meaning'].filter((k) => typeof r[k] !== 'string' || !r[k].trim());
+  const verdict =
+    status !== 'ok' ? `status_${status}` : !(confidence >= MIN_CONFIDENCE) ? 'low_confidence' : missing.length ? 'missing_field' : 'ok';
+  parts.push(
+    'json ok',
+    `status ${status}`,
+    `confidence ${Number.isFinite(confidence) ? Math.round(confidence * 100) / 100 : 'none'}`,
+    `missing ${missing.join('+') || 'none'}`,
+    `sizes [${sizes.join('; ')}]`,
+    `unknown keys ${extra}`,
+    `verdict ${verdict}`,
+  );
+  return parts.join(', ');
+}
+
 /** Gemini's own words on a failed call (a wrong model name, say), short. */
 async function geminiError(res) {
   const body = await res.json().catch(() => null);
@@ -148,6 +207,9 @@ export function createSignAi({
   baseUrl = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta',
   timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || 90000,
   thinkingLevel = process.env.GEMINI_THINKING_LEVEL || 'low',
+  maxOutputTokens = Number(process.env.GEMINI_MAX_OUTPUT_TOKENS) || 2048,
+  diagnostics = process.env.GEMINI_DIAGNOSTICS === '1',
+  log = console.log,
   fetchImpl = fetch,
   perMinute = 20,
 } = {}) {
@@ -185,7 +247,8 @@ export function createSignAi({
             // Gemini 3 models are meant to run at their default temperature
             // (1.0; lower can make them loop); the schema and the prompt keep
             // the answer to what is read. Little thinking: one sign, quickly.
-            generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, thinkingConfig: { thinkingLevel } },
+            // The output cap counts thinking too; a reading needs far less.
+            generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, thinkingConfig: { thinkingLevel }, maxOutputTokens },
           }),
           signal: abort.signal,
         });
@@ -202,12 +265,22 @@ export function createSignAi({
       if (res.status === 401 || res.status === 403) throw new AiError(502, 'ai_key_refused', `The Gemini key was refused (HTTP ${res.status})`);
       if (!res.ok) throw new AiError(502, 'ai_failed', `Gemini answered ${res.status}${await geminiError(res)}`);
       const body = await res.json().catch(() => null);
-      const text = body?.candidates?.[0]?.content?.parts?.find((p) => typeof p.text === 'string')?.text;
+      const candidate = body?.candidates?.[0];
+      const text = candidate?.content?.parts?.find((p) => typeof p.text === 'string' && !p.thought)?.text;
+      if (diagnostics) log(`[analyze-sign diag] ${describeAnswer(body, text)}`);
       // Token counts for the log (what the call cost); not sent to the app.
       const u = body?.usageMetadata;
       const usage = u ? { input: u.promptTokenCount ?? 0, output: u.candidatesTokenCount ?? 0, thinking: u.thoughtsTokenCount ?? 0 } : null;
-      // Blocked or empty: no reading to give.
-      if (!text) return { status: 'no_text', usage };
+      // An answer held back or cut short is a failure, not "no text there".
+      const blockReason = body?.promptFeedback?.blockReason;
+      if (blockReason) throw new AiError(502, 'ai_blocked', `Gemini blocked the request (${code(blockReason)})`);
+      const finish = candidate?.finishReason;
+      if (BLOCKED.has(finish)) throw new AiError(502, 'ai_blocked', `Gemini held the answer back (${finish})`);
+      if (finish === 'MAX_TOKENS') throw new AiError(502, 'ai_incomplete', `The answer was cut off at ${maxOutputTokens} output tokens (MAX_TOKENS)`);
+      if (finish && finish !== 'STOP' && finish !== 'FINISH_REASON_UNSPECIFIED') {
+        throw new AiError(502, 'ai_incomplete', `Gemini stopped early (${code(finish)})`);
+      }
+      if (!text) throw new AiError(502, 'ai_incomplete', 'Gemini gave an empty answer');
       return { ...checkReading(text), usage };
     },
   };

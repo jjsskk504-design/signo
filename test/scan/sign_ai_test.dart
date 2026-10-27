@@ -63,6 +63,9 @@ void main() {
       expect(await codeFor(() async => json(503, {'error': 'ai_busy'})), 'busy', reason: 'busy is not "no analysis here"');
       expect(await codeFor(() async => json(504, {'error': 'ai_timeout'})), 'timeout');
       expect(await codeFor(() async => json(502, {'error': 'ai_failed'})), 'failed');
+      // Held back or cut off by Gemini: the plain failure, to try again.
+      expect(await codeFor(() async => json(502, {'error': 'ai_blocked'})), 'failed');
+      expect(await codeFor(() async => json(502, {'error': 'ai_incomplete'})), 'failed');
       expect(await codeFor(() => throw const SocketException('no route')), 'offline');
       expect(await codeFor(() => Future.delayed(const Duration(seconds: 2), () => json(200, ok))), 'timeout', reason: 'the app gives up too');
     });
