@@ -230,7 +230,7 @@ void main() {
   });
 
   testWidgets('사진 분석하기 opens the photo analysis as before', (tester) async {
-    final photo = SignPhoto(key: 'p1', asset: 'assets/photos/commons-svc-daiso.jpg', width: 400, height: 300, areas: const [
+    final photo = SignPhoto(key: 'p1', asset: 'assets/cards/medical/med-chigwa.jpg', width: 400, height: 300, areas: const [
       PhotoAreaInfo(box: NRect(.2, .2, .4, .2), text: '김밥', lang: 'ko'),
     ]);
     final deck = Deck(id: 'food', title: const {'en': 'Food'}, category: 'food', level: 1, icon: '', cards: const [

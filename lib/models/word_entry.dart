@@ -90,34 +90,6 @@ class WordEntry {
         lastReviewedAt: at,
       );
 
-  /// This entry with its bundled photo matched to the app's current [photos]
-  /// (by key): a photo that was replaced shows the new one, with the word's
-  /// own area on it; one that was removed is dropped (the word stays). Itself
-  /// when nothing changed, and for the user's own photos.
-  WordEntry withCurrentPhoto(Map<String, SignPhoto> photos) {
-    final p = photo;
-    if (p == null || p.asset == null) return this;
-    final now = photos[p.key];
-    if (now != null && now.asset == p.asset) return this;
-    String plain(String s) => s.replaceAll(RegExp(r'\s'), '');
-    final area = now?.areas.where((a) => a.text != null && plain(a.text!).contains(plain(text))).firstOrNull;
-    return WordEntry(
-      id: id,
-      text: text,
-      meaning: meaning,
-      savedAt: savedAt,
-      cardId: cardId,
-      postId: postId,
-      photo: now,
-      box: now == null ? null : area?.box,
-      imageUrl: imageUrl,
-      right: right,
-      wrong: wrong,
-      streak: streak,
-      lastReviewedAt: lastReviewedAt,
-    );
-  }
-
   Map<String, dynamic> toJson() => {
         'id': id,
         'text': text,

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,17 +10,16 @@ import '../theme.dart';
 import '../screens/card_photo_page.dart';
 import 'card_zoom.dart';
 import 'photo_fill.dart';
-import 'photo_image.dart';
 import 'sign_info.dart';
 import 'signboard.dart';
 import 'word_widgets.dart';
 
-/// Card front: the sign's photo, so the learner tries to read it
-/// (FR-SWP-01). The whole photo shows, at its own shape, centred in the room
-/// between the study screen's top bar and the photo analysis button above
-/// the bottom controls (which already allow for the status bar and the
-/// home indicator): never cropped or pushed under them. A blur of the same
-/// photo fills the room left around it.
+/// Card front: the sign's photo over the whole screen, so the learner tries
+/// to read it (FR-SWP-01). The photo fills the screen as far as it can with
+/// the card's own sign still whole ([signFocus]): it is cropped at the sides
+/// (or top and bottom), and other text on it may go, as the photo analysis
+/// page shows it all. A blur of the same photo fills any room left. The
+/// photo analysis button and the hint sit just above the bottom controls.
 class CardFront extends ConsumerWidget {
   const CardFront({super.key, required this.card, this.insets = EdgeInsets.zero});
 
@@ -34,30 +31,9 @@ class CardFront extends ConsumerWidget {
   /// Height of the photo analysis button over the bottom of the photo.
   static const footer = 56.0;
 
-  /// The least share of the photo's width (or height) kept when a photo is
-  /// cropped to fill a frame (the deck pages), so a small photo is not blown
-  /// up too far.
+  /// The least share of the photo's width (or height) kept when it is
+  /// cropped to fill the screen, so a small photo is not blown up too far.
   static const minShown = .4;
-
-  /// Where the photo sits on a study card of [size] with the screen's
-  /// controls taking [insets]: at its own shape, covering the whole room
-  /// left between them (BoxFit.cover), centred, and cropped to the room
-  /// where it runs past it. The room is the same for every photo, so the
-  /// screen keeps still from one sign to the next.
-  static Rect photoRect(SignPhoto photo, Size size, EdgeInsets insets, {bool hint = false}) {
-    final room = photoRoom(insets, hint: hint).deflateRect(Offset.zero & size);
-    final scale = math.max(room.width / photo.width, room.height / photo.height);
-    return Rect.fromCenter(center: room.center, width: photo.width * scale, height: photo.height * scale);
-  }
-
-  /// The room the photo has: edge to edge, from under the top bar to just
-  /// above the photo analysis button (and the romanization [hint] under it,
-  /// when shown) over the bottom controls.
-  static EdgeInsets photoRoom(EdgeInsets insets, {bool hint = false}) =>
-      EdgeInsets.only(top: insets.top, bottom: insets.bottom + footer + (hint ? hintHeight : 0) + 8);
-
-  /// Height of the romanization hint under the photo analysis button.
-  static const hintHeight = 30.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,12 +48,7 @@ class CardFront extends ConsumerWidget {
         // Two fingers zoom the photo on the study card (the deck's CardZoom).
         CardZoomed(
           child: photo != null
-              ? Padding(
-                  padding: photoRoom(insets, hint: showHint),
-                  child: ClipRect(
-                    child: PhotoImage(photo, fit: BoxFit.cover, semanticLabel: context.t('Korean sign photo')),
-                  ),
-                )
+              ? PhotoFill(photo: photo, fill: true, minShown: minShown, keep: signFocus(card, photo))
               : Padding(
                   padding: photoArea + const EdgeInsets.symmetric(horizontal: 16),
                   child: Center(child: AspectRatio(aspectRatio: 4 / 3, child: Signboard(card: card))),
