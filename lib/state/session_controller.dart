@@ -102,13 +102,7 @@ class SessionState {
     this.stopped = false,
     this.recorded = false,
     this.timerHidden = false,
-    this.scope,
   });
-
-  /// The cards this session draws from, by id (one difficulty, one deck);
-  /// null for every card. "계속 학습하기" goes on within it, so a level's
-  /// study never mixes in other levels.
-  final Set<String>? scope;
 
   /// Remaining cards; `queue.first` is the card on top of the stack.
   final List<SignCard> queue;
@@ -204,7 +198,6 @@ class SessionState {
         stopped: stopped ?? this.stopped,
         recorded: recorded ?? this.recorded,
         timerHidden: timerHidden ?? this.timerHidden,
-        scope: scope,
       );
 }
 
@@ -219,10 +212,9 @@ class SessionController extends Notifier<SessionState?> {
   @override
   SessionState? build() => null;
 
-  SessionState _begin(List<SignCard> queue, Duration? goal, Set<String>? scope) {
+  SessionState _begin(List<SignCard> queue, Duration? goal) {
     final now = _now();
     return SessionState(
-      scope: scope,
       queue: queue,
       results: const [],
       plannedCount: queue.length,
@@ -237,9 +229,8 @@ class SessionController extends Notifier<SessionState?> {
   /// Returns false when there is nothing to study right now.
   bool start({Set<String>? deckIds, Duration? goal}) {
     ref.read(progressProvider.notifier).todayCounts(); // rolls the day over
-    final cards = ref.read(allCardsProvider).where((c) => deckIds == null || deckIds.contains(c.deckId)).toList();
     final queue = plannedQueue(
-      cards: cards,
+      cards: ref.read(allCardsProvider).where((c) => deckIds == null || deckIds.contains(c.deckId)).toList(),
       progress: ref.read(progressProvider),
       settings: ref.read(settingsProvider),
       now: _now(),
@@ -249,51 +240,24 @@ class SessionController extends Notifier<SessionState?> {
       state = null;
       return false;
     }
-    state = _begin(queue, goal, deckIds == null ? null : {for (final c in cards) c.id});
+    state = _begin(queue, goal);
     return true;
   }
 
   /// Starts a session over exactly [cards], in this order ("Study this word"
   /// on a sign's own page, or the signs picked for today).
-  /// [scope] is what the cards were picked from (a difficulty's signs),
-  /// which "계속 학습하기" keeps to.
-  bool startWith(List<SignCard> cards, {Duration? goal, Set<String>? scope}) {
+  bool startWith(List<SignCard> cards, {Duration? goal}) {
     if (cards.isEmpty) return false;
     ref.read(progressProvider.notifier).todayCounts(); // rolls the day over
-    state = _begin([...cards], goal, scope);
-    return true;
-  }
-
-  /// "계속 학습하기" after a session: today's study, else more new signs, from
-  /// the same cards as the session just done ([SessionState.scope]): a
-  /// difficulty's or a deck's own, never mixed with others.
-  bool keepGoing() {
-    final s = state;
-    if (s == null) return start() || startExtra();
-    final scope = s.scope;
-    final cards = scope == null ? ref.read(allCardsProvider) : [for (final c in ref.read(allCardsProvider)) if (scope.contains(c.id)) c];
-    ref.read(progressProvider.notifier).todayCounts(); // rolls the day over
-    List<SignCard> plan({bool extra = false}) => plannedQueue(
-          cards: cards,
-          progress: ref.read(progressProvider),
-          settings: ref.read(settingsProvider),
-          now: _now(),
-          extra: extra,
-          recent: recentIds(ref),
-        );
-    var queue = plan();
-    if (queue.isEmpty) queue = plan(extra: true);
-    if (queue.isEmpty) return false;
-    state = _begin(queue, s.goal, scope);
+    state = _begin([...cards], goal);
     return true;
   }
 
   /// Starts an extra session with new cards, ignoring today's new-card limit
   /// ("더 학습하기" on the done screen).
   bool startExtra({Set<String>? deckIds, Duration? goal}) {
-    final cards = ref.read(allCardsProvider).where((c) => deckIds == null || deckIds.contains(c.deckId)).toList();
     final queue = plannedQueue(
-      cards: cards,
+      cards: ref.read(allCardsProvider).where((c) => deckIds == null || deckIds.contains(c.deckId)).toList(),
       progress: ref.read(progressProvider),
       settings: ref.read(settingsProvider),
       now: _now(),
@@ -301,7 +265,7 @@ class SessionController extends Notifier<SessionState?> {
       recent: recentIds(ref),
     );
     if (queue.isEmpty) return false;
-    state = _begin(queue, goal, deckIds == null ? null : {for (final c in cards) c.id});
+    state = _begin(queue, goal);
     return true;
   }
 

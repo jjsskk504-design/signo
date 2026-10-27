@@ -53,9 +53,9 @@ CC BY-SA 사진을 잘라 만든 이미지는 같은 라이선스(CC BY-SA)를 �
 | spot-haeundae-gate.jpg | 해운대시장 | [Haeundae market.jpg](https://commons.wikimedia.org/wiki/File:Haeundae_market.jpg) | Altostratus | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | spot-meoksyudonna.jpg | 먹쉬돈나 | [서울 북촌 먹쉬돈나 - panoramio - 우한길(HK Woo).jpg](https://commons.wikimedia.org/wiki/File:%EC%84%9C%EC%9A%B8_%EB%B6%81%EC%B4%8C_%EB%A8%B9%EC%89%AC%EB%8F%88%EB%82%98_-_panoramio_-_%EC%9A%B0%ED%95%9C%EA%B8%B8(HK_Woo).jpg) | 우한길(HK Woo) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 
-## 학습 카드 실제 간판 사진 (27장)
+## 학습 카드 실제 간판 사진 (11장)
 
-학습 카드에는 실제로 촬영된 간판 사진만 씁니다. 아래 사진은 Wikimedia Commons API(공식)로 찾아, 카드의 단어가 사진에 실제로 보이는지 하나씩 확인한 자유 라이선스(CC0·CC BY·CC BY-SA·퍼블릭 도메인) 사진입니다. 파일은 assets/photos/commons-<카드 id>.jpg (긴 변 1280px로 줄임, 자르거나 고치지 않음)이고, 글자 영역·번역·출처는 tool/content/commons_cards.mjs에 있습니다(node tool/real_photo_cards.mjs로 반영).
+생성 이미지였던 학습 카드 그림을 같은 단어가 실제로 적힌 간판 사진으로 바꾼 것입니다. Wikimedia Commons API(공식)로 찾고 사진마다 단어가 보이는지 직접 확인했습니다. 파일은 assets/photos/commons-<카드 id>.jpg (긴 변 1280px로 줄임, 자르거나 고치지 않음)이고, 글자 영역은 tool/content/commons_cards.mjs에 있습니다(node tool/apply_commons_cards.mjs로 반영).
 
 | 파일 | 카드 | 원본 | 저작자 | 라이선스 |
 |---|---|---|---|---|
@@ -70,27 +70,5 @@ CC BY-SA 사진을 잘라 만든 이미지는 같은 라이선스(CC BY-SA)를 �
 | commons-trv-eoseooseyo.jpg | 어서 오세요 | [Welcome to Japan 2016 (25900053476).jpg](https://commons.wikimedia.org/wiki/File:Welcome_to_Japan_2016_(25900053476).jpg) | Ömer Serdar Ören | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | commons-notice-gongsajung.jpg | 공사중 | [서원역 (공사중).jpg](https://commons.wikimedia.org/wiki/File:%EC%84%9C%EC%9B%90%EC%97%AD_(%EA%B3%B5%EC%82%AC%EC%A4%91).jpg) | Kth696586 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | commons-pay-hwanbul.jpg | 환불 | [센트럴 매표소.jpg](https://commons.wikimedia.org/wiki/File:%EC%84%BC%ED%8A%B8%EB%9F%B4_%EB%A7%A4%ED%91%9C%EC%86%8C.jpg) | 바리반디 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| commons-svc-eunhaeng.jpg | 은행 | [Kookmin Bank Sanbon Intersection Branch 20240722.jpg](https://commons.wikimedia.org/wiki/File:Kookmin_Bank_Sanbon_Intersection_Branch_20240722.jpg) | LandAndTree | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
-| commons-svc-mateu.jpg | 마트 | [롯데마트 월드점.jpg](https://commons.wikimedia.org/wiki/File:%EB%A1%AF%EB%8D%B0%EB%A7%88%ED%8A%B8_%EC%9B%94%EB%93%9C%EC%A0%90.jpg) | Pectus Solentis | [CC BY-SA 2.0 kr](https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en) |
-| commons-trv-geseuteuhauseu.jpg | 게스트하우스 | [게스트하우스.jpg](https://commons.wikimedia.org/wiki/File:%EA%B2%8C%EC%8A%A4%ED%8A%B8%ED%95%98%EC%9A%B0%EC%8A%A4.jpg) | Hippietrail | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
-| commons-pay-myeonse.jpg | 면세 | [Lotte Duty Free shop at the Incheon International Airport 1.jpg](https://commons.wikimedia.org/wiki/File:Lotte_Duty_Free_shop_at_the_Incheon_International_Airport_1.jpg) | Vuong Tri Binh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| commons-notice-geumyeon.jpg | 금연 | [20150208금연건물 안내표지(과천고등학교).jpg](https://commons.wikimedia.org/wiki/File:20150208%EA%B8%88%EC%97%B0%EA%B1%B4%EB%AC%BC_%EC%95%88%EB%82%B4%ED%91%9C%EC%A7%80(%EA%B3%BC%EC%B2%9C%EA%B3%A0%EB%93%B1%ED%95%99%EA%B5%90).jpg) | 최광모 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
-| commons-notice-juui.jpg | 주의 | [Caution Signs at South Korean Train Station..jpg](https://commons.wikimedia.org/wiki/File:Caution_Signs_at_South_Korean_Train_Station..jpg) | John Seung-Hwan Shin | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
-| commons-notice-wiheom.jpg | 위험 | [Korean Sign - Overspeed Is Dangerous 1.jpg](https://commons.wikimedia.org/wiki/File:Korean_Sign_-_Overspeed_Is_Dangerous_1.jpg) | P.Ctnt | Public domain |
-| commons-transit-gonghang.jpg | 공항 | [A10 Incheon Int'l Airport Station Sign.JPG](https://commons.wikimedia.org/wiki/File:A10_Incheon_Int%27l_Airport_Station_Sign.JPG) | 주행거리계 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| commons-transit-jihacheol.jpg | 지하철 | [Seoul-subway-Jongno-3-ga-station-7-entrance.jpg](https://commons.wikimedia.org/wiki/File:Seoul-subway-Jongno-3-ga-station-7-entrance.jpg) | LERK | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5) |
-| commons-transit-yeok.jpg | 역 | [Dongdaegu station sign Daegu metro line1 20170504 134646.jpg](https://commons.wikimedia.org/wiki/File:Dongdaegu_station_sign_Daegu_metro_line1_20170504_134646.jpg) | Dongchan0417 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| commons-svc-daiso.jpg | 다이소 | [Daiso Namdaemun-ro No.1 store.JPG](https://commons.wikimedia.org/wiki/File:Daiso_Namdaemun-ro_No.1_store.JPG) | Kirakirameister | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| commons-svc-starbucks.jpg | 스타벅스 | [Starbucks-seoul.JPG](https://commons.wikimedia.org/wiki/File:Starbucks-seoul.JPG) | Fusebok | Public domain |
-| commons-food-mcdonalds.jpg | 맥도날드 | [McDonald's Biff-square branch Busan Korea 20090223.jpg](https://commons.wikimedia.org/wiki/File:McDonald%27s_Biff-square_branch_Busan_Korea_20090223.jpg) | LERK | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| commons-svc-cu.jpg | CU | [Convenience Store CU Arirang Hotel 20120803.jpg](https://commons.wikimedia.org/wiki/File:Convenience_Store_CU_Arirang_Hotel_20120803.jpg) | hyolee2 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
-| commons-svc-gs25.jpg | GS25 | [GS25, the convenience store in our neighborhood.jpg](https://commons.wikimedia.org/wiki/File:GS25,_the_convenience_store_in_our_neighborhood.jpg) | Ninanoday | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
-| commons-svc-oliveyoung.jpg | OLIVE YOUNG | [Olive Young Myeongdong.jpg](https://commons.wikimedia.org/wiki/File:Olive_Young_Myeongdong.jpg) | Sgroey | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
-지하철 사진은 입구 카드도 함께 씁니다(지하철입구). 다음 카드는 이미 앱에 있는 실제 사진에서 자기 단어가 적힌 부분을 보여 줍니다: 식당(spot-jagalchi), 비빔밥(spot-insadong-gil), 메뉴(gimbap7), 주문(menu-kioseukeu), 공기밥(gukbap), 반찬(spot-gwangjang-alley), 배달(gimbap7), 환승(transit-garataneun), 방면(ex5), 안내(yak9), 품절(yak9), 환전(spot-myeongdong-hwanjeon), 시장(spot-tongin-gate), 치과(byeong5).
-
-상표가 있는 매장 사진(다이소, 스타벅스, 맥도날드, CU, GS25, OLIVE YOUNG, 롯데마트, 롯데면세점, KB국민은행)은 간판 읽기 학습을 위해 보여 주는 것이며, 상표는 각 회사의 것입니다.
-
-### 뺀 이미지
-
-예전 학습 카드 그림 98장(assets/cards/)과 홈 장면 4장(assets/scenes/)은 생성 이미지라 모두 지웠습니다. 실제 사진을 찾지 못한 카드 73개는 학습 목록에서 뺐습니다(가짜 이미지로 채우지 않음). 홈 카드의 인물 그림(assets/scenes/companion.png)은 간판이 아닌 화면 캐릭터라 남아 있습니다.
+나머지 학습 카드 97장은 아직 생성 이미지입니다. Commons에서 그 단어가 또렷하게 보이는 자유 라이선스 사진을 찾지 못해 바꾸지 않았습니다(가짜 이미지로 대체하지 않음).

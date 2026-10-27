@@ -470,7 +470,7 @@ class _PhoneArt extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.asset('assets/photos/commons-notice-geumyeon.jpg', fit: BoxFit.cover, excludeFromSemantics: true),
+                  child: Image.asset('assets/cards/notices/notice-geumyeon.jpg', fit: BoxFit.cover, excludeFromSemantics: true),
                 ),
               ),
             ),

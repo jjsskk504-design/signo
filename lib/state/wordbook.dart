@@ -22,29 +22,11 @@ class WordbookNotifier extends Notifier<List<WordEntry>> {
     ref.watch(userScopeProvider);
     final raw = ref.watch(sharedPreferencesProvider).getString(_key);
     if (raw == null) return const [];
-    final List<WordEntry> saved;
     try {
-      saved = [for (final e in jsonDecode(raw) as List) WordEntry.fromJson(e as Map<String, dynamic>)];
+      return [for (final e in jsonDecode(raw) as List) WordEntry.fromJson(e as Map<String, dynamic>)];
     } catch (_) {
       return const [];
     }
-    // Saved entries keep a copy of their sign photo: once the app's photos
-    // are loaded, follow any that were replaced or removed, so no old
-    // picture (or a missing file) shows. Kept that way.
-    final photos = ref.watch(photosProvider).valueOrNull;
-    if (photos == null) return saved;
-    final current = [for (final e in saved) e.withCurrentPhoto(photos)];
-    if (!_same(saved, current)) {
-      ref.read(sharedPreferencesProvider).setString(_key, jsonEncode([for (final e in current) e.toJson()]));
-    }
-    return current;
-  }
-
-  static bool _same(List<WordEntry> a, List<WordEntry> b) {
-    for (var i = 0; i < a.length; i++) {
-      if (!identical(a[i], b[i])) return false;
-    }
-    return true;
   }
 
   bool contains(String id) => state.any((e) => e.id == id);

@@ -39,9 +39,9 @@ final difficultyStatsProvider = Provider<List<DifficultyStats>>((ref) {
 
 /// The difficulty's name and what kind of signs it holds (l10n keys).
 (String, String) difficultyWords(SignDifficulty d) => switch (d) {
-      SignDifficulty.easy => ('Easy', 'Big, clear letters on a simple sign'),
-      SignDifficulty.medium => ('Medium', 'Several words, or a busy sign with more text around'),
-      SignDifficulty.hard => ('Hard', 'Small, crowded or partly hidden letters'),
+      SignDifficulty.easy => ('Easy', 'Basic words: toilet, entrance, exit, open'),
+      SignDifficulty.medium => ('Medium', 'Everyday phrases: menus, ordering, how to use a place'),
+      SignDifficulty.hard => ('Hard', 'Long notices, compound phrases, cautions'),
     };
 
 /// Signs by difficulty: for each, the signs there, those marked "아는 간판",

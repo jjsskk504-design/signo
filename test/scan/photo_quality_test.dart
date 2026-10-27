@@ -17,9 +17,9 @@ GrayFrame gray(img.Image im) {
 void main() {
   // Real sign photos from the app.
   final photos = [
-    'assets/photos/commons-svc-daiso.jpg',
-    'assets/photos/commons-svc-eunhaeng.jpg',
-    'assets/photos/commons-transit-yeok.jpg',
+    'assets/cards/pay/pay-pumjeol.jpg',
+    'assets/cards/services/svc-hwanjeon.jpg',
+    'assets/cards/medical/med-jillyosigan.jpg',
     'assets/photos/yak9.jpg',
   ].map((p) => img.decodeImage(File(p).readAsBytesSync())!).toList();
 
@@ -61,7 +61,7 @@ void main() {
   });
 
   testWidgets('check() decodes real photo bytes', (tester) async {
-    final report = await tester.runAsync(() => PhotoQuality.check(File('assets/photos/commons-svc-daiso.jpg').readAsBytesSync()));
+    final report = await tester.runAsync(() => PhotoQuality.check(File('assets/cards/pay/pay-pumjeol.jpg').readAsBytesSync()));
     expect(report!.ok, isTrue);
     final dark = img.encodeJpg(img.adjustColor(photos.first.clone(), brightness: .2));
     final darkReport = await tester.runAsync(() => PhotoQuality.check(Uint8List.fromList(dark)));
