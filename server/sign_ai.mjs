@@ -35,6 +35,9 @@ const LANGUAGES = { en: 'English', ja: 'Japanese', zh: 'Simplified Chinese', vi:
 /** Below this sureness the reading is not given (no made-up answers). */
 export const MIN_CONFIDENCE = 0.6;
 
+/** The answer's fields, in the order asked. */
+const FIELDS = ['status', 'confidence', 'text', 'reading', 'hangul', 'meaning', 'signType', 'name', 'knownPlace', 'placeType', 'offerings', 'explanation', 'distractors'];
+
 const SCHEMA = {
   type: 'OBJECT',
   properties: {
@@ -54,8 +57,15 @@ const SCHEMA = {
     offerings: { type: 'ARRAY', items: { type: 'STRING' }, maxItems: 4 },
     distractors: { type: 'ARRAY', items: { type: 'STRING' }, maxItems: 3 },
   },
-  required: ['status', 'confidence'],
+  // Every field, each on its own (empty when it doesn't apply), so nothing is
+  // left out or folded into another field; in this order.
+  required: FIELDS,
+  propertyOrdering: FIELDS,
 };
+
+/** The longest sign text and meaning taken as a reading; longer is not one. */
+export const MAX_TEXT = 60;
+export const MAX_MEANING = 120;
 
 function prompt(lang, explainLang = lang) {
   const language = LANGUAGES[lang] ?? 'English';
@@ -70,15 +80,16 @@ function prompt(lang, explainLang = lang) {
     '- "no_text": there is a sign but no readable text in the selection.',
     '- "ok": the text can be read with certainty.',
     'confidence: 0 to 1, how sure you are of every letter of "text".',
-    'Only when status is "ok", also give:',
-    '- text: exactly the text on the sign as written, in its own script (Hangul, or Latin letters for a sign like "ILLIYOON"), nothing added.',
+    'Give every field below, each in its own field. Never put one field\'s content into another. When status is not "ok", or a field does not apply, give an empty string ("") or an empty list ([]).',
+    'When status is "ok":',
+    `- text: only the letters read on the sign, as written, in its own script (Hangul, or Latin letters for a sign like "ILLIYOON"); at most ${MAX_TEXT} characters. No reading, meaning, explanation or other words in it.`,
     '- reading: its romanization (Revised Romanization of Korean) when the text is Korean; empty otherwise.',
     '- hangul: only when the text is not in Hangul (an English brand name, say): how it is written and said in Korean, in Hangul (e.g. ILLIYOON → 일리윤), and only if you are sure; empty otherwise.',
     '- name: the shop or brand name the sign shows, as written; empty when the sign names no shop or brand (a warning, a direction).',
     '- knownPlace: true only if you recognize this very brand or shop for certain; false if you are not sure.',
     `- placeType: what kind of shop or brand it is, in ${notes} (e.g. cosmetics brand, pharmacy, cafe), only when knownPlace is true or the sign itself says it; empty otherwise.`,
     `- offerings: only when knownPlace is true, up to four of its main products or services, in ${notes}, each a few words; empty when you are not sure. Never invent them.`,
-    `- meaning: what it means, in ${language}, short (a few words).`,
+    `- meaning: what the text means, in ${language}, a few words. Always given when status is "ok".`,
     `- signType: the kind of sign in ${notes}, one or two words (e.g. shop name, warning, direction, menu, opening hours).`,
     `- explanation: one or two sentences in ${notes} a learner needs: what the words mean and when the sign is seen.`,
     `- distractors: three wrong but plausible meanings in ${language}, different from the meaning and from each other.`,
@@ -98,13 +109,22 @@ export function checkReading(raw) {
   } catch {
     throw new AiError(502, 'ai_failed', 'The answer was not JSON');
   }
-  if (!r || typeof r !== 'object') throw new AiError(502, 'ai_failed', 'Empty answer');
+  if (!r || typeof r !== 'object' || Array.isArray(r)) throw new AiError(502, 'ai_failed', 'Empty answer');
   const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
   const status = PROBLEMS.includes(r.status) ? r.status : r.status === 'ok' ? 'ok' : 'no_text';
+  // Not readable for sure (Gemini's word, or not sure enough): no reading.
   if (status !== 'ok') return { status };
   const confidence = Number(r.confidence);
-  const text = str(r.text, 80), meaning = str(r.meaning, 120);
-  if (!(confidence >= MIN_CONFIDENCE) || !text || !meaning) return { status: 'no_text' };
+  if (!(confidence >= MIN_CONFIDENCE)) return { status: 'no_text' };
+  // Read, but not given as a reading should be: the text or its meaning
+  // missing, or something else folded into them. Not shown, never patched up.
+  const rawText = typeof r.text === 'string' ? r.text.trim() : '';
+  const rawMeaning = typeof r.meaning === 'string' ? r.meaning.trim() : '';
+  if (!rawText || !rawMeaning) throw new AiError(502, 'ai_malformed', `The answer left out ${!rawText ? 'the text' : 'its meaning'}`);
+  if (rawText.length > MAX_TEXT || rawMeaning.length > MAX_MEANING) {
+    throw new AiError(502, 'ai_malformed', `The answer's ${rawText.length > MAX_TEXT ? 'text' : 'meaning'} was too long to be a sign's (${Math.max(rawText.length, rawMeaning.length)} characters)`);
+  }
+  const text = rawText, meaning = rawMeaning;
   const distractors = [...new Set((Array.isArray(r.distractors) ? r.distractors : []).map((d) => str(d, 120)))]
     .filter((d) => d && d.toLowerCase() !== meaning.toLowerCase())
     .slice(0, 3);
@@ -120,7 +140,7 @@ export function checkReading(raw) {
     // About the shop or brand: only what was read or is known for sure.
     name: str(r.name, 80),
     // A Hangul spelling only for text that is not Hangul already.
-    hangul: /[가-힣]/.test(text) ? '' : [str(r.hangul, 80)].filter((h) => /^[가-힣s·-]+$/.test(h))[0] ?? '',
+    hangul: /[가-힣]/.test(text) ? '' : [str(r.hangul, 80)].filter((h) => /^[가-힣\s·-]+$/.test(h))[0] ?? '',
     knownPlace: r.knownPlace === true,
     placeType: str(r.placeType, 60),
     // Products or services only for a brand or shop known for certain.
@@ -177,7 +197,15 @@ export function describeAnswer(body, text) {
   const extra = Object.keys(r).filter((k) => !(k in SCHEMA.properties)).length;
   const missing = ['text', 'meaning'].filter((k) => typeof r[k] !== 'string' || !r[k].trim());
   const verdict =
-    status !== 'ok' ? `status_${status}` : !(confidence >= MIN_CONFIDENCE) ? 'low_confidence' : missing.length ? 'missing_field' : 'ok';
+    status !== 'ok'
+      ? `status_${status}`
+      : !(confidence >= MIN_CONFIDENCE)
+        ? 'low_confidence'
+        : missing.length
+          ? 'missing_field'
+          : r.text.trim().length > MAX_TEXT || r.meaning.trim().length > MAX_MEANING
+            ? 'too_long'
+            : 'ok';
   parts.push(
     'json ok',
     `status ${status}`,

@@ -124,9 +124,56 @@ test('a brand sign: name, Hangul reading, kind and products only when known for 
   assert.match(text, /placeType:.* in Korean/);
 });
 
+test('every field asked for on its own, in order; text only the letters read', async () => {
+  const g = fakeGemini(() => said(reading));
+  const post = await serve(createSignAi({ apiKey: 'k', fetchImpl: g.fetchImpl }));
+  await post({ image: jpeg });
+  const { body } = g.calls[0];
+  const schema = body.generationConfig.responseSchema;
+  const fields = ['status', 'confidence', 'text', 'reading', 'hangul', 'meaning', 'signType', 'name', 'knownPlace', 'placeType', 'offerings', 'explanation', 'distractors'];
+  assert.deepEqual(schema.required, fields, 'nothing optional, nothing left out');
+  assert.deepEqual(schema.propertyOrdering, fields);
+  assert.deepEqual(Object.keys(schema.properties).sort(), [...fields].sort());
+  const text = body.contents[0].parts[0].text;
+  assert.match(text, /each in its own field. Never put one field's content into another/);
+  assert.match(text, /- text: only the letters read on the sign.*at most 60 characters. No reading, meaning, explanation or other words in it./);
+  assert.match(text, /- meaning: .*Always given when status is "ok"/);
+});
+
+test('a reading given wrongly is a failure, not shown and not patched up', async () => {
+  const malformed = [
+    // What really came back once: the text, 789 characters, and nothing else.
+    { status: 'ok', confidence: 0.99, text: '커피숍 COFFEE SHOP '.repeat(45) },
+    { ...reading, meaning: '' },
+    { ...reading, text: '' },
+    { ...reading, text: 42 },
+    { ...reading, meaning: ['No smoking'] },
+    { ...reading, text: '유양수산 — Yuyang Seafood: a seafood shop, 수산 means seafood and the sign is seen at markets.' },
+    { ...reading, meaning: 'm'.repeat(121) },
+  ];
+  for (const r of malformed) assert.throws(() => checkReading(r), (e) => e.code === 'ai_malformed' && e.status === 502, JSON.stringify(r).slice(0, 60));
+  const g = fakeGemini(() => said(malformed[0]));
+  const post = await serve(createSignAi({ apiKey: 'k', fetchImpl: g.fetchImpl }));
+  const res = await post({ image: jpeg });
+  assert.equal(res.status, 502);
+  assert.equal((await res.json()).error, 'ai_malformed');
+  assert.match(logged.at(-1), /failed: ai_malformed: The answer left out its meaning/);
+  assert.ok(!logged.at(-1).includes('커피숍'), 'the failure line names no content');
+  // The longest text and meaning still taken; other fields of the wrong type are just left empty.
+  const edge = checkReading({ ...reading, text: '가'.repeat(60), meaning: 'm'.repeat(120), signType: 7, offerings: [1, 'x'], knownPlace: 'yes', explanation: null });
+  assert.equal(edge.text.length, 60);
+  assert.equal(edge.signType, '');
+  assert.equal(edge.explanation, '');
+  assert.equal(edge.knownPlace, false);
+  assert.deepEqual(edge.offerings, [], 'no products for a place not known');
+  // A Hangul reading may have a space; Latin letters never pass as one.
+  const brand = { ...reading, text: 'THE FACE SHOP', meaning: 'The Face Shop (cosmetics)' };
+  assert.equal(checkReading({ ...brand, hangul: '더페이스 샵' }).hangul, '더페이스 샵');
+  assert.equal(checkReading({ ...brand, hangul: 'shop' }).hangul, '');
+});
+
 test('unsure, blurry, too small, not a sign: no made-up reading', async () => {
   assert.deepEqual(checkReading({ ...reading, confidence: 0.4 }), { status: 'no_text' });
-  assert.deepEqual(checkReading({ ...reading, text: '' }), { status: 'no_text' });
   for (const status of ['blurry', 'too_small', 'not_a_sign', 'no_text']) {
     assert.deepEqual(checkReading({ status, confidence: 0.9, text: '가짜', meaning: 'fake' }), { status });
   }
@@ -212,6 +259,7 @@ test('diagnostics, only with GEMINI_DIAGNOSTICS=1: the shape of each answer, nev
   assert.match(shape(JSON.stringify({ status: 'no_text', confidence: 0.9 })), /verdict status_no_text$/);
   assert.match(shape(JSON.stringify({ status: 'weird', confidence: 0.9 })), /status other.*verdict status_other$/);
   assert.match(shape(JSON.stringify({ status: 'ok', confidence: 0.9, text: '가' })), /missing meaning.*verdict missing_field$/);
+  assert.match(shape(JSON.stringify({ status: 'ok', confidence: 0.9, text: '가'.repeat(61), meaning: 'm' })), /verdict too_long$/);
   assert.match(shape('{"status":"ok"', 'MAX_TOKENS'), /^finish MAX_TOKENS.*json error, verdict not_json$/);
   assert.match(describeAnswer({ promptFeedback: { blockReason: 'SAFETY' } }, undefined), /block SAFETY.*verdict empty$/);
   assert.match(describeAnswer({ candidates: [{ finishReason: 'free text from somewhere' }] }, ''), /^finish other/);
