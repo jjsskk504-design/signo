@@ -1,10 +1,10 @@
 import '../models/card_progress.dart';
 import '../models/sign_card.dart';
 
-/// How hard a sign is to read, from its card's level (1–3):
-/// easy — short basic words (화장실, 입구, 출구, 영업 중);
-/// medium — everyday phrases (menus, ordering, how to use a place);
-/// hard — long notices, compound phrases, cautions.
+/// How hard a sign is to read on its photo, from its card's level (1–3,
+/// set by tool/photo_levels.mjs): easy — big, clear letters on a simple
+/// sign; medium — several words or a busy sign; hard — small, crowded or
+/// partly hidden letters.
 enum SignDifficulty {
   easy(1),
   medium(2),

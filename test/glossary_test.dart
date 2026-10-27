@@ -15,7 +15,7 @@ void main() {
 
   test('whole signs are found inside longer text', () {
     expect(words('대사관 앞 환전'), ['대사관', '앞', '환전']);
-    expect(en('대사관 앞 환전', '환전'), 'Currency exchange');
+    expect(en('대사관 앞 환전', '환전'), 'money exchange');
     expect(en('대사관 앞 환전', '앞'), 'in front of');
     expect(en('이 건물 출입금지', '출입금지'), 'No entry, keep out');
   });

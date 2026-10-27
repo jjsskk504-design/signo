@@ -84,7 +84,7 @@ export const REUSE = {
 };
 
 // The layout tool/build_content.mjs writes: one header line per card.
-function writeDecks(json) {
+export function writeDecks(json) {
   const lines = ['{', '  "version": 2,', '  "decks": ['];
   json.decks.forEach((d, di) => {
     lines.push('    {');

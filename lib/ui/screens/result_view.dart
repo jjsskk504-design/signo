@@ -105,9 +105,9 @@ class ResultView extends ConsumerWidget {
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                     onPressed: () {
                       // Today's study first; once that is done, more new signs
-                      // as on home ("Learn more signs").
-                      final sessions = ref.read(sessionProvider.notifier);
-                      if (sessions.start(goal: session.goal) || sessions.startExtra(goal: session.goal)) return;
+                      // as on home ("Learn more signs"): from the same signs as
+                      // this session (one difficulty, one category).
+                      if (ref.read(sessionProvider.notifier).keepGoing()) return;
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t("You've studied every sign for now."))));
                       Navigator.of(context).pop();
                     },
