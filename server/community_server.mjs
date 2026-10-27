@@ -313,8 +313,9 @@ export function createApp({
       const explainLang = typeof b.explainLang === 'string' ? b.explainLang.slice(0, 8) : lang;
       const start = Date.now();
       try {
-        const reading = await signAi.analyze(bytes.toString('base64'), lang, req.socket.remoteAddress ?? '', explainLang);
-        log(`[analyze-sign] Gemini ${signAi.model} answered: ${reading.status} (${Date.now() - start} ms)`);
+        const { usage, ...reading } = await signAi.analyze(bytes.toString('base64'), lang, req.socket.remoteAddress ?? '', explainLang);
+        const tokens = usage ? `, tokens in ${usage.input} / out ${usage.output} / thinking ${usage.thinking}` : '';
+        log(`[analyze-sign] Gemini ${signAi.model} answered: ${reading.status} (${Date.now() - start} ms${tokens})`);
         // Marks a live Gemini reading, apart from the app's saved ones.
         return [200, { ...reading, source: 'gemini', model: signAi.model }];
       } catch (e) {
@@ -565,6 +566,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === normalize(process.argv
   const { handler } = createApp({ signAi });
   createServer(handler).listen(port, () => {
     console.log(`SignSwipe (app + community) at http://localhost:${port}`);
-    console.log(signAi ? `Sign analysis: on, Gemini model ${signAi.model}` : 'Sign analysis: off (GEMINI_API_KEY is not set)');
+    console.log(signAi ? `Sign analysis: on, Gemini model ${signAi.model}, thinking ${signAi.thinkingLevel}` : 'Sign analysis: off (GEMINI_API_KEY is not set)');
   });
 }

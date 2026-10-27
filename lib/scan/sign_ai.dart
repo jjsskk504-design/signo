@@ -87,7 +87,9 @@ class SignAiError implements Exception {
 /// Sends a selected area to the server, which reads it with Gemini. The
 /// Gemini key stays on the server.
 class SignAi {
-  SignAi(this.base, {http.Client? client, this.timeout = const Duration(seconds: 45)}) : _client = client ?? http.Client();
+  /// [timeout] outlasts the server's own wait for Gemini (90 s), so its
+  /// answer, or its timeout, is what the learner sees.
+  SignAi(this.base, {http.Client? client, this.timeout = const Duration(seconds: 100)}) : _client = client ?? http.Client();
 
   final String base;
   final http.Client _client;
