@@ -14,12 +14,12 @@ import 'sign_info.dart';
 import 'signboard.dart';
 import 'word_widgets.dart';
 
-/// Card front: the sign's photo over the whole screen, so the learner tries
-/// to read it (FR-SWP-01). The photo fills the screen as far as it can with
-/// the card's own sign still whole ([signFocus]): it is cropped at the sides
-/// (or top and bottom), and other text on it may go, as the photo analysis
-/// page shows it all. A blur of the same photo fills any room left. The
-/// photo analysis button and the hint sit just above the bottom controls.
+/// Card front: the sign's photo, so the learner tries to read it
+/// (FR-SWP-01). The whole photo shows, at its own shape, centred in the room
+/// between the study screen's top bar and the photo analysis button above
+/// the bottom controls (which already allow for the status bar and the
+/// home indicator): never cropped or pushed under them. A blur of the same
+/// photo fills the room left around it.
 class CardFront extends ConsumerWidget {
   const CardFront({super.key, required this.card, this.insets = EdgeInsets.zero});
 
@@ -31,9 +31,20 @@ class CardFront extends ConsumerWidget {
   /// Height of the photo analysis button over the bottom of the photo.
   static const footer = 56.0;
 
-  /// The least share of the photo's width (or height) kept when it is
-  /// cropped to fill the screen, so a small photo is not blown up too far.
+  /// The least share of the photo's width (or height) kept when a photo is
+  /// cropped to fill a frame (the deck pages), so a small photo is not blown
+  /// up too far.
   static const minShown = .4;
+
+  /// Where the photo sits on a study card of [size] with the screen's
+  /// controls taking [insets]: whole, at its own shape, centred in the room
+  /// left between them.
+  static Rect photoRect(SignPhoto photo, Size size, EdgeInsets insets) =>
+      PhotoFill.place(photo, size, padding: photoRoom(insets));
+
+  /// The room the photo has: inside the top bar and above the photo
+  /// analysis button over the bottom controls, a little in from the edges.
+  static EdgeInsets photoRoom(EdgeInsets insets) => EdgeInsets.fromLTRB(8, insets.top + 8, 8, insets.bottom + footer + 8);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,7 +59,7 @@ class CardFront extends ConsumerWidget {
         // Two fingers zoom the photo on the study card (the deck's CardZoom).
         CardZoomed(
           child: photo != null
-              ? PhotoFill(photo: photo, fill: true, minShown: minShown, keep: signFocus(card, photo))
+              ? PhotoFill(photo: photo, padding: photoRoom(insets))
               : Padding(
                   padding: photoArea + const EdgeInsets.symmetric(horizontal: 16),
                   child: Center(child: AspectRatio(aspectRatio: 4 / 3, child: Signboard(card: card))),

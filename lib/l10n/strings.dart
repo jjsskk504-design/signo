@@ -653,9 +653,9 @@ const strings = <String, List<String>>{
   'Easy': ['やさしい', '简单', 'Dễ', '쉬움'],
   'Medium': ['ふつう', '普通', 'Vừa', '보통'],
   'Hard': ['むずかしい', '困难', 'Khó', '어려움'],
-  'Basic words: toilet, entrance, exit, open': ['基本の言葉：トイレ、入口、出口、営業中', '基本词语：洗手间、入口、出口、营业中', 'Từ cơ bản: nhà vệ sinh, lối vào, lối ra, đang mở', '화장실, 입구, 출구, 영업 중 같은 기본 표현'],
-  'Everyday phrases: menus, ordering, how to use a place': ['日常の表現：メニュー、注文、利用案内', '日常表达：菜单、点餐、使用说明', 'Câu thường ngày: thực đơn, gọi món, hướng dẫn', '식당 메뉴, 주문 안내, 이용 안내 같은 일상 표현'],
-  'Long notices, compound phrases, cautions': ['長い案内、複合的な表現、注意事項', '长篇告示、复合表达、注意事项', 'Thông báo dài, cụm từ phức, lưu ý', '긴 안내문, 복합 표현, 주의사항'],
+  'Big, clear letters on a simple sign': ['シンプルな看板に大きくはっきりした文字', '简单招牌上又大又清楚的字', 'Chữ to, rõ trên biển hiệu đơn giản', '글자가 크고 선명한 간단한 간판'],
+  'Several words, or a busy sign with more text around': ['言葉が多い看板や、周りに文字が多い複雑な看板', '字比较多或周围文字多的复杂招牌', 'Nhiều chữ, hoặc biển hiệu rối có nhiều chữ xung quanh', '여러 글자가 있거나 주변 글자가 많은 복잡한 간판'],
+  'Small, crowded or partly hidden letters': ['小さい・込み入った・一部隠れた文字', '字小、拥挤或部分被遮挡', 'Chữ nhỏ, dày đặc hoặc bị che một phần', '글자가 작거나 빽빽하거나 일부 가려진 간판'],
   // Quotes under the name on home.
   'Today, too, a new sign will show you a new world.': ['今日も新しい看板が、新しい世界を教えてくれます。', '今天，新的招牌也会带你认识新的世界。', 'Hôm nay, một biển hiệu mới sẽ cho bạn thấy một thế giới mới.', '오늘도 새로운 간판이 새로운 세상을 알려줄 거예요.'],
   'Know one more letter, and the world gets a little wider.': ['知らない文字をひとつ覚えると、世界が少し広がります。', '多认识一个字，世界就更宽广一点。', 'Biết thêm một chữ, thế giới rộng thêm một chút.', '모르는 글자 하나를 알면 세상이 조금 더 넓어져요.'],

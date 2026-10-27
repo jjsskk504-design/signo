@@ -47,7 +47,7 @@ void startFocusedStudy(BuildContext context, WidgetRef ref, List<SignCard> cards
   final s = ref.read(settingsProvider);
   final plan = planFor(ref, cards: cards, size: s.sessionSize);
   final goal = s.goalMinutes > 0 ? Duration(minutes: s.goalMinutes) : null;
-  if (plan.isEmpty || !ref.read(sessionProvider.notifier).startWith(plan, goal: goal)) {
+  if (plan.isEmpty || !ref.read(sessionProvider.notifier).startWith(plan, goal: goal, scope: {for (final c in cards) c.id})) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(context.t('Nothing to study right now.'))));
@@ -190,7 +190,10 @@ class _StudyPlanSheetState extends ConsumerState<StudyPlanSheet> {
     }
     final minutes = ref.read(settingsProvider).goalMinutes;
     final navigator = Navigator.of(context);
-    if (!ref.read(sessionProvider.notifier).startWith(picked, goal: minutes > 0 ? Duration(minutes: minutes) : null)) return;
+    // Keep going later within the same signs: the difficulty's, the category's.
+    final pool = widget.cards ?? (_deck == null ? null : ref.read(allCardsProvider));
+    final scope = pool == null ? null : {for (final c in pool) if (_deck == null || c.deckId == _deck) c.id};
+    if (!ref.read(sessionProvider.notifier).startWith(picked, goal: minutes > 0 ? Duration(minutes: minutes) : null, scope: scope)) return;
     navigator
       ..pop()
       ..push(MaterialPageRoute<void>(builder: (_) => const SessionScreen()));
