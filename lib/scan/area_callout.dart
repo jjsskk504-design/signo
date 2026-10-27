@@ -22,6 +22,7 @@ class AreaCallout extends ConsumerWidget {
     this.note,
     this.pending,
     this.unknown,
+    this.said,
   });
 
   final String text;
@@ -52,6 +53,12 @@ class AreaCallout extends ConsumerWidget {
   /// Shown for text already in the app language that has no English either,
   /// instead of "Already in your language" (e.g. a word no dictionary knows).
   final String? unknown;
+
+  /// How to say [text], under it, when given (the sign analysis's own
+  /// romanization of Korean, or the Hangul spelling of a sign in another
+  /// script). Korean text without it is romanized on the device; other
+  /// text shows nothing.
+  final String? said;
 
   /// The tip of the study card with exactly this text (spaces ignored), as
   /// an explanation for text that has no note of its own.
@@ -89,8 +96,9 @@ class AreaCallout extends ConsumerWidget {
         Flexible(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(text, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.2)),
-            if (korean)
-              Text(const Romanizer().romanize(text),
+            if (said != null || korean)
+              Text(said ?? const Romanizer().romanize(text),
+                  key: const ValueKey('callout-said'),
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700)),
           ]),
         ),

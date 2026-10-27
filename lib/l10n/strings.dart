@@ -306,6 +306,7 @@ const strings = <String, List<String>>{
   'Kind of place': ['お店の種類', '店铺类型', 'Loại cửa hàng', '장소 종류'],
   'Main products and services': ['主な商品・サービス', '主要商品和服务', 'Sản phẩm và dịch vụ chính', '주요 상품·서비스'],
   "What this shop or brand is and what it sells couldn't be confirmed. Check before relying on it.": ['このお店やブランドの種類や商品は確認できませんでした。確かめてからご利用ください。', '无法确认这家店或品牌的类型和商品。使用前请先核实。', 'Không xác nhận được cửa hàng hay thương hiệu này là gì và bán gì. Hãy kiểm tra trước khi dựa vào.', '어떤 가게·브랜드인지, 무엇을 파는지는 확인이 필요해요. 확인한 뒤에 참고해 주세요.'],
+  'Read by the text recognition on this device, not by Gemini AI.': ['この端末の文字認識による結果です（Gemini AIの分析ではありません）。', '这是本设备文字识别的结果，不是 Gemini AI 分析。', 'Kết quả nhận dạng chữ trên thiết bị này, không phải phân tích của Gemini AI.', '기기 OCR(이 기기의 글자 인식) 결과예요. Gemini AI 분석이 아니에요.'],
   'Read by Gemini AI. It can be wrong.': ['Gemini AIが読み取った結果です。間違っていることもあります。', '由 Gemini AI 识别，可能有误。', 'Do Gemini AI đọc. Có thể sai.', 'Gemini AI가 분석한 결과예요. 틀릴 수 있어요.'],
   'What does “{text}” mean?': ['「{text}」はどういう意味？', '“{text}”是什么意思？', '“{text}” nghĩa là gì?', '“{text}”은(는) 무슨 뜻일까요?'],
   'Correct!': ['正解！', '答对了！', 'Đúng rồi!', '정답이에요!'],

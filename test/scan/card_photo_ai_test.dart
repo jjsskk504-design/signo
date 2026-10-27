@@ -126,10 +126,20 @@ void main() {
     expect(find.text('Sign name'), findsOneWidget);
     expect(find.text('ILLIYOON'), findsWidgets);
     expect(find.text('Read in Hangul'), findsOneWidget);
-    expect(find.text('일리윤'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('detail-hangul')), matching: find.text('일리윤')), findsOneWidget);
     expect(find.text('Skincare brand'), findsOneWidget);
     expect(find.text('Moisturizing cream · Body lotion'), findsOneWidget);
     expect(find.byKey(const ValueKey('detail-unverified')), findsNothing, reason: 'a brand Gemini knows');
+    // Its Hangul spelling under it, and no Korean handling of Latin letters.
+    expect(tester.widget<Text>(find.byKey(const ValueKey('callout-said'))).data, '일리윤');
+    expect(find.byTooltip('Play pronunciation'), findsNothing);
+  });
+
+  testWidgets("a Korean sign: the analysis's own romanization under it", (tester) async {
+    await open(tester, replies: [() => json({...reading('금연', 'No smoking'), 'reading': 'geum-yeon (from Gemini)'})]);
+    await dragOver(tester, signBox);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('callout-said'))).data, 'geum-yeon (from Gemini)');
+    expect(find.byTooltip('Play pronunciation'), findsOneWidget);
   });
 
   testWidgets("a brand Gemini doesn't know: its name only, the rest marked to check", (tester) async {
