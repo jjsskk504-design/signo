@@ -2146,86 +2146,111 @@
    ]
   },
   "transit-garataneun": {
-   "asset": "assets/cards/transit/transit-garataneun.jpg",
-   "width": 378,
-   "height": 258,
+   "asset": "assets/photos/commons-transit-garataneun.jpg",
+   "width": 1280,
+   "height": 853,
+   "credit": {
+    "title": "Pangyo Station Gyeonggang Transfor.jpg",
+    "artist": "Vitzro2011",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pangyo_Station_Gyeonggang_Transfor.jpg"
+   },
    "areas": [
     {
-     "symbol": {
-      "en": "Arrow: go straight ahead",
-      "ja": "矢印：まっすぐ進む",
-      "zh": "箭头：直行",
-      "vi": "Mũi tên: đi thẳng",
-      "ko": "화살표: 앞으로 직진"
+     "text": "여주 이매",
+     "lang": "ko",
+     "tr": {
+      "en": "Yeoju, Imae (stations)",
+      "ja": "ヨジュ・イメ（駅名）",
+      "zh": "骊州、二梅（站名）",
+      "vi": "Yeoju, Imae (tên ga)"
      },
      "box": [
-      0.0423,
-      0.2171,
-      0.1323,
-      0.2403
-     ]
-    },
-    {
-     "symbol": {
-      "en": "Line 2 (green): the subway line number",
-      "ja": "2号線（緑）：地下鉄の路線番号",
-      "zh": "2号线（绿色）：地铁线路编号",
-      "vi": "Tuyến 2 (xanh lá): số tuyến tàu điện ngầm",
-      "ko": "2호선(초록): 지하철 노선 번호"
-     },
-     "box": [
-      0.2169,
-      0.2481,
-      0.127,
-      0.186
-     ]
-    },
-    {
-     "symbol": {
-      "en": "Line 5 (purple): the subway line number",
-      "ja": "5号線（紫）：地下鉄の路線番号",
-      "zh": "5号线（紫色）：地铁线路编号",
-      "vi": "Tuyến 5 (tím): số tuyến tàu điện ngầm",
-      "ko": "5호선(보라): 지하철 노선 번호"
-     },
-     "box": [
-      0.3651,
-      0.2481,
-      0.127,
-      0.186
+      0.615,
+      0.219,
+      0.115,
+      0.039
      ]
     },
     {
      "text": "갈아타는 곳",
      "lang": "ko",
      "tr": {
-      "en": "Transfer (to another line)",
-      "ja": "乗り換え",
+      "en": "Transfer — where to change lines",
+      "ja": "乗り換え口",
       "zh": "换乘处",
       "vi": "Nơi chuyển tuyến"
      },
      "box": [
-      0.5291,
-      0.2636,
-      0.3704,
-      0.1318
+      0.374,
+      0.238,
+      0.12,
+      0.043
      ]
     },
     {
-     "text": "Transfer 換乗 のりかえ",
+     "text": "이매 여주",
+     "lang": "ko",
+     "tr": {
+      "en": "Imae, Yeoju (stations)",
+      "ja": "イメ・ヨジュ（駅名）",
+      "zh": "二梅、骊州（站名）",
+      "vi": "Imae, Yeoju (tên ga)"
+     },
+     "box": [
+      0.174,
+      0.258,
+      0.092,
+      0.047
+     ]
+    },
+    {
+     "text": "경강선",
+     "lang": "ko",
+     "tr": {
+      "en": "Gyeonggang Line",
+      "ja": "京江線",
+      "zh": "京江线",
+      "vi": "Tuyến Gyeonggang"
+     },
+     "box": [
+      0.129,
+      0.275,
+      0.036,
+      0.061
+     ]
+    },
+    {
+     "text": "Transfer 換乘 のりかえ",
      "lang": "ja",
      "tr": {
       "en": "Transfer",
       "ja": "乗り換え",
       "zh": "换乘",
-      "vi": "Chuyển tuyến",
-      "ko": "갈아타는 곳"
+      "vi": "Chuyển tuyến"
      },
      "box": [
-      0.5344,
-      0.4031,
-      0.4233,
-      0.0775
+      0.379,
+      0.285,
+      0.11,
+      0.024
+     ]
+    },
+    {
+     "text": "여기는 경강선 환승게이트입니다",
+     "lang": "ko",
+     "tr": {
+      "en": "This is the Gyeonggang Line transfer gate",
+      "ja": "ここは京江線の乗り換え改札です",
+      "zh": "这里是京江线换乘闸机",
+      "vi": "Đây là cổng chuyển tuyến Gyeonggang"
+     },
+     "box": [
+      0.235,
+      0.5,
+      0.045,
+      0.09
      ]
     }
    ]
@@ -3473,56 +3498,95 @@
    ]
   },
   "svc-budongsan": {
-   "asset": "assets/cards/services/svc-budongsan.jpg",
-   "width": 415,
-   "height": 226,
+   "asset": "assets/photos/commons-svc-budongsan.jpg",
+   "width": 1280,
+   "height": 853,
+   "credit": {
+    "title": "과천시 술집 좋은세상20150112041.jpg",
+    "artist": "최광모",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B3%BC%EC%B2%9C%EC%8B%9C_%EC%88%A0%EC%A7%91_%EC%A2%8B%EC%9D%80%EC%84%B8%EC%83%8120150112041.jpg"
+   },
    "areas": [
     {
-     "text": "부동산",
+     "text": "산오징어 산낙지 봄 쭈꾸미 가을 전어회, 구이 겨울 과메기",
      "lang": "ko",
      "tr": {
-      "en": "Real estate agency",
-      "ja": "不動産屋",
-      "zh": "房地产中介",
-      "vi": "Văn phòng bất động sản"
+      "en": "Live squid, live octopus; spring: webfoot octopus; autumn: gizzard shad raw or grilled; winter: half-dried saury",
+      "ja": "活イカ・活ダコ、春はイイダコ、秋はコノシロの刺身・焼き、冬はクァメギ",
+      "zh": "活鱿鱼、活章鱼；春季短蛸；秋季斑鰶生鱼片、烤鱼；冬季半干秋刀鱼",
+      "vi": "Mực sống, bạch tuộc sống; xuân: bạch tuộc nhỏ; thu: cá mòi sống, nướng; đông: cá thu đao khô"
      },
      "box": [
-      0.1325,
-      0.1327,
-      0.0964,
-      0.4646
+      0.276,
+      0.113,
+      0.24,
+      0.156
      ]
     },
     {
-     "text": "부동산",
+     "text": "좋은세상",
      "lang": "ko",
      "tr": {
-      "en": "Real estate agency",
-      "ja": "不動産屋",
-      "zh": "房地产中介",
-      "vi": "Văn phòng bất động sản"
+      "en": "Good World (the bar's name)",
+      "ja": "良い世の中（店名）",
+      "zh": "美好世界（店名）",
+      "vi": "Thế giới tốt đẹp (tên quán)"
      },
      "box": [
-      0.3614,
-      0.1549,
-      0.3855,
-      0.2434
-     ]
-    },
-    {
-     "text": "매매 전세 월세",
-     "lang": "ko",
-     "tr": {
-      "en": "For sale · jeonse (lump-sum deposit lease) · monthly rent",
-      "ja": "売買・チョンセ（保証金賃貸）・月払い家賃",
-      "zh": "买卖·全租·月租",
-      "vi": "Mua bán · thuê jeonse (đặt cọc lớn) · thuê tháng"
-     },
-     "box": [
-      0.7181,
       0.531,
-      0.1398,
-      0.4071
+      0.137,
+      0.229,
+      0.121
+     ]
+    },
+    {
+     "text": "아라부동산",
+     "lang": "ko",
+     "tr": {
+      "en": "Ara Real Estate",
+      "ja": "アラ不動産",
+      "zh": "阿拉房地产",
+      "vi": "Bất động sản Ara"
+     },
+     "box": [
+      0.174,
+      0.434,
+      0.065,
+      0.352
+     ]
+    },
+    {
+     "text": "숙취해소 홍합탕",
+     "lang": "ko",
+     "tr": {
+      "en": "Mussel soup for hangovers",
+      "ja": "二日酔いに効くムール貝スープ",
+      "zh": "解酒青口汤",
+      "vi": "Canh vẹm giải rượu"
+     },
+     "box": [
+      0.849,
+      0.469,
+      0.083,
+      0.078
+     ]
+    },
+    {
+     "text": "겨울의 별미 양미리구이",
+     "lang": "ko",
+     "tr": {
+      "en": "A winter treat: grilled sand lance",
+      "ja": "冬の味覚 イカナゴ焼き",
+      "zh": "冬季美味：烤玉筋鱼",
+      "vi": "Món ngon mùa đông: cá cát nướng"
+     },
+     "box": [
+      0.852,
+      0.551,
+      0.086,
+      0.074
      ]
     }
    ]
@@ -3676,25 +3740,31 @@
    ]
   },
   "svc-ucheguk": {
-   "asset": "assets/cards/services/svc-ucheguk.jpg",
-   "width": 416,
-   "height": 233,
+   "asset": "assets/photos/commons-svc-ucheguk.jpg",
+   "width": 1280,
+   "height": 960,
+   "credit": {
+    "title": "인천학익동 우체국 간판 2024.jpg",
+    "artist": "Narubaru7",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EC%B2%9C%ED%95%99%EC%9D%B5%EB%8F%99_%EC%9A%B0%EC%B2%B4%EA%B5%AD_%EA%B0%84%ED%8C%90_2024.jpg"
+   },
    "areas": [
     {
      "text": "KOREA POST",
      "lang": "en",
      "tr": {
       "en": "Korea Post",
-      "ja": "韓国郵便",
+      "ja": "韓国郵政",
       "zh": "韩国邮政",
-      "vi": "Bưu điện Hàn Quốc",
-      "ko": "우체국"
+      "vi": "Bưu chính Hàn Quốc"
      },
      "box": [
-      0.1635,
-      0.0429,
-      0.2596,
-      0.2661
+      0.669,
+      0.375,
+      0.063,
+      0.049
      ]
     },
     {
@@ -3707,26 +3777,10 @@
       "vi": "Bưu điện"
      },
      "box": [
-      0.4688,
-      0.0429,
-      0.3173,
-      0.2232
-     ]
-    },
-    {
-     "text": "우편",
-     "lang": "ko",
-     "tr": {
-      "en": "Mail (post box)",
-      "ja": "郵便（ポスト）",
-      "zh": "邮件（邮筒）",
-      "vi": "Thư (hòm thư)"
-     },
-     "box": [
-      0.7644,
-      0.6781,
-      0.0817,
-      0.1888
+      0.685,
+      0.517,
+      0.055,
+      0.181
      ]
     }
    ]
@@ -4398,12 +4452,67 @@
    ]
   },
   "pay-hwanbul": {
-   "asset": "assets/cards/pay/pay-hwanbul.jpg",
-   "width": 354,
-   "height": 285,
+   "asset": "assets/photos/commons-pay-hwanbul.jpg",
+   "width": 1280,
+   "height": 960,
+   "credit": {
+    "title": "센트럴 매표소.jpg",
+    "artist": "바리반디",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%84%BC%ED%8A%B8%EB%9F%B4_%EB%A7%A4%ED%91%9C%EC%86%8C.jpg"
+   },
    "areas": [
     {
-     "text": "환불",
+     "text": "무인 발권기",
+     "lang": "ko",
+     "tr": {
+      "en": "Self-service ticket machines",
+      "ja": "無人発券機",
+      "zh": "自助售票机",
+      "vi": "Máy bán vé tự động"
+     },
+     "box": [
+      0.591,
+      0.014,
+      0.086,
+      0.035
+     ]
+    },
+    {
+     "text": "신용카드 전용",
+     "lang": "ko",
+     "tr": {
+      "en": "Credit cards only",
+      "ja": "クレジットカード専用",
+      "zh": "仅限信用卡",
+      "vi": "Chỉ thẻ tín dụng"
+     },
+     "box": [
+      0.596,
+      0.138,
+      0.076,
+      0.026
+     ]
+    },
+    {
+     "text": "안내방송 (案內放送)",
+     "lang": "ko",
+     "tr": {
+      "en": "Announcements desk",
+      "ja": "案内放送",
+      "zh": "广播服务",
+      "vi": "Quầy phát thanh thông báo"
+     },
+     "box": [
+      0.828,
+      0.389,
+      0.156,
+      0.031
+     ]
+    },
+    {
+     "text": "환불 (還拂) Refund",
      "lang": "ko",
      "tr": {
       "en": "Refund",
@@ -4412,10 +4521,58 @@
       "vi": "Hoàn tiền"
      },
      "box": [
-      0.322,
-      0.2456,
-      0.4294,
-      0.386
+      0.693,
+      0.392,
+      0.12,
+      0.035
+     ]
+    },
+    {
+     "text": "심야매표 (深夜賣票)",
+     "lang": "ko",
+     "tr": {
+      "en": "Late-night tickets",
+      "ja": "深夜券売",
+      "zh": "深夜售票",
+      "vi": "Bán vé đêm khuya"
+     },
+     "box": [
+      0.471,
+      0.413,
+      0.099,
+      0.024
+     ]
+    },
+    {
+     "text": "심야매표 (深夜賣票)",
+     "lang": "ko",
+     "tr": {
+      "en": "Late-night tickets",
+      "ja": "深夜券売",
+      "zh": "深夜售票",
+      "vi": "Bán vé đêm khuya"
+     },
+     "box": [
+      0.371,
+      0.419,
+      0.09,
+      0.024
+     ]
+    },
+    {
+     "text": "예매소 (豫賣所)",
+     "lang": "ko",
+     "tr": {
+      "en": "Advance tickets",
+      "ja": "前売り所",
+      "zh": "预售处",
+      "vi": "Quầy bán vé trước"
+     },
+     "box": [
+      0.292,
+      0.424,
+      0.073,
+      0.026
      ]
     }
    ]
@@ -5926,63 +6083,79 @@
    ]
   },
   "trv-gyedan": {
-   "asset": "assets/cards/travel/trv-gyedan.jpg",
-   "width": 358,
-   "height": 264,
+   "asset": "assets/photos/commons-trv-gyedan.jpg",
+   "width": 1280,
+   "height": 595,
+   "credit": {
+    "title": "40계단 문화관광테마거리 표지판.JPG",
+    "artist": "HappyMidnight",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:40%EA%B3%84%EB%8B%A8_%EB%AC%B8%ED%99%94%EA%B4%80%EA%B4%91%ED%85%8C%EB%A7%88%EA%B1%B0%EB%A6%AC_%ED%91%9C%EC%A7%80%ED%8C%90.JPG"
+   },
    "areas": [
     {
-     "symbol": {
-      "en": "Stairs going up",
-      "ja": "上りの階段",
-      "zh": "上行楼梯",
-      "vi": "Cầu thang đi lên",
-      "ko": "올라가는 계단"
+     "text": "40계단 문화관광 테마거리",
+     "lang": "ko",
+     "tr": {
+      "en": "40 Steps cultural tourism theme street",
+      "ja": "40階段文化観光テーマ通り",
+      "zh": "40台阶文化观光主题街",
+      "vi": "Phố chủ đề văn hóa du lịch 40 bậc thang"
      },
      "box": [
-      0.4749,
-      0.303,
-      0.1844,
-      0.3258
+      0.112,
+      0.028,
+      0.849,
+      0.163
      ]
     },
     {
-     "text": "계단",
-     "lang": "ko",
+     "text": "40 Gyedan Cultural Tourist Theme Street",
+     "lang": "en",
      "tr": {
-      "en": "Stairs",
-      "ja": "階段",
-      "zh": "楼梯",
-      "vi": "Cầu thang"
+      "en": "40 Steps cultural tourism theme street",
+      "ja": "40階段文化観光テーマ通り",
+      "zh": "40台阶文化观光主题街",
+      "vi": "Phố chủ đề văn hóa du lịch 40 bậc thang"
      },
      "box": [
-      0.2067,
-      0.3409,
-      0.2682,
-      0.2348
+      0.24,
+      0.179,
+      0.58,
+      0.07
+     ]
+    },
+    {
+     "text": "40階段文化観光テーマ通り",
+     "lang": "ja",
+     "tr": {
+      "en": "40 Steps cultural tourism theme street",
+      "ja": "40階段文化観光テーマ通り",
+      "zh": "40台阶文化观光主题街",
+      "vi": "Phố chủ đề văn hóa du lịch 40 bậc thang"
+     },
+     "box": [
+      0.301,
+      0.247,
+      0.17,
+      0.034
      ]
     }
    ]
   },
   "trv-gwangwanganaeso": {
-   "asset": "assets/cards/travel/trv-gwangwanganaeso.jpg",
-   "width": 356,
-   "height": 264,
+   "asset": "assets/photos/commons-trv-gwangwanganaeso.jpg",
+   "width": 1280,
+   "height": 853,
+   "credit": {
+    "title": "강화군 외포리 관광안내소 - panoramio.jpg",
+    "artist": "박천웅",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EA%B0%95%ED%99%94%EA%B5%B0_%EC%99%B8%ED%8F%AC%EB%A6%AC_%EA%B4%80%EA%B4%91%EC%95%88%EB%82%B4%EC%86%8C_-_panoramio.jpg"
+   },
    "areas": [
-    {
-     "symbol": {
-      "en": "“i” symbol: information",
-      "ja": "「i」マーク：案内",
-      "zh": "“i”标志：咨询",
-      "vi": "Biểu tượng “i”: thông tin",
-      "ko": "i 표시: 안내"
-     },
-     "box": [
-      0.1517,
-      0.2576,
-      0.2191,
-      0.2955
-     ]
-    },
     {
      "text": "관광안내소",
      "lang": "ko",
@@ -5993,10 +6166,89 @@
       "vi": "Trung tâm thông tin du lịch"
      },
      "box": [
-      0.4213,
-      0.3561,
-      0.5393,
-      0.25
+      0.459,
+      0.2,
+      0.153,
+      0.044
+     ]
+    },
+    {
+     "symbol": {
+      "en": "i: information",
+      "ja": "i：インフォメーション",
+      "zh": "i：咨询",
+      "vi": "i: thông tin",
+      "ko": "i: 안내"
+     },
+     "box": [
+      0.407,
+      0.205,
+      0.042,
+      0.063
+     ]
+    },
+    {
+     "text": "TOURIST INFORMATION",
+     "lang": "en",
+     "tr": {
+      "en": "Tourist information",
+      "ja": "観光案内",
+      "zh": "旅游咨询",
+      "vi": "Thông tin du lịch"
+     },
+     "box": [
+      0.461,
+      0.247,
+      0.151,
+      0.019
+     ]
+    },
+    {
+     "text": "觀光案內",
+     "lang": "zh",
+     "tr": {
+      "en": "Tourist information",
+      "ja": "観光案内",
+      "zh": "旅游咨询",
+      "vi": "Thông tin du lịch"
+     },
+     "box": [
+      0.482,
+      0.273,
+      0.114,
+      0.031
+     ]
+    },
+    {
+     "text": "외포리 선착장",
+     "lang": "ko",
+     "tr": {
+      "en": "Oepo-ri ferry pier",
+      "ja": "外浦里船着場",
+      "zh": "外浦里码头",
+      "vi": "Bến tàu Oepo-ri"
+     },
+     "box": [
+      0.225,
+      0.288,
+      0.101,
+      0.026
+     ]
+    },
+    {
+     "text": "인천광역시",
+     "lang": "ko",
+     "tr": {
+      "en": "Incheon Metropolitan City",
+      "ja": "仁川広域市",
+      "zh": "仁川广域市",
+      "vi": "Thành phố Incheon"
+     },
+     "box": [
+      0.719,
+      0.288,
+      0.085,
+      0.024
      ]
     }
    ]
@@ -6025,12 +6277,35 @@
    ]
   },
   "trv-eoseooseyo": {
-   "asset": "assets/cards/travel/trv-eoseooseyo.jpg",
-   "width": 355,
-   "height": 260,
+   "asset": "assets/photos/commons-trv-eoseooseyo.jpg",
+   "width": 1280,
+   "height": 960,
+   "credit": {
+    "title": "Welcome to Japan 2016 (25900053476).jpg",
+    "artist": "Ömer Serdar Ören",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Welcome_to_Japan_2016_(25900053476).jpg"
+   },
    "areas": [
     {
-     "text": "어서 오세요",
+     "text": "Welcome to Japan",
+     "lang": "en",
+     "tr": {
+      "en": "Welcome to Japan",
+      "ja": "ようこそ日本へ",
+      "zh": "欢迎来到日本",
+      "vi": "Chào mừng đến Nhật Bản"
+     },
+     "box": [
+      0.333,
+      0.073,
+      0.55,
+      0.312
+     ]
+    },
+    {
+     "text": "어서오세요",
      "lang": "ko",
      "tr": {
       "en": "Welcome, come in",
@@ -6039,10 +6314,42 @@
       "vi": "Xin mời vào"
      },
      "box": [
-      0.2535,
-      0.3615,
-      0.6085,
-      0.2769
+      0.721,
+      0.499,
+      0.091,
+      0.035
+     ]
+    },
+    {
+     "text": "歡迎",
+     "lang": "zh",
+     "tr": {
+      "en": "Welcome",
+      "ja": "ようこそ",
+      "zh": "欢迎",
+      "vi": "Chào mừng"
+     },
+     "box": [
+      0.471,
+      0.503,
+      0.055,
+      0.035
+     ]
+    },
+    {
+     "text": "Chào mừng",
+     "lang": "vi",
+     "tr": {
+      "en": "Welcome",
+      "ja": "ようこそ",
+      "zh": "欢迎",
+      "vi": "Chào mừng"
+     },
+     "box": [
+      0.836,
+      0.552,
+      0.096,
+      0.035
      ]
     }
    ]
@@ -6269,24 +6576,79 @@
    ]
   },
   "trv-hwanyeonghamnida": {
-   "asset": "assets/cards/travel/trv-hwanyeonghamnida.jpg",
-   "width": 355,
-   "height": 282,
+   "asset": "assets/photos/commons-trv-hwanyeonghamnida.jpg",
+   "width": 1280,
+   "height": 1280,
+   "credit": {
+    "title": "20231226 춘천중앙시장 다른 입구.jpg",
+    "artist": "YellowTurtle9",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:20231226_%EC%B6%98%EC%B2%9C%EC%A4%91%EC%95%99%EC%8B%9C%EC%9E%A5_%EB%8B%A4%EB%A5%B8_%EC%9E%85%EA%B5%AC.jpg"
+   },
    "areas": [
     {
-     "text": "환영합니다",
+     "text": "춘천중앙시장",
      "lang": "ko",
      "tr": {
-      "en": "Welcome",
-      "ja": "ようこそ",
-      "zh": "欢迎光临",
-      "vi": "Chào mừng"
+      "en": "Chuncheon Jungang Market",
+      "ja": "春川中央市場",
+      "zh": "春川中央市场",
+      "vi": "Chợ Jungang Chuncheon"
      },
      "box": [
-      0.1521,
-      0.2624,
-      0.7155,
-      0.2766
+      0.128,
+      0.151,
+      0.716,
+      0.133
+     ]
+    },
+    {
+     "text": "호반의 도시",
+     "lang": "ko",
+     "tr": {
+      "en": "City of lakes",
+      "ja": "湖畔の街",
+      "zh": "湖畔之城",
+      "vi": "Thành phố hồ"
+     },
+     "box": [
+      0.185,
+      0.333,
+      0.242,
+      0.034
+     ]
+    },
+    {
+     "text": "춘천에 오신것을 환영합니다",
+     "lang": "ko",
+     "tr": {
+      "en": "Welcome to Chuncheon",
+      "ja": "春川へようこそ",
+      "zh": "欢迎来到春川",
+      "vi": "Chào mừng đến Chuncheon"
+     },
+     "box": [
+      0.169,
+      0.367,
+      0.636,
+      0.052
+     ]
+    },
+    {
+     "text": "WELCOM TO CHUN CHEON JOONGANG MARKET",
+     "lang": "en",
+     "tr": {
+      "en": "Welcome to Chuncheon Jungang Market",
+      "ja": "春川中央市場へようこそ",
+      "zh": "欢迎来到春川中央市场",
+      "vi": "Chào mừng đến chợ Jungang Chuncheon"
+     },
+     "box": [
+      0.164,
+      0.43,
+      0.664,
+      0.073
      ]
     }
    ]
@@ -6810,24 +7172,94 @@
    ]
   },
   "menu-gyesan": {
-   "asset": "assets/cards/menu/menu-gyesan.jpg",
-   "width": 336,
-   "height": 250,
+   "asset": "assets/photos/commons-menu-gyesan.jpg",
+   "width": 1280,
+   "height": 960,
+   "credit": {
+    "title": "2020-03-27 12.03.39 경기광주휴게소 광주방향 식당 계산하는 곳.jpg",
+    "artist": "Choi Kwang-mo",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:2020-03-27_12.03.39_%EA%B2%BD%EA%B8%B0%EA%B4%91%EC%A3%BC%ED%9C%B4%EA%B2%8C%EC%86%8C_%EA%B4%91%EC%A3%BC%EB%B0%A9%ED%96%A5_%EC%8B%9D%EB%8B%B9_%EA%B3%84%EC%82%B0%ED%95%98%EB%8A%94_%EA%B3%B3.jpg"
+   },
    "areas": [
     {
-     "text": "계산",
-     "lang": "ko",
-     "tr": {
-      "en": "Pay — the bill",
-      "ja": "お会計",
-      "zh": "结账",
-      "vi": "Thanh toán"
+     "symbol": {
+      "en": "Won sign: Korean money",
+      "ja": "ウォン記号：韓国のお金",
+      "zh": "韩元符号：韩国货币",
+      "vi": "Ký hiệu Won: tiền Hàn Quốc",
+      "ko": "원 기호: 한국 돈"
      },
      "box": [
-      0.5298,
-      0.376,
-      0.3095,
-      0.368
+      0.341,
+      0.052,
+      0.047,
+      0.045
+     ]
+    },
+    {
+     "text": "계산하는 곳",
+     "lang": "ko",
+     "tr": {
+      "en": "Where to pay (cashier)",
+      "ja": "お会計をする所",
+      "zh": "结账处",
+      "vi": "Nơi thanh toán"
+     },
+     "box": [
+      0.396,
+      0.052,
+      0.145,
+      0.097
+     ]
+    },
+    {
+     "text": "Cashier",
+     "lang": "en",
+     "tr": {
+      "en": "Cashier",
+      "ja": "レジ",
+      "zh": "收银台",
+      "vi": "Quầy thu ngân"
+     },
+     "box": [
+      0.554,
+      0.118,
+      0.045,
+      0.038
+     ]
+    },
+    {
+     "text": "판매되는 모든 음식은 포장되지 않습니다.",
+     "lang": "ko",
+     "tr": {
+      "en": "None of the food sold here can be taken away.",
+      "ja": "販売する料理はすべて持ち帰りできません。",
+      "zh": "所售食品均不能打包。",
+      "vi": "Tất cả món bán ở đây đều không mang đi được."
+     },
+     "box": [
+      0.227,
+      0.438,
+      0.167,
+      0.024
+     ]
+    },
+    {
+     "text": "광주휴게소 영업시간 안내",
+     "lang": "ko",
+     "tr": {
+      "en": "Gwangju rest area opening hours",
+      "ja": "光州サービスエリアの営業時間案内",
+      "zh": "广州服务区营业时间说明",
+      "vi": "Giờ mở cửa trạm dừng Gwangju"
+     },
+     "box": [
+      0.305,
+      0.622,
+      0.105,
+      0.02
      ]
     }
    ]
@@ -7363,10 +7795,49 @@
    ]
   },
   "menu-kioseukeu": {
-   "asset": "assets/cards/menu/menu-kioseukeu.jpg",
-   "width": 507,
-   "height": 372,
+   "asset": "assets/photos/commons-menu-kioseukeu.jpg",
+   "width": 720,
+   "height": 1280,
+   "credit": {
+    "title": "CGV 매점 키오스크(인천점) 2025.jpg",
+    "artist": "Narubaru7",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:CGV_%EB%A7%A4%EC%A0%90_%ED%82%A4%EC%98%A4%EC%8A%A4%ED%81%AC(%EC%9D%B8%EC%B2%9C%EC%A0%90)_2025.jpg"
+   },
    "areas": [
+    {
+     "text": "키오스크와 패스트오더에서 지금 주문하세요!",
+     "lang": "ko",
+     "tr": {
+      "en": "Order now at the kiosk or with Fast Order!",
+      "ja": "キオスクとファストオーダーで今すぐ注文！",
+      "zh": "现在就用自助机或快速点单下单吧！",
+      "vi": "Hãy gọi món ngay tại kiosk hoặc Fast Order!"
+     },
+     "box": [
+      0.258,
+      0.225,
+      0.391,
+      0.065
+     ]
+    },
+    {
+     "text": "매점 전용",
+     "lang": "ko",
+     "tr": {
+      "en": "Snack bar only",
+      "ja": "売店専用",
+      "zh": "小卖部专用",
+      "vi": "Chỉ dành cho quầy đồ ăn"
+     },
+     "box": [
+      0.636,
+      0.37,
+      0.178,
+      0.025
+     ]
+    },
     {
      "text": "키오스크",
      "lang": "ko",
@@ -7377,26 +7848,58 @@
       "vi": "Máy gọi món"
      },
      "box": [
-      0.3116,
-      0.0645,
-      0.2959,
-      0.172
+      0.622,
+      0.393,
+      0.271,
+      0.043
      ]
     },
     {
-     "text": "메인메뉴",
+     "text": "주문은 여기서!",
      "lang": "ko",
      "tr": {
-      "en": "Main dishes",
-      "ja": "メインメニュー",
-      "zh": "主菜单",
-      "vi": "Món chính"
+      "en": "Order here!",
+      "ja": "ご注文はこちらで！",
+      "zh": "在这里点餐！",
+      "vi": "Gọi món ở đây!"
      },
      "box": [
-      0.2446,
-      0.4247,
-      0.1262,
-      0.0645
+      0.271,
+      0.403,
+      0.08,
+      0.032
+     ]
+    },
+    {
+     "text": "매점 전용",
+     "lang": "ko",
+     "tr": {
+      "en": "Snack bar only",
+      "ja": "売店専用",
+      "zh": "小卖部专用",
+      "vi": "Chỉ dành cho quầy đồ ăn"
+     },
+     "box": [
+      0.093,
+      0.405,
+      0.116,
+      0.02
+     ]
+    },
+    {
+     "text": "키오스크",
+     "lang": "ko",
+     "tr": {
+      "en": "Ordering kiosk",
+      "ja": "注文用キオスク",
+      "zh": "自助点餐机",
+      "vi": "Máy gọi món"
+     },
+     "box": [
+      0.071,
+      0.423,
+      0.173,
+      0.032
      ]
     }
    ]
@@ -7440,39 +7943,94 @@
    ]
   },
   "notice-gongsajung": {
-   "asset": "assets/cards/notices/notice-gongsajung.jpg",
-   "width": 356,
-   "height": 266,
+   "asset": "assets/photos/commons-notice-gongsajung.jpg",
+   "width": 1280,
+   "height": 960,
+   "credit": {
+    "title": "서원역 (공사중).jpg",
+    "artist": "Kth696586",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:%EC%84%9C%EC%9B%90%EC%97%AD_(%EA%B3%B5%EC%82%AC%EC%A4%91).jpg"
+   },
    "areas": [
     {
-     "text": "공사중",
+     "text": "보행통로",
      "lang": "ko",
      "tr": {
-      "en": "Under construction",
-      "ja": "工事中",
-      "zh": "施工中",
-      "vi": "Đang thi công"
+      "en": "Walkway",
+      "ja": "歩行者通路",
+      "zh": "人行通道",
+      "vi": "Lối đi bộ"
      },
      "box": [
-      0.4888,
-      0.391,
-      0.4157,
-      0.2331
+      0.37,
+      0.649,
+      0.089,
+      0.038
+     ]
+    },
+    {
+     "text": "출입금지",
+     "lang": "ko",
+     "tr": {
+      "en": "No entry",
+      "ja": "立入禁止",
+      "zh": "禁止入内",
+      "vi": "Cấm vào"
+     },
+     "box": [
+      0.539,
+      0.653,
+      0.026,
+      0.017
      ]
     },
     {
      "symbol": {
-      "en": "Red “no” mark: something is not allowed or not working",
-      "ja": "赤い禁止マーク",
-      "zh": "红色禁止标志",
-      "vi": "Dấu cấm màu đỏ",
-      "ko": "빨간 금지 표시"
+      "en": "Arrow: go right",
+      "ja": "矢印：右へ",
+      "zh": "箭头：向右",
+      "vi": "Mũi tên: đi sang phải",
+      "ko": "화살표: 오른쪽으로"
      },
      "box": [
-      0.2079,
-      0.406,
-      0.1629,
-      0.218
+      0.388,
+      0.71,
+      0.05,
+      0.035
+     ]
+    },
+    {
+     "text": "전방보도 공사중",
+     "lang": "ko",
+     "tr": {
+      "en": "Sidewalk ahead under construction",
+      "ja": "この先歩道工事中",
+      "zh": "前方人行道施工中",
+      "vi": "Vỉa hè phía trước đang thi công"
+     },
+     "box": [
+      0.369,
+      0.767,
+      0.087,
+      0.039
+     ]
+    },
+    {
+     "text": "통행에 불편을 드려 대단히 죄송합니다.",
+     "lang": "ko",
+     "tr": {
+      "en": "We are very sorry for the inconvenience.",
+      "ja": "通行にご不便をおかけし大変申し訳ありません。",
+      "zh": "给通行带来不便，深表歉意。",
+      "vi": "Rất xin lỗi vì sự bất tiện khi đi lại."
+     },
+     "box": [
+      0.365,
+      0.83,
+      0.094,
+      0.049
      ]
     }
    ]
