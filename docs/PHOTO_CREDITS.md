@@ -52,3 +52,23 @@ CC BY-SA 사진을 잘라 만든 이미지는 같은 라이선스(CC BY-SA)를 �
 | spot-haeundae-night.jpg | 칼국수 | [Haeundae market (해운대시장).JPG](https://commons.wikimedia.org/wiki/File:Haeundae_market_(%ED%95%B4%EC%9A%B4%EB%8C%80%EC%8B%9C%EC%9E%A5).JPG) | HappyMidnight | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | spot-haeundae-gate.jpg | 해운대시장 | [Haeundae market.jpg](https://commons.wikimedia.org/wiki/File:Haeundae_market.jpg) | Altostratus | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
 | spot-meoksyudonna.jpg | 먹쉬돈나 | [서울 북촌 먹쉬돈나 - panoramio - 우한길(HK Woo).jpg](https://commons.wikimedia.org/wiki/File:%EC%84%9C%EC%9A%B8_%EB%B6%81%EC%B4%8C_%EB%A8%B9%EC%89%AC%EB%8F%88%EB%82%98_-_panoramio_-_%EC%9A%B0%ED%95%9C%EA%B8%B8(HK_Woo).jpg) | 우한길(HK Woo) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
+
+## 학습 카드 실제 간판 사진 (11장)
+
+생성 이미지였던 학습 카드 그림을 같은 단어가 실제로 적힌 간판 사진으로 바꾼 것입니다. Wikimedia Commons API(공식)로 찾고 사진마다 단어가 보이는지 직접 확인했습니다. 파일은 assets/photos/commons-<카드 id>.jpg (긴 변 1280px로 줄임, 자르거나 고치지 않음)이고, 글자 영역은 tool/content/commons_cards.mjs에 있습니다(node tool/apply_commons_cards.mjs로 반영).
+
+| 파일 | 카드 | 원본 | 저작자 | 라이선스 |
+|---|---|---|---|---|
+| commons-menu-kioseukeu.jpg | 키오스크 | [CGV 매점 키오스크(인천점) 2025.jpg](https://commons.wikimedia.org/wiki/File:CGV_%EB%A7%A4%EC%A0%90_%ED%82%A4%EC%98%A4%EC%8A%A4%ED%81%AC(%EC%9D%B8%EC%B2%9C%EC%A0%90)_2025.jpg) | Narubaru7 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| commons-transit-garataneun.jpg | 갈아타는 곳 | [Pangyo Station Gyeonggang Transfor.jpg](https://commons.wikimedia.org/wiki/File:Pangyo_Station_Gyeonggang_Transfor.jpg) | Vitzro2011 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| commons-menu-gyesan.jpg | 계산 | [2020-03-27 12.03.39 경기광주휴게소 광주방향 식당 계산하는 곳.jpg](https://commons.wikimedia.org/wiki/File:2020-03-27_12.03.39_%EA%B2%BD%EA%B8%B0%EA%B4%91%EC%A3%BC%ED%9C%B4%EA%B2%8C%EC%86%8C_%EA%B4%91%EC%A3%BC%EB%B0%A9%ED%96%A5_%EC%8B%9D%EB%8B%B9_%EA%B3%84%EC%82%B0%ED%95%98%EB%8A%94_%EA%B3%B3.jpg) | Choi Kwang-mo | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| commons-svc-budongsan.jpg | 부동산 | [과천시 술집 좋은세상20150112041.jpg](https://commons.wikimedia.org/wiki/File:%EA%B3%BC%EC%B2%9C%EC%8B%9C_%EC%88%A0%EC%A7%91_%EC%A2%8B%EC%9D%80%EC%84%B8%EC%83%8120150112041.jpg) | 최광모 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| commons-trv-hwanyeonghamnida.jpg | 환영합니다 | [20231226 춘천중앙시장 다른 입구.jpg](https://commons.wikimedia.org/wiki/File:20231226_%EC%B6%98%EC%B2%9C%EC%A4%91%EC%95%99%EC%8B%9C%EC%9E%A5_%EB%8B%A4%EB%A5%B8_%EC%9E%85%EA%B5%AC.jpg) | YellowTurtle9 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| commons-svc-ucheguk.jpg | 우체국 | [인천학익동 우체국 간판 2024.jpg](https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EC%B2%9C%ED%95%99%EC%9D%B5%EB%8F%99_%EC%9A%B0%EC%B2%B4%EA%B5%AD_%EA%B0%84%ED%8C%90_2024.jpg) | Narubaru7 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| commons-trv-gwangwanganaeso.jpg | 관광안내소 | [강화군 외포리 관광안내소 - panoramio.jpg](https://commons.wikimedia.org/wiki/File:%EA%B0%95%ED%99%94%EA%B5%B0_%EC%99%B8%ED%8F%AC%EB%A6%AC_%EA%B4%80%EA%B4%91%EC%95%88%EB%82%B4%EC%86%8C_-_panoramio.jpg) | 박천웅 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| commons-trv-gyedan.jpg | 계단 | [40계단 문화관광테마거리 표지판.JPG](https://commons.wikimedia.org/wiki/File:40%EA%B3%84%EB%8B%A8_%EB%AC%B8%ED%99%94%EA%B4%80%EA%B4%91%ED%85%8C%EB%A7%88%EA%B1%B0%EB%A6%AC_%ED%91%9C%EC%A7%80%ED%8C%90.JPG) | HappyMidnight | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| commons-trv-eoseooseyo.jpg | 어서 오세요 | [Welcome to Japan 2016 (25900053476).jpg](https://commons.wikimedia.org/wiki/File:Welcome_to_Japan_2016_(25900053476).jpg) | Ömer Serdar Ören | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| commons-notice-gongsajung.jpg | 공사중 | [서원역 (공사중).jpg](https://commons.wikimedia.org/wiki/File:%EC%84%9C%EC%9B%90%EC%97%AD_(%EA%B3%B5%EC%82%AC%EC%A4%91).jpg) | Kth696586 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| commons-pay-hwanbul.jpg | 환불 | [센트럴 매표소.jpg](https://commons.wikimedia.org/wiki/File:%EC%84%BC%ED%8A%B8%EB%9F%B4_%EB%A7%A4%ED%91%9C%EC%86%8C.jpg) | 바리반디 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+
+나머지 학습 카드 97장은 아직 생성 이미지입니다. Commons에서 그 단어가 또렷하게 보이는 자유 라이선스 사진을 찾지 못해 바꾸지 않았습니다(가짜 이미지로 대체하지 않음).
