@@ -90,6 +90,10 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
   /// On-device translations of My Signs areas, by index.
   final _translated = <int, String>{};
 
+  /// Why the last area was not read by Gemini (no server, no key), shown
+  /// with the saved reading given instead.
+  String? _noAnalysis;
+
   bool _hidden(int i) =>
       widget.hideAnswer && CardPhotoPage.isAnswer(_areas[i], widget.card) && !_revealed.contains(i);
 
@@ -122,6 +126,7 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
             ai: ref.read(signAiProvider),
             lang: meaningLanguageFor(target),
             explainIn: ref.read(settingsProvider).uiLanguage,
+            noAnalysis: (why) => _noAnalysis = why,
           );
           if (reading == null) {
             final i = CardPhotoPage.readRegion(_areas, box);
@@ -147,6 +152,7 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
           hidden: _hidden(i),
           target: target,
           reading: _ai[i],
+          noAnalysis: _noAnalysis,
           onTranslated: (t) => setState(() => _translated[i] = t),
         ),
       ),
@@ -216,7 +222,7 @@ class _CardPhotoPageState extends ConsumerState<CardPhotoPage> {
 /// More about the chosen area, below the photo: the language, the word by
 /// word meanings, and the on-device translation for My Signs photos.
 class _AreaDetails extends StatelessWidget {
-  const _AreaDetails({super.key, required this.area, required this.hidden, required this.target, required this.onTranslated, this.reading});
+  const _AreaDetails({super.key, required this.area, required this.hidden, required this.target, required this.onTranslated, this.reading, this.noAnalysis});
 
   final PhotoAreaInfo area;
   final bool hidden;
@@ -225,6 +231,9 @@ class _AreaDetails extends StatelessWidget {
 
   /// The sign analysis's reading, when it read this area.
   final SignReading? reading;
+
+  /// Why Gemini did not read the area, when it was asked to and couldn't.
+  final String? noAnalysis;
 
   @override
   Widget build(BuildContext context) {
@@ -242,11 +251,19 @@ class _AreaDetails extends StatelessWidget {
       ]);
     }
     final text = area.text ?? '';
+    // Not Gemini's reading: the one saved with the photo, said as such.
+    final saved = _SavedReadingNote(noAnalysis: noAnalysis);
     // My Signs photos have no prepared translations: translate on the device.
     if (lang != target && area.translations[target] == null && area.translations['en'] == null) {
-      return TranslationCard(text: text, from: lang, to: target, showText: false, onLanguage: (_) {}, onTranslated: onTranslated);
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        saved,
+        const SizedBox(height: 8),
+        TranslationCard(text: text, from: lang, to: target, showText: false, onLanguage: (_) {}, onTranslated: onTranslated),
+      ]);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      saved,
+      const SizedBox(height: 8),
       if (lang != target) Row(children: [
         Icon(Icons.translate, size: 16, color: theme.colorScheme.onSurfaceVariant),
         const SizedBox(width: 4),
@@ -254,6 +271,36 @@ class _AreaDetails extends StatelessWidget {
             style: theme.textTheme.labelMedium),
       ]),
       if (lang == 'ko') WordBreakdown(text),
+    ]);
+  }
+}
+
+/// Says a reading is the one saved with the photo, not a live Gemini
+/// analysis, and why Gemini didn't read it when it was asked to.
+class _SavedReadingNote extends StatelessWidget {
+  const _SavedReadingNote({this.noAnalysis});
+
+  final String? noAnalysis;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final why = noAnalysis;
+    return Column(key: const ValueKey('saved-reading'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Icon(Icons.inventory_2_outlined, size: 16, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 6),
+        Expanded(child: Text(context.t("Saved reading from the app's photo data, not a live Gemini analysis."), style: muted)),
+      ]),
+      if (why != null) ...[
+        const SizedBox(height: 4),
+        Row(children: [
+          Icon(Icons.cloud_off_rounded, size: 16, color: theme.colorScheme.error),
+          const SizedBox(width: 6),
+          Expanded(child: Text(context.t(why), key: const ValueKey('no-analysis'), style: muted?.copyWith(color: theme.colorScheme.error))),
+        ]),
+      ],
     ]);
   }
 }

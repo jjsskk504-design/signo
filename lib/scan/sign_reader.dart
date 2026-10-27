@@ -15,8 +15,9 @@ import 'sign_ai.dart';
 ///    [lang] and the notes in [explainIn]: a reading, or why there is
 ///    none: unclear photo, or no sign or text there
 ///    ([RegionTrouble.unreadable]); nothing is ever guessed;
-/// 3. null when there is no analysis here (no server, or no key on it):
-///    the caller reads the area its own way.
+/// 3. null when there is no analysis here: the caller reads the area its
+///    own way, told why by [noAnalysis] ([noAnalysisServer] or
+///    [noAnalysisKey]) so it can say its reading is not Gemini's.
 ///
 /// Errors reaching it (the connection, a timeout, the usage limit) are
 /// [RegionTrouble.failed], to try again.
@@ -26,6 +27,7 @@ Future<SignReading?> readSelectedArea({
   required SignAi? ai,
   required String lang,
   required String explainIn,
+  ValueChanged<String>? noAnalysis,
 }) async {
   final prepared = await compute(prepareRegion, (await photo(), box));
   switch (prepared.issue) {
@@ -37,12 +39,18 @@ Future<SignReading?> readSelectedArea({
       throw const RegionMessage("The photo is too dark to read the letters accurately.", RegionTrouble.quality);
     case null:
   }
-  if (ai == null) return null;
+  if (ai == null) {
+    noAnalysis?.call(noAnalysisServer);
+    return null;
+  }
   final SignReading reading;
   try {
     reading = await ai.analyze(prepared.jpeg, lang, explainIn: explainIn);
   } on SignAiError catch (e) {
-    if (e.unavailable) return null;
+    if (e.unavailable) {
+      noAnalysis?.call(noAnalysisKey);
+      return null;
+    }
     throw RegionMessage(e.message, RegionTrouble.failed);
   }
   return switch (reading.status) {
@@ -55,6 +63,11 @@ Future<SignReading?> readSelectedArea({
         "The text in the selected area couldn't be read for sure. Select the letters again.", RegionTrouble.unreadable),
   };
 }
+
+/// Why there is no Gemini analysis: this copy of the app has no analysis
+/// server (an Artifact page, say), or the server has no Gemini key.
+const noAnalysisServer = 'Gemini analysis is off: this copy of the app has no analysis server.';
+const noAnalysisKey = 'Gemini analysis is off: no Gemini API key is set on the server.';
 
 /// The language a reading's meaning is asked in, for an app showing
 /// translations in [target]: English when that is Korean (the sign's own

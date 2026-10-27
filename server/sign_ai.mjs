@@ -8,6 +8,7 @@
 //   GEMINI_MODEL     optional, default gemini-3.8-flash
 //   GEMINI_BASE_URL  optional, default https://generativelanguage.googleapis.com/v1beta
 //   GEMINI_TIMEOUT_MS optional, default 30000
+// The key is never logged and never sent anywhere but Gemini (in a header).
 
 /** Why a reading was not given. */
 export const PROBLEMS = ['blurry', 'too_small', 'no_text', 'not_a_sign'];
@@ -110,6 +111,13 @@ function shuffle(a) {
   return out;
 }
 
+/** Gemini's own words on a failed call (a wrong model name, say), short. */
+async function geminiError(res) {
+  const body = await res.json().catch(() => null);
+  const message = typeof body?.error?.message === 'string' ? body.error.message : '';
+  return message ? `: ${message.slice(0, 200)}` : '';
+}
+
 /**
  * The analyzer, from the environment (or [options] in tests). Null when no
  * key is set: analysis is off and the app uses its own readers.
@@ -163,8 +171,9 @@ export function createSignAi({
         clearTimeout(timer);
       }
       if (res.status === 429) throw new AiError(429, 'ai_rate_limited', 'Gemini usage limit reached');
-      if (res.status === 401 || res.status === 403) throw new AiError(503, 'ai_not_configured', 'The Gemini key was refused');
-      if (!res.ok) throw new AiError(502, 'ai_failed', `Gemini answered ${res.status}`);
+      // A key that is set but refused is a failure to show, not "no analysis".
+      if (res.status === 401 || res.status === 403) throw new AiError(502, 'ai_key_refused', `The Gemini key was refused (HTTP ${res.status})`);
+      if (!res.ok) throw new AiError(502, 'ai_failed', `Gemini answered ${res.status}${await geminiError(res)}`);
       const body = await res.json().catch(() => null);
       const text = body?.candidates?.[0]?.content?.parts?.find((p) => typeof p.text === 'string')?.text;
       // Blocked or empty: no reading to give.

@@ -88,16 +88,32 @@ HTML 프로토타입(사진 포함)은 `node tool/serve_web.mjs 8090 docs` 후 h
 
 | 환경변수 | 필수 | 설명 |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | 예 | Google AI Studio에서 발급한 키. 없으면 분석이 꺼지고(503 `ai_not_configured`) 앱은 기존 방식(카드 사진의 저장된 글자 정보, 웹 Tesseract, 폰 ML Kit)으로 분석합니다. |
+| `GEMINI_API_KEY` | 예 | Google AI Studio에서 발급한 키. 없으면 분석이 꺼지고(503 `ai_not_configured`) 앱은 기존 방식(카드 사진의 저장된 글자 정보, 웹 Tesseract, 폰 ML Kit)으로 분석하되, 그 결과에 "저장된 판독 결과(Gemini 분석 아님)"와 이유를 표시합니다. 키가 있는데 거부되면 502 `ai_key_refused` 오류를 보여 줍니다. |
 | `GEMINI_MODEL` | 아니요 | 기본 `gemini-3.8-flash` |
 | `GEMINI_BASE_URL` | 아니요 | 기본 `https://generativelanguage.googleapis.com/v1beta` |
 | `GEMINI_TIMEOUT_MS` | 아니요 | 기본 `30000` |
 
-웹 빌드와 API를 함께 실행합니다(PowerShell):
+**로컬에서 키 설정하기.** 프로젝트 폴더의 `.env` 파일(`.gitignore`에 있어 커밋되지 않음)에 한 줄을 넣습니다. 서버가 시작할 때 이 파일을 읽고, 이미 설정된 환경변수가 있으면 그쪽이 우선입니다. 키를 명령줄에 직접 쓰면 셸 기록에 남으니 메모장 등으로 파일에 넣으세요.
 
-```powershell
-$env:GEMINI_API_KEY = "발급받은 키"; node server/community_server.mjs 8080
 ```
+GEMINI_API_KEY=발급받은_키
+```
+
+키는 어떤 로그에도 출력되지 않습니다. 서버 로그에는 분석 한 번마다 결과와 걸린 시간만 남습니다(이미지, 키, 접속 주소는 남기지 않음).
+
+웹 빌드와 API를 함께 실행합니다:
+
+```
+node server/community_server.mjs 8080
+```
+
+시작 메시지에 `Sign analysis: on, Gemini model ...`이 보이면 키가 읽힌 것입니다. 다른 터미널에서 실제 Gemini 호출을 확인합니다(실제 간판 사진 한 장을 보내고 Gemini의 답을 출력, 실패하면 이유와 함께 종료 코드 1):
+
+```
+node tool/check_gemini.mjs http://localhost:8080
+```
+
+`GET /api/analyze-sign`은 키 설정 여부와 모델 이름만 알려 줍니다(키는 알려 주지 않음). Gemini가 읽은 결과에는 `"source": "gemini"`가 붙고, 앱에는 "Gemini AI가 분석한 결과예요"로 표시됩니다. 카드 사진에 저장된 판독(`photos.json`)은 "저장된 판독 결과예요. Gemini 실시간 분석이 아니에요"로 따로 표시됩니다.
 
 그다음 http://localhost:8080 을 엽니다. 폰 앱은 커뮤니티 설정의 서버 주소(또는 빌드 시 `--dart-define=COMMUNITY_URL=...`)로 같은 서버를 씁니다. 같은 주소에서 1분에 20회까지 분석할 수 있습니다.
 

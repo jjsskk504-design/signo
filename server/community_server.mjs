@@ -6,6 +6,8 @@
 //
 // Data lives in server/data/ (community.sqlite and uploads/), outside git.
 // Set SIGNSWIPE_DATA to keep it elsewhere (the tests use a temp folder).
+// Keys (GEMINI_API_KEY, KAKAO_REST_API_KEY) come from the environment, or
+// from a .env file in the project folder (kept out of git); never logged.
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdirSync } from 'node:fs';
@@ -161,6 +163,9 @@ export function createApp({
   signAi = createSignAi(),
   // 시·도 and 시·군·구 at a position (Kakao); off (null) without KAKAO_REST_API_KEY.
   regionLookup = createRegionLookup(),
+  // One line per sign analysis: its outcome and time, never the image, the
+  // key or who asked.
+  log = console.log,
 } = {}) {
   const db = openStore(dataDir);
   const uploads = join(dataDir, 'uploads');
@@ -293,18 +298,30 @@ export function createApp({
   const routes = [
     // Sign analysis of the area of a photo the learner dragged out: Gemini
     // reads it on the server, so the key never reaches the app.
+    // Whether the analysis is on here, and with which model (never the key).
+    ['GET', /^\/api\/analyze-sign$/, async () => [200, { configured: !!signAi, model: signAi?.model ?? null }]],
     ['POST', /^\/api\/analyze-sign$/, async (req) => {
-      if (!signAi) throw new HttpError(503, 'ai_not_configured', 'Sign analysis is not set up on this server');
+      if (!signAi) {
+        log('[analyze-sign] not configured: GEMINI_API_KEY is not set');
+        throw new HttpError(503, 'ai_not_configured', 'Sign analysis is not set up on this server');
+      }
       const b = await body(req, 3 * 1024 * 1024);
       if (typeof b.image !== 'string' || !b.image) throw bad('image', 'An image is required');
       const bytes = Buffer.from(b.image, 'base64');
       if (bytes.length < 100 || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw bad('image', 'A JPEG image is required');
       const lang = typeof b.lang === 'string' ? b.lang.slice(0, 8) : 'en';
       const explainLang = typeof b.explainLang === 'string' ? b.explainLang.slice(0, 8) : lang;
+      const start = Date.now();
       try {
-        return [200, await signAi.analyze(bytes.toString('base64'), lang, req.socket.remoteAddress ?? '', explainLang)];
+        const reading = await signAi.analyze(bytes.toString('base64'), lang, req.socket.remoteAddress ?? '', explainLang);
+        log(`[analyze-sign] Gemini ${signAi.model} answered: ${reading.status} (${Date.now() - start} ms)`);
+        // Marks a live Gemini reading, apart from the app's saved ones.
+        return [200, { ...reading, source: 'gemini', model: signAi.model }];
       } catch (e) {
-        if (e instanceof AiError) throw new HttpError(e.status, e.code, e.message);
+        if (e instanceof AiError) {
+          log(`[analyze-sign] Gemini ${signAi.model} failed: ${e.code}: ${e.message} (${Date.now() - start} ms)`);
+          throw new HttpError(e.status, e.code, e.message);
+        }
         throw e;
       }
     }],
@@ -536,7 +553,18 @@ export function createApp({
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === normalize(process.argv[1])) {
+  // A local .env (in .gitignore) sets keys without typing them into the
+  // shell; what the environment already has wins.
+  try {
+    process.loadEnvFile(join(project, '.env'));
+  } catch (e) {
+    if (e.code !== 'ENOENT') console.error(`.env could not be read: ${e.message}`);
+  }
   const port = Number(process.argv[2] ?? 8080);
-  const { handler } = createApp();
-  createServer(handler).listen(port, () => console.log(`SignSwipe (app + community) at http://localhost:${port}`));
+  const signAi = createSignAi();
+  const { handler } = createApp({ signAi });
+  createServer(handler).listen(port, () => {
+    console.log(`SignSwipe (app + community) at http://localhost:${port}`);
+    console.log(signAi ? `Sign analysis: on, Gemini model ${signAi.model}` : 'Sign analysis: off (GEMINI_API_KEY is not set)');
+  });
 }
