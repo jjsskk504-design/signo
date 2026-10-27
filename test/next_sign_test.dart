@@ -171,7 +171,7 @@ void main() {
 
   testWidgets('a wide sign photo fills the card with its own sign in view, and she stands smaller in front', (tester) async {
     final companion = _bundledCompanion();
-    // 역: 377 x 251, wider than the card, with text close to both sides.
+    // 역: the 동대구역 station sign, 4:3, wider than the card, with text close to both sides.
     final card = await homeCard(tester, 'transit-yeok');
     expect(fills(card.frame, card.photo), isTrue);
     expect(card.photo.height, closeTo(card.frame.height, 1));
@@ -184,8 +184,8 @@ void main() {
   });
 
   testWidgets('a photo a little narrower than the card fills it too, cropped below its text', (tester) async {
-    // 치킨: 310 x 338, its sign along the top.
-    final card = await homeCard(tester, 'food-chikin');
+    // 환영합니다: the 춘천중앙시장 gate, 1:1, its words along the top.
+    final card = await homeCard(tester, 'trv-hwanyeonghamnida');
     expect(card.photo.width, closeTo(card.frame.width, 1));
     expect(card.photo.top, lessThanOrEqualTo(card.frame.top + 1));
     expect(card.photo.bottom, greaterThanOrEqualTo(card.frame.bottom - 1));
@@ -197,16 +197,16 @@ void main() {
 
   testWidgets('she shrinks to keep clear of text near the bottom-left corner', (tester) async {
     final companion = _bundledCompanion();
-    // 금연: its no-smoking symbol sits low on the left.
-    final card = await homeCard(tester, 'notice-geumyeon');
+    // 주의: the 계단주의 sign, its warning symbol low on the left.
+    final card = await homeCard(tester, 'notice-juui');
     expect(card.her.height, lessThan(card.frame.height * companion.overHeightShare - 1));
     expect(card.her.height, greaterThanOrEqualTo(card.frame.height * companion.minHeightShare * .75 - 1));
     expect(card.areas.any(card.her.overlaps), isFalse);
   });
 
   testWidgets('a photo with text from side to side fills the card around its own sign, the rest of its text may go', (tester) async {
-    // 환전: 499 x 226; the big 환전 sign is kept, the window list need not be.
-    final card = await homeCard(tester, 'svc-hwanjeon');
+    // 맥도날드: 16:9; the big 맥도날드 sign is kept, the posters at the sides need not be.
+    final card = await homeCard(tester, 'food-mcdonalds');
     expect(fills(card.frame, card.photo), isTrue);
     final sign = card.own.reduce((a, b) => a.width * a.height >= b.width * b.height ? a : b);
     expect(inside(card.frame, sign), isTrue);
@@ -214,8 +214,8 @@ void main() {
   });
 
   testWidgets('a tall sign photo is cropped to its sign to fill the card', (tester) async {
-    // 피부과: 273 x 510, the shop sign along the top, a list on the window.
-    final card = await homeCard(tester, 'med-pibugwa');
+    // 금연: the 금연건물 notice, 2:3, its title in the middle, small print below.
+    final card = await homeCard(tester, 'notice-geumyeon');
     expect(fills(card.frame, card.photo), isTrue);
     final sign = card.own.reduce((a, b) => a.width * a.height >= b.width * b.height ? a : b);
     expect(inside(card.frame, sign), isTrue);

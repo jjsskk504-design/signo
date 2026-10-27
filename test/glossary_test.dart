@@ -14,9 +14,10 @@ void main() {
   String? en(String text, String ko) => g.split(text).firstWhere((m) => m.ko == ko).gloss['en'];
 
   test('whole signs are found inside longer text', () {
-    expect(words('관계자 외 출입금지'), ['관계자', '외', '출입금지']);
-    expect(en('관계자 외 출입금지', '출입금지'), 'No entry, keep out');
-    expect(en('관계자 외 출입금지', '외'), 'except');
+    expect(words('대사관 앞 환전'), ['대사관', '앞', '환전']);
+    expect(en('대사관 앞 환전', '환전'), 'Currency exchange');
+    expect(en('대사관 앞 환전', '앞'), 'in front of');
+    expect(en('이 건물 출입금지', '출입금지'), 'No entry, keep out');
   });
 
   test('a shop name stays one unknown piece next to a known word', () {

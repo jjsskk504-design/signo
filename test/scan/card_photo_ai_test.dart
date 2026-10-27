@@ -19,12 +19,14 @@ import 'package:sign_swipe/ui/screens/card_photo_page.dart';
 /// question show; areas read stay listed; failures and the card's own
 /// answer are handled; without the analysis, the photo's own readings.
 void main() {
-  // The app's "금연" (No smoking) photo, 356 × 266, and its own reading.
-  const photo = SignPhoto(key: 'notice-geumyeon', asset: 'assets/cards/notices/notice-geumyeon.jpg', width: 356, height: 266, areas: [
-    PhotoAreaInfo(box: NRect(.4438, .391, .3876, .2707), text: '금연', lang: 'ko', translations: {'en': 'No smoking (from the photo)'}),
+  // The app's 금연건물 (No-smoking building) photo, 853 × 1280: its "금연"
+  // and its own reading.
+  const photo = SignPhoto(key: 'notice-geumyeon', asset: 'assets/photos/commons-notice-geumyeon.jpg', width: 853, height: 1280, areas: [
+    PhotoAreaInfo(box: NRect(.34, .52, .14, .047), text: '금연', lang: 'ko', translations: {'en': 'No smoking (from the photo)'}),
   ]);
-  const signBox = NRect(.42, .37, .43, .31);
-  const otherBox = NRect(.2, .4, .22, .32);
+  // 금연, and the notice text below it.
+  const signBox = NRect(.32, .5, .19, .09);
+  const otherBox = NRect(.27, .58, .47, .2);
   const card = SignCard(id: 'c', deckId: 'notices', textKo: '출구', romanization: 'chulgu', meaning: {'en': 'Exit'});
   const answerCard = SignCard(id: 'g', deckId: 'notices', textKo: '금연', romanization: 'geumyeon', meaning: {'en': 'No smoking'});
 
