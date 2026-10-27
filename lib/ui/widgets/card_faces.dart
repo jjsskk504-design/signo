@@ -63,7 +63,8 @@ class CardFront extends ConsumerWidget {
           right: 16,
           bottom: insets.bottom + 8,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            if (photo != null && photo.areas.isNotEmpty)
+            // Any photo: the learner chooses the areas to read.
+            if (photo != null)
               OutlinedButton.icon(
                 key: const ValueKey('explore-photo'),
                 style: OutlinedButton.styleFrom(
@@ -79,7 +80,7 @@ class CardFront extends ConsumerWidget {
                 )),
                 icon: const Icon(Icons.search, size: 20),
                 label: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(context.t('Explore photo · {n}', {'n': photo.areas.length})),
+                  Text(context.t('Analyze photo')),
                   const SizedBox(width: 4),
                   const Icon(Icons.chevron_right, size: 18, color: Colors.white70),
                 ]),

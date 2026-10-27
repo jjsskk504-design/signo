@@ -22,6 +22,31 @@ class PhotoArea {
 /// (see [PhotoExplorer.onRegion]), or nothing readable there.
 typedef RegionReader = Future<int?> Function(NRect box);
 
+/// Why a dragged-out area has no reading.
+enum RegionTrouble {
+  /// The photo itself: blurry, dark, the letters too small. Take or choose
+  /// it again, or select more.
+  quality,
+
+  /// The photo is fine but no text could be read there for sure.
+  unreadable,
+
+  /// Reading failed (the connection, the server); trying again may work.
+  failed,
+}
+
+/// Thrown by a [RegionReader] to say why there is no reading, with what to
+/// tell the learner (an l10n key).
+class RegionMessage implements Exception {
+  const RegionMessage(this.key, this.trouble);
+
+  final String key;
+  final RegionTrouble trouble;
+
+  @override
+  String toString() => 'RegionMessage($key)';
+}
+
 /// Photo analysis (SCR-07-3, FR-OCR-13): the whole, unmarked photo. The
 /// learner drags out the area to read (a finger, or the mouse with its left
 /// button): the box follows the drag and is drawn in green, and when it is
@@ -83,7 +108,7 @@ class PhotoExplorer extends StatefulWidget {
 }
 
 /// Why there is no reading to show.
-enum _Note { none, tooSmall, nothingFound, failed }
+enum _Note { none, tooSmall, nothingFound, failed, message }
 
 class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderStateMixin {
   final transform = TransformationController();
@@ -110,6 +135,12 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
   int _reading = 0;
   bool _busy = false;
   _Note _note = _Note.none;
+
+  /// The reader's own message, for [_Note.message].
+  RegionMessage? _message;
+
+  /// The areas read so far, oldest first, to look at again.
+  final _history = <({int index, NRect box})>[];
 
   bool _userMoved = false;
   // Double-tap is detected from raw pointers so it doesn't wait on taps.
@@ -190,6 +221,19 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
       _userMoved = false;
     });
     _animateTo(_targetFor(_box!));
+  }
+
+  /// Shows an area read before again.
+  void _reopen(({int index, NRect box}) h) {
+    _reading++;
+    setState(() {
+      _active = h.index;
+      _box = h.box;
+      _busy = false;
+      _note = _Note.none;
+      _userMoved = false;
+    });
+    _animateTo(_targetFor(h.box));
   }
 
   /// Back to the whole photo, nothing chosen.
@@ -311,8 +355,11 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
     });
     int? found;
     var failed = false;
+    RegionMessage? message;
     try {
       found = await widget.onRegion(box);
+    } on RegionMessage catch (m) {
+      message = m;
     } catch (e) {
       debugPrint('Reading the selected area failed: $e');
       failed = true;
@@ -324,8 +371,13 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
     setState(() {
       _busy = false;
       _active = ok ? found : null;
-      _note = ok ? _Note.none : (failed ? _Note.failed : _Note.nothingFound);
+      _message = message;
+      _note = ok ? _Note.none : (message != null ? _Note.message : (failed ? _Note.failed : _Note.nothingFound));
       if (!ok) _box = null;
+      if (ok) {
+        _history.removeWhere((h) => h.index == found);
+        _history.add((index: found!, box: box));
+      }
       _userMoved = false;
     });
     if (ok) _animateTo(_targetFor(box));
@@ -361,9 +413,11 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
               _stage = size;
               // Keep the chosen area framed when the panel below changes height
               // (its reading opening under the photo): on the way there too.
-              if (_box != null && (first || !_userMoved)) {
+              // Only a reading shown: an area still being read leaves the view
+              // where the learner had it.
+              if (_box != null && _active != null && (first || !_userMoved)) {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!mounted || _box == null) return;
+                  if (!mounted || _box == null || _active == null) return;
                   _anim.isAnimating ? _animateTo(_targetFor(_box!)) : transform.value = _targetFor(_box!);
                 });
               }
@@ -466,6 +520,27 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                // The areas read so far, to look at again.
+                if (_history.isNotEmpty)
+                  SizedBox(
+                    key: const ValueKey('photo-history'),
+                    height: 40,
+                    child: ListView(scrollDirection: Axis.horizontal, children: [
+                      for (final (k, h) in _history.indexed)
+                        if (h.index < n)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ChoiceChip(
+                              key: ValueKey('photo-history-${h.index}'),
+                              selected: h.index == i,
+                              showCheckmark: false,
+                              visualDensity: VisualDensity.compact,
+                              label: Text('${k + 1}. ${_short(widget.areas[h.index].label)}'),
+                              onSelected: (_) => _reopen(h),
+                            ),
+                          ),
+                    ]),
+                  ),
                 if (_busy)
                   Padding(
                     key: const ValueKey('photo-reading'),
@@ -480,7 +555,16 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(children: [
-                      Icon(_note == _Note.none ? Icons.highlight_alt_rounded : Icons.info_outline, color: theme.colorScheme.primary),
+                      Icon(
+                        switch (_note) {
+                          _Note.none => Icons.highlight_alt_rounded,
+                          _Note.tooSmall => Icons.photo_size_select_large_rounded,
+                          _Note.message when _message!.trouble == RegionTrouble.quality => Icons.photo_camera_rounded,
+                          _Note.failed || _Note.message when _message?.trouble == RegionTrouble.failed => Icons.cloud_off_rounded,
+                          _ => Icons.info_outline,
+                        },
+                        color: _note == _Note.none ? theme.colorScheme.primary : theme.colorScheme.error,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -489,6 +573,7 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                             _Note.tooSmall => 'That area is too small. Drag over the text again.',
                             _Note.nothingFound => 'No text found in that area. Drag over the text again.',
                             _Note.failed => "Couldn't read that area. Try again.",
+                            _Note.message => _message!.key,
                           }),
                           key: const ValueKey('photo-hint'),
                           style: theme.textTheme.bodyLarge,
@@ -503,6 +588,12 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                         context.t('Drag over other text to read it.'),
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
+                    ),
+                    TextButton.icon(
+                      key: const ValueKey('selection-clear'),
+                      onPressed: showWhole,
+                      icon: const Icon(Icons.deselect_rounded, size: 18),
+                      label: Text(context.t('Clear selection')),
                     ),
                     IconButton(tooltip: context.t('Back to the whole photo'), onPressed: showWhole, icon: const Icon(Icons.fit_screen)),
                   ]),
@@ -522,6 +613,9 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
     );
   }
 }
+
+/// [label] cut to fit a small chip.
+String _short(String label) => label.characters.length <= 12 ? label : '${label.characters.take(11)}…';
 
 /// The outline of the chosen area: green, on a light green wash, a little
 /// larger than the area so the line doesn't cover its letters. Line widths

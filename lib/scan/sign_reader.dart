@@ -1,0 +1,155 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+import '../l10n/strings.dart';
+import 'photo_explorer.dart';
+import 'quality/frame_analyzer.dart' show NRect;
+import 'region.dart';
+import 'sign_ai.dart';
+
+/// Reads the area [box] (0–1) of [photo] the learner dragged out:
+///
+/// 1. cuts it out and checks it (too small, blurry, dark): a photo problem
+///    is said as such ([RegionTrouble.quality]) and nothing is read;
+/// 2. asks the server's sign analysis ([ai], Gemini), the meaning in
+///    [lang] and the notes in [explainIn]: a reading, or why there is
+///    none: unclear photo, or no sign or text there
+///    ([RegionTrouble.unreadable]); nothing is ever guessed;
+/// 3. null when there is no analysis here (no server, or no key on it):
+///    the caller reads the area its own way.
+///
+/// Errors reaching it (the connection, a timeout, the usage limit) are
+/// [RegionTrouble.failed], to try again.
+Future<SignReading?> readSelectedArea({
+  required Future<Uint8List> Function() photo,
+  required NRect box,
+  required SignAi? ai,
+  required String lang,
+  required String explainIn,
+}) async {
+  final prepared = await compute(prepareRegion, (await photo(), box));
+  switch (prepared.issue) {
+    case RegionIssue.tooSmall:
+      throw const RegionMessage(tooSmallMessage, RegionTrouble.quality);
+    case RegionIssue.blurry:
+      throw const RegionMessage(blurryMessage, RegionTrouble.quality);
+    case RegionIssue.dark:
+      throw const RegionMessage("The photo is too dark to read the letters accurately.", RegionTrouble.quality);
+    case null:
+  }
+  if (ai == null) return null;
+  final SignReading reading;
+  try {
+    reading = await ai.analyze(prepared.jpeg, lang, explainIn: explainIn);
+  } on SignAiError catch (e) {
+    if (e.unavailable) return null;
+    throw RegionMessage(e.message, RegionTrouble.failed);
+  }
+  return switch (reading.status) {
+    'ok' => reading,
+    'blurry' => throw const RegionMessage(blurryMessage, RegionTrouble.quality),
+    'too_small' => throw const RegionMessage(tooSmallMessage, RegionTrouble.quality),
+    'not_a_sign' => throw const RegionMessage(
+        'No sign was found in the selected area. Take the photo again so the sign shows clearly.', RegionTrouble.unreadable),
+    _ => throw const RegionMessage(
+        "The text in the selected area couldn't be read for sure. Select the letters again.", RegionTrouble.unreadable),
+  };
+}
+
+/// The language a reading's meaning is asked in, for an app showing
+/// translations in [target]: English when that is Korean (the sign's own
+/// language), as the photo analysis shows it.
+String meaningLanguageFor(String target) => target == 'ko' ? 'en' : target;
+
+const blurryMessage = "The photo is blurry, so the letters can't be read accurately.";
+const tooSmallMessage = 'The letters in the selected area are too small. Select a little larger.';
+
+/// The study question made from a reading: what the sign says means, with
+/// the meanings to choose from. The answer is the meaning read; choosing
+/// only shows whether it was right (the study's own answers, 아는 간판 and
+/// the rest, are not touched).
+class SignQuiz extends StatefulWidget {
+  const SignQuiz({super.key, required this.reading});
+
+  final SignReading reading;
+
+  @override
+  State<SignQuiz> createState() => _SignQuizState();
+}
+
+class _SignQuizState extends State<SignQuiz> {
+  String? _picked;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final r = widget.reading;
+    if (r.choices.length < 2) return const SizedBox.shrink();
+    final done = _picked != null;
+    return Column(key: const ValueKey('sign-quiz'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(context.t('What does “{text}” mean?', {'text': r.text}), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 8),
+      for (final c in r.choices)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: OutlinedButton(
+            key: ValueKey('quiz-choice-$c'),
+            style: OutlinedButton.styleFrom(
+              alignment: Alignment.centerLeft,
+              side: BorderSide(
+                color: !done
+                    ? theme.colorScheme.outline
+                    : c == r.answer
+                        ? const Color(0xFF3CD43C)
+                        : c == _picked
+                            ? theme.colorScheme.error
+                            : theme.colorScheme.outlineVariant,
+                width: done && (c == r.answer || c == _picked) ? 2 : 1,
+              ),
+            ),
+            onPressed: done ? null : () => setState(() => _picked = c),
+            child: Row(children: [
+              Expanded(child: Text(c)),
+              if (done && c == r.answer) const Icon(Icons.check_circle_rounded, color: Color(0xFF3CD43C), size: 20),
+              if (done && c == _picked && c != r.answer) Icon(Icons.cancel_rounded, color: theme.colorScheme.error, size: 20),
+            ]),
+          ),
+        ),
+      if (done)
+        Text(
+          context.t(_picked == r.answer ? 'Correct!' : 'The answer is “{answer}”.', {'answer': r.answer}),
+          key: const ValueKey('quiz-result'),
+          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+    ]);
+  }
+}
+
+/// Where a reading came from, and what kind of sign it is.
+class AiReadingNote extends StatelessWidget {
+  const AiReadingNote({super.key, required this.reading});
+
+  final SignReading reading;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Icon(Icons.auto_awesome_rounded, size: 16, color: theme.colorScheme.primary),
+        const SizedBox(width: 6),
+        Expanded(child: Text(context.t('Read by Gemini AI. It can be wrong.'), style: muted)),
+      ]),
+      if (reading.signType.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Chip(
+          key: const ValueKey('sign-type'),
+          visualDensity: VisualDensity.compact,
+          avatar: const Icon(Icons.storefront_rounded, size: 16),
+          label: Text(reading.signType),
+        ),
+      ],
+    ]);
+  }
+}
