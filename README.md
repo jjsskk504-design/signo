@@ -91,7 +91,8 @@ HTML 프로토타입(사진 포함)은 `node tool/serve_web.mjs 8090 docs` 후 h
 | `GEMINI_API_KEY` | 예 | Google AI Studio에서 발급한 키. 없으면 분석이 꺼지고(503 `ai_not_configured`) 앱은 기존 방식(카드 사진의 저장된 글자 정보, 웹 Tesseract, 폰 ML Kit)으로 분석하되, 그 결과에 "저장된 판독 결과(Gemini 분석 아님)"와 이유를 표시합니다. 키가 있는데 거부되면 502 `ai_key_refused` 오류를 보여 줍니다. |
 | `GEMINI_MODEL` | 아니요 | 기본 `gemini-3.8-flash` |
 | `GEMINI_BASE_URL` | 아니요 | 기본 `https://generativelanguage.googleapis.com/v1beta` |
-| `GEMINI_TIMEOUT_MS` | 아니요 | 기본 `30000` |
+| `GEMINI_TIMEOUT_MS` | 아니요 | 기본 `90000`(90초) |
+| `GEMINI_THINKING_LEVEL` | 아니요 | 기본 `low`. 간판 한 장을 읽는 데는 깊은 추론이 필요 없어 낮게 둡니다(`medium`, `high`는 더 느리고 비쌈). |
 
 **로컬에서 키 설정하기.** 프로젝트 폴더의 `.env` 파일(`.gitignore`에 있어 커밋되지 않음)에 한 줄을 넣습니다. 서버가 시작할 때 이 파일을 읽고, 이미 설정된 환경변수가 있으면 그쪽이 우선입니다. 키를 명령줄에 직접 쓰면 셸 기록에 남으니 메모장 등으로 파일에 넣으세요.
 

@@ -7,7 +7,9 @@
 //   GEMINI_API_KEY   required to turn analysis on
 //   GEMINI_MODEL     optional, default gemini-3.8-flash
 //   GEMINI_BASE_URL  optional, default https://generativelanguage.googleapis.com/v1beta
-//   GEMINI_TIMEOUT_MS optional, default 30000
+//   GEMINI_TIMEOUT_MS optional, default 90000 (a thinking model can take a while)
+//   GEMINI_THINKING_LEVEL optional, default low (reading one sign needs little
+//                    reasoning; higher levels are slower and cost more)
 // The key is never logged and never sent anywhere but Gemini (in a header).
 
 /** Why a reading was not given. */
@@ -126,7 +128,8 @@ export function createSignAi({
   apiKey = process.env.GEMINI_API_KEY,
   model = process.env.GEMINI_MODEL || 'gemini-3.8-flash',
   baseUrl = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta',
-  timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || 30000,
+  timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || 90000,
+  thinkingLevel = process.env.GEMINI_THINKING_LEVEL || 'low',
   fetchImpl = fetch,
   perMinute = 20,
 } = {}) {
@@ -147,6 +150,7 @@ export function createSignAi({
 
   return {
     model,
+    thinkingLevel,
     /** Reads [jpegBase64] (the selection): the meaning in [lang], notes in [explainLang]. */
     async analyze(jpegBase64, lang, who = '', explainLang = lang) {
       if (!allow(who)) throw new AiError(429, 'ai_rate_limited', 'Too many analyses; wait a minute');
@@ -160,7 +164,10 @@ export function createSignAi({
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt(lang, explainLang) }, { inline_data: { mime_type: 'image/jpeg', data: jpegBase64 } }] }],
-            generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0 },
+            // Gemini 3 models are meant to run at their default temperature
+            // (1.0; lower can make them loop); the schema and the prompt keep
+            // the answer to what is read. Little thinking: one sign, quickly.
+            generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, thinkingConfig: { thinkingLevel } },
           }),
           signal: abort.signal,
         });
@@ -176,9 +183,12 @@ export function createSignAi({
       if (!res.ok) throw new AiError(502, 'ai_failed', `Gemini answered ${res.status}${await geminiError(res)}`);
       const body = await res.json().catch(() => null);
       const text = body?.candidates?.[0]?.content?.parts?.find((p) => typeof p.text === 'string')?.text;
+      // Token counts for the log (what the call cost); not sent to the app.
+      const u = body?.usageMetadata;
+      const usage = u ? { input: u.promptTokenCount ?? 0, output: u.candidatesTokenCount ?? 0, thinking: u.thoughtsTokenCount ?? 0 } : null;
       // Blocked or empty: no reading to give.
-      if (!text) return { status: 'no_text' };
-      return checkReading(text);
+      if (!text) return { status: 'no_text', usage };
+      return { ...checkReading(text), usage };
     },
   };
 }

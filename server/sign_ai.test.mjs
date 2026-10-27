@@ -91,6 +91,8 @@ test('a clear sign: Gemini gets the image and the prompt; the quiz answer is the
   assert.equal(parts[1].inline_data.data, jpeg, 'the selection as sent');
   assert.match(parts[0].text, /Never guess/);
   assert.equal(call.body.generationConfig.responseMimeType, 'application/json');
+  assert.deepEqual(call.body.generationConfig.thinkingConfig, { thinkingLevel: 'low' }, 'little thinking: one sign, quickly');
+  assert.equal(call.body.generationConfig.temperature, undefined, 'Gemini 3 at its default temperature');
   // The log says what happened, never the key, the image or who asked.
   const line = logged.at(-1);
   assert.match(line, /^\[analyze-sign\] Gemini gemini-test answered: ok \(\d+ ms\)$/);
