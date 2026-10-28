@@ -80,6 +80,38 @@ void main() {
     expect(ko('failed'), '사진을 분석하지 못했어요. 다시 시도해 주세요.');
   });
 
+  test('the same picture is sent once; a failure, or a different picture, is sent again', () async {
+    var requests = 0;
+    var fail = false;
+    final ai = SignAi('http://server', client: MockClient((_) async {
+      requests++;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      if (fail) return http.Response(jsonEncode({'error': 'ai_busy'}), 503, headers: {'content-type': 'application/json'});
+      return http.Response(jsonEncode({...ok, 'model': 'quick-model', 'timing': {'serverMs': 2100, 'geminiMs': 2000}}), 200,
+          headers: {'content-type': 'application/json; charset=utf-8'});
+    }));
+    final picture = Uint8List.fromList(List.generate(500, (i) => i % 256));
+    // Two at once (a double tap): one request.
+    final both = await Future.wait([ai.analyze(picture, 'en'), ai.analyze(picture, 'en')]);
+    expect(requests, 1);
+    expect(both[1].text, both[0].text);
+    expect([both[0].model, both[0].serverMs, both[0].geminiMs], ['quick-model', 2100, 2000]);
+    // Again later: the reading kept.
+    await ai.analyze(picture, 'en');
+    expect(requests, 1);
+    // Another language, or another picture: asked.
+    await ai.analyze(picture, 'ja');
+    await ai.analyze(Uint8List.fromList(List.generate(500, (i) => (i + 1) % 256)), 'en');
+    expect(requests, 3);
+    // A failure isn't kept: trying again asks again.
+    fail = true;
+    final other = Uint8List.fromList(List.generate(400, (i) => 7));
+    await expectLater(ai.analyze(other, 'en'), throwsA(isA<SignAiError>()));
+    fail = false;
+    await ai.analyze(other, 'en');
+    expect(requests, 5);
+  });
+
   group('reading a selected area', () {
     late int requests;
     SignAi answering(Object body, [int status = 200]) => SignAi('http://server', client: MockClient((_) async {
@@ -141,7 +173,7 @@ void main() {
       expect(await read(sign, signBox, null), isNull);
     });
 
-    test('what is sent is exactly the area dragged out', () async {
+    test('what is sent is the area dragged out with a margin, so no letter at its edge is cut', () async {
       late Uint8List sent;
       final ai = SignAi('http://server', client: MockClient((req) async {
         sent = base64Decode((jsonDecode(req.body) as Map)['image'] as String);
@@ -150,8 +182,10 @@ void main() {
       await read(sign, signBox, ai);
       final whole = img.decodeImage(sign)!;
       final part = img.decodeJpg(sent)!;
-      final px = pixelRect(signBox, Size(whole.width.toDouble(), whole.height.toDouble()));
-      expect((part.width, part.height), (px.width.toInt(), px.height.toInt()), reason: 'the pixels of the box, not resized (under 1024)');
+      final px = pixelRect(withMargin(signBox), Size(whole.width.toDouble(), whole.height.toDouble()));
+      expect((part.width, part.height), (px.width.toInt(), px.height.toInt()), reason: 'the box and its margin, not resized (under 768)');
+      final inner = pixelRect(signBox, Size(whole.width.toDouble(), whole.height.toDouble()));
+      expect(part.width, greaterThan(inner.width.toInt()), reason: 'a margin around it');
       // The same picture: the middle of the part is the middle of the box.
       final a = part.getPixel(part.width ~/ 2, part.height ~/ 2);
       final b = whole.getPixel((px.left + px.width / 2).toInt(), (px.top + px.height / 2).toInt());
@@ -159,3 +193,4 @@ void main() {
     });
   });
 }
+

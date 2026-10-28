@@ -118,26 +118,31 @@ const regionDarkBelow = 40.0;
 /// [box] (0–1) of the photo in [input], turned upright and cut out: checked
 /// for size, sharpness and light on its own pixels, then scaled to between
 /// [minLong] (enlarged at most 3×; small text reads better large) and
-/// [maxLong] on its long side, as a JPEG to read. Runs on another isolate
-/// where there is one.
-PreparedRegion prepareRegion((Uint8List, NRect) input, {int minLong = 0, int maxLong = 1024}) {
+/// [maxLong] on its long side, as a JPEG of [quality] to read. With
+/// [margin], what is sent has a margin around [box] ([withMargin]) so
+/// letters at its edges aren't cut; the checks stay on [box] itself. Runs on
+/// another isolate where there is one.
+PreparedRegion prepareRegion((Uint8List, NRect) input, {int minLong = 0, int maxLong = 1024, int quality = 90, bool margin = false}) {
   final (bytes, box) = input;
-  final decoded = img.decodeImage(bytes);
-  if (decoded == null) throw const FormatException('Could not open the photo');
-  final photo = img.bakeOrientation(decoded);
-  final r = pixelRect(box, Size(photo.width.toDouble(), photo.height.toDouble()));
-  var part = img.copyCrop(photo, x: r.left.toInt(), y: r.top.toInt(), width: r.width.toInt(), height: r.height.toInt());
-  final pixels = Size(part.width.toDouble(), part.height.toDouble());
+  final photo = uprightPhoto(bytes);
+  final whole = Size(photo.width.toDouble(), photo.height.toDouble());
+  final r = pixelRect(box, whole);
+  final checked = img.copyCrop(photo, x: r.left.toInt(), y: r.top.toInt(), width: r.width.toInt(), height: r.height.toInt());
+  final pixels = Size(checked.width.toDouble(), checked.height.toDouble());
+  final sent = margin ? pixelRect(withMargin(box), whole) : r;
+  var part = margin
+      ? img.copyCrop(photo, x: sent.left.toInt(), y: sent.top.toInt(), width: sent.width.toInt(), height: sent.height.toInt())
+      : checked;
 
   // Measured at most 640 wide, as the whole-photo check does.
-  final probe = part.width > PhotoQuality.analysisWidth ? img.copyResize(part, width: PhotoQuality.analysisWidth) : part;
+  final probe = checked.width > PhotoQuality.analysisWidth ? img.copyResize(checked, width: PhotoQuality.analysisWidth) : checked;
   final gray = Uint8List(probe.width * probe.height);
   var i = 0;
   for (final p in probe) {
     gray[i++] = (p.r * 77 + p.g * 150 + p.b * 29).toInt() >> 8;
   }
   final (:mean, :sharpness) = PhotoQuality.measure(GrayFrame(probe.width, probe.height, gray), const NRect(0, 0, 1, 1));
-  final RegionIssue? issue = min(part.width, part.height) < minRegionPixels
+  final RegionIssue? issue = min(checked.width, checked.height) < minRegionPixels
       ? RegionIssue.tooSmall
       : mean < regionDarkBelow
           ? RegionIssue.dark
@@ -148,15 +153,58 @@ PreparedRegion prepareRegion((Uint8List, NRect) input, {int minLong = 0, int max
   final longest = max(part.width, part.height);
   final k = longest > maxLong ? maxLong / longest : (longest < minLong ? min(3.0, minLong / longest) : 1.0);
   if (k != 1) {
-    part = img.copyResize(part, width: max(1, (part.width * k).round()), height: max(1, (part.height * k).round()), interpolation: img.Interpolation.cubic);
+    // Averaging when shrinking keeps strokes crisp and is far quicker than
+    // cubic; enlarging small text stays smooth with linear.
+    part = img.copyResize(part,
+        width: max(1, (part.width * k).round()),
+        height: max(1, (part.height * k).round()),
+        interpolation: k < 1 ? img.Interpolation.average : img.Interpolation.linear);
   }
   return (
-    jpeg: Uint8List.fromList(img.encodeJpg(part, quality: 90)),
+    jpeg: Uint8List.fromList(img.encodeJpg(part, quality: quality)),
     size: Size(part.width.toDouble(), part.height.toDouble()),
     issue: issue,
     sharpness: sharpness,
     pixels: pixels,
   );
+}
+
+/// The photos decoded so far, by their bytes: one photo is read area after
+/// area, and decoding it is the slow part (on the web it runs on the page's
+/// own thread). Each isolate has its own; a copy sent to another isolate is
+/// decoded there once.
+final _decoded = Expando<img.Image>('decoded photo');
+
+/// [bytes] decoded and turned upright, once per photo. A photo without a
+/// turning orientation tag (the web's prepared ones) is used as it is, not
+/// copied.
+img.Image uprightPhoto(Uint8List bytes) {
+  final known = _decoded[bytes];
+  if (known != null) return known;
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) throw const FormatException('Could not open the photo');
+  final ifd = decoded.exif.imageIfd;
+  final photo = ifd.hasOrientation && ifd.orientation != 1 ? img.bakeOrientation(decoded) : decoded;
+  _decoded[bytes] = photo;
+  return photo;
+}
+
+/// The long side of what the Gemini analysis is sent: one 768 px tile for
+/// Gemini (fewer tokens, a quicker answer), ample for the sign chosen.
+const analysisMaxLong = 768;
+
+/// For the Gemini analysis: the area with a margin, at most [analysisMaxLong]
+/// on its long side, as a JPEG of quality 85 (letters stay sharp, fewer
+/// bytes to send than at 90).
+PreparedRegion prepareForAnalysis((Uint8List, NRect) input) => prepareRegion(input, maxLong: analysisMaxLong, quality: 85, margin: true);
+
+/// The selected [box] with a margin, so letters at its edges aren't cut: a
+/// tenth of its size on each side (at least 1% of the photo), within the photo.
+NRect withMargin(NRect box) {
+  final dx = max(box.width * .1, .01), dy = max(box.height * .1, .01);
+  final left = max(0.0, box.left - dx), top = max(0.0, box.top - dy);
+  final right = min(1.0, box.left + box.width + dx), bottom = min(1.0, box.top + box.height + dy);
+  return NRect(left, top, right - left, bottom - top);
 }
 
 /// For the phone's text recognizer: [box] cut out and enlarged to at least

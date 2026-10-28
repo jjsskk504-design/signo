@@ -30,7 +30,12 @@ Future<SignReading?> readSelectedArea({
   required String explainIn,
   ValueChanged<String>? noAnalysis,
 }) async {
-  final prepared = await compute(prepareRegion, (await photo(), box));
+  final watch = Stopwatch()..start();
+  final bytes = await photo();
+  final loadMs = watch.elapsedMilliseconds;
+  // The area with a margin, small enough to send quickly (prepareForAnalysis).
+  final prepared = await compute(prepareForAnalysis, (bytes, box));
+  final prepareMs = watch.elapsedMilliseconds - loadMs;
   switch (prepared.issue) {
     case RegionIssue.tooSmall:
       throw const RegionMessage(tooSmallMessage, RegionTrouble.quality);
@@ -45,9 +50,18 @@ Future<SignReading?> readSelectedArea({
     return null;
   }
   final SignReading reading;
+  final sent = watch.elapsedMilliseconds;
   try {
     reading = await ai.analyze(prepared.jpeg, lang, explainIn: explainIn);
+    final requestMs = watch.elapsedMilliseconds - sent;
+    // Where the time went (the browser's console, or the app's log): the
+    // photo, cutting the area out, the request, and Gemini within it.
+    debugPrint('[analyze] photo $loadMs ms · prepare $prepareMs ms (${prepared.size.width.toInt()}×${prepared.size.height.toInt()}, '
+        '${(prepared.jpeg.length / 1024).toStringAsFixed(0)} KB) · request $requestMs ms '
+        '(server ${reading.serverMs ?? '-'} ms, Gemini ${reading.geminiMs ?? '-'} ms, ${reading.model.isEmpty ? '-' : reading.model}) · '
+        'total ${watch.elapsedMilliseconds} ms');
   } on SignAiError catch (e) {
+    debugPrint('[analyze] photo $loadMs ms · prepare $prepareMs ms · request failed after ${watch.elapsedMilliseconds - sent} ms: ${e.code}');
     if (e.unavailable) {
       noAnalysis?.call(noAnalysisKey);
       return null;

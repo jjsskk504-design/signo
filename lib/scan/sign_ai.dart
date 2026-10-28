@@ -23,6 +23,9 @@ class SignReading {
     this.knownPlace = false,
     this.placeType = '',
     this.offerings = const [],
+    this.model = '',
+    this.serverMs,
+    this.geminiMs,
   });
 
   /// "ok", or why there is no reading: "blurry", "too_small", "no_text",
@@ -64,6 +67,13 @@ class SignReading {
   /// Its main products or services, only for a place known for certain.
   final List<String> offerings;
 
+  /// The Gemini model that read it.
+  final String model;
+
+  /// How long the server, and Gemini within it, took (for the timing log).
+  final int? serverMs;
+  final int? geminiMs;
+
   bool get ok => status == 'ok';
 
   factory SignReading.fromJson(Map<String, dynamic> j) {
@@ -82,6 +92,9 @@ class SignReading {
       knownPlace: j['knownPlace'] == true,
       placeType: j['placeType'] as String? ?? '',
       offerings: [for (final o in (j['offerings'] as List? ?? const [])) '$o'],
+      model: j['model'] as String? ?? '',
+      serverMs: (j['timing'] as Map?)?['serverMs'] as int?,
+      geminiMs: (j['timing'] as Map?)?['geminiMs'] as int?,
     );
   }
 }
@@ -115,17 +128,48 @@ class SignAiError implements Exception {
 /// Sends a selected area to the server, which reads it with Gemini. The
 /// Gemini key stays on the server.
 class SignAi {
-  /// [timeout] outlasts the server's own wait for Gemini (90 s), so its
-  /// answer, or its timeout, is what the learner sees.
-  SignAi(this.base, {http.Client? client, this.timeout = const Duration(seconds: 100)}) : _client = client ?? http.Client();
+  /// [timeout] outlasts the server's own waits for Gemini (15 s for the
+  /// main model, then 20 s for the quick one), so its answer, or its
+  /// timeout, is what the learner sees; never an endless wait.
+  SignAi(this.base, {http.Client? client, this.timeout = const Duration(seconds: 40)}) : _client = client ?? http.Client();
 
   final String base;
   final http.Client _client;
   final Duration timeout;
 
+  /// Readings asked for or given, by picture and languages: the same
+  /// picture is sent once (a second drag over it, or a tap while it is
+  /// read, shares the answer). Failures are dropped so they can be retried.
+  final _asked = <String, Future<SignReading>>{};
+
   /// Reads [jpeg] (the selected area): the meaning in [lang], the notes
   /// (the kind of sign, what to know) in [explainIn].
-  Future<SignReading> analyze(Uint8List jpeg, String lang, {String? explainIn}) async {
+  Future<SignReading> analyze(Uint8List jpeg, String lang, {String? explainIn}) {
+    final key = '${_fingerprint(jpeg)}|$lang|${explainIn ?? lang}';
+    final known = _asked[key];
+    if (known != null) return known;
+    final asked = _send(jpeg, lang, explainIn);
+    _asked[key] = asked;
+    if (_asked.length > 30) _asked.remove(_asked.keys.first);
+    asked.then((r) {
+      // Only readings are kept; anything else may be asked again.
+      if (!r.ok) _asked.remove(key);
+    }, onError: (Object _) {
+      _asked.remove(key);
+    });
+    return asked;
+  }
+
+  /// A quick fingerprint of [bytes] (FNV-1a over every byte, and the length).
+  static String _fingerprint(Uint8List bytes) {
+    var h = 0x811c9dc5;
+    for (final b in bytes) {
+      h = ((h ^ b) * 0x01000193) & 0xffffffff;
+    }
+    return '${bytes.length}-${h.toRadixString(16)}';
+  }
+
+  Future<SignReading> _send(Uint8List jpeg, String lang, String? explainIn) async {
     final http.Response res;
     try {
       res = await _client
