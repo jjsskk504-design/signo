@@ -178,7 +178,7 @@ class _PostPageState extends ConsumerState<PostPage> {
                       child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
                         // Who, when, what kind.
                         Row(children: [
-                          MemberAvatar(name: p.author, size: 48),
+                          MemberAvatar(name: p.author, size: 48, imageUrl: p.authorAvatar),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -248,7 +248,7 @@ class _PostPageState extends ConsumerState<PostPage> {
                               key: ValueKey('comment-${c.id}'),
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                MemberAvatar(name: c.author, size: 36),
+                                MemberAvatar(name: c.author, size: 36, imageUrl: c.authorAvatar),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

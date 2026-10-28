@@ -113,7 +113,8 @@ void main() {
     await openCommunity(tester);
     expect(find.byKey(const ValueKey('community-banner')), findsOneWidget);
     expect(find.text('Share sign photos and help each other!'), findsOneWidget);
-    expect(requests, ['GET /api/posts'], reason: 'the feed loads once it is open');
+    // (The profile tab asks for the signed-in member's profile on its own.)
+    expect(requests.where((r) => !r.startsWith('GET /api/profile')), ['GET /api/posts'], reason: 'the feed loads once it is open');
 
     await tester.tap(find.byKey(const ValueKey('section-study')));
     await tester.pumpAndSettle();

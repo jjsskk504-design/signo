@@ -162,3 +162,67 @@ test('leaving on a page where photos cannot be deleted: counted, never said to b
   const r = await mina.call('POST', '/api/account/delete', { password: 'secret1' }, token);
   assert.deepEqual(r.body, { ok: true, postsDeleted: 1, postsKept: 3, photosLeft: 1 });
 });
+
+/** A page with an asset store that can upload (or [canUpload] false: a reader). */
+function profilePage(viewer, docs, canUpload = true) {
+  const db = memoryDb(docs);
+  const uploaded = [], removed = [];
+  const assets = canUpload ? { upload: async () => { const id = 'a' + (uploaded.length + 1); uploaded.push(id); return { id }; }, delete: async (id) => void removed.push(id) } : null;
+  const window = { claude: { use: async (n) => (n === 'db' ? db : n === 'user' ? { id: async () => viewer } : n === 'assets' ? assets : null) } };
+  const ctx = vm.createContext({ window, location: new URL('https://claude.test/'), crypto, TextEncoder, Blob, URL, URLSearchParams, console, Date, Math, JSON, structuredClone, atob });
+  vm.runInContext(source, ctx);
+  const call = async (method, url, body, token) => {
+    const r = await window.signoCommunity.request(method, url, token ? `Bearer ${token}` : null, body == null ? null : JSON.stringify(body));
+    return { status: r.status, body: JSON.parse(r.body) };
+  };
+  return { call, uploaded, removed };
+}
+
+const tinyJpeg = Buffer.from([0xff, 0xd8, 0xff, 0xdb, 0x00, 0x04, 1, 1, 0xff, 0xda, 0x00, 0x02, 0xff, 0xd9]).toString('base64');
+
+test('profiles on a page: own edits only, latest name and photo on posts and comments, nothing private shown', async () => {
+  const docs = new Map();
+  const mina = profilePage('u_mina', docs);
+  const jun = profilePage('u_jun', docs);
+  const mt = (await mina.call('POST', '/api/auth/signup', { name: 'mina', password: 'secret1' })).body.token;
+  const jt = (await jun.call('POST', '/api/auth/signup', { name: 'jun', password: 'secret1' })).body.token;
+  const minaNum = docs.get('members/u_mina').num;
+  assert.deepEqual((await mina.call('GET', '/api/profile', null, mt)).body.profile, { id: minaNum, name: 'mina', nickname: null, displayName: 'mina', bio: '', avatar: null });
+  assert.equal((await mina.call('PUT', '/api/profile', { nickname: 'Hacker' })).status, 401, 'signed in only');
+  for (const [body, code] of [[{ nickname: '   ' }, 'nickname'], [{ nickname: 'JUN' }, 'nickname_taken'], [{ bio: '가'.repeat(151) }, 'bio']]) {
+    assert.equal((await mina.call('PUT', '/api/profile', body, mt)).body.error, code, JSON.stringify(body));
+  }
+  // An old post and comment carry the name as it was; they show the new one.
+  docs.set('posts/9', { id: 9, text: 't', meaning: 'm', image: 'img9', created: '2026-10-28', author: 'mina', authorNum: minaNum });
+  docs.set('comments/91', { id: 91, post: 9, body: 'hi', created: '2026-10-28', author: 'mina', authorNum: minaNum });
+  const saved = (await mina.call('PUT', '/api/profile', { nickname: 'Sign Hunter', bio: '안녕', userId: 999 }, mt)).body.profile;
+  assert.deepEqual([saved.nickname, saved.displayName, saved.name, saved.bio], ['Sign Hunter', 'Sign Hunter', 'mina', '안녕']);
+  // A photo: only a JPEG; the old one is deleted when replaced.
+  assert.equal((await mina.call('PUT', '/api/profile/avatar', { image: btoa('not a picture') }, mt)).body.error, 'image');
+  const first = (await mina.call('PUT', '/api/profile/avatar', { image: tinyJpeg }, mt)).body.profile.avatar;
+  const second = (await mina.call('PUT', '/api/profile/avatar', { image: tinyJpeg }, mt)).body.profile.avatar;
+  assert.deepEqual([first, second, mina.removed], ['/_blob/a1', '/_blob/a2', ['a1']]);
+  const post = (await jun.call('GET', '/api/posts/9', null, jt)).body.post;
+  assert.deepEqual([post.author, post.authorAvatar], ['Sign Hunter', '/_blob/a2']);
+  const comments = (await jun.call('GET', '/api/posts/9/comments', null, jt)).body.comments;
+  assert.deepEqual([comments[0].author, comments[0].authorAvatar], ['Sign Hunter', '/_blob/a2']);
+  assert.equal(docs.get('posts/9').author, 'mina', 'the stored post itself is untouched');
+  // jun edits only jun: mina's doc is not his to write.
+  await jun.call('PUT', '/api/profile', { nickname: 'Jun Reads', id: minaNum }, jt);
+  assert.equal(docs.get('members/u_mina').nickname, 'Sign Hunter');
+  // The public profile: nothing from the secret doc.
+  const pub = (await jun.call('GET', `/api/users/${minaNum}/profile`)).body.profile;
+  assert.deepEqual(Object.keys(pub).sort(), ['avatar', 'bio', 'displayName', 'id', 'name', 'nickname']);
+  // Back to the default picture.
+  assert.equal((await mina.call('DELETE', '/api/profile/avatar', null, mt)).body.profile.avatar, null);
+  assert.deepEqual(mina.removed, ['a1', 'a2']);
+});
+
+test('a page viewer who may not upload: no photo, said so; nickname and bio still work', async () => {
+  const docs = new Map();
+  const reader = profilePage('u_reader', docs, false);
+  const t = (await reader.call('POST', '/api/auth/signup', { name: 'reader', password: 'secret1' })).body.token;
+  const r = await reader.call('PUT', '/api/profile/avatar', { image: tinyJpeg }, t);
+  assert.deepEqual([r.status, r.body.error], [403, 'read_only']);
+  assert.equal((await reader.call('PUT', '/api/profile', { nickname: 'Quiet One' }, t)).body.profile.nickname, 'Quiet One');
+});

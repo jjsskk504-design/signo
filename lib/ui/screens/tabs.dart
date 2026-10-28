@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../community/community_api.dart' show Profile;
+import '../../community/profile.dart';
 import '../../l10n/strings.dart';
 import '../../domain/study_log.dart';
 import '../../scan/scan_page.dart';
@@ -8,9 +10,11 @@ import '../../state/providers.dart';
 import '../../state/wordbook.dart';
 import '../theme.dart';
 import '../widgets/difficulty_library.dart';
+import '../widgets/profile_avatar.dart';
 import '../widgets/section_tabs.dart';
 import '../widgets/sign_collection.dart';
 import 'community/community_page.dart';
+import 'profile_edit_page.dart';
 import 'progress_page.dart';
 import 'search_page.dart';
 import 'settings_sheet.dart';
@@ -225,6 +229,7 @@ class ProfileTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(missionStatsProvider);
+    final profile = ref.watch(myProfileProvider);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -255,7 +260,9 @@ class ProfileTab extends ConsumerWidget {
                   ),
                 ]),
                 const SizedBox(height: 18),
-                _Identity(level: s.level, xp: s.totalXp),
+                _Identity(level: s.level, xp: s.totalXp, avatarUrl: profile.valueOrNull?.avatarUrl),
+                const SizedBox(height: 14),
+                _ProfileCard(profile: profile),
                 const SizedBox(height: 20),
                 _ProfileMission(stats: s, onTap: () => open(const ProgressPage())),
                 const SizedBox(height: 14),
@@ -314,7 +321,10 @@ String _grade(BuildContext context, int level) => context.t(switch (level) {
 /// The learner: a glowing ring with the avatar, the level with its grade,
 /// the total XP and a bar towards the next level.
 class _Identity extends StatelessWidget {
-  const _Identity({required this.level, required this.xp});
+  const _Identity({required this.level, required this.xp, this.avatarUrl});
+
+  /// The member's profile photo, or null for the default figure.
+  final String? avatarUrl;
 
   /// The level, with how far into it the learner is (as home shows it).
   final Level level;
@@ -327,17 +337,7 @@ class _Identity extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Row(children: [
-      Container(
-        width: 96,
-        height: 96,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: scheme.primary.withValues(alpha: .08),
-          border: Border.all(color: scheme.primary, width: 2.5),
-          boxShadow: [BoxShadow(color: scheme.primary.withValues(alpha: .3), blurRadius: 22)],
-        ),
-        child: Icon(Icons.person_rounded, size: 54, color: scheme.primary),
-      ),
+      ProfileAvatar(url: avatarUrl, size: 96),
       const SizedBox(width: 18),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -377,6 +377,56 @@ class _Identity extends StatelessWidget {
         ]),
       ),
     ]);
+  }
+}
+
+/// Who the member is: the nickname (else the account name) in large type,
+/// the account name with @, the bio and the edit button. Signed out, an
+/// invitation to sign in and make a profile; never a made-up name.
+class _ProfileCard extends ConsumerWidget {
+  const _ProfileCard({required this.profile});
+
+  final AsyncValue<Profile?> profile;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
+    final edit = OutlinedButton.icon(
+      key: const ValueKey('profile-edit'),
+      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+      icon: const Icon(Icons.edit_outlined, size: 18),
+      label: Text(context.t('Edit profile')),
+      onPressed: () => openProfileEditor(context, ref),
+    );
+    final List<Widget> body = switch (profile) {
+      AsyncData(value: final p?) => [
+          Text(p.displayName, key: const ValueKey('profile-display-name'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+          Text('@${p.name}', key: const ValueKey('profile-handle'), style: muted),
+          const SizedBox(height: 10),
+          Text(p.bio.isEmpty ? context.t('No bio yet.') : p.bio,
+              key: const ValueKey('profile-bio-text'), style: p.bio.isEmpty ? muted : theme.textTheme.bodyMedium?.copyWith(height: 1.4)),
+        ],
+      AsyncData() => [
+          Text(context.t('Sign in to add a photo, a nickname and a bio.'), key: const ValueKey('profile-signed-out'), style: muted),
+        ],
+      AsyncError() => [
+          Text(context.t("Your profile couldn't be loaded."), key: const ValueKey('profile-load-error'), style: muted),
+          TextButton(onPressed: () => ref.invalidate(myProfileProvider), child: Text(context.t('Try again'))),
+        ],
+      _ => [const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator(strokeWidth: 2)))],
+    };
+    return Container(
+      key: const ValueKey('profile-card'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: scheme.onSurface.withValues(alpha: .05), borderRadius: BorderRadius.circular(20)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ...body,
+        const SizedBox(height: 14),
+        edit,
+      ]),
+    );
   }
 }
 

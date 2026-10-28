@@ -19,6 +19,30 @@
   const CATEGORIES = ['question', 'help', 'info', 'free'];
   // The author shown on posts kept after their author left, as on the server.
   const GONE_AUTHOR = 'deleted account';
+  // Profiles, as on the server: a nickname of 2–20, a bio up to 150, a photo up to 1 MB.
+  const PROFILE = { nickname: [2, 20], bio: 150, avatarBytes: 1024 * 1024 };
+
+  function cleanNickname(value) {
+    if (value == null) return '';
+    if (typeof value !== 'string') throw bad('nickname');
+    if (value.length && !value.trim()) throw bad('nickname');
+    if (/[\u0000-\u001F\u007F]/.test(value)) throw bad('nickname');
+    const n = value.trim().replace(/\s+/g, ' ');
+    if (!n) return '';
+    if ([...n].length < PROFILE.nickname[0] || [...n].length > PROFILE.nickname[1]) throw bad('nickname');
+    if (!/^[\p{L}\p{N}_.\- ]+$/u.test(n)) throw bad('nickname');
+    return n;
+  }
+  function cleanBio(value) {
+    if (value == null) return '';
+    if (typeof value !== 'string') throw bad('bio');
+    const b = value.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '').trim();
+    if ([...b].length > PROFILE.bio) throw bad('bio');
+    return b;
+  }
+  const avatarUrl = (id) => (id ? '/_blob/' + id : null);
+  /** What anyone may see of member [m]: never the secret (password, recovery code, sign-ins). */
+  const publicProfile = (m) => ({ id: m.num, name: m.name, nickname: m.nickname ?? null, displayName: m.nickname ?? m.name, bio: m.bio ?? '', avatar: avatarUrl(m.avatar) });
   // A post's sign text and its own words are each optional, but not both.
   const LIMITS = { name: [2, 20], password: [6, 72], text: [0, 60], body: [0, 500], meaning: [0, 200], comment: [1, 500], imageBytes: 6 * 1024 * 1024 };
   const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -178,10 +202,23 @@
     return { likes, comments, views, liked, saved };
   }
 
-  function present(p, counts, me) {
+  /** The current name and photo of each member numbered in [nums]. */
+  async function authorsFor(db, nums) {
+    const out = new Map();
+    const wanted = [...new Set(nums.filter((n) => n))];
+    for (let i = 0; i < wanted.length; i += 30) {
+      for (const d of (await db.collection('members').where('num', 'in', wanted.slice(i, i + 30)).limit(1000).get()).docs) {
+        const m = d.data();
+        out.set(m.num, { name: m.nickname ?? m.name, avatar: avatarUrl(m.avatar) });
+      }
+    }
+    return out;
+  }
+
+  function present(p, counts, me, authors = new Map()) {
     return {
       id: p.id, text: p.text, meaning: p.meaning, region: p.region ?? null,
-      image: `/_blob/${p.image}`, created: p.created, author: p.author,
+      image: `/_blob/${p.image}`, created: p.created, author: authors.get(p.authorNum)?.name ?? p.author, authorAvatar: authors.get(p.authorNum)?.avatar ?? null,
       // Posts from before categories are free posts with only their text.
       category: p.category ?? 'free', body: p.body ?? '', views: counts.views.get(p.id) ?? 0,
       likes: counts.likes.get(p.id) ?? 0, comments: counts.comments.get(p.id) ?? 0,
@@ -196,7 +233,7 @@
   }
   async function onePost(db, id, me) {
     const p = await postDoc(db, id);
-    return present(p, await countsFor(db, [p.id], me), me);
+    return present(p, await countsFor(db, [p.id], me), me, await authorsFor(db, [p.authorNum]));
   }
 
   async function listPosts(db, { sort, region, category, saved, mine }, me) {
@@ -207,7 +244,8 @@
     let posts = (await q.orderBy('created', 'desc').limit(sort === 'popular' ? 1000 : 300).get()).docs.map((d) => d.data());
     const counts = await countsFor(db, posts.map((p) => p.id), me);
     if (saved) posts = posts.filter((p) => counts.saved.has(p.id));
-    let out = posts.map((p) => present(p, counts, me));
+    const authors = await authorsFor(db, posts.map((p) => p.authorNum));
+    let out = posts.map((p) => present(p, counts, me, authors));
     if (sort === 'popular') out.sort((a, b) => b.likes * 2 + b.comments - (a.likes * 2 + a.comments) || (a.created < b.created ? 1 : -1));
     return out.slice(0, 100);
   }
@@ -301,6 +339,55 @@
     ['POST', /^\/api\/auth\/(email|email\/verify|forgot|forgot\/verify|forgot\/reset)$/, async () => {
       throw new HttpError(503, 'email_not_configured');
     }],
+    ['GET', /^\/api\/profile$/, async (_b, auth) => [200, { profile: publicProfile(await requireUser(auth)) }]],
+    ['PUT', /^\/api\/profile$/, async (b, auth) => {
+      const u = await requireUser(auth);
+      const { db, viewer } = await need();
+      const nickname = 'nickname' in b ? cleanNickname(b.nickname) : u.nickname ?? '';
+      const bio = 'bio' in b ? cleanBio(b.bio) : u.bio ?? '';
+      const key = nickname ? nickname.toLowerCase() : null;
+      if (key && key !== u.nameKey) {
+        const [byNick, byName] = await Promise.all([
+          db.collection('members').where('nicknameKey', '==', key).limit(2).get(),
+          db.collection('members').where('nameKey', '==', key).limit(2).get(),
+        ]);
+        if (key === GONE_AUTHOR || [...byNick.docs, ...byName.docs].some((d) => d.data().num !== u.num)) throw new HttpError(409, 'nickname_taken');
+      }
+      await db.doc(`members/${viewer}`).update({ nickname: nickname || null, nicknameKey: key, bio });
+      return [200, { profile: publicProfile((await db.doc(`members/${viewer}`).get()).data()) }];
+    }],
+    // The photo in the artifact's asset store: only a viewer who may upload
+    // (as for posts) can set one; replacing tries to delete the old one.
+    ['PUT', /^\/api\/profile\/avatar$/, async (b, auth) => {
+      const u = await requireUser(auth);
+      const { db, assets, viewer } = await need();
+      if (typeof b.image !== 'string' || !b.image) throw bad('image');
+      let jpeg;
+      try {
+        jpeg = stripJpegMetadata(Uint8Array.from(atob(b.image), (ch) => ch.charCodeAt(0)));
+      } catch {
+        throw bad('image');
+      }
+      if (jpeg.size > PROFILE.avatarBytes) throw new HttpError(413, 'too_large');
+      if (!assets) throw new HttpError(403, 'read_only');
+      const id = (await assets.upload(jpeg, { type: 'image/jpeg' })).id;
+      await db.doc(`members/${viewer}`).update({ avatar: id });
+      if (u.avatar) await assets.delete(u.avatar).catch(() => {});
+      return [200, { profile: publicProfile((await db.doc(`members/${viewer}`).get()).data()) }];
+    }],
+    ['DELETE', /^\/api\/profile\/avatar$/, async (_b, auth) => {
+      const u = await requireUser(auth);
+      const { db, assets, viewer } = await need();
+      await db.doc(`members/${viewer}`).update({ avatar: null });
+      if (u.avatar) await assets?.delete(u.avatar).catch(() => {});
+      return [200, { profile: publicProfile((await db.doc(`members/${viewer}`).get()).data()) }];
+    }],
+    ['GET', /^\/api\/users\/(\d+)\/profile$/, async (_b, _auth, m) => {
+      const { db } = await need();
+      const found = (await db.collection('members').where('num', '==', Number(m[1])).limit(1).get()).docs[0];
+      if (!found) throw new HttpError(404, 'not_found');
+      return [200, { profile: publicProfile(found.data()) }];
+    }],
     // Leaving, as on the server: with the password; this member's comments,
     // likes, saves and untouched posts go, posts others reacted to stay under
     // the gone author, then the member and its secret (password, recovery
@@ -336,6 +423,14 @@
               photosLeft++;
             }
             postsDeleted++;
+          }
+        }
+        if (u.avatar) {
+          try {
+            if (!assets) throw new Error('no assets');
+            await assets.delete(u.avatar);
+          } catch {
+            photosLeft++;
           }
         }
         await removeAll(db, 'comments', 'authorNum', u.num);
@@ -428,7 +523,8 @@
       const me = (await current(auth))?.num ?? 0;
       const p = await postDoc(db, Number(m[1]));
       const list = (await db.collection('comments').where('post', '==', p.id).orderBy('created').limit(1000).get()).docs.map((d) => d.data());
-      return [200, { comments: list.map((c) => ({ id: c.id, body: c.body, created: c.created, author: c.author, mine: me !== 0 && c.authorNum === me })) }];
+      const authors = await authorsFor(db, list.map((c) => c.authorNum));
+      return [200, { comments: list.map((c) => ({ id: c.id, body: c.body, created: c.created, author: authors.get(c.authorNum)?.name ?? c.author, authorAvatar: authors.get(c.authorNum)?.avatar ?? null, mine: me !== 0 && c.authorNum === me })) }];
     }],
     ['POST', /^\/api\/posts\/(\d+)\/comments$/, async (b, auth, m) => {
       const u = await requireUser(auth);
@@ -437,7 +533,7 @@
       const body = text(b.body, LIMITS.comment, 'body');
       const id = newId(), created = now();
       await db.doc(`comments/${id}`).set({ id, post: p.id, body, created, author: u.name, authorNum: u.num });
-      return [201, { comment: { id, body, created, author: u.name, mine: true } }];
+      return [201, { comment: { id, body, created, author: u.nickname ?? u.name, authorAvatar: avatarUrl(u.avatar), mine: true } }];
     }],
     ['DELETE', /^\/api\/comments\/(\d+)$/, async (_b, auth, m) => {
       const u = await requireUser(auth);

@@ -53,6 +53,7 @@ class Post {
     this.category = PostCategory.free,
     this.body = '',
     this.views = 0,
+    this.authorAvatar,
   });
 
   final int id;
@@ -79,13 +80,16 @@ class Post {
   /// How many times the post was opened.
   final int views;
 
+  /// Absolute URL of the author's profile photo, or null for the default.
+  final String? authorAvatar;
+
   /// The line a list shows for it: the poster's words, else the sign's text.
   String get title => body.isNotEmpty ? body : text;
 
   Post copyWith({int? comments, int? views}) => Post(
         id: id, text: text, meaning: meaning, region: region, imageUrl: imageUrl, created: created, author: author,
         likes: likes, comments: comments ?? this.comments, liked: liked, saved: saved, mine: mine,
-        category: category, body: body, views: views ?? this.views,
+        category: category, body: body, views: views ?? this.views, authorAvatar: authorAvatar,
       );
 
   factory Post.fromJson(Map<String, dynamic> j, String base) => Post(
@@ -105,11 +109,39 @@ class Post {
         category: PostCategory.of(j['category'] as String?),
         body: j['body'] as String? ?? '',
         views: j['views'] as int? ?? 0,
+        authorAvatar: j['authorAvatar'] == null ? null : '$base${j['authorAvatar']}',
+      );
+}
+
+/// A member's public profile: the account name (which signs in), the
+/// nickname shown instead of it when set, a short bio and a photo.
+class Profile {
+  const Profile({required this.id, required this.name, this.nickname, this.bio = '', this.avatarUrl});
+
+  final int id;
+
+  /// The account name, used to sign in.
+  final String name;
+  final String? nickname;
+  final String bio;
+
+  /// Absolute URL of the photo, or null for the default picture.
+  final String? avatarUrl;
+
+  /// What others see: the nickname, else the account name.
+  String get displayName => nickname ?? name;
+
+  factory Profile.fromJson(Map<String, dynamic> j, String base) => Profile(
+        id: j['id'] as int,
+        name: j['name'] as String,
+        nickname: j['nickname'] as String?,
+        bio: j['bio'] as String? ?? '',
+        avatarUrl: j['avatar'] == null ? null : '$base${j['avatar']}',
       );
 }
 
 class Comment {
-  const Comment({required this.id, required this.body, required this.created, required this.author, required this.mine});
+  const Comment({required this.id, required this.body, required this.created, required this.author, required this.mine, this.authorAvatar});
 
   final int id;
   final String body;
@@ -117,12 +149,16 @@ class Comment {
   final String author;
   final bool mine;
 
-  factory Comment.fromJson(Map<String, dynamic> j) => Comment(
+  /// Absolute URL of the author's profile photo, or null for the default.
+  final String? authorAvatar;
+
+  factory Comment.fromJson(Map<String, dynamic> j, [String base = '']) => Comment(
         id: j['id'] as int,
         body: j['body'] as String,
         created: DateTime.parse(j['created'] as String).toLocal(),
         author: j['author'] as String,
         mine: j['mine'] as bool,
+        authorAvatar: j['authorAvatar'] == null ? null : '$base${j['authorAvatar']}',
       );
 }
 
@@ -169,6 +205,9 @@ class CommunityError implements Exception {
         'one_account' => 'This Claude account already has a community name. Sign in with it.',
         'quota' => 'The community storage is full.',
         'email' => 'Enter a valid email address.',
+        'nickname' => 'Use 2–20 letters, numbers, spaces or _ . - for the nickname.',
+        'nickname_taken' => 'That nickname is already in use.',
+        'bio' => 'Write up to 150 characters about yourself.',
         'bad_code' => 'The code is wrong or has expired. Check it, or ask for a new code.',
         'too_many_requests' => 'Too many requests. Wait a minute and try again.',
         'reset_expired' => 'This reset has expired. Ask for a new code.',
@@ -287,6 +326,24 @@ class CommunityApi {
     return (deleted: j['postsDeleted'] as int? ?? 0, kept: j['postsKept'] as int? ?? 0, photosLeft: j['photosLeft'] as int? ?? 0);
   }
 
+  /// The signed-in member's own profile.
+  Future<Profile> myProfile() async => Profile.fromJson((await _send('GET', '/api/profile'))['profile'] as Map<String, dynamic>, base);
+
+  /// Saves the signed-in member's nickname ('' for none: the account name
+  /// shows) and bio. The server edits only the account behind the token.
+  Future<Profile> updateProfile({required String nickname, required String bio}) async =>
+      Profile.fromJson((await _send('PUT', '/api/profile', {'nickname': nickname, 'bio': bio}))['profile'] as Map<String, dynamic>, base);
+
+  /// A new profile photo: a JPEG, as [prepareAvatar] makes it.
+  Future<Profile> setAvatar(List<int> jpeg) async =>
+      Profile.fromJson((await _send('PUT', '/api/profile/avatar', {'image': base64Encode(jpeg)}))['profile'] as Map<String, dynamic>, base);
+
+  /// Back to the default picture.
+  Future<Profile> removeAvatar() async => Profile.fromJson((await _send('DELETE', '/api/profile/avatar'))['profile'] as Map<String, dynamic>, base);
+
+  /// Anyone's public profile; no sign-in needed.
+  Future<Profile> profileOf(int id) async => Profile.fromJson((await _send('GET', '/api/users/$id/profile'))['profile'] as Map<String, dynamic>, base);
+
   Future<Member> logIn(String name, String password) async =>
       _member(await _send('POST', '/api/auth/login', {'name': name, 'password': password}));
 
@@ -343,10 +400,10 @@ class CommunityApi {
       Post.fromJson((await _send(saved ? 'PUT' : 'DELETE', '/api/posts/$id/save'))['post'] as Map<String, dynamic>, base);
 
   Future<List<Comment>> comments(int postId) async =>
-      [for (final c in (await _send('GET', '/api/posts/$postId/comments'))['comments'] as List) Comment.fromJson(c as Map<String, dynamic>)];
+      [for (final c in (await _send('GET', '/api/posts/$postId/comments'))['comments'] as List) Comment.fromJson(c as Map<String, dynamic>, base)];
 
   Future<Comment> addComment(int postId, String body) async =>
-      Comment.fromJson((await _send('POST', '/api/posts/$postId/comments', {'body': body}))['comment'] as Map<String, dynamic>);
+      Comment.fromJson((await _send('POST', '/api/posts/$postId/comments', {'body': body}))['comment'] as Map<String, dynamic>, base);
 
   Future<void> deleteComment(int id) => _send('DELETE', '/api/comments/$id');
 }

@@ -871,7 +871,7 @@ class PostCard extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 8, 12),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                MemberAvatar(name: post.author),
+                MemberAvatar(name: post.author, imageUrl: post.authorAvatar),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

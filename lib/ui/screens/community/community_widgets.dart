@@ -35,10 +35,13 @@ WordEntry wordFromPost(Post p) => WordEntry(
 /// A member's picture: an animal on a colour, both chosen from the name, so
 /// the same name always looks the same.
 class MemberAvatar extends StatelessWidget {
-  const MemberAvatar({super.key, required this.name, this.size = 44});
+  const MemberAvatar({super.key, required this.name, this.size = 44, this.imageUrl});
 
   final String name;
   final double size;
+
+  /// The member's profile photo, shown round instead of the animal face.
+  final String? imageUrl;
 
   static const _faces = ['🐶', '🐱', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐸', '🐵', '🐧', '🐰', '🐹', '🦉'];
   static const _grounds = [
@@ -50,6 +53,8 @@ class MemberAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = name.codeUnits.fold(7, (a, c) => (a * 31 + c) & 0x7fffffff);
     final ground = _grounds[h % _grounds.length];
+    final face = Text(_faces[(h ~/ 7) % _faces.length], style: TextStyle(fontSize: size * .5, height: 1.1));
+    final photo = imageUrl;
     return ExcludeSemantics(
       child: Container(
         width: size,
@@ -60,7 +65,12 @@ class MemberAvatar extends StatelessWidget {
           gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(ground, Colors.white, .18)!, ground]),
           border: Border.all(color: Colors.white.withValues(alpha: .14)),
         ),
-        child: Text(_faces[(h ~/ 7) % _faces.length], style: TextStyle(fontSize: size * .5, height: 1.1)),
+        child: photo == null
+            ? face
+            : ClipOval(
+                child: Image.network(photo,
+                    key: const ValueKey('member-photo'), width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => face),
+              ),
       ),
     );
   }

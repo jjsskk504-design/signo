@@ -36,6 +36,36 @@ export const CATEGORIES = ['question', 'help', 'info', 'free'];
  */
 export const GONE_AUTHOR = 'deleted account';
 
+/** Profile limits: a nickname of 2–20 characters, a bio up to 150, a photo up to 1 MB (the app sends 512 px JPEGs). */
+export const PROFILE_LIMITS = { nickname: [2, 20], bio: 150, avatarBytes: 1024 * 1024 };
+
+/**
+ * A nickname as kept: trimmed, inner runs of spaces made one; letters,
+ * numbers, spaces and _ . - only. '' clears it (the account name shows).
+ * Throws a 400 for anything else, spaces only included.
+ */
+export function cleanNickname(value) {
+  if (value == null) return '';
+  if (typeof value !== 'string') throw new HttpError(400, 'nickname', 'A nickname must be text');
+  if (value.length && !value.trim()) throw new HttpError(400, 'nickname', 'A nickname cannot be only spaces');
+  if (/[\u0000-\u001F\u007F]/.test(value)) throw new HttpError(400, 'nickname', 'No tabs, line breaks or control characters');
+  const n = value.trim().replace(/\s+/g, ' ');
+  if (!n) return '';
+  const [min, max] = PROFILE_LIMITS.nickname;
+  if ([...n].length < min || [...n].length > max) throw new HttpError(400, 'nickname', `nickname: ${min}–${max} characters`);
+  if (!/^[\p{L}\p{N}_.\- ]+$/u.test(n)) throw new HttpError(400, 'nickname', 'Letters, numbers, spaces and _ . - only');
+  return n;
+}
+
+/** A bio as kept: trimmed, no control characters but line breaks, at most 150 characters. */
+export function cleanBio(value) {
+  if (value == null) return '';
+  if (typeof value !== 'string') throw new HttpError(400, 'bio', 'A bio must be text');
+  const b = value.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, '').trim();
+  if ([...b].length > PROFILE_LIMITS.bio) throw new HttpError(400, 'bio', `bio: up to ${PROFILE_LIMITS.bio} characters`);
+  return b;
+}
+
 // A post's sign text and its own words are each optional, but not both.
 const LIMITS = { name: [2, 20], password: [6, 72], text: [0, 60], body: [0, 500], meaning: [0, 200], comment: [1, 500], imageBytes: 6 * 1024 * 1024 };
 
@@ -108,6 +138,13 @@ export function openStore(dataDir) {
   // Codes sent by email and the short-lived permission they give to set a
   // new password are kept hashed, with their expiry and use.
   if (!columns.includes('email')) db.exec('ALTER TABLE users ADD COLUMN email TEXT');
+  // The public profile came last: a nickname shown instead of the account
+  // name (which still signs in), a short bio and a photo file in uploads/.
+  if (!columns.includes('nickname')) db.exec('ALTER TABLE users ADD COLUMN nickname TEXT');
+  if (!columns.includes('nickname_key')) db.exec('ALTER TABLE users ADD COLUMN nickname_key TEXT');
+  if (!columns.includes('bio')) db.exec("ALTER TABLE users ADD COLUMN bio TEXT NOT NULL DEFAULT ''");
+  if (!columns.includes('avatar')) db.exec('ALTER TABLE users ADD COLUMN avatar TEXT');
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_nickname ON users(nickname_key) WHERE nickname_key IS NOT NULL');
   db.exec(`
     CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email) WHERE email IS NOT NULL;
     CREATE TABLE IF NOT EXISTS email_codes (
@@ -252,7 +289,7 @@ export function createApp({
     unlike: db.prepare('DELETE FROM likes WHERE post_id = ? AND user_id = ?'),
     save: db.prepare('INSERT OR IGNORE INTO saves (post_id, user_id) VALUES (?, ?)'),
     unsave: db.prepare('DELETE FROM saves WHERE post_id = ? AND user_id = ?'),
-    comments: db.prepare(`SELECT c.id, c.body, c.created, c.user_id, u.name AS author FROM comments c
+    comments: db.prepare(`SELECT c.id, c.body, c.created, c.user_id, COALESCE(u.nickname, u.name) AS author, u.avatar AS author_avatar FROM comments c
       JOIN users u ON u.id = c.user_id WHERE c.post_id = ? ORDER BY c.created, c.id`),
     insertComment: db.prepare('INSERT INTO comments (post_id, user_id, body, created) VALUES (?, ?, ?, ?)'),
     comment: db.prepare('SELECT * FROM comments WHERE id = ?'),
@@ -260,7 +297,7 @@ export function createApp({
   };
 
   const postColumns = (me) => `
-    p.id, p.text, p.meaning, p.region, p.image, p.created, p.user_id, u.name AS author, p.category, p.body, p.views,
+    p.id, p.text, p.meaning, p.region, p.image, p.created, p.user_id, COALESCE(u.nickname, u.name) AS author, u.avatar AS author_avatar, p.category, p.body, p.views,
     (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS likes,
     (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comments,
     EXISTS(SELECT 1 FROM likes l WHERE l.post_id = p.id AND l.user_id = ${me}) AS liked,
@@ -269,7 +306,7 @@ export function createApp({
   function present(row, me) {
     return {
       id: row.id, text: row.text, meaning: row.meaning, region: row.region ?? null,
-      image: `/uploads/${row.image}`, created: row.created, author: row.author,
+      image: `/uploads/${row.image}`, created: row.created, author: row.author, authorAvatar: avatarUrl(row.author_avatar),
       category: row.category ?? 'free', body: row.body ?? '', views: Number(row.views ?? 0),
       likes: Number(row.likes), comments: Number(row.comments),
       liked: Boolean(row.liked), saved: Boolean(row.saved), mine: me !== 0 && row.user_id === me,
@@ -373,6 +410,14 @@ export function createApp({
       log(`[mail] ${purpose} code not sent: ${e instanceof MailError ? e.message : 'error'}`);
       return false;
     }
+  }
+
+  /** The address of a profile photo file, or null for none. */
+  const avatarUrl = file => (file ? `/uploads/${file}` : null);
+
+  /** What anyone may see of [u]: never the email, hashes or codes. */
+  function publicProfile(u) {
+    return { id: Number(u.id), name: u.name, nickname: u.nickname ?? null, displayName: u.nickname ?? u.name, bio: u.bio ?? '', avatar: avatarUrl(u.avatar) };
   }
 
   /** Whether [code] is [userId]'s live code for [purpose]; a wrong one uses up a try. */
@@ -520,6 +565,66 @@ export function createApp({
       const u = requireUser(req);
       return [200, { user: { id: u.id, name: u.name } }];
     }],
+    // The signed-in member's own profile. Edits go to the account behind the
+    // token only: there is no user id to send, so none can be swapped.
+    ['GET', /^\/api\/profile$/, async (req) => {
+      const me = requireUser(req);
+      return [200, { profile: publicProfile(q.userById.get(me.id)) }];
+    }],
+    ['PUT', /^\/api\/profile$/, async (req) => {
+      const me = requireUser(req);
+      const b = await body(req, 16 * 1024);
+      const u = q.userById.get(me.id);
+      const nickname = 'nickname' in b ? cleanNickname(b.nickname) : u.nickname ?? '';
+      const bio = 'bio' in b ? cleanBio(b.bio) : u.bio ?? '';
+      const key = nickname ? nickname.toLowerCase() : null;
+      // Unique among nicknames and account names, the member's own aside, so
+      // no one shows up as someone else.
+      if (key && key !== u.name.toLowerCase()) {
+        const clash = db.prepare('SELECT id FROM users WHERE id <> ? AND (nickname_key = ? OR name = ?) LIMIT 1').get(me.id, key, nickname);
+        if (clash || key === GONE_AUTHOR) throw new HttpError(409, 'nickname_taken', 'That nickname is taken');
+      }
+      try {
+        db.prepare('UPDATE users SET nickname = ?, nickname_key = ?, bio = ? WHERE id = ?').run(nickname || null, key, bio, me.id);
+      } catch {
+        throw new HttpError(409, 'nickname_taken', 'That nickname is taken');
+      }
+      return [200, { profile: publicProfile(q.userById.get(me.id)) }];
+    }],
+    // A new photo: a JPEG (the app makes a 512 px one), metadata removed, up
+    // to 1 MB, under a new random name; the old file goes.
+    ['PUT', /^\/api\/profile\/avatar$/, async (req) => {
+      const me = requireUser(req);
+      const b = await body(req, PROFILE_LIMITS.avatarBytes * 1.4 + 4096);
+      if (typeof b.image !== 'string' || !b.image) throw bad('image', 'A JPEG photo is required');
+      let jpeg;
+      try {
+        jpeg = stripJpegMetadata(Buffer.from(b.image, 'base64'));
+      } catch {
+        throw bad('image', 'The photo must be a JPEG');
+      }
+      if (jpeg.length > PROFILE_LIMITS.avatarBytes) throw new HttpError(413, 'too_large', 'The photo is too large');
+      const file = `avatar-${randomBytes(12).toString('hex')}.jpg`;
+      await writeFile(join(uploads, file), jpeg);
+      const old = q.userById.get(me.id).avatar;
+      db.prepare('UPDATE users SET avatar = ? WHERE id = ?').run(file, me.id);
+      if (old) await unlink(join(uploads, old)).catch(() => {});
+      return [200, { profile: publicProfile(q.userById.get(me.id)) }];
+    }],
+    // Back to the default picture.
+    ['DELETE', /^\/api\/profile\/avatar$/, async (req) => {
+      const me = requireUser(req);
+      const old = q.userById.get(me.id).avatar;
+      db.prepare('UPDATE users SET avatar = NULL WHERE id = ?').run(me.id);
+      if (old) await unlink(join(uploads, old)).catch(() => {});
+      return [200, { profile: publicProfile(q.userById.get(me.id)) }];
+    }],
+    // Anyone's public profile, signed in or not: name, nickname, bio and photo only.
+    ['GET', /^\/api\/users\/(\d+)\/profile$/, async (_req, m) => {
+      const u = q.userById.get(Number(m[1]));
+      if (!u || u.name === GONE_AUTHOR) throw new HttpError(404, 'not_found', 'No such member');
+      return [200, { profile: publicProfile(u) }];
+    }],
     // Leaving: with the password. The account and everything tied to it go
     // (password and recovery hashes, email, codes, every sign-in); so do the
     // member's comments, likes and saves, and posts no one else touched
@@ -538,6 +643,7 @@ export function createApp({
           OR EXISTS(SELECT 1 FROM saves s WHERE s.post_id = p.id AND s.user_id <> p.user_id))`).all(me.id);
       const kept = new Set(others.map(p => Number(p.id)));
       const own = db.prepare('SELECT id, image FROM posts WHERE user_id = ?').all(me.id).filter(p => !kept.has(Number(p.id)));
+      const avatar = u.avatar;
       try {
         db.exec('BEGIN IMMEDIATE');
         let gone = q.userByName.get(GONE_AUTHOR);
@@ -561,7 +667,7 @@ export function createApp({
       }
       // Photos of the deleted posts, after the rows are gone.
       let left = 0;
-      for (const p of own) await unlink(join(uploads, p.image)).catch(() => { left++; });
+      for (const file of [...own.map(p => p.image), ...(avatar ? [avatar] : [])]) await unlink(join(uploads, file)).catch(() => { left++; });
       if (left) log(`[account] ${left} photo file(s) of a deleted account could not be removed`);
       log('[account] deleted');
       return [200, { ok: true, postsDeleted: own.length, postsKept: kept.size }];
@@ -713,7 +819,7 @@ export function createApp({
       const me = userOf(req)?.id ?? 0;
       onePost(Number(m[1]), me);
       const list = q.comments.all(Number(m[1])).map(c => ({
-        id: Number(c.id), body: c.body, created: c.created, author: c.author, mine: me !== 0 && Number(c.user_id) === me,
+        id: Number(c.id), body: c.body, created: c.created, author: c.author, authorAvatar: avatarUrl(c.author_avatar), mine: me !== 0 && Number(c.user_id) === me,
       }));
       return [200, { comments: list }];
     }],
@@ -724,7 +830,8 @@ export function createApp({
       const b = await body(req, 16 * 1024);
       const text_ = text(b.body, LIMITS.comment, 'body');
       const cid = Number(q.insertComment.run(id, u.id, text_, now()).lastInsertRowid);
-      return [201, { comment: { id: cid, body: text_, created: q.comment.get(cid).created, author: u.name, mine: true } }];
+      const who = q.userById.get(u.id);
+      return [201, { comment: { id: cid, body: text_, created: q.comment.get(cid).created, author: who.nickname ?? who.name, authorAvatar: avatarUrl(who.avatar), mine: true } }];
     }],
     ['DELETE', /^\/api\/comments\/(\d+)$/, async (req, m) => {
       const u = requireUser(req);
