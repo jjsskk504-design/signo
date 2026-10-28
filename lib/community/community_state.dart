@@ -67,6 +67,18 @@ class AccountNotifier extends Notifier<Member?> {
     state = m;
   }
 
+  /// After the account was deleted: forgets the sign-in and deletes this
+  /// device's learning data kept for it (word book, progress, experience,
+  /// badges: every key of member [id]'s scope).
+  Future<void> deletedHere(int id) async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    for (final key in prefs.getKeys().where((k) => k.endsWith('@member-$id')).toList()) {
+      await prefs.remove(key);
+    }
+    await prefs.remove(_key);
+    state = null;
+  }
+
   /// Forgets the sign-in on this device only: for when the server has
   /// already ended it (a password reset ends every sign-in).
   Future<void> signedOutHere() async {

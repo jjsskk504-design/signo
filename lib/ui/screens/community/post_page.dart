@@ -182,7 +182,7 @@ class _PostPageState extends ConsumerState<PostPage> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(p.author, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                              Text(isGoneAuthor(p.author) ? context.t('Deleted account') : p.author, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                               Text([timeAgo(context, p.created), if (p.region != null) p.region!].join(' · '),
                                   style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                             ]),
