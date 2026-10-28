@@ -48,6 +48,10 @@ void main() {
           case 'GET /api/posts':
             return json({'posts': []});
         }
+        if (req.url.path == '/api/auth/logout' && me != null) {
+          profiles.remove(token);
+          return json({'ok': true});
+        }
         if (me == null) return json({'error': 'login_required'}, 401);
         switch ('${req.method} ${req.url.path}') {
           case 'GET /api/profile':
@@ -267,5 +271,60 @@ void main() {
       final r = tester.getRect(find.byKey(ValueKey(key)));
       expect(r.left >= 0 && r.right <= 320, isTrue, reason: key);
     }
+  });
+
+  testWidgets('signed in: sign out (after asking) and delete account are on the profile', (tester) async {
+    await open(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('profile-sign-out')));
+    expect(find.byKey(const ValueKey('profile-delete-account')), findsOneWidget);
+
+    // Cancelling keeps the member signed in.
+    await tester.tap(find.byKey(const ValueKey('profile-sign-out')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(text(tester, 'profile-display-name'), 'mina');
+    expect(requests, isNot(contains('POST /api/auth/logout')));
+
+    await tester.tap(find.byKey(const ValueKey('profile-sign-out')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('profile-sign-out-confirm')));
+    await tester.pumpAndSettle();
+    expect(requests, contains('POST /api/auth/logout'), reason: 'the sign-in ended on the server too');
+    expect(find.text('You signed out.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-signed-out')), findsOneWidget);
+    expect(find.text('mina'), findsNothing, reason: 'nothing of the member left');
+    expect(find.byKey(const ValueKey('profile-sign-out')), findsNothing);
+    expect(find.byKey(const ValueKey('profile-delete-account')), findsNothing);
+    final container = ProviderScope.containerOf(tester.element(find.byKey(const ValueKey('profile-card'))));
+    expect(container.read(accountProvider), isNull);
+  });
+
+  testWidgets('signing out with no connection still signs out here', (tester) async {
+    await open(tester, client: MockClient((req) async {
+      if (req.url.path == '/api/auth/logout') throw Exception('offline');
+      if (req.url.path == '/api/profile') return http.Response(jsonEncode({'profile': {'id': 7, 'name': 'mina', 'nickname': null, 'bio': '', 'avatar': null}}), 200);
+      return http.Response('{"posts":[]}', 200);
+    }));
+    await tester.ensureVisible(find.byKey(const ValueKey('profile-sign-out')));
+    await tester.tap(find.byKey(const ValueKey('profile-sign-out')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('profile-sign-out-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('profile-signed-out')), findsOneWidget);
+  });
+
+  testWidgets('delete account opens the leaving page (nothing deleted until its last step)', (tester) async {
+    await open(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('profile-delete-account')));
+    await tester.tap(find.byKey(const ValueKey('profile-delete-account')));
+    await tester.pumpAndSettle();
+    expect(find.text('What happens to your data'), findsOneWidget);
+    expect(requests.where((r) => r.contains('/api/account/delete')), isEmpty);
+    await tester.ensureVisible(find.byKey(const ValueKey('delete-keep')));
+    await tester.tap(find.byKey(const ValueKey('delete-keep')));
+    await tester.pumpAndSettle();
+    expect(text(tester, 'profile-display-name'), 'mina', reason: 'kept');
   });
 }

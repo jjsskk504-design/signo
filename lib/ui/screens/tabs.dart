@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../community/community_api.dart' show Profile;
+import '../../community/community_state.dart';
 import '../../community/profile.dart';
 import '../../l10n/strings.dart';
 import '../../domain/study_log.dart';
@@ -14,6 +15,7 @@ import '../widgets/profile_avatar.dart';
 import '../widgets/section_tabs.dart';
 import '../widgets/sign_collection.dart';
 import 'community/community_page.dart';
+import 'community/delete_account_page.dart';
 import 'profile_edit_page.dart';
 import 'progress_page.dart';
 import 'search_page.dart';
@@ -425,8 +427,63 @@ class _ProfileCard extends ConsumerWidget {
         ...body,
         const SizedBox(height: 14),
         edit,
+        // Signed in: signing out, and leaving (apart, in the warning colour).
+        if (ref.watch(accountProvider) != null) ...[
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              child: TextButton.icon(
+                key: const ValueKey('profile-sign-out'),
+                icon: const Icon(Icons.logout_rounded, size: 18),
+                label: Text(context.t('Sign out')),
+                onPressed: () => _signOut(context, ref),
+              ),
+            ),
+            Expanded(
+              child: TextButton.icon(
+                key: const ValueKey('profile-delete-account'),
+                style: TextButton.styleFrom(foregroundColor: scheme.error),
+                icon: const Icon(Icons.person_remove_outlined, size: 18),
+                label: Text(context.t('Delete account')),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DeleteAccountPage())),
+              ),
+            ),
+          ]),
+        ],
       ]),
     );
+  }
+}
+
+/// Signs out after asking: this device's sign-in is ended on the server
+/// (when it can be reached) and forgotten here, so the profile, word book
+/// and records shown are this device's own again.
+Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+  final sure = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(ctx.t('Sign out?')),
+      content: Text(ctx.t('Your profile, word book and records stay with your account. Sign in again to see them.')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.t('Cancel'))),
+        FilledButton(key: const ValueKey('profile-sign-out-confirm'), onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.t('Sign out'))),
+      ],
+    ),
+  );
+  if (sure != true) return;
+  // The API is read here, not inside the account notifier, which the API
+  // itself depends on.
+  final api = ref.read(communityApiProvider);
+  try {
+    await api?.logOut();
+  } catch (_) {
+    // Offline: forgetting the sign-in here is what matters.
+  }
+  await ref.read(accountProvider.notifier).signedOutHere();
+  if (context.mounted) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(context.t('You signed out.'))));
   }
 }
 
