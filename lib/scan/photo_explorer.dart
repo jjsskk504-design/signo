@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kDoubleTapTimeout, kPrimaryButton, kTouchSlop;
@@ -139,6 +140,16 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
   /// The reader's own message, for [_Note.message].
   RegionMessage? _message;
 
+  /// The last area asked about, to try again after a failure.
+  NRect? _lastBox;
+
+  /// The reading has gone on longer than usual: said so, with a way out.
+  bool _slow = false;
+  Timer? _slowTimer;
+
+  /// How long a reading goes before it is said to be slow.
+  static const slowAfter = Duration(seconds: 10);
+
   /// The areas read so far, oldest first, to look at again.
   final _history = <({int index, NRect box})>[];
 
@@ -168,6 +179,7 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
 
   @override
   void dispose() {
+    _slowTimer?.cancel();
     _anim.dispose();
     transform.dispose();
     super.dispose();
@@ -334,11 +346,14 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
     }
   }
 
-  /// The drag ended: read the area it covers, replacing any reading before.
+  /// The drag ended: read the area it covers. While an area is being read,
+  /// a new one isn't asked for (no second request at once); the learner may
+  /// cancel the reading first.
   Future<void> _finish(Offset from, Offset to) async {
+    if (_busy) return;
     final box = selectionBox(from, to, _fitted, _origin);
-    final reading = ++_reading;
     if (tooSmall(box, _fitted, _zoom)) {
+      _reading++;
       setState(() {
         _active = null;
         _box = null;
@@ -347,10 +362,35 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
       });
       return;
     }
+    await _read(box);
+  }
+
+  /// Stops waiting for the reading under way; its answer, if it comes, is
+  /// set aside.
+  void _cancelReading() {
+    _reading++;
+    _slowTimer?.cancel();
+    setState(() {
+      _busy = false;
+      _slow = false;
+      _box = null;
+      _note = _Note.none;
+    });
+  }
+
+  /// Reads [box], showing it is being read, and says so when it takes long.
+  Future<void> _read(NRect box) async {
+    final reading = ++_reading;
+    _lastBox = box;
+    _slowTimer?.cancel();
+    _slowTimer = Timer(slowAfter, () {
+      if (mounted && reading == _reading && _busy) setState(() => _slow = true);
+    });
     setState(() {
       _active = null;
       _box = box;
       _busy = true;
+      _slow = false;
       _note = _Note.none;
     });
     int? found;
@@ -364,12 +404,14 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
       debugPrint('Reading the selected area failed: $e');
       failed = true;
     }
-    // A newer drag (or going back to the whole photo) wins.
+    // Going back to the whole photo, or cancelling, wins.
     if (!mounted || reading != _reading) return;
+    _slowTimer?.cancel();
     // The page may have just added the area (shown once it rebuilds).
     final ok = found != null && found >= 0;
     setState(() {
       _busy = false;
+      _slow = false;
       _active = ok ? found : null;
       _message = message;
       _note = ok ? _Note.none : (message != null ? _Note.message : (failed ? _Note.failed : _Note.nothingFound));
@@ -549,7 +591,15 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                       SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: theme.colorScheme.primary)),
                       const SizedBox(width: 12),
                       Expanded(child: Text(context.t('Reading the selected area…'), style: theme.textTheme.bodyLarge)),
+                      TextButton(key: const ValueKey('photo-reading-cancel'), onPressed: _cancelReading, child: Text(context.t('Cancel'))),
                     ]),
+                  ),
+                if (_busy && _slow)
+                  Padding(
+                    key: const ValueKey('photo-reading-slow'),
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(context.t('This is taking longer than usual. You can wait, or cancel and try again.'),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   )
                 else if (i == null)
                   Padding(
@@ -579,6 +629,9 @@ class PhotoExplorerState extends State<PhotoExplorer> with SingleTickerProviderS
                           style: theme.textTheme.bodyLarge,
                         ),
                       ),
+                      // A failure that may pass: ask about the same area again.
+                      if (_lastBox != null && (_note == _Note.failed || (_note == _Note.message && _message?.trouble == RegionTrouble.failed)))
+                        TextButton(key: const ValueKey('photo-retry'), onPressed: () => _read(_lastBox!), child: Text(context.t('Try again'))),
                     ]),
                   )
                 else ...[

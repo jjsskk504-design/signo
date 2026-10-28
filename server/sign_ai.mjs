@@ -7,7 +7,10 @@
 //   GEMINI_API_KEY   required to turn analysis on
 //   GEMINI_MODEL     optional, default gemini-3.8-flash
 //   GEMINI_BASE_URL  optional, default https://generativelanguage.googleapis.com/v1beta
-//   GEMINI_TIMEOUT_MS optional, default 90000 (a thinking model can take a while)
+//   GEMINI_TIMEOUT_MS optional, default 15000 (the main model; then the fallback)
+//   GEMINI_FALLBACK_MODEL optional, default gemini-3.5-flash-lite, 'none' for no fallback:
+//                    answers when the main model is slow or busy, and for 5 minutes after
+//   GEMINI_FALLBACK_TIMEOUT_MS optional, default 20000
 //   GEMINI_THINKING_LEVEL optional, default low (reading one sign needs little
 //                    reasoning; higher levels are slower and cost more)
 //   GEMINI_MAX_OUTPUT_TOKENS optional, default 2048 (a reading is a few hundred;
@@ -233,7 +236,12 @@ export function createSignAi({
   apiKey = process.env.GEMINI_API_KEY,
   model = process.env.GEMINI_MODEL || 'gemini-3.8-flash',
   baseUrl = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta',
-  timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || 90000,
+  timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || 15000,
+  // A quicker model that answers when the main one is slow or busy; 'none' turns it off.
+  fallbackModel = process.env.GEMINI_FALLBACK_MODEL === 'none' ? null : process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite',
+  fallbackTimeoutMs = Number(process.env.GEMINI_FALLBACK_TIMEOUT_MS) || 20000,
+  // How long the main model is skipped after it was slow or busy.
+  cooldownMs = 5 * 60 * 1000,
   thinkingLevel = process.env.GEMINI_THINKING_LEVEL || 'low',
   maxOutputTokens = Number(process.env.GEMINI_MAX_OUTPUT_TOKENS) || 2048,
   diagnostics = process.env.GEMINI_DIAGNOSTICS === '1',
@@ -242,6 +250,9 @@ export function createSignAi({
   perMinute = 20,
 } = {}) {
   if (!apiKey) return null;
+  if (fallbackModel === model) fallbackModel = null;
+  // Until when the main model is passed over (it was slow or busy).
+  let mainDownUntil = 0;
   // A few readings a minute per address, so one client can't use up the quota.
   const recent = new Map();
   function allow(who) {
@@ -259,57 +270,83 @@ export function createSignAi({
   return {
     model,
     thinkingLevel,
+    fallbackModel,
     /** Reads [jpegBase64] (the selection): the meaning in [lang], notes in [explainLang]. */
     async analyze(jpegBase64, lang, who = '', explainLang = lang) {
       if (!allow(who)) throw new AiError(429, 'ai_rate_limited', 'Too many analyses; wait a minute');
-      const abort = new AbortController();
-      const timer = setTimeout(() => abort.abort(), timeoutMs);
-      let res;
-      try {
-        res = await fetchImpl(`${baseUrl}/models/${encodeURIComponent(model)}:generateContent`, {
-          method: 'POST',
-          // The key in a header, never in the URL (which ends up in logs).
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt(lang, explainLang) }, { inline_data: { mime_type: 'image/jpeg', data: jpegBase64 } }] }],
-            // Gemini 3 models are meant to run at their default temperature
-            // (1.0; lower can make them loop); the schema and the prompt keep
-            // the answer to what is read. Little thinking: one sign, quickly.
-            // The output cap counts thinking too; a reading needs far less.
-            generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, thinkingConfig: { thinkingLevel }, maxOutputTokens },
-          }),
-          signal: abort.signal,
-        });
-      } catch (e) {
-        if (abort.signal.aborted) throw new AiError(504, 'ai_timeout', 'Gemini took too long');
-        throw new AiError(502, 'ai_failed', `Gemini could not be reached: ${e.message}`);
-      } finally {
-        clearTimeout(timer);
+      // The main model, unless it was slow or busy a moment ago; then (or
+      // when it is slow or busy now) the quick one, so no one waits long.
+      const skipMain = fallbackModel && Date.now() < mainDownUntil;
+      const tries = skipMain ? [[fallbackModel, fallbackTimeoutMs]] : [[model, timeoutMs], ...(fallbackModel ? [[fallbackModel, fallbackTimeoutMs]] : [])];
+      for (let i = 0; i < tries.length; i++) {
+        const [name, limit] = tries[i];
+        const start = Date.now();
+        try {
+          const answer = await ask(name, limit, jpegBase64, lang, explainLang);
+          return { ...answer, model: name, geminiMs: Date.now() - start, fellBack: name !== model };
+        } catch (e) {
+          const passing = e instanceof AiError && ['ai_timeout', 'ai_busy', 'ai_rate_limited'].includes(e.code);
+          if (name === model && passing && i < tries.length - 1) {
+            mainDownUntil = Date.now() + cooldownMs;
+            log(`[analyze-sign] Gemini ${name} ${e.code} after ${Date.now() - start} ms; using ${fallbackModel} for ${Math.round(cooldownMs / 60000)} min`);
+            continue;
+          }
+          throw e;
+        }
       }
-      if (res.status === 429) throw new AiError(429, 'ai_rate_limited', 'Gemini usage limit reached');
-      // Overloaded for now ("high demand"): busy, to try again later.
-      if (res.status === 503) throw new AiError(503, 'ai_busy', `Gemini is busy (HTTP 503)${await geminiError(res)}`);
-      // A key that is set but refused is a failure to show, not "no analysis".
-      if (res.status === 401 || res.status === 403) throw new AiError(502, 'ai_key_refused', `The Gemini key was refused (HTTP ${res.status})`);
-      if (!res.ok) throw new AiError(502, 'ai_failed', `Gemini answered ${res.status}${await geminiError(res)}`);
-      const body = await res.json().catch(() => null);
-      const candidate = body?.candidates?.[0];
-      const text = candidate?.content?.parts?.find((p) => typeof p.text === 'string' && !p.thought)?.text;
-      if (diagnostics) log(`[analyze-sign diag] ${describeAnswer(body, text)}`);
-      // Token counts for the log (what the call cost); not sent to the app.
-      const u = body?.usageMetadata;
-      const usage = u ? { input: u.promptTokenCount ?? 0, output: u.candidatesTokenCount ?? 0, thinking: u.thoughtsTokenCount ?? 0 } : null;
-      // An answer held back or cut short is a failure, not "no text there".
-      const blockReason = body?.promptFeedback?.blockReason;
-      if (blockReason) throw new AiError(502, 'ai_blocked', `Gemini blocked the request (${code(blockReason)})`);
-      const finish = candidate?.finishReason;
-      if (BLOCKED.has(finish)) throw new AiError(502, 'ai_blocked', `Gemini held the answer back (${finish})`);
-      if (finish === 'MAX_TOKENS') throw new AiError(502, 'ai_incomplete', `The answer was cut off at ${maxOutputTokens} output tokens (MAX_TOKENS)`);
-      if (finish && finish !== 'STOP' && finish !== 'FINISH_REASON_UNSPECIFIED') {
-        throw new AiError(502, 'ai_incomplete', `Gemini stopped early (${code(finish)})`);
-      }
-      if (!text) throw new AiError(502, 'ai_incomplete', 'Gemini gave an empty answer');
-      return { ...checkReading(text), usage };
+      throw new AiError(502, 'ai_failed', 'No model answered');
     },
   };
+
+  /** One call to [name], given [limit] ms. */
+  async function ask(name, limit, jpegBase64, lang, explainLang) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), limit);
+    let res;
+    try {
+      res = await fetchImpl(`${baseUrl}/models/${encodeURIComponent(name)}:generateContent`, {
+        method: 'POST',
+        // The key in a header, never in the URL (which ends up in logs).
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt(lang, explainLang) }, { inline_data: { mime_type: 'image/jpeg', data: jpegBase64 } }] }],
+          // Gemini 3 models are meant to run at their default temperature
+          // (1.0; lower can make them loop); the schema and the prompt keep
+          // the answer to what is read. Little thinking: one sign, quickly.
+          // The output cap counts thinking too; a reading needs far less.
+          generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, thinkingConfig: { thinkingLevel }, maxOutputTokens },
+        }),
+        signal: abort.signal,
+      });
+    } catch (e) {
+      if (abort.signal.aborted) throw new AiError(504, 'ai_timeout', 'Gemini took too long');
+      throw new AiError(502, 'ai_failed', `Gemini could not be reached: ${e.message}`);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (res.status === 429) throw new AiError(429, 'ai_rate_limited', 'Gemini usage limit reached');
+    // Overloaded for now ("high demand"): busy, to try again later.
+    if (res.status === 503) throw new AiError(503, 'ai_busy', `Gemini is busy (HTTP 503)${await geminiError(res)}`);
+    // A key that is set but refused is a failure to show, not "no analysis".
+    if (res.status === 401 || res.status === 403) throw new AiError(502, 'ai_key_refused', `The Gemini key was refused (HTTP ${res.status})`);
+    if (!res.ok) throw new AiError(502, 'ai_failed', `Gemini answered ${res.status}${await geminiError(res)}`);
+    const body = await res.json().catch(() => null);
+    const candidate = body?.candidates?.[0];
+    const text = candidate?.content?.parts?.find((p) => typeof p.text === 'string' && !p.thought)?.text;
+    if (diagnostics) log(`[analyze-sign diag] ${describeAnswer(body, text)}`);
+    // Token counts for the log (what the call cost); not sent to the app.
+    const u = body?.usageMetadata;
+    const usage = u ? { input: u.promptTokenCount ?? 0, output: u.candidatesTokenCount ?? 0, thinking: u.thoughtsTokenCount ?? 0 } : null;
+    // An answer held back or cut short is a failure, not "no text there".
+    const blockReason = body?.promptFeedback?.blockReason;
+    if (blockReason) throw new AiError(502, 'ai_blocked', `Gemini blocked the request (${code(blockReason)})`);
+    const finish = candidate?.finishReason;
+    if (BLOCKED.has(finish)) throw new AiError(502, 'ai_blocked', `Gemini held the answer back (${finish})`);
+    if (finish === 'MAX_TOKENS') throw new AiError(502, 'ai_incomplete', `The answer was cut off at ${maxOutputTokens} output tokens (MAX_TOKENS)`);
+    if (finish && finish !== 'STOP' && finish !== 'FINISH_REASON_UNSPECIFIED') {
+      throw new AiError(502, 'ai_incomplete', `Gemini stopped early (${code(finish)})`);
+    }
+    if (!text) throw new AiError(502, 'ai_incomplete', 'Gemini gave an empty answer');
+    return { ...checkReading(text), usage };
+  }
 }

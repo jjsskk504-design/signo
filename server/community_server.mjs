@@ -485,11 +485,14 @@ export function createApp({
       const explainLang = typeof b.explainLang === 'string' ? b.explainLang.slice(0, 8) : lang;
       const start = Date.now();
       try {
-        const { usage, ...reading } = await signAi.analyze(bytes.toString('base64'), lang, req.socket.remoteAddress ?? '', explainLang);
+        const { usage, model, geminiMs, fellBack, ...reading } = await signAi.analyze(bytes.toString('base64'), lang, req.socket.remoteAddress ?? '', explainLang);
+        const used = model ?? signAi.model;
+        const serverMs = Date.now() - start;
         const tokens = usage ? `, tokens in ${usage.input} / out ${usage.output} / thinking ${usage.thinking}` : '';
-        log(`[analyze-sign] Gemini ${signAi.model} answered: ${reading.status} (${Date.now() - start} ms${tokens})`);
-        // Marks a live Gemini reading, apart from the app's saved ones.
-        return [200, { ...reading, source: 'gemini', model: signAi.model }];
+        log(`[analyze-sign] Gemini ${used}${fellBack ? ' (fallback)' : ''} answered: ${reading.status} (${serverMs} ms, ${bytes.length} bytes${tokens})`);
+        // Marks a live Gemini reading, apart from the app's saved ones, with
+        // which model read it and how long the server spent (for the app's log).
+        return [200, { ...reading, source: 'gemini', model: used, timing: { serverMs, geminiMs: geminiMs ?? serverMs } }];
       } catch (e) {
         if (e instanceof AiError) {
           log(`[analyze-sign] Gemini ${signAi.model} failed: ${e.code}: ${e.message} (${Date.now() - start} ms)`);
@@ -923,7 +926,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === normalize(process.argv
   const { handler } = createApp({ signAi });
   createServer(handler).listen(port, () => {
     console.log(`SignSwipe (app + community) at http://localhost:${port}`);
-    console.log(signAi ? `Sign analysis: on, Gemini model ${signAi.model}, thinking ${signAi.thinkingLevel}` : 'Sign analysis: off (GEMINI_API_KEY is not set)');
+    console.log(signAi ? `Sign analysis: on, Gemini model ${signAi.model}${signAi.fallbackModel ? `, fallback ${signAi.fallbackModel}` : ''}, thinking ${signAi.thinkingLevel}` : 'Sign analysis: off (GEMINI_API_KEY is not set)');
     console.log(process.env.RESEND_API_KEY && process.env.MAIL_FROM ? 'Password reset email: on (Resend)' : 'Password reset email: off (RESEND_API_KEY and MAIL_FROM are not set)');
   });
 }

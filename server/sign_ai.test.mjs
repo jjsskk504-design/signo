@@ -95,7 +95,7 @@ test('a clear sign: Gemini gets the image and the prompt; the quiz answer is the
   assert.equal(call.body.generationConfig.temperature, undefined, 'Gemini 3 at its default temperature');
   // The log says what happened, never the key, the image or who asked.
   const line = logged.at(-1);
-  assert.match(line, /^\[analyze-sign\] Gemini gemini-test answered: ok \(\d+ ms\)$/);
+  assert.match(line, /^\[analyze-sign\] Gemini gemini-test answered: ok \(\d+ ms, \d+ bytes\)$/);
   for (const secret of ['test-key', jpeg.slice(0, 20), '127.0.0.1', '::1']) assert.ok(!logged.join('\n').includes(secret), secret);
 });
 
@@ -179,7 +179,9 @@ test('unsure, blurry, too small, not a sign: no made-up reading', async () => {
   }
   const g = fakeGemini(() => said({ status: 'blurry', confidence: 0.2 }));
   const post = await serve(createSignAi({ apiKey: 'k', fetchImpl: g.fetchImpl }));
-  assert.deepEqual(await (await post({ image: jpeg })).json(), { status: 'blurry', source: 'gemini', model: 'gemini-3.8-flash' });
+  const { timing, ...blurry } = await (await post({ image: jpeg })).json();
+  assert.deepEqual(blurry, { status: 'blurry', source: 'gemini', model: 'gemini-3.8-flash' });
+  assert.ok(timing.serverMs >= 0 && timing.geminiMs >= 0, 'how long it took, for the app to log');
 });
 
 test('Gemini failing: rate limit 429, busy 503, timeout 504, error 502, a refused key 502', async () => {
@@ -195,7 +197,7 @@ test('Gemini failing: rate limit 429, busy 503, timeout 504, error 502, a refuse
   ];
   for (const [reply, status, code] of cases) {
     const g = fakeGemini(reply);
-    const post = await serve(createSignAi({ apiKey: 'k', fetchImpl: g.fetchImpl, timeoutMs: 200 }));
+    const post = await serve(createSignAi({ apiKey: 'k', fetchImpl: g.fetchImpl, timeoutMs: 200, fallbackModel: null }));
     const r = await post({ image: jpeg });
     assert.equal(r.status, status, code);
     assert.equal((await r.json()).error, code);
@@ -281,4 +283,46 @@ test('only JPEG images, and a few analyses a minute per client', async () => {
   assert.equal(third.status, 429);
   assert.equal((await third.json()).error, 'ai_rate_limited');
   assert.equal(g.calls.length, 2, 'the third never reached Gemini');
+});
+
+test('the main model slow or busy: the quick one answers, and keeps answering for a while', async () => {
+  const g = fakeGemini((n) => n === 1 ? { status: 503, body: { error: { message: 'high demand' } } } : said(reading));
+  const post = await serve(createSignAi({ apiKey: 'k', model: 'main-model', fallbackModel: 'quick-model', fetchImpl: g.fetchImpl, cooldownMs: 150, log: (l) => logged.push(l) }));
+  const first = await (await post({ image: jpeg })).json();
+  assert.equal(first.status, 'ok');
+  assert.equal(first.model, 'quick-model', 'says which model read it');
+  assert.deepEqual(g.calls.map((c) => c.url.match(/models\/([^:]+)/)[1]), ['main-model', 'quick-model']);
+  assert.ok(logged.some((l) => /main-model ai_busy .*using quick-model/.test(l)));
+  // Straight to the quick one while the main one is passed over.
+  await post({ image: jpeg });
+  assert.equal(g.calls.at(-1).url.match(/models\/([^:]+)/)[1], 'quick-model');
+  assert.equal(g.calls.length, 3);
+  // Then the main one is asked again.
+  await new Promise((r) => setTimeout(r, 200));
+  await post({ image: jpeg });
+  assert.equal(g.calls.at(-1).url.match(/models\/([^:]+)/)[1], 'main-model');
+});
+
+test('the main model not answering in time: the quick one, within its own limit', async () => {
+  const g = fakeGemini((n) => (n === 1 ? 'hang' : said(reading)));
+  const post = await serve(createSignAi({ apiKey: 'k', model: 'main-model', fallbackModel: 'quick-model', fetchImpl: g.fetchImpl, timeoutMs: 100, fallbackTimeoutMs: 1000 }));
+  const t = Date.now();
+  const r = await (await post({ image: jpeg })).json();
+  assert.equal(r.model, 'quick-model');
+  assert.ok(Date.now() - t < 1000, 'not waiting out the main model');
+});
+
+test('no fallback, or the fallback failing too: the failure is told', async () => {
+  const busy = () => ({ status: 503, body: {} });
+  let r = await (await (await serve(createSignAi({ apiKey: 'k', fetchImpl: fakeGemini(busy).fetchImpl, fallbackModel: null })))({ image: jpeg })).json();
+  assert.equal(r.error, 'ai_busy');
+  const both = fakeGemini(busy);
+  r = await (await (await serve(createSignAi({ apiKey: 'k', model: 'a', fallbackModel: 'b', fetchImpl: both.fetchImpl })))({ image: jpeg })).json();
+  assert.equal(r.error, 'ai_busy');
+  assert.equal(both.calls.length, 2, 'each model once, no endless retries');
+  // A wrong answer from the main model is not passed on to another.
+  const bad = fakeGemini(() => ({ status: 400, body: { error: { message: 'bad request' } } }));
+  r = await (await (await serve(createSignAi({ apiKey: 'k', model: 'a', fallbackModel: 'b', fetchImpl: bad.fetchImpl })))({ image: jpeg })).json();
+  assert.equal(r.error, 'ai_failed');
+  assert.equal(bad.calls.length, 1);
 });

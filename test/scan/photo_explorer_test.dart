@@ -304,4 +304,55 @@ void main() {
     expect(s.active, 1);
     handle.dispose();
   });
+
+  testWidgets('a long reading is said to be slow, and can be cancelled; a drag meanwhile asks nothing more', (tester) async {
+    final never = Completer<int?>();
+    final s = await pumpExplorer(tester, reader: (box) {
+      asked.add(box);
+      return never.future;
+    });
+    await drag(tester, onScreen(tester, 0).topLeft - const Offset(4, 4), onScreen(tester, 0).bottomRight + const Offset(4, 4), settle: false);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('photo-reading')), findsOneWidget);
+    expect(find.byKey(const ValueKey('photo-reading-slow')), findsNothing, reason: 'not slow yet');
+    // Another drag while it is read: no second request.
+    await drag(tester, onScreen(tester, 1).topLeft - const Offset(4, 4), onScreen(tester, 1).bottomRight + const Offset(4, 4), settle: false);
+    await tester.pump();
+    expect(asked, hasLength(1));
+    await tester.pump(PhotoExplorerState.slowAfter + const Duration(milliseconds: 100));
+    expect(find.byKey(const ValueKey('photo-reading-slow')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('photo-reading-cancel')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('photo-reading')), findsNothing, reason: 'no endless wait');
+    expect(selection, findsNothing);
+    expect(s.active, isNull);
+    // A late answer for the cancelled reading changes nothing.
+    never.complete(0);
+    await tester.pumpAndSettle();
+    expect(s.active, isNull);
+  });
+
+  testWidgets('after a failure, the same area can be tried again', (tester) async {
+    var fail = true;
+    final s = await pumpExplorer(tester, reader: (box) async {
+      asked.add(box);
+      if (fail) throw const RegionMessage('The analysis took too long. Try again.', RegionTrouble.failed);
+      return 0;
+    });
+    await dragAround(tester, onScreen(tester, 0));
+    expect(hint(tester), 'The analysis took too long. Try again.');
+    expect(find.byKey(const ValueKey('photo-retry')), findsOneWidget);
+    fail = false;
+    await tester.tap(find.byKey(const ValueKey('photo-retry')));
+    await tester.pumpAndSettle();
+    expect(asked, hasLength(2));
+    expect(asked[1], asked[0], reason: 'the same area');
+    expect(s.active, 0);
+  });
+
+  testWidgets('a photo problem offers no retry (it would read the same)', (tester) async {
+    await pumpExplorer(tester, reader: (box) async => throw const RegionMessage('blurry', RegionTrouble.quality));
+    await dragAround(tester, onScreen(tester, 0));
+    expect(find.byKey(const ValueKey('photo-retry')), findsNothing);
+  });
 }

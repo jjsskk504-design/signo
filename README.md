@@ -91,7 +91,9 @@ HTML 프로토타입(사진 포함)은 `node tool/serve_web.mjs 8090 docs` 후 h
 | `GEMINI_API_KEY` | 예 | Google AI Studio에서 발급한 키. 없으면 분석이 꺼지고(503 `ai_not_configured`) 앱은 기존 방식(카드 사진의 저장된 글자 정보, 웹 Tesseract, 폰 ML Kit)으로 분석하되, 그 결과에 "저장된 판독 결과(Gemini 분석 아님)"와 이유를 표시합니다. 키가 있는데 거부되면 502 `ai_key_refused` 오류를 보여 줍니다. |
 | `GEMINI_MODEL` | 아니요 | 기본 `gemini-3.8-flash` |
 | `GEMINI_BASE_URL` | 아니요 | 기본 `https://generativelanguage.googleapis.com/v1beta` |
-| `GEMINI_TIMEOUT_MS` | 아니요 | 기본 `90000`(90초) |
+| `GEMINI_TIMEOUT_MS` | 아니요 | 기본 `15000`(15초). 기본 모델을 기다리는 시간 |
+| `GEMINI_FALLBACK_MODEL` | 아니요 | 기본 `gemini-3.5-flash-lite`. 기본 모델이 15초 안에 답하지 않거나 혼잡(503)·한도(429)일 때 대신 답하고, 그 뒤 5분간은 이 모델을 바로 씀. `none`이면 끔 |
+| `GEMINI_FALLBACK_TIMEOUT_MS` | 아니요 | 기본 `20000`(20초). 앱은 최대 40초 기다린 뒤 오류와 재시도를 보여 줌 |
 | `GEMINI_THINKING_LEVEL` | 아니요 | 기본 `low`. 간판 한 장을 읽는 데는 깊은 추론이 필요 없어 낮게 둡니다(`medium`, `high`는 더 느리고 비쌈). |
 | `GEMINI_MAX_OUTPUT_TOKENS` | 아니요 | 기본 `2048`. 답(생각 토큰 포함)의 최대 길이. 넘으면 잘린 답을 쓰지 않고 `502 ai_incomplete` 오류. |
 | `GEMINI_DIAGNOSTICS` | 아니요 | `1`이면 분석마다 서버 로그에 답의 형태(종료 이유, 길이, JSON 여부, 확신도, 빠진 항목, 걸린 검사)만 기록. 키·사진·답 내용은 기록하지 않음. |
