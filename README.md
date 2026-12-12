@@ -1,9 +1,38 @@
-# SignSwipe (간판 스와이프)
+# SIGNO: 거리의 간판으로 배우는 한국어
 
-한글을 대략 읽을 줄 아는 외국인이 한국 거리 간판을 틴더처럼 좌우로 넘기며 익히는 Flutter 앱입니다.
-요구사항 전체는 [docs/PRD_SRS.md](docs/PRD_SRS.md)를 보세요.
+> 생성형AI와서비스개발 중간 프로젝트 · 20210908 강재석
 
-## 현재 구현 범위
+SIGNO는 외국인 학습자가 거리에서 본 한국어 간판을 사진으로 찍어 **원하는 부분만 드래그하면 Gemini가 읽어 주고**, 그 결과를 단어장·퀴즈·카드 학습으로 이어 주는 Flutter 앱입니다.
+
+| 홈 | 학습 | 카드 학습 | 마이 |
+|---|---|---|---|
+| ![홈](docs/screens/web_home.png) | ![학습](docs/screens/web_study.png) | ![카드 학습](docs/screens/web_session_card.png) | ![마이](docs/screens/web_profile.png) |
+
+## 주요 기능
+
+| 기능 | 내용 |
+|---|---|
+| 드래그 영역 분석 | 사진에서 손가락으로 고른 영역만 분석. 보내기 전에 흐림·크기·밝기 검사 |
+| Gemini 간판 분석 | 글자·로마자 발음·뜻·간판 유형·설명·퀴즈 등 13개 항목을 정해진 형식으로 받음. 브랜드 간판은 어떤 가게인지 설명 |
+| 학습 연결 | 결과를 단어장에 저장, 퀴즈로 확인, 실사진 간판 142장 카드 학습(간격 반복) |
+| 커뮤니티·계정 | 게시글·댓글·좋아요·저장, 회원가입·로그인·프로필·비밀번호 찾기·회원탈퇴 |
+| 5개 언어 | 영어·일본어·중국어·베트남어·한국어 화면 |
+
+- **구성:** Flutter 앱(`lib/`) + Node.js 서버(`server/community_server.mjs`, Node 기본 모듈과 SQLite만 사용)
+- **API 키 보호:** Gemini 키는 서버의 `.env`에만 두고, 앱 코드와 이 저장소에는 없습니다. 이름만 적힌 예시는 [`.env.example`](.env.example)에 있습니다.
+- **안정성:** 주 모델이 혼잡하거나 느리면 대체 모델로 자동 전환하고, 단계마다 시간 제한이 있습니다.
+- **테스트:** `flutter test`, `node --test server/`
+
+### 빠른 실행
+
+```bash
+flutter pub get
+flutter build web
+cp .env.example .env   # GEMINI_API_KEY 채우기
+node server/community_server.mjs 8080   # http://localhost:8080
+```
+
+## 세부 구현 기록
 
 | 구분 | 구현 내용 | PRD 요구사항 |
 |---|---|---|
@@ -20,7 +49,6 @@
 | 기타 | 디자인 v2(브랜드 초록, 알약형 버튼, 실사진 히어로), 다크 모드, 온보딩, 설정(언어, 세션 크기, 하루 새 카드, 로마자 힌트, 자동 발음, 느린 발음, 햅틱, 스와이프 소리, 사진 출처, 오픈소스 라이선스, 초기화), 앱 아이콘·이름 | FR-ONB-03, FR-SET |
 | 카메라 (Android·iOS) | 홈 "간판 찍기". 실시간 촬영 품질 안내(흔들림·밝기·초점·간판 위치·잘림·거리·기울기·글자 크기 중 가장 중요한 하나), 수평선 가이드, 탭 초점, 손전등, 셔터 순간 흔들림 재확인, ML Kit OCR(한국어·일본어·중국어·라틴 문자), 전체 사진 위 글자 선택 + 로마자·발음, **어느 나라 간판이든 앱 언어로 온디바이스 번역**(언어 팩은 처음 한 번 받음), **사진 분석**: 찍은 사진 전체에 번호 붙은 영역 표시, 영역을 누르면 그 부분으로 확대하고 그 영역만 읽기, 핀치·두 번 탭·버튼으로 확대/축소·이동 | FR-CAM-01~12, FR-OCR-01~03·05·12·13 |
 
-아직 구현하지 않은 것 (PRD §10 순서): Firebase 연동·계정·동기화(M3), Drift DB 전환(M3), 앨범에서 사진 고르기, 학습 알림(M5). 실제 휴대폰에서 카메라·ML Kit·번역 팩·사진 저장을 확인하는 일이 남아 있습니다(이 환경에는 기기와 Android SDK가 없음).
 
 ### 카메라 구조 (`lib/scan/`)
 
@@ -217,7 +245,7 @@ assets/content/decks.json   공식 덱 콘텐츠 (tool/content/decks.src.mjs →
 assets/content/photos.json  실사진 출처·영역·번역 (node tool/build_photo_content.mjs)
 assets/photos/              카드 실사진 (Wikimedia Commons)
 assets/sounds/              스와이프 넘김 소리 (`node tool/generate_swipe_sounds.mjs`로 생성)
-test/          도메인·상태·콘텐츠·번역표·위젯 테스트 (104개)
+test/          도메인·상태·콘텐츠·번역표·위젯 테스트 (Flutter + `server/*.test.mjs`)
 test/screenshots/           휴대폰 크기 화면 캡처 (--dart-define=SCREENSHOTS=true --update-goldens)
 test/tool/app_icon_test.dart  앱 아이콘 생성 (--dart-define=ICONS=true)
 ```
