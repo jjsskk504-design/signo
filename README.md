@@ -2,9 +2,9 @@
 
 > 생성형AI와서비스개발 중간 프로젝트 · 20210908 강재석
 
-SIGNO는 외국인 학습자가 거리에서 본 한국어 간판을 사진으로 찍어 **원하는 부분만 드래그하면 Gemini가 읽어 주고**, 그 결과를 단어장·퀴즈·카드 학습으로 이어 주는 Flutter 앱입니다.
+SIGNO는 한국에 여행 온 외국인이 거리에서 본 한국어 간판을 사진으로 찍어 **원하는 부분만 드래그하면 Gemini가 읽어 주고**, 그 결과를 단어장·퀴즈·카드 학습으로 이어 주는 Flutter 앱입니다.
 
-| 홈 | 학습 | 카드 학습 | 마이 |
+| Home | Study | Sign card | Me |
 |---|---|---|---|
 | ![홈](docs/screens/web_home.png) | ![학습](docs/screens/web_study.png) | ![카드 학습](docs/screens/web_session_card.png) | ![마이](docs/screens/web_profile.png) |
 

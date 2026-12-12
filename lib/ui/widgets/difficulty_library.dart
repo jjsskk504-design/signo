@@ -192,7 +192,12 @@ class _DifficultyCardState extends State<_DifficultyCard> {
               child: Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(context.t(name), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: p.text)),
+                  // Shrink instead of breaking a word ("Mediu/m") when the title is longer than the space.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(context.t(name), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: p.text)),
+                  ),
                   if (wide) ...[const SizedBox(height: 2), aboutText],
                 ]),
               ),
